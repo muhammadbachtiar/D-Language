@@ -1,3 +1,12 @@
+src/01.Base/obj/
+src/02.Domain/obj/
+src/03.Shared/obj/
+src/04.Application/obj/
+src/05.Infrastructure/obj/
+src/06.WebAPI/obj/
+src/07.Client/obj/
+src/08.BlazorUI/obj/
+
 # globs
 Makefile.in
 *.userprefs
