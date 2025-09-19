@@ -7,6 +7,9 @@ src/06.WebAPI/obj/
 src/07.Client/obj/
 src/08.BlazorUI/obj/
 
+
+.vscode/
+
 # globs
 Makefile.in
 *.userprefs
