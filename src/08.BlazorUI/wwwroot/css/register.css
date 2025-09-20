@@ -1,0 +1,133 @@
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 50px;
+}
+
+header > .logo {
+    padding: 10px;
+    height: 70px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+
+header > .logo > a > img {
+    height: 50px;
+    width: 50px;
+}
+
+header > .logo > span {
+    font-family: Montserrat;
+    font-size: 24px;
+}
+
+header > .navigasi > .button {
+    width: 200px;
+    display: flex;
+    justify-content: space-around;
+}
+
+header > .navigasi > .button > button {
+    height: 40px;
+    padding: 10px 20px;
+    border: 0px;
+    color: white;
+    border-radius: 8px;
+    font-family: Montserrat;
+}
+
+header > .navigasi > .button > button#login {
+    background-color: #226957;
+}
+
+header > .navigasi > .button > button#signup {
+    background-color: #EA9E1F;
+}
+
+main {
+    display: flex;
+    justify-content: center;
+    font-family: Montserrat;
+}
+
+main > .container {
+    /* border: 1px solid black; */
+    min-width: 616px;
+    display: flex;
+    flex-flow: column wrap;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 0 30px;
+}
+
+main > .container > .form {
+    display: flex;
+    flex-flow: column wrap;
+    width: 100%;
+    gap: 10px;
+}
+
+main > .container > .form > p {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    color: #4F4F4F;
+}
+
+main > .container > .form > p > span:first-child{
+    color: #226957;
+    font-size: 24px;
+}
+
+main > .container > .form > p > span{
+    color: #EA9E1F;
+    font-size: 36px;
+}
+
+main > .container > .form > form > p {
+    /* padding: 12px 0; */
+}
+
+main > .container > .form > form > p > input {
+    width: 100%;
+    height: 33px;
+    box-sizing: border-box;
+    font-size: 14px;
+    padding: 8px;
+    border-radius: 4px;
+    border: 1px solid #CFD6E5;
+    font-family: Montserrat;
+}
+
+main > .container > .form > form > .button {
+    display: flex;
+    justify-content: flex-end;
+}
+
+main > .container > .form > form > .button > p > button#signup {
+    width: 140px;
+    height: 38px;
+    background-color: #226957;
+    color: white;
+    border: 0px;
+    border-radius: 8px;
+    /* margin-top: 20px; */
+}
+
+main > .container > .footer {
+    margin-top: 40px;
+}
+
+main > .container > .footer > span {
+    font-size: 16px;
+}
+
+main > .container > .footer > span:nth-of-type(2) > a {
+    color: #5698f0;
+    text-decoration: none;
+}
