@@ -7,6 +7,15 @@ src/06.WebAPI/obj/
 src/07.Client/obj/
 src/08.BlazorUI/obj/
 
+src/01.Base/bin/Debug
+src/02.Domain/bin/Debug
+src/03.Shared/bin/Debug
+src/04.Application/bin/Debug
+src/05.Infrastructure/bin/Debug
+src/06.WebAPI/bin/Debug
+src/07.Client/bin/Debug
+src/08.BlazorUI/bin/Debug
+
 
 .vscode/
 
