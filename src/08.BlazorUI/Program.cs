@@ -1,10 +1,39 @@
 using MyApp.BlazorUI.Components;
+using MudBlazor.Services;
+using MudBlazor;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+// MudBlazor Service
+builder.Services.AddMudServices();
+
+// Customize MudBlazor
+builder.Services.AddSingleton(new MudTheme      
+{
+    PaletteLight = new PaletteLight
+    {
+        Primary = "#226957",
+        Secondary = "#EA9E1F",
+    },
+    PaletteDark = new PaletteDark
+    {
+        Primary   = "#226957",
+        Secondary = "#EA9E1F",
+    },
+    Typography = new Typography
+    {
+        Default = new DefaultTypography
+        {
+            FontFamily = new[] { "Montserrat", "system-ui", "sans-serif" }
+        },
+        
+        
+    }
+});
 
 var app = builder.Build();
 
