@@ -46,7 +46,11 @@
 
                     <MudTextField @bind-Value="Model.Password" 
                                   Placeholder="Password" 
-                                  InputType="InputType.Password" 
+                                  InputType="@(isPasswordVisible ? InputType.Text : InputType.Password)"
+                                  Adornment="Adornment.End"
+                                  AdornmentIcon="@(isPasswordVisible ? Icons.Material.Filled.Visibility : Icons.Material.Filled.VisibilityOff)"
+                                  OnAdornmentClick="TogglePasswordVisibility"
+                                  AdornmentAriaLabel="Show/Hide Password"
                                   Variant="Variant.Outlined" 
                                   Class="mb-6"
                                   For="@(() => Model.Password)" />
@@ -80,6 +84,7 @@
 
 @code {
     private bool isLoading = false;
+    private bool isPasswordVisible = false;
     private LoginModel Model = new();
 
     public class LoginModel
@@ -117,6 +122,10 @@
             isLoading = false;
             StateHasChanged();
         }
+    }
+    private void TogglePasswordVisibility()
+    {
+        isPasswordVisible = !isPasswordVisible;
     }
 
     private void OnInvalidSubmit()

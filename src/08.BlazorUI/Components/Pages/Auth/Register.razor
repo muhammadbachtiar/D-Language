@@ -54,13 +54,22 @@
 
                     <MudTextField @bind-Value="Model.Password" 
                                   Placeholder="Password" 
-                                  InputType="InputType.Password" 
+                                  InputType="@(isPasswordVisible ? InputType.Text : InputType.Password)"
+                                  Adornment="Adornment.End"
+                                  AdornmentIcon="@(isPasswordVisible ? Icons.Material.Filled.Visibility : Icons.Material.Filled.VisibilityOff)"
+                                  OnAdornmentClick="TogglePasswordVisibility"
+                                  AdornmentAriaLabel="Show/Hide Password"
                                   Variant="Variant.Outlined" 
                                   Class="mb-6"
                                   For="@(() => Model.Password)" />
+
                     <MudTextField @bind-Value="Model.ConfirmPassword" 
                                   Placeholder="Confirm Password" 
-                                  InputType="InputType.Password" 
+                                  InputType="@(isConfirmPasswordVisible ? InputType.Text : InputType.Password)"
+                                  Adornment="Adornment.End"
+                                  AdornmentIcon="@(isConfirmPasswordVisible ? Icons.Material.Filled.Visibility : Icons.Material.Filled.VisibilityOff)"
+                                  OnAdornmentClick="ToggleConfirmPasswordVisibility"
+                                  AdornmentAriaLabel="Show/Hide Password"
                                   Variant="Variant.Outlined" 
                                   Class="mb-10"
                                   For="@(() => Model.ConfirmPassword)" />
@@ -90,6 +99,8 @@
 
 @code {
     private bool isLoading = false;
+    private bool isPasswordVisible = false;
+    private bool isConfirmPasswordVisible = false;
     private RegisterModel Model = new();
 
     public class RegisterModel
@@ -136,6 +147,14 @@
             isLoading = false;
             StateHasChanged();
         }
+    }
+    private void TogglePasswordVisibility()
+    {
+        isPasswordVisible = !isPasswordVisible;
+    }
+    private void ToggleConfirmPasswordVisibility()
+    {
+        isConfirmPasswordVisible = !isConfirmPasswordVisible;
     }
 
     private void OnInvalidSubmit()
