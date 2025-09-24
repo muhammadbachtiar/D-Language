@@ -3,211 +3,318 @@
 
 <PageTitle>Landing Page</PageTitle>
 
-@* Navbar *@
-<MudAppBar Color="Color.Transparent" Fixed="false" Elevation="0" Style="height: 80px; padding: 10px;" class="">
-    <MudContainer MaxWidth="MaxWidth.Small" class="d-flex gap-2 align-center">
-        <MudImage Src="images/logo.svg" Alt="D'Language Logo" Elevation="0" Class="rounded-lg" />
+@* Header *@
+<MudAppBar Color="Color.Transparent" Fixed="false" Elevation="0">
+    <MudContainer MaxWidth="MaxWidth.Small" Gutters="false" Class="d-flex align-center gap-2">
+        <MudImage Src="images/logo.svg" alt="D'Language Logo" Elevation="0" Class="rounded-lg" />
         <MudText Typo="Typo.h6">Language</MudText>
     </MudContainer>
     @* <MudSpacer /> *@
-    <MudContainer MaxWidth="MaxWidth.Small" class="d-flex gap-2 align-center flex-row-reverse">
-        <MudButton Link="@("/login")" Variant="Variant.Filled" Color="Color.Primary" Elevation="0">Login</MudButton>
-        <MudButton Link="@("/signup")" Variant="Variant.Filled" Color="Color.Secondary" Elevation="0">Sign Up
-        </MudButton>
+    <MudContainer MaxWidth="MaxWidth.Small" Gutters="false" Class="d-flex justify-end align-center gap-2">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary">Login</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Secondary">Sign Up</MudButton>
     </MudContainer>
 </MudAppBar>
 
 @* Hero *@
-<MudPaper Height="294px" Width="100vw" Square="true" class="hero-section d-flex flex-column justify-center">
-    <MudGrid Justify="Justify.Center">
-        <MudItem xs="6">
-            <MudText Typo="Typo.h4" Class="text-white" Align="Align.Center">Learn different languages ​​to hone your
-                communication skills</MudText>
-        </MudItem>
-        <MudItem xs="8">
-            <MudText Typo="Typo.h6" Class="text-white" Align="Align.Center">All the languages ​​you are looking for are
-                available here, so what are you waiting for and immediately improve your language skills</MudText>
-        </MudItem>
-    </MudGrid>
+<MudPaper Width="100%" Square="true" Elevation="0" Style="height: 400px; background-image: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)),  url('images/hero-landing.png'); background-size: cover; background-position: center;">
+    <MudContainer MaxWidth="MaxWidth.ExtraLarge" Style="height: 400px;" class="d-flex align-center">
+        <MudGrid Class="mt-0 align-center" Justify="Justify.Center">
+            <MudItem xs="8">
+                <MudText Style="font-weight: 600; font-size: clamp(14px, 2vw, 32px); color: white;" Align="Align.Center">Learn different languages ​​to hone your communication skills</MudText>
+            </MudItem>
+            <MudFlexBreak />
+            <MudItem xs="10">
+                <MudText Style="font-weight: 400; font-size: clamp(14px, 2vw, 24px); color: white;" Align="Align.Center">All the languages ​​you are looking for are available here, so what are you waiting for and immediately improve your language skills</MudText>
+            </MudItem>
+        </MudGrid>
+    </MudContainer>
 </MudPaper>
 
-@* Info *@
-<MudContainer MaxWidth="MaxWidth.Medium" class="mt-12">
-    <MudGrid Justify="Justify.Center" AlignItems="Center" Class="fill-height">
-        <MudItem xs="4" width>
-            <MudText Align="Align.Center" Typo="Typo.h3" Color="Color.Primary">100+</MudText>
-            <MudText Align="Align.Center" Typo="Typo.body2" class="my-6">Choose the class you like and get the skills
-            </MudText>
+@* Infomation *@
+<MudContainer Fixed="true" Style="max-width: 1052px;" Class="px-10">
+    <MudGrid Class="my-6">
+        <MudItem xs="12" sm="12" md="4" Class="my-n9">
+            <MudCard Elevation="0" Style="width: ; height: 200px; padding: 16px;">
+                <MudCardContent>
+                    <MudText Class="mb-6" Typo="Typo.h3" Color="Color.Primary" Align="Align.Center" Style="font-weight: 600;">100+</MudText>
+                    <MudText Class="mb-6" Typo="Typo.body2" Align="Align.Center" Style="font-weight: 500;">Choose the class you like and get the skills</MudText>
+                </MudCardContent>
+            </MudCard>
         </MudItem>
-        <MudItem xs="4" width>
-            <MudText Align="Align.Center" Typo="Typo.h3" Color="Color.Primary">50+</MudText>
-            <MudText Align="Align.Center" Typo="Typo.body2" class="my-6">having teachers who are highly skilled and
-                competent in the language</MudText>
+        <MudItem xs="12" sm="12" md="4" Class="my-n9">
+            <MudCard Elevation="0" Style="width: ; height: 200px; padding: 16px;">
+                <MudCardContent>
+                    <MudText Class="mb-6" Typo="Typo.h3" Color="Color.Primary" Align="Align.Center" Style="font-weight: 600;">50+</MudText>
+                    <MudText Class="mb-6" Typo="Typo.body2" Align="Align.Center" Style="font-weight: 500;">Having teachers who are highly skilled and competent in the language</MudText>
+                </MudCardContent>
+            </MudCard>
         </MudItem>
-        <MudItem xs="4" width>
-            <MudText Align="Align.Center" Typo="Typo.h3" Color="Color.Primary">10+</MudText>
-            <MudText Align="Align.Center" Typo="Typo.body2" class="my-6">Many alumni become ministry employees because
-                of their excellent language skills</MudText>
+        <MudItem xs="12" sm="12" md="4" Class="my-n9">
+            <MudCard Elevation="0" Style="width: ; height: 200px; padding: 16px;">
+                <MudCardContent>
+                    <MudText Class="mb-6" Typo="Typo.h3" Color="Color.Primary" Align="Align.Center" Style="font-weight: 600;">10+</MudText>
+                    <MudText Class="mb-6" Typo="Typo.body2" Align="Align.Center" Style="font-weight: 500;">Many alumni become ministry employees because of their excellent language skills</MudText>
+                </MudCardContent>
+            </MudCard>
         </MudItem>
     </MudGrid>
 </MudContainer>
 
 @* Recommended Class *@
-<MudContainer Class="py-6">
-    <MudText Align="Align.Center" Typo="Typo.h5" Color="Color.Primary" class="py-20">Recommended Class</MudText>
-    <MudGrid Spacing="6">
-        @foreach (var course in courses)
-        {
-            <MudItem xs="12" sm="6" md="4">
-                <MudCard Class="h-100 d-flex flex-column rounded-xl" Elevation="0" Outlined="true">
-                    <MudCardMedia Image="@course.ImageUrl" Height="233" Alt="@course.Title" />
-                    <MudCardContent Class="d-flex flex-column">
-                        <MudText Typo="Typo.subtitle2" Color="Color.Secondary">
-                            @course.Subject
-                        </MudText>
-                        <MudText Typo="Typo.h6" GutterBottom="true">
-                            @course.Title
-                        </MudText>
-                        <MudText Typo="Typo.h6" Color="Color.Primary" Class="mr-auto">
-                            IDR @course.Price.ToString("N0")
-                        </MudText>
-                    </MudCardContent>
-                </MudCard>
-            </MudItem>
-        }
+<MudContainer Fixed="true" Style="max-width: 1150px;" Class="my-20">
+    <MudGrid Class="my-12">
+        <MudItem xs="12" Class="mt-0 mb-6">
+            <MudText Align="Align.Center" Color="Color.Primary" Style="font-weight: 600; font-size: 24px">Recommended Class</MudText>
+        </MudItem>
+        <MudItem xs="12" md="6" lg="4">
+            <MudCard Class="h-100 d-flex flex-column rounded-20" Elevation="0" Outlined="true">
+                <MudCardMedia Image="images/Class/English-Basic.png" Height="233" alt="Basic English for Junior" />
+                <MudCardContent Class="d-flex flex-column justify-space-between" Style="height: 150px;">
+                    <div>
+                        <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">English</MudText>
+                        <MudText Style="font-weight: 600; font-size: 18px; color: #333333;">Basic English for Junior</MudText>
+                    </div>
+                    <div>
+                        <MudText Style="font-weight: 600; font-size: 20px; color: #226957;">IDR 400.000</MudText>
+                    </div>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+        <MudItem xs="12" md="6" lg="4">
+            <MudCard Class="h-100 d-flex flex-column rounded-20" Elevation="0" Outlined="true">
+                <MudCardMedia Image="images/Class/English-Basic.png" Height="233" alt="Basic English for Junior" />
+                <MudCardContent Class="d-flex flex-column justify-space-between" Style="height: 150px;">
+                    <div>
+                        <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">English</MudText>
+                        <MudText Style="font-weight: 600; font-size: 18px; color: #333333;">Basic English for Junior</MudText>
+                    </div>
+                    <div>
+                        <MudText Style="font-weight: 600; font-size: 20px; color: #226957;">IDR 400.000</MudText>
+                    </div>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+        <MudItem xs="12" md="6" lg="4">
+            <MudCard Class="h-100 d-flex flex-column rounded-20" Elevation="0" Outlined="true">
+                <MudCardMedia Image="images/Class/English-Basic.png" Height="233" alt="Basic English for Junior" />
+                <MudCardContent Class="d-flex flex-column justify-space-between" Style="height: 150px;">
+                    <div>
+                        <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">English</MudText>
+                        <MudText Style="font-weight: 600; font-size: 18px; color: #333333;">Basic English for Junior</MudText>
+                    </div>
+                    <div>
+                        <MudText Style="font-weight: 600; font-size: 20px; color: #226957;">IDR 400.000</MudText>
+                    </div>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+        <MudItem xs="12" md="6" lg="4">
+            <MudCard Class="h-100 d-flex flex-column rounded-20" Elevation="0" Outlined="true">
+                <MudCardMedia Image="images/Class/English-Basic.png" Height="233" alt="Basic English for Junior" />
+                <MudCardContent Class="d-flex flex-column justify-space-between" Style="height: 150px;">
+                    <div>
+                        <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">English</MudText>
+                        <MudText Style="font-weight: 600; font-size: 18px; color: #333333;">Basic English for Junior</MudText>
+                    </div>
+                    <div>
+                        <MudText Style="font-weight: 600; font-size: 20px; color: #226957;">IDR 400.000</MudText>
+                    </div>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+        <MudItem xs="12" md="6" lg="4">
+            <MudCard Class="h-100 d-flex flex-column rounded-20" Elevation="0" Outlined="true">
+                <MudCardMedia Image="images/Class/English-Basic.png" Height="233" alt="Basic English for Junior" />
+                <MudCardContent Class="d-flex flex-column justify-space-between" Style="height: 150px;">
+                    <div>
+                        <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">English</MudText>
+                        <MudText Style="font-weight: 600; font-size: 18px; color: #333333;">Basic English for Junior</MudText>
+                    </div>
+                    <div>
+                        <MudText Style="font-weight: 600; font-size: 20px; color: #226957;">IDR 400.000</MudText>
+                    </div>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+        <MudItem xs="12" md="6" lg="4">
+            <MudCard Class="h-100 d-flex flex-column rounded-20" Elevation="0" Outlined="true">
+                <MudCardMedia Image="images/Class/English-Basic.png" Height="233" alt="Basic English for Junior" />
+                <MudCardContent Class="d-flex flex-column justify-space-between" Style="height: 150px;">
+                    <div>
+                        <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">English</MudText>
+                        <MudText Style="font-weight: 600; font-size: 18px; color: #333333;">Basic English for Junior</MudText>
+                    </div>
+                    <div>
+                        <MudText Style="font-weight: 600; font-size: 20px; color: #226957;">IDR 400.000</MudText>
+                    </div>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
     </MudGrid>
 </MudContainer>
-
-@* Benefits *@
-<MudPaper Height="400px" Width="100vw" Elevation="0" class="my-16">
-    <MudGrid class="benefit-section" Justify="Justify.SpaceBetween" AlignItems="Center">
-        <!-- Teks di kiri -->
-        <MudItem xs="12" md="6" Class="d-flex flex-column">
-            <MudText Typo="Typo.h5" Class="text-white mb-4">
-                Gets your best benefit.
-            </MudText>
-            <MudText Typo="Typo.body1" Class="text-white" Style="line-height:1.6;">
-                Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium,
-                totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae
-                vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit
-                aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.
-                Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci
-                velit, sed ....
-            </MudText>
-        </MudItem>
-
-        <!-- Gambar di kanan -->
-        <MudItem xs="12" md="5" Class="d-flex justify-center">
-            <MudImage Src="/images/benefit.png" Alt="Professionals" Style="max-width:400px;" />
-        </MudItem>
-    </MudGrid>
+<br>
+@* Benefit *@
+<MudPaper Width="100%" Style="background-color: #EA9E1F;" Square="true" Class="my-10">
+    <MudContainer Fixed="true" Gutters="true" Style="min-height: 400px; max-width: 1080px;" Class="d-flex justify-center align-center pa-12">
+        <MudGrid Justify="Justify.Center">
+            <MudItem xs="12" md="8">
+                <MudText Class="mb-6" Style="font-weight: 600; font-size: 32px; color: white;">Gets your best benefit</MudText>
+                <MudText Class="mb-6" Style="font-weight: 500; font-size: 16px; color: white; text-align: justify;">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit, sed quia non numquam eius modi tempora incidunt ut labore et dolore magnam aliquam quaerat voluptatem.</MudText>
+            </MudItem>
+            <MudItem xs="12" md="4" Class="d-sm-none d-md-block">
+                <MudImage Fluid="true" Src="images/img-benefit.png" alt="Swedish Farm House" Class="rounded-lg"/>
+            </MudItem>
+        </MudGrid>
+    </MudContainer>
 </MudPaper>
-
-
+<br>
 @* Available Language *@
-<MudContainer Class="py-6" MaxWidth="MaxWidth.Large">
-    <MudText Align="Align.Center" Typo="Typo.h5" Color="Color.Primary" class="py-20">Available Language Course</MudText>
-    <MudGrid>
-        @foreach (var language in languages)
-        {
-            <MudItem xs="12" sm="6" md="4" lg="3" class="mb-6">
-                <MudCard Class="d-flex flex-column rounded-lg pa-4" Elevation="0" Outlined="true">
-                    <MudCardMedia Image="@language.ImageUrl" Height="218" Alt="@language.name" />
-                    <MudText Typo="Typo.h6" Align="Align.Center">
-                        @language.name
-                    </MudText>
-                </MudCard>
-            </MudItem>
-        }
+<MudContainer Fixed="true" Style="max-width: 1080px;" Class="my-10">
+    <MudGrid Class="my-12">
+        <MudItem xs="12" Class="mt-0 mb-12">
+            <MudText Align="Align.Center" Color="Color.Primary" Style="font-weight: 600; font-size: 24px;">Available Language Course</MudText>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="4" lg="3">
+            <MudCard Class="rounded-lg" Elevation="0" Outlined="true">
+                <MudCardContent Class="pa-3 d-flex flex-column justify-space-around align-center" Style="height: 220px;">
+                    <div>
+                        <MudCardMedia Image="images/Flags/Arab.png" alt="Basic English for Junior" Class="rounded-lg" Style="width: 200px; height: 130px;" />
+                    </div>
+                    <div>
+                        <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">Arabic</MudText>
+                    </div>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="4" lg="3">
+            <MudCard Class="rounded-lg" Elevation="0" Outlined="true">
+                <MudCardContent Class="pa-3 d-flex flex-column justify-space-around align-center" Style="height: 220px;">
+                    <div>
+                        <MudCardMedia Image="images/Flags/Deutsch.png" alt="Basic English for Junior" Class="rounded-lg" Style="width: 200px; height: 130px;" />
+                    </div>
+                    <div>
+                        <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">Deutsch</MudText>
+                    </div>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="4" lg="3">
+            <MudCard Class="rounded-lg" Elevation="0" Outlined="true">
+                <MudCardContent Class="pa-3 d-flex flex-column justify-space-around align-center" Style="height: 220px;">
+                    <div>
+                        <MudCardMedia Image="images/Flags/English.png" alt="Basic English for Junior" Class="rounded-lg" Style="width: 200px; height: 130px;" />
+                    </div>
+                    <div>
+                        <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">English</MudText>
+                    </div>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="4" lg="3">
+            <MudCard Class="rounded-lg" Elevation="0" Outlined="true">
+                <MudCardContent Class="pa-3 d-flex flex-column justify-space-around align-center" Style="height: 220px;">
+                    <div>
+                        <MudCardMedia Image="images/Flags/French.png" alt="Basic English for Junior" Class="rounded-lg" Style="width: 200px; height: 130px;" />
+                    </div>
+                    <div>
+                        <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">French</MudText>
+                    </div>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="4" lg="3">
+            <MudCard Class="rounded-lg" Elevation="0" Outlined="true">
+                <MudCardContent Class="pa-3 d-flex flex-column justify-space-around align-center" Style="height: 220px;">
+                    <div>
+                        <MudCardMedia Image="images/Flags/Indonesia.png" alt="Basic English for Junior" Class="rounded-lg" Style="width: 200px; height: 130px;" />
+                    </div>
+                    <div>
+                        <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">Indonesian</MudText>
+                    </div>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="4" lg="3">
+            <MudCard Class="rounded-lg" Elevation="0" Outlined="true">
+                <MudCardContent Class="pa-3 d-flex flex-column justify-space-around align-center" Style="height: 220px;">
+                    <div>
+                        <MudCardMedia Image="images/Flags/Japan.png" alt="Basic English for Junior" Class="rounded-lg" Style="width: 200px; height: 130px;" />
+                    </div>
+                    <div>
+                        <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">Japanesee</MudText>
+                    </div>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="4" lg="3">
+            <MudCard Class="rounded-lg" Elevation="0" Outlined="true">
+                <MudCardContent Class="pa-3 d-flex flex-column justify-space-around align-center" Style="height: 220px;">
+                    <div>
+                        <MudCardMedia Image="images/Flags/China.png" alt="Basic English for Junior" Class="rounded-lg" Style="width: 200px; height: 130px;" />
+                    </div>
+                    <div>
+                        <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">Mandarin</MudText>
+                    </div>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="4" lg="3">
+            <MudCard Class="rounded-lg" Elevation="0" Outlined="true">
+                <MudCardContent Class="pa-3 d-flex flex-column justify-space-around align-center" Style="height: 220px;">
+                    <div>
+                        <MudCardMedia Image="images/Flags/Malasyia.png" alt="Basic English for Junior" Class="rounded-lg" Style="width: 200px; height: 130px;" />
+                    </div>
+                    <div>
+                        <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">Melayu</MudText>
+                    </div>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
     </MudGrid>
 </MudContainer>
-
+<br>
 @* Footer *@
-<MudPaper Class="mud-theme-primary footer-section mt-20" Square="true" Elevation="0">
-  <MudContainer MaxWidth="MaxWidth.Large">
-    <MudGrid Spacing="3">
-
-      <!-- About Us -->
-      <MudItem xs="12" sm="4">
-        <MudText Typo="Typo.h6" Class="footer-heading">About Us</MudText>
-        <MudText Typo="Typo.body2" Class="footer-text">
-          Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque
-          laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi
-          architecto beatae vitae dicta sunt explicabo.
-        </MudText>
-      </MudItem>
-
-      <!-- Product -->
-      <MudItem xs="12" sm="4">
-        <MudText Typo="Typo.h6" Class="footer-heading">Product</MudText>
-        <MudList T="string" Dense="true" Class="footer-list">
-          @foreach (var lang in _languages)
-          {
-            <MudListItem>
-              <MudLink Href="" Class="footer-link">asdf</MudLink>
-            </MudListItem>
-          }
-        </MudList>
-      </MudItem>
-
-      <!-- Address & Contact -->
-      <MudItem xs="12" sm="4">
-        <MudText Typo="Typo.h6" Class="footer-heading">Address</MudText>
-        <MudText Typo="Typo.body2" Class="footer-text">
-          Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque
-          laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi
-          architecto beatae vitae dicta sunt explicabo.
-        </MudText>
-
-        <MudText Typo="Typo.h6" Class="footer-heading mt-4">Contact Us</MudText>
-        <MudStack Row="true" Spacing="2">
-          <MudIconButton Icon="@Icons.Material.Filled.Email" Color="Color.Inherit" />
-          <MudIconButton Icon="@Icons.Material.Filled.Email" Color="Color.Inherit" />
-          <MudIconButton Icon="@Icons.Material.Filled.Email" Color="Color.Inherit" />
-          <MudIconButton Icon="@Icons.Material.Filled.Email" Color="Color.Inherit" />
-          <MudIconButton Icon="@Icons.Material.Filled.Email" Color="Color.Inherit" />
-        </MudStack>
-      </MudItem>
-
-    </MudGrid>
-  </MudContainer>
+<MudPaper Width="100%" Style="background-color: #226957;" Square="true" Class="mt-5">
+    <MudContainer Fixed="true" Gutters="true" Style="min-height: 220px; max-width: 1280px;" Class="d-flex justify-center align-center py-6">
+        <MudGrid Justify="Justify.Center">
+            <MudItem xs="12" sm="12" md="4" Style="padding-right: 30px;">
+                <MudText Class="mb-3" Style="font-weight: 500; font-size: 16px; color: white;">About Us</MudText>
+                <MudText Class="mb-3" Style="font-weight: 400; font-size: 14px; color: white; text-align: justify;">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</MudText>
+            </MudItem>
+            <MudItem xs="12" sm="5" md="3">
+                <MudText Class="mb-3" Style="font-weight: 500; font-size: 16px; color: white;">Product</MudText>
+                <MudText Class="mb-3" Style="font-weight: 400; font-size: 14px; color: white; text-align: justify;">
+                    <MudStack Wrap="Wrap.Wrap" Class="px-2" Row="false" Style="max-width: 228px; max-height: 100px;">
+                        <MudText Style="font-weight: 400; font-size: 14px; color: white; margin-bottom: -10px;">• Arabic</MudText>
+                        <MudText Style="font-weight: 400; font-size: 14px; color: white; margin-bottom: -10px;">• Duetsch</MudText>
+                        <MudText Style="font-weight: 400; font-size: 14px; color: white; margin-bottom: -10px;">• English</MudText>
+                        <MudText Style="font-weight: 400; font-size: 14px; color: white; margin-bottom: -10px;">• French</MudText>
+                        <MudText Style="font-weight: 400; font-size: 14px; color: white; margin-bottom: -10px;">• Indonesian</MudText>
+                        <MudText Style="font-weight: 400; font-size: 14px; color: white; margin-bottom: -10px;">• Japanesee</MudText>
+                        <MudText Style="font-weight: 400; font-size: 14px; color: white; margin-bottom: -10px;">• Mandarin</MudText>
+                        <MudText Style="font-weight: 400; font-size: 14px; color: white; margin-bottom: -10px;">• Melayu</MudText>
+                    </MudStack>
+                </MudText>
+            </MudItem>
+            <MudItem xs="12" sm="7" md="4">
+                <MudText Class="mb-3" Style="font-weight: 500; font-size: 16px; color: white;">Address</MudText>
+                <MudText Class="mb-5" Style="font-weight: 400; font-size: 14px; color: white; text-align: justify;">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque.</MudText>
+                
+                <MudText Class="mb-2" Style="font-weight: 500; font-size: 16px; color: white;">Contact Us</MudText>
+                <MudStack Row="true" Spacing="2">
+                    <MudFab DropShadow="false" IconColor="Color.Secondary" Size="Size.Medium" Style="background-color: white;" StartIcon="@Icons.Material.Filled.Call" />
+                    <MudFab DropShadow="false" IconColor="Color.Secondary" Size="Size.Medium" Style="background-color: white;" StartIcon="@Icons.Custom.Brands.Instagram" />
+                    <MudFab DropShadow="false" IconColor="Color.Secondary" Size="Size.Medium" Style="background-color: white;" StartIcon="@Icons.Custom.Brands.YouTube" />
+                    <MudFab DropShadow="false" IconColor="Color.Secondary" Size="Size.Medium" Style="background-color: white;" StartIcon="@Icons.Custom.Brands.Telegram" />
+                    <MudFab DropShadow="false" IconColor="Color.Secondary" Size="Size.Medium" Style="background-color: white;" StartIcon="@Icons.Material.Filled.Email" />
+                </MudStack>
+                </MudItem>
+        </MudGrid>
+    </MudContainer>
 </MudPaper>
 
 
-@code {
-    record Course(string Title, string Subject, string ImageUrl, int Price);
-    private readonly List<Course> courses = new()
-    {
-        new("Basic English for Junior", "English", "images/basic-english.png", 400000),
-        new("Complit Package - Expert English, TOEFL and IELTS", "English", "images/expert-english.png", 300000),
-        new("Level 1 Mandarin", "Chinese", "images/mandarin-level1.png", 200000),
-        new("Arabic Course - Beginner to Middle", "Arabic", "images/arabic-beginner.png", 550000),
-        new("Kursus Bahasa Indonesia", "Indonesian", "images/bahasa-indonesia.png", 650000),
-        new("Germany Language for Junior", "Deutsch", "images/germany-junior.png", 450000)
-    };
-
-    record Language(string ImageUrl, string name);
-    private readonly List<Language> languages = new()
-    {
-        new("images/flags/arabic.png", "Arabic"),
-        new("images/flags/deutsch.png", "Deutsch"),
-        new("images/flags/english.png", "English"),
-        new("images/flags/french.png", "French"),
-        new("images/flags/indonesian.png", "Indonesian"),
-        new("images/flags/japanesee.png", "Japanesee"),
-        new Language("images/flags/mandarin.png", "Mandarin"),
-        new Language("images/flags/melayu.png", "Melayu")
-    };
-
-    private readonly string[] _languages = new[]
-    {
-        "Arabic",
-        "English",
-        "Indonesian",
-        "Mandarin",
-        "Deutsch",
-        "French",
-        "Japanese",
-        "Malay"
-    };
-}
+<style>
+    .rounded-20 {border-radius: 20px !important;}
+</style>
