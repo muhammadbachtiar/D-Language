@@ -1,0 +1,136 @@
+@page "/login"
+@using MudBlazor
+@using System.ComponentModel.DataAnnotations
+@rendermode InteractiveServer
+
+<MudLayout>
+    <MudAppBar Elevation="0" Color="Color.Transparent" Style="padding:0px;">
+        <MudText Typo="Typo.h5" Style="font-size:clamp(20px, 2vw, 24px);" Class="d-flex align-center">
+            <MudImage Src="images/logo.svg" style="width: 50px; height: 50px;" Class="mr-2" />
+            Language
+        </MudText>
+
+        <MudSpacer />
+
+        <MudButton  Href="/login"
+                    Variant="Variant.Filled" 
+                    Color="Color.Primary" 
+                    Class="mr-2" 
+                    Style="text-transform: none; font-weight:500; border-radius:8px;" 
+                    Size="Size.Large">
+                    Login
+        </MudButton>
+        <MudButton  Href="/register"
+                    Variant="Variant.Filled" 
+                    Color="Color.Warning" 
+                    Style="text-transform: none; font-weight:500; border-radius:8px;" 
+                    Size="Size.Large">
+                    Sign Up
+        </MudButton>
+    </MudAppBar>
+
+    <MudMainContent>
+        <MudContainer Class="d-flex justify-center align-center" Style="min-height:calc(100vh - 64px);">
+            <MudPaper Elevation="0" Style="width:100%;max-width:616px;">
+                <MudText Typo="Typo.h5" Color="Color.Primary" Style="font-weight: 500;">Welcome Back!</MudText>
+                <MudText Typo="Typo.subtitle1" Class="mb-10 mt-4">Please login first</MudText>
+
+                <EditForm Model="Model" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
+                    <DataAnnotationsValidator />
+                    
+                    <MudTextField @bind-Value="Model.Email" 
+                                  Placeholder="Email"
+                                  Variant="Variant.Outlined" 
+                                  Class="mb-6"
+                                  For="@(() => Model.Email)" />
+
+                    <MudTextField @bind-Value="Model.Password" 
+                                  Placeholder="Password" 
+                                  InputType="@(isPasswordVisible ? InputType.Text : InputType.Password)"
+                                  Adornment="Adornment.End"
+                                  AdornmentIcon="@(isPasswordVisible ? Icons.Material.Filled.Visibility : Icons.Material.Filled.VisibilityOff)"
+                                  OnAdornmentClick="TogglePasswordVisibility"
+                                  AdornmentAriaLabel="Show/Hide Password"
+                                  Variant="Variant.Outlined" 
+                                  Class="mb-6"
+                                  For="@(() => Model.Password)" />
+
+                    <MudText Class="mb-10" Typo="Typo.body1">
+                        Forgot Password? <MudLink Href="/forgot-password" Color="Color.Info">Click Here</MudLink>
+                    </MudText>
+
+                    <MudStack Row="true" Justify="Justify.FlexEnd" Class="mb-15">
+                        <MudButton 
+                            Variant="Variant.Filled" 
+                            Color="Color.Primary" 
+                            Class="ml-auto"
+                            Size="Size.Large"
+                            
+                            Disabled="isLoading"
+                            Style="width: 140px; min-width: 140px; height: 38px; text-transform: none; font-weight:500; border-radius:8px;"
+                            ButtonType="ButtonType.Submit">
+                            @(isLoading ? "Logging In..." : "Login")
+                        </MudButton>
+                    </MudStack>
+
+                    <MudText Class="text-center" Typo="Typo.body1">
+                        Don't have account? <MudLink Href="/register" Color="Color.Info">Sign Up here</MudLink>
+                    </MudText>
+                </EditForm>
+            </MudPaper>
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
+
+@code {
+    private bool isLoading = false;
+    private bool isPasswordVisible = false;
+    private LoginModel Model = new();
+
+    public class LoginModel
+    {
+        [Required(ErrorMessage = "Email is required")]
+        [EmailAddress(ErrorMessage = "Please enter a valid email")]
+        public string Email { get; set; } = string.Empty;
+        
+        [Required(ErrorMessage = "Password is required")]
+        [MinLength(8, ErrorMessage = "Password must be at least 8 characters")]
+        public string Password { get; set; } = string.Empty;
+    }
+
+    private async Task OnValidSubmit()
+    {
+        Console.WriteLine("=== OnValidSubmit called! ===");
+        isLoading = true;
+        StateHasChanged();
+        
+        try
+        {
+            Console.WriteLine($"Email: {Model.Email}");
+            Console.WriteLine($"Password: {Model.Password}");
+            
+            // Simulate login process
+            await Task.Delay(2000);
+            Console.WriteLine("Login successful!");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+    private void TogglePasswordVisibility()
+    {
+        isPasswordVisible = !isPasswordVisible;
+    }
+
+    private void OnInvalidSubmit()
+    {
+        Console.WriteLine("=== Form validation failed! ===");
+        
+    }
+}
