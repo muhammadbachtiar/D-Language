@@ -3,7 +3,7 @@
 @using static MudBlazor.CategoryTypes
 @rendermode InteractiveServer
 
-<PageTitle>Landing Page</PageTitle>
+<PageTitle>List Menu Class</PageTitle>
 
 @* Header *@
 <MudAppBar Color="Color.Transparent" Fixed="false" Elevation="0">
@@ -66,7 +66,7 @@
 
 @* Hero *@
 <MudPaper Width="100%" Square="true" Elevation="0">
-    <MudCardMedia Image="images/HeroClass/English.png" Height="233" alt="English Hero class" Style="height: 300px;"/>
+    <MudCardMedia Image="images/HeroClass/English.svg" Height="233" alt="English Hero class" Style="height: 300px;"/>
 </MudPaper>
 
 @* Detail *@
@@ -201,30 +201,29 @@
 @code {
     record Course (string imgUrl, string subject, string title, double price);
     private readonly List<Course> courses = new() {
-        new("images/Class/English-Basic.png", "English", "Basic English for Junior", 400000),
-        new("images/Class/English-Expert.png", "English", "Complit Package - Expert English, TOEFL and IELT", 2000000),
-        new("images/Class/Mandarin-Level1.png", "Mandarin", "Level 1 Mandarin", 200000),
-        @* new("images/Class/Arabic-Beginner.png", "Arabic", "Arabic Course - Beginner to Middle", 550000), *@
-        @* new("images/Class/Indonesian.png", "Indonesian", "Kursus Bahasa Indonesia", 650000), *@
-        @* new("images/Class/Germany-Junior.png", "Deutsch", "Germany Language for Junior", 450000), *@
+        new("images/Class/English-Basic.svg", "English", "Basic English for Junior", 400000),
+        new("images/Class/English-Expert.svg", "English", "Complit Package - Expert English, TOEFL and IELT", 2000000),
+        new("images/Class/Mandarin-Level1.svg", "Mandarin", "Level 1 Mandarin", 200000),
+        @* new("images/Class/Arabic-Beginner.svg", "Arabic", "Arabic Course - Beginner to Middle", 550000), *@
+        @* new("images/Class/Indonesian.svg", "Indonesian", "Kursus Bahasa Indonesia", 650000), *@
+        @* new("images/Class/Germany-Junior.svg", "Deutsch", "Germany Language for Junior", 450000), *@
     };
 
     record Flags (string imgUrl, string name);
 
     private readonly List<Flags> flags = new() {
-        new("images/Flags/Arab.png", "Arabic"),
-        new("images/Flags/Deutsch.png", "Deutsch"),
-        new("images/Flags/English.png", "English"),
-        new("images/Flags/French.png", "French"),
-        new("images/Flags/Indonesia.png", "Indonesian"),
-        new("images/Flags/Japan.png", "Japanesee"),
-        new("images/Flags/China.png", "Mandarin"),
-        new("images/Flags/Malasyia.png", "Melayu"),
+        new("images/Flags/Arab.svg", "Arabic"),
+        new("images/Flags/Deutsch.svg", "Deutsch"),
+        new("images/Flags/English.svg", "English"),
+        new("images/Flags/French.svg", "French"),
+        new("images/Flags/Indonesia.svg", "Indonesian"),
+        new("images/Flags/Japan.svg", "Japanesee"),
+        new("images/Flags/China.svg", "Mandarin"),
+        new("images/Flags/Malasyia.svg", "Melayu"),
     };
 
     private bool _open;
     private Anchor _anchor;
-    private bool _overlayAutoClose = true;
 
     private void OpenDrawer(Anchor anchor)
     {
