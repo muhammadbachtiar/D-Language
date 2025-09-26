@@ -2,39 +2,41 @@
 @using MudBlazor
 @using System.ComponentModel.DataAnnotations
 @rendermode InteractiveServer
+@inject NavigationManager NavigationManager
 
 <MudLayout>
     <MudAppBar Elevation="0" Color="Color.Transparent" Style="padding:0px;">
-        <MudText Typo="Typo.h5" Style="font-size:clamp(20px, 2vw, 24px);" Class="d-flex align-center">
-            <MudImage Src="images/logo.svg" style="width: 50px; height: 50px;" Class="mr-2" />
-            Language
-        </MudText>
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="0">
+            <MudImage Src="images/logo.svg" Class="logo-image" Alt="Logo-Dlanguage"/>
+            <MudText Typo="Typo.h5" Class="logo-text">
+                Language
+            </MudText>
+        </MudStack>
 
         <MudSpacer />
 
-        <MudButton  Href="/login"
-                    Variant="Variant.Filled" 
-                    Color="Color.Primary" 
-                    Class="mr-2" 
-                    Style="text-transform: none; font-weight:500; border-radius:8px;" 
-                    Size="Size.Large">
-                    Login
+        <MudButton Href="@AppRoutes.Login"
+                Variant="Variant.Filled" 
+                Color="Color.Primary" 
+                Class="mr-2 button" 
+                Size="Size.Large">
+            Login
         </MudButton>
-        <MudButton  Href="/register"
-                    Variant="Variant.Filled" 
-                    Color="Color.Warning" 
-                    Style="text-transform: none; font-weight:500; border-radius:8px;" 
-                    Size="Size.Large">
-                    Sign Up
+        <MudButton Href="@AppRoutes.Register"
+                Variant="Variant.Filled" 
+                Color="Color.Secondary" 
+                Class="button"
+                Size="Size.Large">
+            Sign Up
         </MudButton>
     </MudAppBar>
 
     <MudMainContent>
-        <MudContainer Class="d-flex justify-center align-center" Style="min-height:calc(100vh - 64px);">
-            <MudPaper Elevation="0" Style="width:100%;max-width:616px;">
+        <MudContainer Class="d-flex justify-center align-center main-container">
+            <MudPaper Elevation="0" Class="paper-container">
                 <MudStack Row="true" AlignItems="AlignItems.Center">
-                    <MudText Typo="Typo.h5" Color="Color.Primary" Style="font-weight: 500;">Lets Join</MudText>
-                    <MudText Typo="Typo.h4" Color="Color.Warning" Style="font-weight: 500; font-size:36px">D'Language</MudText>
+                    <MudText Typo="Typo.h5" Color="Color.Primary" Class="medium-text">Lets Join</MudText>
+                    <MudText Typo="Typo.h4" Color="Color.Warning" Class="medium-text dlanguage">D'Language</MudText>
                 </MudStack>
                 <MudText Typo="Typo.subtitle1" Class="mb-10 mt-4">Please register first</MudText>
 
@@ -78,18 +80,16 @@
                         <MudButton 
                             Variant="Variant.Filled" 
                             Color="Color.Primary" 
-                            Class="ml-auto"
                             Size="Size.Large"
-                            
                             Disabled="isLoading"
-                            Style="width: 140px; min-width: 140px; height: 38px; text-transform: none; font-weight:500; border-radius:8px;"
+                            Class="button-signup"
                             ButtonType="ButtonType.Submit">
                             @(isLoading ? "Signing Up..." : "Sign Up")
                         </MudButton>
                     </MudStack>
 
                     <MudText Class="text-center" Typo="Typo.body1">
-                        Have account? <MudLink Href="/login" Color="Color.Info">Login here</MudLink>
+                        Have account? <MudLink Href="@AppRoutes.Login" Color="Color.Info">Login here</MudLink>
                     </MudText>
                 </EditForm>
             </MudPaper>
@@ -137,6 +137,8 @@
             // Simulate Register process
             await Task.Delay(2000);
             Console.WriteLine("Register successful!");
+
+            NavigationManager.NavigateTo(AppRoutes.Home);
         }
         catch (Exception ex)
         {
@@ -163,3 +165,59 @@
         
     }
 }
+
+<style>
+    @* Navbar *@
+    .logo-text{
+        margin-left: 10px;
+        font-size: 24px;
+    }
+    .logo-image{
+        width: clamp(36px, 4vw, 50px);
+        height: auto;
+    }
+    .button{
+        text-transform: none;
+        font-weight: 500;
+        border-radius: 8px;
+        height: 40px;
+        width: auto;
+    }
+
+    @@media (max-width: 600px) {
+        .logo-text {
+            margin-left: 6px;
+            font-size: 18px;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .logo-text {
+            margin-left: 4px;
+            font-size: 18px;
+        }
+    }
+    @* ========End Navbar======== *@
+
+
+    .main-container{
+        min-height:calc(100vh - 64px);
+    }
+    .paper-container{
+        width:100%;max-width:616px;
+    }
+    .medium-text{
+        font-weight: 500;
+    }
+    .dlanguage-text{
+        font-size: 36px;
+    }
+    .button-signup{
+        width: 140px; 
+        min-width: 140px; 
+        height: 38px; 
+        text-transform: none; 
+        font-weight:500; 
+        border-radius:8px;
+    }
+</style>

@@ -2,36 +2,38 @@
 @using MudBlazor
 @using System.ComponentModel.DataAnnotations
 @rendermode InteractiveServer
+@inject NavigationManager NavigationManager
 
 <MudLayout>
     <MudAppBar Elevation="0" Color="Color.Transparent" Style="padding:0px;">
-        <MudText Typo="Typo.h5" Style="font-size:clamp(20px, 2vw, 24px);" Class="d-flex align-center">
-            <MudImage Src="images/logo.svg" style="width: 50px; height: 50px;" Class="mr-2" />
-            Language
-        </MudText>
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="0">
+            <MudImage Src="images/logo.svg" Class="logo-image" Alt="Logo-Dlanguage"/>
+            <MudText Typo="Typo.h5" Class="logo-text">
+                Language
+            </MudText>
+        </MudStack>
 
         <MudSpacer />
 
-        <MudButton  Href="/login"
-                    Variant="Variant.Filled" 
-                    Color="Color.Primary" 
-                    Class="mr-2" 
-                    Style="text-transform: none; font-weight:500; border-radius:8px;" 
-                    Size="Size.Large">
-                    Login
+        <MudButton Href="@AppRoutes.Login"
+                Variant="Variant.Filled" 
+                Color="Color.Primary" 
+                Class="mr-2 button" 
+                Size="Size.Large">
+            Login
         </MudButton>
-        <MudButton  Href="/register"
-                    Variant="Variant.Filled" 
-                    Color="Color.Warning" 
-                    Style="text-transform: none; font-weight:500; border-radius:8px;" 
-                    Size="Size.Large">
-                    Sign Up
+        <MudButton Href="@AppRoutes.Register"
+                Variant="Variant.Filled" 
+                Color="Color.Secondary" 
+                Class="button"
+                Size="Size.Large">
+            Sign Up
         </MudButton>
     </MudAppBar>
 
     <MudMainContent>
-        <MudContainer Class="d-flex justify-center align-center" Style="min-height:calc(100vh - 64px);">
-            <MudPaper Elevation="0" Style="width:100%;max-width:616px;">
+        <MudContainer Class="d-flex justify-center align-center main-container">
+            <MudPaper Elevation="0" Class="paper-container">
                 <MudText Typo="Typo.h5" Color="Color.Primary" Style="font-weight: 500;">Welcome Back!</MudText>
                 <MudText Typo="Typo.subtitle1" Class="mb-10 mt-4">Please login first</MudText>
 
@@ -56,25 +58,23 @@
                                   For="@(() => Model.Password)" />
 
                     <MudText Class="mb-10" Typo="Typo.body1">
-                        Forgot Password? <MudLink Href="/forgot-password" Color="Color.Info">Click Here</MudLink>
+                        Forgot Password? <MudLink Href="@AppRoutes.ResetPassword" Color="Color.Info">Click Here</MudLink>
                     </MudText>
 
                     <MudStack Row="true" Justify="Justify.FlexEnd" Class="mb-15">
                         <MudButton 
                             Variant="Variant.Filled" 
                             Color="Color.Primary" 
-                            Class="ml-auto"
                             Size="Size.Large"
-                            
                             Disabled="isLoading"
-                            Style="width: 140px; min-width: 140px; height: 38px; text-transform: none; font-weight:500; border-radius:8px;"
+                            Class="button-login"
                             ButtonType="ButtonType.Submit">
                             @(isLoading ? "Logging In..." : "Login")
                         </MudButton>
                     </MudStack>
 
                     <MudText Class="text-center" Typo="Typo.body1">
-                        Don't have account? <MudLink Href="/register" Color="Color.Info">Sign Up here</MudLink>
+                        Don't have account? <MudLink Href="@AppRoutes.Register" Color="Color.Info">Sign Up here</MudLink>
                     </MudText>
                 </EditForm>
             </MudPaper>
@@ -112,6 +112,8 @@
             // Simulate login process
             await Task.Delay(2000);
             Console.WriteLine("Login successful!");
+
+            NavigationManager.NavigateTo(AppRoutes.Home);
         }
         catch (Exception ex)
         {
@@ -131,6 +133,55 @@
     private void OnInvalidSubmit()
     {
         Console.WriteLine("=== Form validation failed! ===");
-        
     }
 }
+
+<style>
+    @* Navbar *@
+    .logo-text{
+        margin-left: 10px;
+        font-size: 24px;
+    }
+    .logo-image{
+        width: clamp(36px, 4vw, 50px);
+        height: auto;
+    }
+    .button{
+        text-transform: none;
+        font-weight: 500;
+        border-radius: 8px;
+        height: 40px;
+        width: auto;
+    }
+
+    @@media (max-width: 600px) {
+        .logo-text {
+            margin-left: 6px;
+            font-size: 18px;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .logo-text {
+            margin-left: 4px;
+            font-size: 18px;
+        }
+    }
+    @* ========End Navbar======== *@
+
+
+    .main-container{
+        min-height:calc(100vh - 64px);
+    }
+    .paper-container{
+        width:100%;max-width:616px;
+    }
+    .button-login{
+        width: 140px; 
+        min-width: 140px; 
+        height: 38px; 
+        text-transform: none; 
+        font-weight:500; 
+        border-radius:8px;
+    }
+</style>
