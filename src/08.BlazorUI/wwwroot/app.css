@@ -58,3 +58,55 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+.hero-section {
+    background-image: url("images/hero.svg");
+    background-size: cover;
+    background-position: center;
+}
+
+.benefit-section {
+  background-color: #FFA500;
+}
+
+.benefit-section .mud-grid {
+  min-height: 300px;            /* atur tinggi sektion jika perlu */
+}
+
+.footer-section {
+  background-color: #222;
+  color: #f5f5f5;
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+}
+
+.footer-heading {
+  margin-bottom: 0.75rem;
+  color: #fff;
+}
+
+.footer-text {
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.6;
+}
+
+.footer-list {
+  padding: 0;
+}
+
+.footer-link {
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+}
+
+.footer-link:hover {
+  color: #fff;
+}
+
+.mud-icon-button {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.mud-icon-button:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
