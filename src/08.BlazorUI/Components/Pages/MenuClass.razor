@@ -1,15 +1,19 @@
-@page "/listClass"
+@page "/menu-class"
 @using System.Runtime.CompilerServices
 @using static MudBlazor.CategoryTypes
 @rendermode InteractiveServer
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JS
 
 <PageTitle>List Menu Class</PageTitle>
 
 @* Header *@
 <MudAppBar Color="Color.Transparent" Fixed="false" Elevation="0">
-    <MudContainer MaxWidth="MaxWidth.Small" Gutters="false" Class="d-flex align-center gap-1 gap-sm-2">
-        <MudImage Src="images/logo.svg" alt="D'Language Logo" Elevation="0" Class="rounded-lg logo" />
-        <MudText Typo="Typo.h6">Language</MudText>
+    <MudContainer MaxWidth="MaxWidth.Small" Gutters="false">
+        <MudLink Href="@AppRoutes.Home" Class="d-flex align-center gap-1 gap-sm-2" Underline="Underline.None">
+            <MudImage Src="images/logo.svg" alt="D'Language Logo" Elevation="0" Class="rounded-lg logo" />
+            <MudText Typo="Typo.h6">Language</MudText>
+        </MudLink>
     </MudContainer>
     
     <MudHidden Breakpoint="Breakpoint.MdAndUp" Invert="true">
@@ -85,11 +89,11 @@
 <MudContainer Fixed="true" Style="max-width: 1150px;" Class="my-20">
     <MudGrid Class="my-12">
         <MudItem xs="12" Class="mt-0 mb-6">
-            <MudText Align="Align.Center" Color="Color.Primary" Style="font-weight: 600; font-size: 24px">Recommended Class</MudText>
+            <MudText Align="Align.Center" Color="Color.Primary" Style="font-weight: 600; font-size: 24px">Class you might like</MudText>
         </MudItem>
         @foreach (var course in courses) {
             <MudItem xs="12" md="6" lg="4">
-                <MudCard Class="h-100 d-flex flex-column rounded-20" Elevation="0" Outlined="true">
+                <MudCard @onclick="NavToDetail" Class="card-link h-100 d-flex flex-column rounded-20" Elevation="0" Outlined="true">
                     <MudCardMedia Image="@course.imgUrl" Height="233" alt="@course.title" />
                     <MudCardContent Class="d-flex flex-column justify-space-between" Style="height: 150px;">
                         <div>
@@ -123,7 +127,7 @@
                                 int index = 0;
                                 foreach (var flag in flags) {
                                     if (index % 2 == 0) {
-                                        <MudText Style="font-weight: 400; font-size: 14px; color: white; margin-bottom: -10px;">• @flag.name</MudText>
+                                        <MudText @onclick="NavToClass" Style="font-weight: 400; font-size: 14px; color: white; margin-bottom: -10px; cursor: pointer;">• @flag.name</MudText>
                                     }
                                     index++;
                                 }
@@ -135,7 +139,7 @@
                                 int index = 0;
                                 foreach (var flag in flags) {
                                     if (index % 2 != 0) {
-                                        <MudText Style="font-weight: 400; font-size: 14px; color: white; margin-bottom: -10px;">• @flag.name</MudText>
+                                        <MudText @onclick="NavToClass" Style="font-weight: 400; font-size: 14px; color: white; margin-bottom: -10px; cursor: pointer;">• @flag.name</MudText>
                                     }
                                     index++;
                                 }
@@ -168,6 +172,16 @@
     .mud-nav-link .mud-nav-link-text {
         text-align: right;
         margin-inline-end: 12px;
+    }
+
+    .card-link {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        cursor: pointer;
+    }
+
+    .card-link:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 4px 20px rgba(234, 158, 31, 0.2);
     }
 
     @@media(max-width:960px) {
@@ -229,5 +243,15 @@
     {
         _open = true;
         _anchor = anchor;
+    }
+
+    private async Task NavToClass () {
+        NavigationManager.NavigateTo(AppRoutes.MenuClass);
+        await JS.InvokeVoidAsync("scrollToTop");
+    }
+
+    private async Task NavToDetail () {
+        NavigationManager.NavigateTo(AppRoutes.ClassDetails);
+        await JS.InvokeVoidAsync("scrollToTop");
     }
 }
