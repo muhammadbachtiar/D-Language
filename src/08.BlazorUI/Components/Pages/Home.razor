@@ -1,21 +1,25 @@
 ﻿@page "/"
 @using System.Runtime.CompilerServices
 @rendermode InteractiveServer
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JS
 
 <PageTitle>Landing Page</PageTitle>
 
 @* Header *@
 <MudAppBar Color="Color.Transparent" Fixed="false" Elevation="0">
-    <MudContainer MaxWidth="MaxWidth.Small" Gutters="false" Class="d-flex align-center gap-1 gap-sm-2">
-        <MudImage Src="images/logo.svg" alt="D'Language Logo" Elevation="0" Class="rounded-lg logo" />
-        <MudText Typo="Typo.h6">Language</MudText>
+    <MudContainer MaxWidth="MaxWidth.Small" Gutters="false">
+        <MudLink Href="@AppRoutes.Home" Class="d-flex align-center gap-1 gap-sm-2" Underline="Underline.None">
+            <MudImage Src="images/logo.svg" alt="D'Language Logo" Elevation="0" Class="rounded-lg logo" />
+            <MudText Typo="Typo.h6">Language</MudText>
+        </MudLink>
     </MudContainer>
     @* <MudSpacer /> *@
     <MudContainer MaxWidth="MaxWidth.Small" Gutters="false" Class="d-flex justify-end align-center gap-1 gap-sm-2">
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="flex-shrink-0 button">
+        <MudButton Href="@AppRoutes.Login" Variant="Variant.Filled" Color="Color.Primary" Class="flex-shrink-0 button">
             <span class="mud-button-label" style="text-transform: capitalize;">Login</span>
         </MudButton>
-        <MudButton Variant="Variant.Filled" Color="Color.Secondary" Class="flex-shrink-0 button">
+        <MudButton Href="@AppRoutes.Register" Variant="Variant.Filled" Color="Color.Secondary" Class="flex-shrink-0 button">
             <span class="mud-button-label" style="text-transform: capitalize;">Sign Up</span>
         </MudButton>
     </MudContainer>
@@ -74,7 +78,7 @@
         </MudItem>
         @foreach (var course in courses) {
             <MudItem xs="12" md="6" lg="4">
-                <MudCard Class="h-100 d-flex flex-column rounded-20" Elevation="0" Outlined="true">
+                <MudCard @onclick="NavToDetail" Class="card-link h-100 d-flex flex-column rounded-20" Elevation="0" Outlined="true">
                     <MudCardMedia Image="@course.imgUrl" Height="233" alt="@course.title" />
                     <MudCardContent Class="d-flex flex-column justify-space-between" Style="height: 150px;">
                         <div>
@@ -114,7 +118,7 @@
         </MudItem>
         @foreach (var flag in flags) {
             <MudItem xs="12" sm="6" md="4" lg="3">
-                <MudCard Class="rounded-lg" Elevation="0" Outlined="true">
+                <MudCard @onclick="NavToClass" Class="rounded-lg card-link" Elevation="0" Outlined="true">
                     <MudCardContent Class="pa-3 d-flex flex-column justify-space-around align-center" Style="height: 220px;">
                         <div>
                             <MudCardMedia Image="@flag.imgUrl" alt="@flag.name" Class="rounded-lg" Style="width: 200px; height: 130px;" />
@@ -146,7 +150,7 @@
                                 int index = 0;
                                 foreach (var flag in flags) {
                                     if (index % 2 == 0) {
-                                        <MudText Style="font-weight: 400; font-size: 14px; color: white; margin-bottom: -10px;">• @flag.name</MudText>
+                                        <MudText @onclick="NavToClass" Style="font-weight: 400; font-size: 14px; color: white; margin-bottom: -10px; cursor: pointer;">• @flag.name</MudText>
                                     }
                                     index++;
                                 }
@@ -158,7 +162,7 @@
                                 int index = 0;
                                 foreach (var flag in flags) {
                                     if (index % 2 != 0) {
-                                        <MudText Style="font-weight: 400; font-size: 14px; color: white; margin-bottom: -10px;">• @flag.name</MudText>
+                                        <MudText @onclick="NavToClass" Style="font-weight: 400; font-size: 14px; color: white; margin-bottom: -10px; cursor: pointer;">• @flag.name</MudText>
                                     }
                                     index++;
                                 }
@@ -187,6 +191,16 @@
 
 <style>
     .rounded-20 {border-radius: 20px !important;}
+
+    .card-link {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        cursor: pointer;
+    }
+
+    .card-link:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 4px 20px rgba(234, 158, 31, 0.2);
+    }
 
     @@media(max-width:600px) {
         .logo {
@@ -228,4 +242,14 @@
         new("images/Flags/China.svg", "Mandarin"),
         new("images/Flags/Malasyia.svg", "Melayu"),
     };
+
+    private async Task NavToClass () {
+        NavigationManager.NavigateTo(AppRoutes.MenuClass);
+        await JS.InvokeVoidAsync("scrollToTop");
+    }
+
+    private async Task NavToDetail () {
+        NavigationManager.NavigateTo(AppRoutes.ClassDetails);
+        await JS.InvokeVoidAsync("scrollToTop");
+    }
 }
