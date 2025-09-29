@@ -13,4 +13,5 @@ public static class AppRoutes
     public const string CreatePassword = "/create-password";
     public const string SuccessPurchase = "/success-purchase";
     public const string EmailConfirmationSuccess = "/email-confirmation-success";
+    public const string MenuClass = "/menu-class";
 }
