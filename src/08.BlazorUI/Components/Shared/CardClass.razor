@@ -1,0 +1,22 @@
+@using MudBlazor
+@rendermode InteractiveServer
+@namespace MyApp.BlazorUI.Components.Shared
+
+@* <MudItem xs="12" md="6" lg="4">
+    <MudCard @onclick="NavToDetail" Class="card-link h-100 d-flex flex-column rounded-20" Elevation="0" Outlined="true">
+        <MudCardMedia Image="@course.imgUrl" Height="233" alt="@course.title" />
+        <MudCardContent Class="d-flex flex-column justify-space-between" Style="height: 150px;">
+            <div>
+                <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">@course.subject</MudText>
+                <MudText Style="font-weight: 600; font-size: 18px; color: #333333;">@course.title</MudText>
+            </div>
+            <div>
+                <MudText Style="font-weight: 600; font-size: 20px; color: #226957;">IDR @course.price.ToString("N0")</MudText>
+            </div>
+        </MudCardContent>
+    </MudCard>
+</MudItem>
+
+@code {
+    [Parameter] public int Elevation {get; set;} = 0;
+} *@

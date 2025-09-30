@@ -3,27 +3,12 @@
 @rendermode InteractiveServer
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JS
+@namespace MyApp.BlazorUI.Components.Shared
 
 <PageTitle>Landing Page</PageTitle>
 
 @* Header *@
-<MudAppBar Color="Color.Transparent" Fixed="false" Elevation="0">
-    <MudContainer MaxWidth="MaxWidth.Small" Gutters="false">
-        <MudLink Href="@AppRoutes.Home" Class="d-flex align-center gap-1 gap-sm-2" Underline="Underline.None">
-            <MudImage Src="images/logo.svg" alt="D'Language Logo" Elevation="0" Class="rounded-lg logo" />
-            <MudText Typo="Typo.h6">Language</MudText>
-        </MudLink>
-    </MudContainer>
-    @* <MudSpacer /> *@
-    <MudContainer MaxWidth="MaxWidth.Small" Gutters="false" Class="d-flex justify-end align-center gap-1 gap-sm-2">
-        <MudButton Href="@AppRoutes.Login" Variant="Variant.Filled" Color="Color.Primary" Class="flex-shrink-0 button">
-            <span class="mud-button-label" style="text-transform: capitalize;">Login</span>
-        </MudButton>
-        <MudButton Href="@AppRoutes.Register" Variant="Variant.Filled" Color="Color.Secondary" Class="flex-shrink-0 button">
-            <span class="mud-button-label" style="text-transform: capitalize;">Sign Up</span>
-        </MudButton>
-    </MudContainer>
-</MudAppBar>
+<NavBar isLogin=true></NavBar>
 
 @* Hero *@
 <MudPaper Width="100%" Square="true" Elevation="0" Style="height: 400px; background-image: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)),  url('images/hero-landing.svg'); background-size: cover; background-position: center;">
