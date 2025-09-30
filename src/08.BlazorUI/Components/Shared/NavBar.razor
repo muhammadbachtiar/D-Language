@@ -26,6 +26,7 @@
             </MudContainer>
         </MudHidden>
 
+        @* Hamburger Button *@
         <MudHidden Breakpoint="Breakpoint.SmAndDown" Invert="true">
             <MudContainer MaxWidth="MaxWidth.Small" Gutters="false" Class="d-flex justify-end align-center gap-10">   
                 <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" OnClick="@(() => OpenDrawer(Anchor.Top))" />
@@ -87,8 +88,6 @@
 }
 
 <style>
-    .rounded-20 {border-radius: 20px !important;}
-
     .mud-nav-link .mud-nav-link-text {
         text-align: right;
         margin-inline-end: 12px;
