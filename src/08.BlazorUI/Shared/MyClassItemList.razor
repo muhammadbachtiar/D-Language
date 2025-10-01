@@ -1,0 +1,67 @@
+@using MudBlazor
+
+<MudButton OnClick="HandleItemClick">
+<MudStack Row="true" Style="width:100%;" AlignItems="AlignItems.Center" Spacing="1">
+    <MudImage Src="@Item.Image" Class="course-image" Alt="course-image"/>
+    <MudStack Class="ml-6 info" Spacing="1" AlignItems="AlignItems.Start">
+        <MudText Class="text-course-type">@Item.Category</MudText>
+        <MudText Class="text-course-title">@Item.Title</MudText>
+        <MudText Class="text-course-schedule" Color="Color.Secondary">Schedule : @Item.Schedule.ToString("dddd, dd MMMM yyyy")</MudText>
+    </MudStack>
+    <MudSpacer/>
+</MudStack>
+</MudButton>
+
+
+@code{
+    [Parameter, EditorRequired] public CourseModel Item { get; set; } = default!;
+
+    private void HandleItemClick()
+    {
+        Console.WriteLine($"Item diklik! Judul: {Item.Title}, ID: {Item.Id}");
+        
+        // NavigationManager.NavigateTo($"/course/{Item.Id}");
+    }
+    
+}
+
+<style>
+
+    .info {
+        min-width: 0;
+        text-align: left;
+    }
+    .course-image{
+        height: auto;
+        width: clamp(100px, 17vw, 200px);
+        border:1px solid #BDBDBD;
+    }
+    .text-course-type{
+        font-size: clamp(12px,1.15vw,16px); 
+        font-weight: 400;
+        color: #828282;
+    }
+    .text-course-title{
+        font-size: clamp(12px,1.9vw,24px); 
+        font-weight: 600;
+        color: #333333;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        width: 100%;
+    }
+    .text-course-schedule{
+        font-size: clamp(12px,1.56vw,20px); 
+        font-weight: 400;
+        color: #4F4F4F;
+        
+    }
+
+    @@media (max-width: 600px) {
+        .info {
+            margin-left: 4px !important;
+        }
+    }
+    
+
+</style>
