@@ -7,16 +7,16 @@
 
 <AdminNavBar></AdminNavBar>
 
-<MudPaper Height="93vh" Style="overflow:hidden; position:relative;">
+<MudPaper Style="overflow:hidden; position:relative;">
     <MudDrawerContainer Class="mud-height-full">
-        <MudDrawer @bind-Open="@_open" Fixed="false" Elevation="3" Variant="@DrawerVariant.Mini" OpenMiniOnHover="true" Breakpoint="Breakpoint.None" Style="border-right: 1px solid rgba(0, 0, 0, 0.5);">
+        <MudDrawer @bind-Open="@_open" Fixed="false" Elevation="3" Variant="@DrawerVariant.Mini" OpenMiniOnHover="false" Breakpoint="Breakpoint.None" Style="border-right: 1px solid rgba(0, 0, 0, 0.5);">
             <MudNavMenu>
                 <MudNavLink Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Store">Store</MudNavLink>
                 <MudNavLink Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.LibraryBooks">Library</MudNavLink>
                 <MudNavLink Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Group">Community</MudNavLink>
             </MudNavMenu>
         </MudDrawer>
-        <MudPaper Style="width: 96vw; height: 100vh;" Elevation="3">
+        <MudPaper Style="width: 96vw;" Elevation="3">
             <MudToolBar>
                 <MudIconButton Icon="@Icons.Material.Outlined.Menu" Color="Color.Inherit" OnClick="@ToggleDrawer" />
                 <MudText Style="font-size: 20px; font-weight: 400;">Dashboard</MudText>
@@ -25,7 +25,7 @@
             <MudContainer MaxWidth="MaxWidth.ExtraLarge">
                 <MudGrid>
                     @* Info *@
-                    <MudItem xs="6" sm="3">
+                    <MudItem xs="12" sm="6" md="3">
                         <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 gap-3">
                             <MudIcon Icon="@Icons.Material.Filled.Language" Color="Color.Secondary" Style="font-size: 4rem;" />
                             <MudStack Spacing="0">
@@ -34,7 +34,7 @@
                             </MudStack>
                         </MudPaper>
                     </MudItem>
-                    <MudItem xs="6" sm="3">
+                    <MudItem xs="12" sm="6" md="3">
                         <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 gap-3">
                             <MudIcon Icon="@Icons.Material.Filled.Class" Color="Color.Info" Style="font-size: 4rem;" />
                             <MudStack Spacing="0">
@@ -43,7 +43,7 @@
                             </MudStack>
                         </MudPaper>
                     </MudItem>
-                    <MudItem xs="6" sm="3">
+                    <MudItem xs="12" sm="6" md="3">
                         <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 gap-3">
                             <MudIcon Icon="@Icons.Material.Filled.Person" Color="Color.Primary" Style="font-size: 4rem;" />
                             <MudStack Spacing="0">
@@ -52,7 +52,7 @@
                             </MudStack>
                         </MudPaper>
                     </MudItem>
-                    <MudItem xs="6" sm="3">
+                    <MudItem xs="12" sm="6" md="3">
                         <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 gap-3">
                             <MudIcon Icon="@Icons.Material.Filled.Language" Style="font-size: 4rem;" />
                             <MudStack Spacing="0">
@@ -63,7 +63,7 @@
                     </MudItem>
 
                     @* Chart *@
-                    <MudItem xs="12" sm="6">
+                    <MudItem xs="12" md="5">
                         <MudPaper Class="d-flex align-center justify-center mud-width-full py-8">
                             <MudChart ChartType="ChartType.Donut" Width="300px" Height="300px" InputData="@data" InputLabels="@labels">
                                 <CustomGraphics>
@@ -73,7 +73,7 @@
                             </MudChart>
                         </MudPaper>
                     </MudItem>
-                    <MudItem xs="12" sm="6">
+                    <MudItem xs="12" md="7">
                         <MudPaper Class="d-flex align-center justify-center mud-width-full py-8">
                             <MudChart ChartType="ChartType.Bar" ChartSeries="@_series" @bind-SelectedIndex="_index" XAxisLabels="@_xAxisLabels" Width="@_width" Height="@_height" AxisChartOptions="_axisChartOptions"></MudChart>
                         </MudPaper>
