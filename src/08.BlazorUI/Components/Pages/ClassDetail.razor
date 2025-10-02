@@ -1,10 +1,14 @@
 @page "/class-details"
 @using System.Runtime.CompilerServices
 @using static MudBlazor.CategoryTypes
-@rendermode InteractiveServer
+@rendermode InteractiveServer 
+@namespace MyApp.BlazorUI.Components.Shared
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JS
-@namespace MyApp.BlazorUI.Components.Shared
+
+@* Solusi sementara. Segera temukan solusinya *@
+<MudPopoverProvider />
+
 
 <PageTitle>List Menu Class</PageTitle>
 
@@ -12,25 +16,50 @@
 <NavBar isLogin=true></NavBar>
 
 @* Detail *@
-<MudContainer Fixed="true" Style="max-width: 1140px;" Class="my-20">
-    @* <MudCard Elevation="0" Style="">
-        <MudCardContent>
-                <MudText Class="mb-6" Typo="Typo.h4" Align="Align.Left" Style="font-weight: 600; color: #000000;">English</MudText>
-                <MudText Class="mb-6" Typo="Typo.body1" Align="Align.Left" Style="font-weight: 400; color: #333333;">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
-                </MudText>
-            </MudCardContent>
-        </MudCard> *@
+<MudContainer Fixed="true" Style="max-width: 1140px;">
+    <MudStack Style="margin-bottom: 2rem;">
+        <MudGrid>
+            <MudItem xs="12" md="5">
+                <MudCardMedia Image="images/Class/English-Basic.svg" alt="Detail Kelas" />
+            </MudItem>
+            <MudItem xs="12" md="7" Class="d-flex flex-column justify-space-between">
+                <MudStack Spacing="0">
+                    <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">@courses[0].subject</MudText>
+                    <MudText Style="font-weight: 600; font-size: 24px; color: #333333;">@courses[0].title</MudText>
+                    <MudText Style="font-weight: 600; font-size: 24px; color: #EA9E1F;">IDR @courses[0].price.ToString("N0")</MudText>
+                    <MudSelect T="string" 
+                        Variant="Variant.Outlined"
+                        Label="Schedule"
+                        @bind-Value="_value"
+                        Margin="Margin.Normal"
+                        Class="">
+                        @foreach (var schedule in _schedule)
+                        {
+                            <MudSelectItem T="string" Value="@schedule">@schedule</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudStack>
+                <MudStack Row="true" Spacing="2">
+                    <MudButton Href="@AppRoutes.Login" Variant="Variant.Filled" Color="Color.Secondary" Class="button-detail ma-0">Add to Cart</MudButton>
+                    <MudButton Href="@AppRoutes.Register" Variant="Variant.Filled" Color="Color.Primary" Class="button-detail ma-0">Buy Now</MudButton>
+                </MudStack>
+            </MudItem>
+        </MudGrid>
+    </MudStack>
+
+    <MudStack>
+        <MudText Typo="Typo.h5" Style="font-weight: 600;">Description</MudText>
+        <MudText Typo="Typo.subtitle1">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</MudText>
+        <MudText Typo="Typo.subtitle1">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</MudText>
+    </MudStack>
     
-    <MudText Typo="Typo.h1" Align="Align.Center">DETAIL CLASS</MudText>
-    <MudText Typo="Typo.subtitle1" Align="Align.Center">Lorem ipsum dolor sit amet consectetur adipisicing elit. Sapiente, explicabo. Vitae, ad consectetur minus nihil facilis temporibus laudantium voluptas culpa nobis explicabo repellendus id doloremque cumque impedit ex, repellat fugit.</MudText>
 </MudContainer>
 
 @* Recommended Class *@
 <MudContainer Fixed="true" Style="max-width: 1150px;" Class="my-20">
     <MudGrid Class="my-12">
         <MudItem xs="12" Class="mt-0 mb-6">
-            <MudText Align="Align.Center" Color="Color.Primary" Style="font-weight: 600; font-size: 24px">Recommended Class</MudText>
+            <MudText Align="Align.Center" Color="Color.Primary" Style="font-weight: 600; font-size: 24px">Another class for you</MudText>
         </MudItem>
         @foreach (var course in courses) {
             <MudItem xs="12" sm="6" md="4" Class="d-flex justify-center">
@@ -102,7 +131,39 @@
 
 
 <style>
+    .button-detail {
+        text-transform: capitalize;
+        border-radius: 8px;
+        @* padding-left: 5rem;
+        padding-right: 5rem;
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem; *@
+        width: 15rem;
+        height: 2.5rem;
+        @* min-width: 15rem; *@
+    }
 
+    .mud-select {
+        width: 300px;
+        margin: 1rem 0;
+    }
+
+    .mud-card-media {
+        width: 400px;
+        height: 270px;
+    }
+
+    @@media(max-width:960px) {
+        .mud-card-media {
+            width: 100%;
+        }
+    }
+
+    @@media(max-width:550px) {
+        .button-detail {
+            @* min-width: 10rem; *@
+        }
+    }
 </style>
 
 @code {
@@ -129,8 +190,20 @@
         new("images/Flags/Malasyia.svg", "Melayu"),
     };
 
+    private readonly string[] _schedule =
+    {
+        "Monday, 25 July 2025",
+        "Tuesday, 26 July 2025",
+        "Wednesday, 27 July 2025",
+        "Thrusday, 28 July 2025",
+        "Friday, 29 July 2025",
+        "Saturday, 30 July 2025",
+    };
+
     @* private bool _open; *@
     private Anchor _anchor;
+
+    public string? _value;
 
     private void OpenDrawer(Anchor anchor)
     {
