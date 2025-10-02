@@ -24,10 +24,12 @@
         </MudButton>
     </MudContainer>
 </MudAppBar>
-<MudContainer MaxWidth="MaxWidth.Large" Style="height: calc(100vh - 240px);" Gutters="false">
+<MudContainer MaxWidth="MaxWidth.Large" Style="min-height: calc(100vh - 240px); padding: 24px;" Gutters="false">
     <MudBreadcrumbs Items="_breadcrumbs" Style="margin-bottom: 20px; color: #4CAF50;" />
     
-    <h3 style="color: #2F4F4F;">Menu Invoice</h3>
+     <MudText Typo="Typo.h6" Style="color: #4F4F4F">
+           Menu Invoice
+        </MudText>
     
     <MudTable Items="@Invoices" Hover="true" Striped="true" Dense="true" Breakpoint="Breakpoint.Sm" Elevation="0" Style="background-color: white; border: 1px solid #4CAF50;">
         <HeaderContent>
@@ -45,7 +47,7 @@
             <MudTd DataLabel="Total Course" Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>@context.TotalCourses</MudTd>
             <MudTd DataLabel="Total Price" Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>@context.TotalPrice.ToString("N0")</MudTd>
             <MudTd DataLabel="Action" Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>
-                <MudButton Variant="Variant.Filled" Color="Color.Warning" Style="background-color: #FF9800;" OnClick="() => ViewDetails(context.InvoiceNumber)">Details</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Warning" Style="background-color: #FF9800;" OnClick="() => ViewDetails(context.InvoiceNumber!)">Details</MudButton>
             </MudTd>
         </RowTemplate>
     </MudTable>
@@ -165,10 +167,11 @@
         await JS.InvokeVoidAsync("scrollToTop");
     }
 
-    private async Task NavToDetail () {
-        NavigationManager.NavigateTo(AppRoutes.ClassDetails);
-        await JS.InvokeVoidAsync("scrollToTop");
-    }
+    private async Task NavToDetail(string invoiceNumber)
+{
+    NavigationManager.NavigateTo($"/invoice-details/{invoiceNumber}");
+    await JS.InvokeVoidAsync("scrollToTop");
+}
 
     private List<BreadcrumbItem> _breadcrumbs = new List<BreadcrumbItem>
     {
@@ -176,29 +179,28 @@
         new BreadcrumbItem("Invoice", href: null, disabled: true)
     };
 
-    private List<InvoiceClass> Invoices { get; set; } = new List<InvoiceClass>();
+    private List<InvoiceModel> Invoices { get; set; } = new List<InvoiceModel>();
 
     protected override void OnInitialized()
     {
-        // Mock data binding
-        Invoices = new List<InvoiceClass>
+        Invoices = new List<InvoiceModel>
         {
-            new InvoiceClass { No = 1, InvoiceNumber = "DLA000003", Date = new DateTime(2022, 7, 12), TotalCourses = 2, TotalPrice = 700000 },
-            new InvoiceClass { No = 2, InvoiceNumber = "DLA000002", Date = new DateTime(2022, 2, 5), TotalCourses = 1, TotalPrice = 400000 },
-            new InvoiceClass { No = 3, InvoiceNumber = "DLA000001", Date = new DateTime(2021, 8, 30), TotalCourses = 1, TotalPrice = 800000 }
+            new InvoiceModel { No = 1, InvoiceNumber = "DLA000003", Date = new DateTime(2022, 7, 12), TotalCourses = 2, TotalPrice = 700000 },
+            new InvoiceModel { No = 2, InvoiceNumber = "DLA000002", Date = new DateTime(2022, 2, 5), TotalCourses = 1, TotalPrice = 400000 },
+            new InvoiceModel { No = 3, InvoiceNumber = "DLA000001", Date = new DateTime(2021, 8, 30), TotalCourses = 1, TotalPrice = 800000 }
         };
     }
 
-    private void ViewDetails(string invoiceNumber)
+   private void ViewDetails(string invoiceNumber)
     {
-        // Mock navigation to details page
-        NavigationManager.NavigateTo(AppRoutes.InvoiceDetails);
+        NavigationManager.NavigateTo($"{AppRoutes.InvoiceDetails}/{Uri.EscapeDataString(invoiceNumber)}");
     }
 
-    public class InvoiceClass
+
+    public class InvoiceModel
     {
         public int No { get; set; }
-        public string InvoiceNumber { get; set; }
+        public string? InvoiceNumber { get; set; }
         public DateTime Date { get; set; }
         public int TotalCourses { get; set; }
         public decimal TotalPrice { get; set; }
