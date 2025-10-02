@@ -1,16 +1,7 @@
 ﻿@inject MudTheme AppTheme
 @inherits LayoutComponentBase
 
-@* Required *@
-@* Solusi sementara. Segera temukan solusinya *@
-@* <MudPopoverProvider /> *@
-<MudThemeProvider Theme="AppTheme" IsDarkMode="@_isDark" />
-
-@* Needed for dialogs *@
-<MudDialogProvider />
-
-@* Needed for snackbars *@
-<MudSnackbarProvider />
+@* MudBlazor providers removed from here and moved to Routes.razor *@
 
 <div class="page">
     @* <div class="sidebar">
