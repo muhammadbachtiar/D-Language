@@ -30,22 +30,16 @@
 <MudContainer Fixed="true" Style="max-width: 1150px;" Class="my-20">
     <MudGrid Class="my-12">
         <MudItem xs="12" Class="mt-0 mb-6">
-            <MudText Align="Align.Center" Color="Color.Primary" Style="font-weight: 600; font-size: 24px">Another class for you</MudText>
+            <MudText Align="Align.Center" Color="Color.Primary" Style="font-weight: 600; font-size: 24px">Recommended Class</MudText>
         </MudItem>
         @foreach (var course in courses) {
-            <MudItem xs="12" md="6" lg="4">
-                <MudCard @onclick="NavToDetail" Class="card-link h-100 d-flex flex-column rounded-20" Elevation="0" Outlined="true">
-                    <MudCardMedia Image="@course.imgUrl" Height="233" alt="@course.title" />
-                    <MudCardContent Class="d-flex flex-column justify-space-between" Style="height: 150px;">
-                        <div>
-                            <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">@course.subject</MudText>
-                            <MudText Style="font-weight: 600; font-size: 18px; color: #333333;">@course.title</MudText>
-                        </div>
-                        <div>
-                            <MudText Style="font-weight: 600; font-size: 20px; color: #226957;">IDR @course.price.ToString("N0")</MudText>
-                        </div>
-                    </MudCardContent>
-                </MudCard>
+            <MudItem xs="12" sm="6" md="4" Class="d-flex justify-center">
+                <CardClass
+                    subject="@course.subject"
+                    title="@course.title"
+                    imgUrl="@course.imgUrl"
+                    price="@course.price">
+                </CardClass>
             </MudItem>
         }
     </MudGrid>
@@ -135,12 +129,12 @@
         new("images/Flags/Malasyia.svg", "Melayu"),
     };
 
-    private bool _open;
+    @* private bool _open; *@
     private Anchor _anchor;
 
     private void OpenDrawer(Anchor anchor)
     {
-        _open = true;
+        @* _open = true; *@
         _anchor = anchor;
     }
 

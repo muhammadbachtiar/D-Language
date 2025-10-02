@@ -62,19 +62,13 @@
             <MudText Align="Align.Center" Color="Color.Primary" Style="font-weight: 600; font-size: 24px">Recommended Class</MudText>
         </MudItem>
         @foreach (var course in courses) {
-            <MudItem xs="12" md="6" lg="4">
-                <MudCard @onclick="NavToDetail" Class="card-link h-100 d-flex flex-column rounded-20" Elevation="0" Outlined="true">
-                    <MudCardMedia Image="@course.imgUrl" Height="233" alt="@course.title" />
-                    <MudCardContent Class="d-flex flex-column justify-space-between" Style="height: 150px;">
-                        <div>
-                            <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">@course.subject</MudText>
-                            <MudText Style="font-weight: 600; font-size: 18px; color: #333333;">@course.title</MudText>
-                        </div>
-                        <div>
-                            <MudText Style="font-weight: 600; font-size: 20px; color: #226957;">IDR @course.price.ToString("N0")</MudText>
-                        </div>
-                    </MudCardContent>
-                </MudCard>
+            <MudItem xs="12" sm="6" md="4" Class="d-flex justify-center">
+                <CardClass
+                    subject="@course.subject"
+                    title="@course.title"
+                    imgUrl="@course.imgUrl"
+                    price="@course.price">
+                </CardClass>
             </MudItem>
         }
     </MudGrid>
@@ -102,17 +96,11 @@
             <MudText Align="Align.Center" Color="Color.Primary" Style="font-weight: 600; font-size: 24px;">Available Language Course</MudText>
         </MudItem>
         @foreach (var flag in flags) {
-            <MudItem xs="12" sm="6" md="4" lg="3">
-                <MudCard @onclick="NavToClass" Class="rounded-lg card-link" Elevation="0" Outlined="true">
-                    <MudCardContent Class="pa-3 d-flex flex-column justify-space-around align-center" Style="height: 220px;">
-                        <div>
-                            <MudCardMedia Image="@flag.imgUrl" alt="@flag.name" Class="rounded-lg" Style="width: 200px; height: 130px;" />
-                        </div>
-                        <div>
-                            <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">@flag.name</MudText>
-                        </div>
-                    </MudCardContent>
-                </MudCard>
+            <MudItem xs="12" sm="4" md="3" Class="d-flex justify-center">
+                <CardLanguage
+                    imgUrl="@flag.imgUrl"
+                    name="@flag.name">
+                </CardLanguage>
             </MudItem>
         }
     </MudGrid>

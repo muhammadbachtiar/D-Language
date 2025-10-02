@@ -7,13 +7,13 @@
 <MudCard @onclick="NavToDetail" Class="card-link" Elevation="@Elevation" Outlined="@Outlined">
     <MudCardMedia Image="@imgUrl" alt="@title" Style="width: 350px; height: 230px;" />
     <MudCardContent Class="d-flex flex-column justify-space-between" Style="height: 150px;">
-        <div>
+        <MudStack Spacing="0">
             <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">@subject</MudText>
             <MudText Style="font-weight: 600; font-size: 18px; color: #333333;">@title</MudText>
-        </div>
-        <div>
+        </MudStack>
+        <MudStack>
             <MudText Style="font-weight: 600; font-size: 20px; color: #226957;">IDR @price.ToString("N0")</MudText>
-        </div>
+        </MudStack>
     </MudCardContent>
 </MudCard>
 
@@ -37,7 +37,7 @@
         cursor: pointer;
         max-width: 350px;
         min-width: 350px;
-        margin: 16px;
+        @* margin: 16px; *@
         border-radius: 20px;
     }
 

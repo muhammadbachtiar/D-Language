@@ -2,27 +2,44 @@
 @using MyApp.BlazorUI.Components.Shared
 
 <NavBar isLogin=true></NavBar>
-<CardClass></CardClass>
-<CardClass></CardClass>
+@* <CardClass></CardClass>
+<CardClass></CardClass> *@
 
-@* 
+@* <CardLanguage></CardLanguage> *@
+
 <MudContainer Fixed="true" Style="max-width: 1150px;" Class="my-20">
     <MudGrid Class="my-12">
         <MudItem xs="12" Class="mt-0 mb-6">
             <MudText Align="Align.Center" Color="Color.Primary" Style="font-weight: 600; font-size: 24px">Recommended Class</MudText>
         </MudItem>
         @foreach (var course in courses) {
-            <MudItem xs="12" md="6" lg="4">
+            <MudItem xs="12" sm="6" md="4" Class="d-flex justify-center">
                 <CardClass
-                    imgUrl="@course.imgUrl"
-                    title="@course.title"
                     subject="@course.subject"
+                    title="@course.title"
+                    imgUrl="@course.imgUrl"
                     price="@course.price">
                 </CardClass>
             </MudItem>
         }
     </MudGrid>
-</MudContainer> *@
+</MudContainer>
+
+<MudContainer Fixed="true" Style="max-width: 1080px;" Class="my-10">
+    <MudGrid Class="my-12">
+        <MudItem xs="12" Class="mt-0 mb-12">
+            <MudText Align="Align.Center" Color="Color.Primary" Style="font-weight: 600; font-size: 24px;">Available Language Course</MudText>
+        </MudItem>
+        @foreach (var flag in flags) {
+            <MudItem xs="12" sm="4" md="3" Class="d-flex justify-center">
+                <CardLanguage
+                    imgUrl="@flag.imgUrl"
+                    name="@flag.name">
+                </CardLanguage>
+            </MudItem>
+        }
+    </MudGrid>
+</MudContainer>
 
 @code {
     record Course (string imgUrl, string subject, string title, double price);
@@ -33,5 +50,18 @@
         new("images/Class/Arabic-Beginner.svg", "Arabic", "Arabic Course - Beginner to Middle", 550000),
         new("images/Class/Indonesian.svg", "Indonesian", "Kursus Bahasa Indonesia", 650000),
         new("images/Class/Germany-Junior.svg", "Deutsch", "Germany Language for Junior", 450000),
+    };
+
+    record Flags (string imgUrl, string name);
+
+    private readonly List<Flags> flags = new() {
+        new("images/Flags/Arab.svg", "Arabic"),
+        new("images/Flags/Deutsch.svg", "Deutsch"),
+        new("images/Flags/English.svg", "English"),
+        new("images/Flags/French.svg", "French"),
+        new("images/Flags/Indonesia.svg", "Indonesian"),
+        new("images/Flags/Japan.svg", "Japanesee"),
+        new("images/Flags/China.svg", "Mandarin"),
+        new("images/Flags/Malasyia.svg", "Melayu"),
     };
 }

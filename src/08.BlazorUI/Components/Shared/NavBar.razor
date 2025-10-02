@@ -2,74 +2,59 @@
 @namespace MyApp.BlazorUI.Components.Shared
 @rendermode InteractiveServer
 
-<MudAppBar Color="Color.Transparent" Fixed="false" Elevation="0">
-    <MudContainer MaxWidth="MaxWidth.Small" Gutters="false">
-        <MudLink Href="@AppRoutes.Home" Class="d-flex align-center gap-1 gap-sm-2" Underline="Underline.None">
-            <MudImage Src="images/logo.svg" alt="D'Language Logo" Elevation="0" Class="rounded-lg logo" />
-            <MudText Typo="Typo.h6">Language</MudText>
-        </MudLink>
-    </MudContainer>
-
+<MudAppBar Color="Color.Transparent" Fixed="false" Elevation="0" Style="padding: 0.7rem 0;">
+    <MudLink Href="@AppRoutes.Home" Class="d-flex align-center gap-1 gap-sm-2" Underline="Underline.None">
+        <MudImage Src="images/logo.svg" alt="D'Language Logo" Elevation="0" Class="rounded-lg logo" />
+        <MudText Typo="Typo.h6">Language</MudText>
+    </MudLink>
+    <MudSpacer />
     @if (isLogin) {        
         <MudHidden Breakpoint="Breakpoint.MdAndUp" Invert="true">
-            <MudContainer MaxWidth="MaxWidth.Small" Gutters="false" Class="d-flex justify-end align-center gap-10">        
-                <MudIconButton Icon="@Icons.Material.Filled.ShoppingCart" Color="Color.Primary" aria-label="Cart" Class="flex-shrink-0 button" />
-                <MudButton Variant="Variant.Text" Color="Color.Primary" Class="flex-shrink-0 button">
-                    <span class="mud-button-label" style="text-transform: capitalize;">My Class</span>
-                </MudButton>
-                <MudButton Variant="Variant.Text" Color="Color.Primary" Class="flex-shrink-0 button">
-                    <span class="mud-button-label" style="text-transform: capitalize;">Invoice</span>
-                </MudButton>
-                <MudText Typo="Typo.h6" Color="Color.Primary" Class="flex-shrink-0 button">|</MudText>
-                <MudIconButton Icon="@Icons.Material.Filled.Person" Color="Color.Primary" aria-label="Cart" Style="margin-right: -20px;" Class="flex-shrink-0 button" />
-                <MudIconButton Icon="@Icons.Material.Filled.Logout" Style="color: #EB5757;" aria-label="Log Out" Class="flex-shrink-0 button" />
-            </MudContainer>
+            <MudIconButton Icon="@Icons.Material.Filled.ShoppingCart" Color="Color.Primary" aria-label="Cart" Class="flex-shrink-0 button" />
+            <MudButton Variant="Variant.Text" Color="Color.Primary" Class="flex-shrink-0 button">
+                <span class="mud-button-label" style="text-transform: capitalize;">My Class</span>
+            </MudButton>
+            <MudButton Variant="Variant.Text" Color="Color.Primary" Class="flex-shrink-0 button">
+                <span class="mud-button-label" style="text-transform: capitalize;">Invoice</span>
+            </MudButton>
+            <MudText Color="Color.Primary" Class="d-flex justify-center button" Style="margin: 0 -1.5rem;">|</MudText>
+            <MudIconButton Icon="@Icons.Material.Filled.Person" Color="Color.Primary" aria-label="Cart" Class="flex-shrink-0 button" />
+            <MudIconButton Icon="@Icons.Material.Filled.Logout" Style="color: #EB5757;" aria-label="Log Out" Class="flex-shrink-0 button" />
         </MudHidden>
 
         @* Hamburger Button *@
         <MudHidden Breakpoint="Breakpoint.SmAndDown" Invert="true">
-            <MudContainer MaxWidth="MaxWidth.Small" Gutters="false" Class="d-flex justify-end align-center gap-10">   
-                <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" OnClick="@(() => OpenDrawer(Anchor.Top))" />
-                <MudDrawer @key="_anchor" @bind-Open="@_open" Anchor="@_anchor" Elevation="1" Variant="@DrawerVariant.Temporary" OverlayAutoClose="true">
-                    <MudNavMenu>
-                        <MudNavLink Match="NavLinkMatch.All">
-                            <span style="text-transform: capitalize;">Cart</span>
-                            <MudIcon Icon="@Icons.Material.Filled.ShoppingCart" Title="Cart" />
-                        </MudNavLink>
-                        <MudNavLink Match="NavLinkMatch.All">
-                            <span style="text-transform: capitalize;">My Class</span>
-                            <MudIcon Icon="@Icons.Material.Filled.MenuBook" Title="Cart" />
-                        </MudNavLink>
-                        <MudNavLink Match="NavLinkMatch.All">
-                            <span style="text-transform: capitalize;">Invoice</span>
-                            <MudIcon Icon="@Icons.Material.Filled.Article" Title="Cart" />
-                        </MudNavLink>
-                        <MudNavLink Match="NavLinkMatch.All">
-                            <span style="text-transform: capitalize;">Account</span>
-                            <MudIcon Icon="@Icons.Material.Filled.Person" Title="Account" />
-                        </MudNavLink>
-                        <MudNavLink Match="NavLinkMatch.All">
-                            <span style="text-transform: capitalize;">Log Out</span>
-                            <MudIcon Icon="@Icons.Material.Filled.Logout" Title="Log Out" />
-                        </MudNavLink>
-                        <MudNavLink OnClick="_ => _open = false">
-                            <span style="text-transform: capitalize;">Close Drawer</span>
-                            <MudIcon Icon="@Icons.Material.Filled.Close" Title="Close Drawer" />
-                        </MudNavLink>
-
-                    </MudNavMenu>
-                </MudDrawer>
-            </MudContainer>
+            <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" OnClick="@(() => OpenDrawer(Anchor.Top))" />
+            <MudDrawer @key="_anchor" @bind-Open="@_open" Anchor="@_anchor" Elevation="1" Variant="@DrawerVariant.Temporary" OverlayAutoClose="true">
+                <MudNavMenu>
+                    <MudNavLink Match="NavLinkMatch.All">
+                        Cart
+                        <MudIcon Icon="@Icons.Material.Filled.ShoppingCart" Title="Cart" />
+                    </MudNavLink>
+                    <MudNavLink Match="NavLinkMatch.All">
+                        My Class
+                        <MudIcon Icon="@Icons.Material.Filled.MenuBook" Title="Cart" />
+                    </MudNavLink>
+                    <MudNavLink Match="NavLinkMatch.All">
+                        Invoice
+                        <MudIcon Icon="@Icons.Material.Filled.Article" Title="Cart" />
+                    </MudNavLink>
+                    <MudNavLink Match="NavLinkMatch.All">
+                        Account
+                        <MudIcon Icon="@Icons.Material.Filled.Person" Title="Account" />
+                    </MudNavLink>
+                    <MudNavLink Match="NavLinkMatch.All">
+                        Log Out
+                        <MudIcon Icon="@Icons.Material.Filled.Logout" Title="Log Out" />
+                    </MudNavLink>
+                </MudNavMenu>
+            </MudDrawer>
         </MudHidden>
     } 
     else {
         <MudContainer MaxWidth="MaxWidth.Small" Gutters="false" Class="d-flex justify-end align-center gap-1 gap-sm-2">
-            <MudButton Href="@AppRoutes.Login" Variant="Variant.Filled" Color="Color.Primary" Class="flex-shrink-0 button">
-                <span class="mud-button-label" style="text-transform: capitalize;">Login</span>
-            </MudButton>
-            <MudButton Href="@AppRoutes.Register" Variant="Variant.Filled" Color="Color.Secondary" Class="flex-shrink-0 button">
-                <span class="mud-button-label" style="text-transform: capitalize;">Sign Up</span>
-            </MudButton>
+            <MudButton Href="@AppRoutes.Login" Variant="Variant.Filled" Color="Color.Primary" Class="flex-shrink-0 button">Login</MudButton>
+            <MudButton Href="@AppRoutes.Register" Variant="Variant.Filled" Color="Color.Secondary" Class="flex-shrink-0 button">Sign Up</MudButton>
         </MudContainer>
     }
 </MudAppBar>
@@ -88,9 +73,19 @@
 }
 
 <style>
+    .button {
+        text-transform: capitalize;
+        border-radius: 8px;
+        padding: 10px 20px;
+        min-width: 5rem;
+    }
+
     .mud-nav-link .mud-nav-link-text {
         text-align: right;
-        margin-inline-end: 12px;
+    }
+
+    .mud-icon-root {
+        margin-left: 0.5rem;
     }
 
     .card-link {
