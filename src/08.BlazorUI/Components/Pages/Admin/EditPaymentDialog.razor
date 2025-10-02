@@ -1,0 +1,130 @@
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Components.Forms
+@using MudBlazor
+@inject IWebHostEnvironment WebHostEnvironment
+@inject ISnackbar Snackbar
+@using MyApp.BlazorUI.Components.Shared
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">Edit Payment Method</MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudForm @ref="_form" Model="@Model" Class="gap-4 d-flex flex-column">
+            <MudTextField @bind-Value="Model.Name"
+                          For="@(() => Model.Name)"
+                          Label="Payment Name"
+                          Variant="Variant.Outlined"
+                          Immediate="true" 
+                          Validation="@(ValidateName)"/>
+
+             <ImageUpload ExistingImageUrl="@Model.LogoUrl" FileChanged="OnFileSelectedInDialog" />
+
+            <MudSwitch T="bool"
+                       @bind-Value="Model.IsActive"
+                       Color="Color.Success"
+                       Label="@(Model.IsActive ? "Active" : "Inactive")" />
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Text" OnClick="@Cancel">Cancel</MudButton>
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   Disabled="@(!CanSave)"
+                   OnClick="@Save">
+            Save
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] public IMudDialogInstance MudDialog { get; set; } = default!;
+    [Parameter] public EditPaymentModel Model { get; set; } = new();
+    [Parameter] public List<string> ExistingNames { get; set; } = new();
+
+    private MudForm? _form;
+    private EditPaymentModel _initialModel = new();
+    private IBrowserFile? _selectedFile;
+    private void OnFileSelectedInDialog(IBrowserFile? file)
+    {
+        _selectedFile = file;
+    }
+
+    protected override void OnInitialized()
+    {
+        _initialModel = new EditPaymentModel
+        {
+            Id = Model.Id,
+            Name = Model.Name,
+            LogoUrl = Model.LogoUrl,
+            IsActive = Model.IsActive
+        };
+    }
+
+    private bool HasChanges =>
+        _initialModel.Name != Model.Name ||
+        _initialModel.LogoUrl != Model.LogoUrl ||
+        _initialModel.IsActive != Model.IsActive;
+
+    private bool CanSave => HasChanges && (_form?.IsValid ?? false);
+
+private async Task Save()
+    {
+        await _form.Validate();
+        if (!_form.IsValid) return;
+
+        if (_selectedFile != null)
+        {
+            try
+            {
+                var extension = Path.GetExtension(_selectedFile.Name);
+                var uniqueFileName = $"{Guid.NewGuid()}{extension}";
+                var savePath = Path.Combine(WebHostEnvironment.WebRootPath, "images", uniqueFileName);
+                
+                await using var stream = _selectedFile.OpenReadStream(maxAllowedSize: 5_242_880);
+                await using var fs = new FileStream(savePath, FileMode.Create);
+                await stream.CopyToAsync(fs);
+                
+                Model.LogoUrl = $"images/{uniqueFileName}";
+            }
+            catch (Exception ex)
+            {
+                Snackbar.Add($"Error saat mengunggah file baru: {ex.Message}", Severity.Error);
+                return;
+            }
+        }
+        
+        MudDialog.Close(DialogResult.Ok(Model));
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+    
+    private IEnumerable<string> ValidateName(string currentName)
+    {
+        if (string.IsNullOrWhiteSpace(currentName)) yield break;
+
+        if (currentName.Equals(_initialModel.Name, StringComparison.OrdinalIgnoreCase))
+        {
+            yield break;
+        }
+
+        if (ExistingNames.Any(x => x.Equals(currentName, StringComparison.OrdinalIgnoreCase)))
+        {
+            yield return "Nama metode pembayaran ini sudah digunakan.";
+        }
+    }
+    
+    public class EditPaymentModel
+    {
+        public int Id { get; set; }
+
+        [Required(ErrorMessage = "Nama metode pembayaran wajib diisi")]
+        [StringLength(50, MinimumLength = 2, ErrorMessage = "Nama harus antara 2 dan 50 karakter")]
+        public string Name { get; set; } = "";
+
+        [Required(ErrorMessage = "URL Logo wajib diisi")]
+        [Url(ErrorMessage = "Format URL tidak valid")]
+        public string LogoUrl { get; set; } = "";
+
+        public bool IsActive { get; set; }
+    }
+}

@@ -4,12 +4,16 @@ using MudBlazor;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// MudBlazor Service
+   builder.Services.AddMudServices(options =>
+    {
+        options.PopoverOptions.ThrowOnDuplicateProvider = false;
+    });
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-// MudBlazor Service
-builder.Services.AddMudServices();
+
 
 // Customize MudBlazor
 builder.Services.AddSingleton(new MudTheme      

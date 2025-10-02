@@ -4,8 +4,8 @@
 @* MudBlazor Providers - Must be at this level to work with InteractiveServer pages *@
 <MudPopoverProvider />
 <MudThemeProvider Theme="AppTheme" IsDarkMode="@_isDark" />
-<MudDialogProvider />    @* Needed for dialogs *@
-<MudSnackbarProvider />  @* Needed for snackbars *@
+<MudDialogProvider @rendermode="InteractiveServer"/>    @* Needed for dialogs *@
+<MudSnackbarProvider @rendermode="InteractiveServer"/>  @* Needed for snackbars *@
 
 <Router AppAssembly="typeof(Program).Assembly">
     <Found Context="routeData">
