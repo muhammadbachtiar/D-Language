@@ -1,6 +1,19 @@
-﻿<Router AppAssembly="typeof(Program).Assembly">
+﻿@inject MudTheme AppTheme
+@rendermode InteractiveServer
+
+@* MudBlazor Providers - Must be at this level to work with InteractiveServer pages *@
+<MudPopoverProvider />
+<MudThemeProvider Theme="AppTheme" IsDarkMode="@_isDark" />
+<MudDialogProvider />    @* Needed for dialogs *@
+<MudSnackbarProvider />  @* Needed for snackbars *@
+
+<Router AppAssembly="typeof(Program).Assembly">
     <Found Context="routeData">
         <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
         <FocusOnNavigate RouteData="routeData" Selector="h1" />
     </Found>
 </Router>
+
+@code {
+    private bool _isDark = false; 
+}
