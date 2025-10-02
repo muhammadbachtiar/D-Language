@@ -1,0 +1,159 @@
+@inject ISnackbar Snackbar
+@using Microsoft.AspNetCore.Components.Forms
+@using MudBlazor
+
+<style>
+    .upload-shell {
+        position: relative;      
+    }
+    .upload-surface {
+        position: absolute;
+        inset: 0;           
+        display: flex;
+        align-items: center;              
+        justify-content: center;         
+        padding: 16px;                       
+        box-sizing: border-box;
+    }
+    .upload-container {
+        position: relative;
+        display: flex;             
+        justify-content: center;   
+        align-items: center;       
+        transition: border-color 0.2s ease-in-out;
+    }
+    .upload-preview-image {
+        max-height: calc(100% - 16px);
+        max-width: calc(100% - 16px);
+        object-fit: contain;
+    }
+    .upload-clear-button {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        z-index: 10;
+        background-color: rgba(20,20,20,0.5) !important;
+        backdrop-filter: blur(2px);
+    }
+    .upload-placeholder {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        gap: 8px;
+        height: 100%;
+        width: 100%;
+        cursor: pointer;
+    }
+    .upload-container .mud-input-control,
+    .upload-container .mud-input-control-input-container,
+    .upload-container .mud-input-slot {
+        height: 100%;
+    }
+</style>
+
+<MudPaper Height="250px"
+          Outlined="true"
+          Class="@($"{_dragClass} upload-shell upload-container")">
+
+    <MudFileUpload T="IBrowserFile"
+                   Accept=".png,.jpg,.jpeg,.svg,.webp"
+                   FilesChanged="OnFileSelected"
+                   Class="mud-width-full mud-height-full"
+                   ondrop="ClearDragClass"
+                   ondragenter="SetDragClass"
+                   ondragleave="ClearDragClass">
+        <ActivatorContent>
+             <div class="upload-surface">
+                @if (!string.IsNullOrEmpty(_imageDataUrl))
+                {
+                    <div class="d-flex justify-center align-center mud-width-full mud-height-full">
+                        <MudImage Src="@_imageDataUrl" Class="upload-preview-image" Alt="Pratinjau Gambar" />
+                    </div>
+                    <MudIconButton Icon="@Icons.Material.Filled.Clear"
+                                   Size="Size.Medium"
+                                   Color="Color.Default"
+                                   OnClick="Clear"
+                                   Class="upload-clear-button"
+                                   aria-label="Hapus gambar" />
+                }
+                else
+                {
+                    <div class="upload-placeholder">
+                        <MudIcon Icon="@Icons.Material.Filled.CloudUpload" Size="Size.Large" />
+                        <MudText Typo="Typo.h6">Seret dan lepas file di sini</MudText>
+                        <MudText Typo="Typo.body2">atau klik untuk memilih file</MudText>
+                    </div>
+                }
+            </div>
+        </ActivatorContent>
+    </MudFileUpload>
+</MudPaper>
+
+@code {
+    private const string DefaultDragClass = "relative rounded-lg border-2 border-dashed mud-width-full mud-height-full";
+    private string _dragClass = DefaultDragClass;
+    private string? _imageDataUrl;
+
+    [Parameter]
+    public string? ExistingImageUrl { get; set; }
+
+    [Parameter]
+    public EventCallback<IBrowserFile?> FileChanged { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (!string.IsNullOrEmpty(ExistingImageUrl) && string.IsNullOrEmpty(_imageDataUrl))
+        {
+            _imageDataUrl = ExistingImageUrl;
+        }
+    }
+
+    private async Task OnFileSelected(IBrowserFile file)
+    {
+        if (file == null) return;
+
+        var allowedTypes = new[] { "image/jpeg", "image/png", "image/svg+xml", "image/webp" };
+        if (!allowedTypes.Contains(file.ContentType))
+        {
+            Snackbar.Add("Format file tidak didukung.", Severity.Error);
+            await Clear();
+            return;
+        }
+
+        long maxFileSize = 1024 * 1024 * 2; // 2 MB
+        if (file.Size > maxFileSize)
+        {
+            Snackbar.Add($"Ukuran file terlalu besar. Maksimal 2 MB.", Severity.Error);
+            await Clear();
+            return;
+        }
+        
+        try
+        {
+            await using var memoryStream = new MemoryStream();
+            await file.OpenReadStream(maxFileSize).CopyToAsync(memoryStream);
+            var buffer = memoryStream.ToArray();
+            _imageDataUrl = $"data:{file.ContentType};base64,{Convert.ToBase64String(buffer)}";
+
+            await FileChanged.InvokeAsync(file);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await Clear();
+            Snackbar.Add($"Gagal memproses pratinjau gambar: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private async Task Clear()
+    {
+        _imageDataUrl = null;
+        await FileChanged.InvokeAsync(null);
+        StateHasChanged();
+    }
+
+    private void SetDragClass() => _dragClass = $"{DefaultDragClass} mud-border-primary";
+    private void ClearDragClass() => _dragClass = DefaultDragClass;
+}

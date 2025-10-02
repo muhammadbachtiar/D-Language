@@ -1,0 +1,100 @@
+@using MyApp.BlazorUI.Shared
+
+<MudDialog>
+    <TitleContent>
+        Edit Course
+    </TitleContent>
+    <DialogContent>
+        <MudForm @ref="_form" Model="@_course" Validation="@(new Func<object, string?>(Validate))">
+            <MudTextField @bind-Value="_course.Title" Label="Title" Variant="Variant.Outlined" Required="true" />
+            <MudSelect T="int" @bind-Value="_course.IdCategory" Label="Category ID" Variant="Variant.Outlined" Required="true">
+                <MudSelectItem Value="1" />
+                <MudSelectItem Value="2" />
+                <MudSelectItem Value="3" />
+            </MudSelect>
+            <MudTextField @bind-Value="_course.Description" Label="Description" Variant="Variant.Outlined" Required="true" Lines="3" />
+            <ImageUpload FileChanged="OnFileSelectedInDialog" />
+            <MudText>@_course.Thumbnail</MudText>
+            <MudNumericField @bind-Value="_course.Price" Label="Price" Variant="Variant.Outlined" Required="true" Format="N0" Adornment="Adornment.End" AdornmentText="IDR" />
+            <MudDatePicker @bind-Date="_selectedDate" Label="Add Schedule Date" Variant="Variant.Outlined" />
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="AddScheduleDate" Class="mt-2">Add to Schedule</MudButton>
+            <MudText Typo="Typo.body1" Class="mt-2">Schedule: @string.Join(", ", _course.Schedule)</MudText>
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Cancel</MudButton>
+        <MudButton Color="Color.Primary" OnClick="Submit">Save</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance? MudDialog { get; set; }
+
+    [Parameter]
+    public CourseModel Course { get; set; } = new();
+
+    private MudForm? _form;
+    private CourseModel _course = new();
+    private DateTime? _selectedDate;
+
+    protected override void OnParametersSet()
+    {
+        _course = Course != null ? new CourseModel
+        {
+            Id = Course.Id,
+            Title = Course.Title,
+            IdCategory = Course.IdCategory,
+            Description = Course.Description,
+            Thumbnail = Course.Thumbnail,
+            Price = Course.Price,
+            Schedule = new List<string>(Course.Schedule)
+        } : new CourseModel();
+    }
+
+    private async void OnFileSelectedInDialog(IBrowserFile? file)
+    {
+        if (file != null)
+        {
+            var imageUrl = await ConvertFileToUrl(file);
+            _course.Thumbnail = imageUrl;
+        }
+    }
+
+    private async Task<string> ConvertFileToUrl(IBrowserFile file)
+    {
+        var resizedFile = await file.RequestImageFileAsync("image/jpeg", 800, 600);
+        var buffer = new byte[resizedFile.Size];
+        await resizedFile.OpenReadStream().ReadAsync(buffer);
+        return $"data:image/jpeg;base64,{Convert.ToBase64String(buffer)}";
+    }
+
+    private void AddScheduleDate()
+    {
+        if (_selectedDate.HasValue)
+        {
+            _course.Schedule.Add(_selectedDate.Value.ToString("yyyy-MM-dd"));
+            _selectedDate = null;
+            StateHasChanged();
+        }
+    }
+
+    private string? Validate(object value)
+    {
+        if (value == null || string.IsNullOrWhiteSpace(value.ToString()))
+        {
+            return "Field is required";
+        }
+        return null;
+    }
+
+    private void Submit()
+    {
+        if (_form!.IsValid)
+        {
+            MudDialog?.Close(DialogResult.Ok(_course));
+        }
+    }
+
+    private void Cancel() => MudDialog?.Cancel();
+}

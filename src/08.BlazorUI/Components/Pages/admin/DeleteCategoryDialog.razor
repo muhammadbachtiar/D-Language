@@ -1,0 +1,28 @@
+@using System.ComponentModel.DataAnnotations
+<MudDialog>
+    <TitleContent>
+        Delete Category
+    </TitleContent>
+    <DialogContent>
+        <MudText>Are you sure you want to delete the category '@Category?.Title'?</MudText>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Cancel</MudButton>
+        <MudButton Color="Color.Error" OnClick="Submit">Delete</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance? MudDialog { get; set; }
+
+    [Parameter]
+    public CategoryModel Category { get; set; } = new();
+
+    private void Submit()
+    {
+        MudDialog?.Close(DialogResult.Ok(Category));
+    }
+
+    private void Cancel() => MudDialog?.Cancel();
+}

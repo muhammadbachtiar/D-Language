@@ -3,11 +3,9 @@
 @inject IJSRuntime JS
 @inject NavigationManager NavigationManager
 @inject IDialogService DialogService
-<MudDialogProvider  @rendermode="InteractiveServer" />
 @using System.ComponentModel.DataAnnotations
 
 <PageTitle>Category Management</PageTitle>
-  <MudDialogProvider />
 
 <MudLayout>
     <MudAppBar Fixed="true" Elevation="2" Dense="true">
@@ -22,13 +20,14 @@
             <MudNavLink Href="/user-management" Icon="@Icons.Material.Filled.People" Match="NavLinkMatch.All">User Management</MudNavLink>
             <MudNavLink Href="/payment-method" Icon="@Icons.Material.Filled.Payment" Match="NavLinkMatch.All">Payment Method</MudNavLink>
             <MudNavLink Href="/category-management" Icon="@Icons.Material.Filled.Category" Match="NavLinkMatch.All">Category Management</MudNavLink>
+            <MudNavLink Href="/course-management" Icon="@Icons.Material.Filled.Category" Match="NavLinkMatch.All">Course Management</MudNavLink>
             <MudNavLink Href="#" Icon="@Icons.Material.Filled.ExitToApp">Logout</MudNavLink>
         </MudNavMenu>
     </MudDrawer>
 
     <MudMainContent Class="pt-16 px-6 pb-6" Style="@($"margin-left: {(_drawerOpen ? "260px" : "56px")}; transition: margin-left 0.3s;")">
         <MudContainer MaxWidth="MaxWidth.Large">
-        <MudButton Variant="Variant.Filled" Color="Color.Success" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenCreateModal" Class="mr-3">Add Category</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Success" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenAddCategoryDialogAsync" Class="mr-3">Add Category</MudButton>
             <MudCard Elevation="3" Class="mt-4">
                 <MudCardContent>
                     <MudTable Items="@Categories" Hover="true" Dense="true" Breakpoint="Breakpoint.Sm" Loading="@(Categories == null)" LoadingProgressColor="Color.Info">
@@ -45,8 +44,8 @@
                                 <MudImage Src="@context.Thumbnail" Alt="@context.Title" Width="50" Height="50" ObjectFit="ObjectFit.Cover" Class="rounded" />
                             </MudTd>
                             <MudTd DataLabel="Actions">
-                                <MudButton Variant="Variant.Filled" Color="Color.Warning" Size="Size.Small" StartIcon="@Icons.Material.Filled.Edit" OnClick="() => OpenEditModal(context)" Class="mr-2">Edit</MudButton>
-                                <MudButton Variant="Variant.Filled" Color="Color.Error" Size="Size.Small" StartIcon="@Icons.Material.Filled.Delete" OnClick="() => OpenDeleteModal(context)">Delete</MudButton>
+                                <MudButton Variant="Variant.Filled" Color="Color.Warning" Size="Size.Small" StartIcon="@Icons.Material.Filled.Edit" Class="mr-2"  OnClick="@(async () => await OpenEditCategoryDialogAsync(context))">Edit</MudButton>
+                                <MudButton Variant="Variant.Filled" Color="Color.Error" Size="Size.Small" StartIcon="@Icons.Material.Filled.Delete" OnClick="@(async () => await OpenDeleteDialogAsync(context))">Delete</MudButton>
                             </MudTd>
                         </RowTemplate>
                     </MudTable>
@@ -85,12 +84,10 @@
 
 @code {
     private bool _drawerOpen = true;
-    private bool _formIsValid = false;
-    private MudForm? _form;
-    private Category _category = new();
-    private Category _originalCategory = new();
-    private List<Category> Categories { get; set; } = new();
-    private string _modalTitle = "";
+
+    private CategoryModel _category = new();
+    private CategoryModel _originalCategory = new();
+    private List<CategoryModel> Categories { get; set; } = new();
     private readonly DialogOptions _dialogOptions = new() { 
         CloseButton = true, 
         MaxWidth = MaxWidth.Small, 
@@ -104,99 +101,66 @@
         StateHasChanged();
     }
 
+    private async Task OpenAddCategoryDialogAsync()
+    {
+        var options = new DialogOptions { CloseOnEscapeKey = true };
+        var dialog = await DialogService.ShowAsync<AddCategoryDialog>("Add New Category", options);
+        var result = await dialog.Result;
+        if (result != null && !result.Canceled && result.Data is CategoryModel newCategory)
+        {
+            newCategory.Id = Categories.Max(c => c.Id) + 1;
+            Categories.Add(new CategoryModel
+            {
+                Id = newCategory.Id,
+                Title = newCategory.Title,
+                Thumbnail = newCategory.Thumbnail
+            });
+        }
+    }
+
+    private async Task OpenDeleteDialogAsync(CategoryModel category)
+{
+    var parameters = new DialogParameters { ["Category"] = category };
+
+    var options = new DialogOptions { CloseOnEscapeKey = true };
+
+    var dialog = await DialogService.ShowAsync<DeleteCategoryDialog>("Delete Category", parameters, options);
+    var result = await dialog.Result;
+
+    if (result != null && !result.Canceled && result.Data is CategoryModel deletedCategory)
+    {
+        Categories.RemoveAll(c => c.Id == deletedCategory.Id);
+    }
+}
+
+private async Task OpenEditCategoryDialogAsync(CategoryModel category)
+{
+    var options = new DialogOptions { CloseOnEscapeKey = true };
+    var parameters = new DialogParameters { ["Category"] = category };
+    var dialog = await DialogService.ShowAsync<EditCategoryDialog>("Edit Category", parameters, options);
+    var result = await dialog.Result;
+    if (result != null && !result.Canceled && result.Data is CategoryModel updatedCategory)
+    {
+        var index = Categories.FindIndex(c => c.Id == updatedCategory.Id);
+        if (index != -1)
+        {
+            Categories[index] = updatedCategory;
+        }
+    }
+}
+
+
     private async Task LoadCategories()
     {
         // Simulate API call
         await Task.Delay(500);
-        Categories = new List<Category>
+        Categories = new List<CategoryModel>
         {
-            new Category { Id = 1, Title = "Electronics", Thumbnail = "https://via.placeholder.com/50?text=Electronics" },
-            new Category { Id = 2, Title = "Clothing", Thumbnail = "https://via.placeholder.com/50?text=Clothing" },
-            new Category { Id = 3, Title = "Books", Thumbnail = "https://via.placeholder.com/50?text=Books" }
+            new CategoryModel { Id = 1, Title = "Electronics", Thumbnail = "https://via.placeholder.com/50?text=Electronics" },
+            new CategoryModel { Id = 2, Title = "Clothing", Thumbnail = "https://via.placeholder.com/50?text=Clothing" },
+            new CategoryModel { Id = 3, Title = "Books", Thumbnail = "https://via.placeholder.com/50?text=Books" }
         };
     }
 
-    private void OpenCreateModal()
-    {
-        _category = new Category();
-        _modalTitle = "Add New Category";
-        _isDeleteModal = false;
-        _isModalOpen = true;
-        _form?.ResetValidation();
-        StateHasChanged();
-    }
 
-    private void OpenEditModal(Category category)
-    {
-        _originalCategory = category;
-        _category = new Category { Id = category.Id, Title = category.Title, Thumbnail = category.Thumbnail };
-        _modalTitle = "Edit Category";
-        _isDeleteModal = false;
-        _isModalOpen = true;
-        _form?.ResetValidation();
-        StateHasChanged();
-    }
-
-    private void OpenDeleteModal(Category category)
-    {
-        _originalCategory = category;
-        _category = new Category { Id = category.Id, Title = category.Title, Thumbnail = category.Thumbnail };
-        _modalTitle = "Delete Category";
-        _isDeleteModal = true;
-        _isModalOpen = true;
-        _form?.ResetValidation();
-        StateHasChanged();
-    }
-
-    private async Task SaveCategory()
-    {
-        if (_formIsValid)
-        {
-            if (_category.Id == 0)
-            {
-                _category.Id = Categories.Any() ? Categories.Max(c => c.Id) + 1 : 1;
-                Categories.Add(_category);
-            }
-            else
-            {
-                var index = Categories.FindIndex(c => c.Id == _category.Id);
-                if (index != -1)
-                {
-                    Categories[index] = _category;
-                }
-            }
-            await LoadCategories(); 
-            CloseModal();
-            StateHasChanged();
-        }
-    }
-
-    private void ConfirmDelete()
-    {
-        Categories.RemoveAll(c => c.Id == _originalCategory.Id);
-        CloseModal();
-        StateHasChanged();
-    }
-
-    private void CloseModal()
-    {
-        _isModalOpen = false;
-        _form?.ResetValidation();
-        _form?.ResetValidation();
-        _category = new Category();
-        StateHasChanged();
-    }
-
-    public class Category
-    {
-        public int Id { get; set; }
-
-        [Required(ErrorMessage = "Title is required")]
-        [StringLength(100, MinimumLength = 2, ErrorMessage = "Title must be between 2 and 100 characters")]
-        public string? Title { get; set; }
-
-        [Required(ErrorMessage = "Thumbnail URL is required")]
-        [Url(ErrorMessage = "Please enter a valid URL")]
-        public string? Thumbnail { get; set; }
-    }
 }
