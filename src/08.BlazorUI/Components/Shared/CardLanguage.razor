@@ -1,0 +1,44 @@
+@using MudBlazor
+@inject IJSRuntime JS
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+
+<MudCard @onclick="NavToClass" Class="rounded-lg card-language" Elevation="0" Outlined="true">
+    <MudCardContent Class="pa-3 d-flex flex-column justify-space-around align-center" Style="height: 220px;">
+        <MudStack>
+            <MudCardMedia Image="@imgUrl" alt="@name" Class="rounded-lg" Style="width: 200px; height: 130px;" />
+        </MudStack>
+        <MudStack>
+            <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">@name</MudText>
+        </MudStack>
+    </MudCardContent>
+</MudCard>
+
+
+@code {
+    [Parameter] public int Elevation {get; set;} = 0;
+    [Parameter] public bool Outlined {get; set;} = true;
+    [Parameter] public string imgUrl {get; set;} = "images/flags/english.svg";
+    [Parameter] public string name {get; set;} = "Language";
+
+    private async Task NavToClass () {
+        NavigationManager.NavigateTo(AppRoutes.MenuClass);
+        await JS.InvokeVoidAsync("scrollToTop");
+    }
+}
+
+<style>
+    .card-language {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        cursor: pointer;
+        max-width: 232px;
+        min-width: 232px;
+        @* margin: 16px; *@
+        border-radius: 20px;
+    }
+
+    .card-language:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 4px 20px rgba(rgb(34, 105, 87), 0.5);
+    }
+</style>

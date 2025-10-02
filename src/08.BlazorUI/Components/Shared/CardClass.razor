@@ -1,0 +1,48 @@
+@using MudBlazor
+@inject IJSRuntime JS
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+@namespace MyApp.BlazorUI.Components.Shared
+
+<MudCard @onclick="NavToDetail" Class="card-link" Elevation="@Elevation" Outlined="@Outlined">
+    <MudCardMedia Image="@imgUrl" alt="@title" Style="width: 350px; height: 230px;" />
+    <MudCardContent Class="d-flex flex-column justify-space-between" Style="height: 150px;">
+        <MudStack Spacing="0">
+            <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">@subject</MudText>
+            <MudText Style="font-weight: 600; font-size: 18px; color: #333333;">@title</MudText>
+        </MudStack>
+        <MudStack>
+            <MudText Style="font-weight: 600; font-size: 20px; color: #226957;">IDR @price.ToString("N0")</MudText>
+        </MudStack>
+    </MudCardContent>
+</MudCard>
+
+@code {
+    [Parameter] public int Elevation {get; set;} = 0;
+    [Parameter] public bool Outlined {get; set;} = true;
+    [Parameter] public string imgUrl {get; set;} = "images/Class/English-Basic.svg";
+    [Parameter] public string subject {get; set;} = "Bahasa";
+    [Parameter] public string title {get; set;} = "Nama Kelas";
+    [Parameter] public double price {get; set;} = 0;
+
+    private async Task NavToDetail () {
+        NavigationManager.NavigateTo(AppRoutes.ClassDetails);
+        await JS.InvokeVoidAsync("scrollToTop");
+    }
+}
+
+<style>
+    .card-link {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        cursor: pointer;
+        max-width: 350px;
+        min-width: 350px;
+        @* margin: 16px; *@
+        border-radius: 20px;
+    }
+
+    .card-link:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 4px 20px rgba(rgb(34, 105, 87), 0.5);
+    }
+</style>

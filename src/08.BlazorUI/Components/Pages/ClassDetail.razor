@@ -4,69 +4,12 @@
 @rendermode InteractiveServer
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JS
+@namespace MyApp.BlazorUI.Components.Shared
 
 <PageTitle>List Menu Class</PageTitle>
 
 @* Header *@
-<MudAppBar Color="Color.Transparent" Fixed="false" Elevation="0">
-    <MudContainer MaxWidth="MaxWidth.Small" Gutters="false">
-        <MudLink Href="@AppRoutes.Home" Class="d-flex align-center gap-1 gap-sm-2" Underline="Underline.None">
-            <MudImage Src="images/logo.svg" alt="D'Language Logo" Elevation="0" Class="rounded-lg logo" />
-            <MudText Typo="Typo.h6">Language</MudText>
-        </MudLink>
-    </MudContainer>
-    
-    <MudHidden Breakpoint="Breakpoint.MdAndUp" Invert="true">
-        <MudContainer MaxWidth="MaxWidth.Small" Gutters="false" Class="d-flex justify-end align-center gap-10">        
-            <MudIconButton Icon="@Icons.Material.Filled.ShoppingCart" Color="Color.Primary" aria-label="Cart" Class="flex-shrink-0 button" />
-            <MudButton Variant="Variant.Text" Color="Color.Primary" Class="flex-shrink-0 button">
-                <span class="mud-button-label" style="text-transform: capitalize;">My Class</span>
-            </MudButton>
-            <MudButton Variant="Variant.Text" Color="Color.Primary" Class="flex-shrink-0 button">
-                <span class="mud-button-label" style="text-transform: capitalize;">Invoice</span>
-            </MudButton>
-            <MudText Typo="Typo.h6" Color="Color.Primary" Class="flex-shrink-0 button">|</MudText>
-            <MudIconButton Icon="@Icons.Material.Filled.Person" Color="Color.Primary" aria-label="Cart" Style="margin-right: -20px;" Class="flex-shrink-0 button" />
-            <MudIconButton Icon="@Icons.Material.Filled.Logout" Style="color: #EB5757;" aria-label="Log Out" Class="flex-shrink-0 button" />
-        </MudContainer>
-    </MudHidden>
-
-    <MudHidden Breakpoint="Breakpoint.SmAndDown" Invert="true">
-        <MudContainer MaxWidth="MaxWidth.Small" Gutters="false" Class="d-flex justify-end align-center gap-10">   
-            <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" OnClick="@(() => OpenDrawer(Anchor.Top))" />
-            <MudDrawer @key="_anchor" @bind-Open="@_open" Anchor="@_anchor" Elevation="1" Variant="@DrawerVariant.Temporary" OverlayAutoClose="true">
-                <MudNavMenu>
-                    <MudNavLink Match="NavLinkMatch.All">
-                        <span style="text-transform: capitalize;">Cart</span>
-                        <MudIcon Icon="@Icons.Material.Filled.ShoppingCart" Title="Cart" />
-                    </MudNavLink>
-                    <MudNavLink Match="NavLinkMatch.All">
-                        <span style="text-transform: capitalize;">My Class</span>
-                        <MudIcon Icon="@Icons.Material.Filled.MenuBook" Title="Cart" />
-                    </MudNavLink>
-                    <MudNavLink Match="NavLinkMatch.All">
-                        <span style="text-transform: capitalize;">Invoice</span>
-                        <MudIcon Icon="@Icons.Material.Filled.Article" Title="Cart" />
-                    </MudNavLink>
-                    <MudNavLink Match="NavLinkMatch.All">
-                        <span style="text-transform: capitalize;">Account</span>
-                        <MudIcon Icon="@Icons.Material.Filled.Person" Title="Account" />
-                    </MudNavLink>
-                    <MudNavLink Match="NavLinkMatch.All">
-                        <span style="text-transform: capitalize;">Log Out</span>
-                        <MudIcon Icon="@Icons.Material.Filled.Logout" Title="Log Out" />
-                    </MudNavLink>
-                    <MudNavLink OnClick="_ => _open = false">
-                        <span style="text-transform: capitalize;">Close Drawer</span>
-                        <MudIcon Icon="@Icons.Material.Filled.Close" Title="Close Drawer" />
-                    </MudNavLink>
-
-                </MudNavMenu>
-            </MudDrawer>
-        </MudContainer>
-    </MudHidden>
-
-</MudAppBar>
+<NavBar isLogin=true></NavBar>
 
 @* Detail *@
 <MudContainer Fixed="true" Style="max-width: 1140px;" Class="my-20">
@@ -87,22 +30,16 @@
 <MudContainer Fixed="true" Style="max-width: 1150px;" Class="my-20">
     <MudGrid Class="my-12">
         <MudItem xs="12" Class="mt-0 mb-6">
-            <MudText Align="Align.Center" Color="Color.Primary" Style="font-weight: 600; font-size: 24px">Another class for you</MudText>
+            <MudText Align="Align.Center" Color="Color.Primary" Style="font-weight: 600; font-size: 24px">Recommended Class</MudText>
         </MudItem>
         @foreach (var course in courses) {
-            <MudItem xs="12" md="6" lg="4">
-                <MudCard @onclick="NavToDetail" Class="card-link h-100 d-flex flex-column rounded-20" Elevation="0" Outlined="true">
-                    <MudCardMedia Image="@course.imgUrl" Height="233" alt="@course.title" />
-                    <MudCardContent Class="d-flex flex-column justify-space-between" Style="height: 150px;">
-                        <div>
-                            <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">@course.subject</MudText>
-                            <MudText Style="font-weight: 600; font-size: 18px; color: #333333;">@course.title</MudText>
-                        </div>
-                        <div>
-                            <MudText Style="font-weight: 600; font-size: 20px; color: #226957;">IDR @course.price.ToString("N0")</MudText>
-                        </div>
-                    </MudCardContent>
-                </MudCard>
+            <MudItem xs="12" sm="6" md="4" Class="d-flex justify-center">
+                <CardClass
+                    subject="@course.subject"
+                    title="@course.title"
+                    imgUrl="@course.imgUrl"
+                    price="@course.price">
+                </CardClass>
             </MudItem>
         }
     </MudGrid>
@@ -165,49 +102,7 @@
 
 
 <style>
-    .rounded-20 {border-radius: 20px !important;}
 
-    .mud-nav-link .mud-nav-link-text {
-        text-align: right;
-        margin-inline-end: 12px;
-    }
-
-    .card-link {
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-        cursor: pointer;
-    }
-
-    .card-link:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 4px 20px rgba(234, 158, 31, 0.2);
-    }
-
-    @@media(max-width:960px) {
-        .logo {
-            height: 3rem;
-        }
-
-        .button {
-            padding: 0.25rem 0.5rem;
-            margin: 0 -10px;
-        }
-    }
-
-    @@media(max-width:600px) {
-        .logo {
-            height: 2.5rem;
-        }
-    }
-    
-    @@media(max-width:400px) {
-        .logo {
-            height: 2rem;
-        }
-
-        .button {
-            padding: 0.25rem 0.5rem;
-        }
-    }
 </style>
 
 @code {
@@ -234,12 +129,12 @@
         new("images/Flags/Malasyia.svg", "Melayu"),
     };
 
-    private bool _open;
+    @* private bool _open; *@
     private Anchor _anchor;
 
     private void OpenDrawer(Anchor anchor)
     {
-        _open = true;
+        @* _open = true; *@
         _anchor = anchor;
     }
 
