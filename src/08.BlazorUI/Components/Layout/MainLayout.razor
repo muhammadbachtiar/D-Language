@@ -1,16 +1,5 @@
 ﻿@inherits LayoutComponentBase
 
-@* Required *@
-<MudPopoverProvider />
-
-@* Needed for dialogs *@
-<MudDialogProvider />
-
-@inject MudTheme AppTheme
-<MudThemeProvider Theme="AppTheme" IsDarkMode="@_isDark" />
-
-@* Needed for snackbars *@
-<MudSnackbarProvider />
 <div class="page">
     @* <div class="sidebar">
         <NavMenu />
