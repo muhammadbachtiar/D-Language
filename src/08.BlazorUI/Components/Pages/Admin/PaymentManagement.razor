@@ -1,0 +1,159 @@
+@page "/admin/payment-management"
+@rendermode InteractiveServer
+
+@using MudBlazor
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+@inject IWebHostEnvironment WebHostEnvironment
+@using MyApp.BlazorUI.Components.Pages.Admin
+@using MyApp.BlazorUI.Components.Shared
+
+
+<AdminNavBar></AdminNavBar>
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-4">
+    <MudStack AlignItems="AlignItems.Start" Class="mb-4">
+        <MudText Typo="Typo.h4" GutterBottom="true">Payment Method</MudText>
+        <MudButton Variant="Variant.Filled" 
+                   Color="Color.Success" 
+                   StartIcon="@Icons.Material.Filled.Add"
+                   @onclick="OpenAddDialog">
+            Add Payment Method
+        </MudButton>
+    </MudStack>
+
+    <MudTable Items="@_paymentMethods" Hover="true" Elevation="0" Bordered="false" Striped="true">
+        <HeaderContent>
+            <MudTh>ID</MudTh>
+            <MudTh>Name</MudTh>
+            <MudTh>Logo</MudTh>
+            <MudTh>Status</MudTh>
+            <MudTh>Action</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="ID">@context.Id</MudTd>
+            <MudTd DataLabel="Name">@context.Name</MudTd>
+            <MudTd DataLabel="Logo">
+                <MudStack Row="true" AlignItems="AlignItems.Center">
+                    <MudImage Class="mr-2 logo-payment" Src="@context.LogoUrl" />
+                    <MudText>@context.Name</MudText>
+                </MudStack>
+            </MudTd>
+            <MudTd DataLabel="Status">
+                @if (context.IsActive)
+                {
+                    <MudChip T="string" Class="chip" Label="true" Color="Color.Success">Active</MudChip>
+                }
+                else
+                {
+                    <MudChip T="string" Class="chip" Label="true" Color="Color.Error">Inactive</MudChip>
+                }
+            </MudTd>
+            <MudTd DataLabel="Action">
+                <MudButton Variant="Variant.Filled" 
+                           Color="Color.Warning"
+                           Size="Size.Small"
+                           Class="chip"
+                           OnClick="@(() => OpenEditDialog(context))">
+                    Edit
+                </MudButton>
+            </MudTd>
+        </RowTemplate>
+        
+    </MudTable>
+</MudContainer>
+
+@code {
+    private List<PaymentMethod> _paymentMethods = new();
+
+    protected override void OnInitialized()
+    {
+        _paymentMethods = new List<PaymentMethod>
+        {
+            new PaymentMethod { Id = 1, Name = "DANA", LogoUrl = "images/payment-dana.svg", IsActive = true },
+            new PaymentMethod { Id = 2, Name = "Gopay", LogoUrl = "images/payment-gopay.svg", IsActive = true },
+            new PaymentMethod { Id = 3, Name = "BCA", LogoUrl = "images/payment-bca.svg", IsActive = true },
+            new PaymentMethod { Id = 4, Name = "Mandiri", LogoUrl = "images/payment-mandiri.svg", IsActive = true },
+            new PaymentMethod { Id = 5, Name = "OVO", LogoUrl = "images/payment-ovo.svg", IsActive = true },
+            new PaymentMethod { Id = 6, Name = "BNI", LogoUrl = "images/payment-bni.svg", IsActive = true }
+        };
+    }
+
+    private async Task OpenAddDialog()
+    {
+        var existingNames = _paymentMethods.Select(p => p.Name).ToList();
+        var parameters = new DialogParameters { ["ExistingNames"] = existingNames };
+
+        var dialog = await DialogService.ShowAsync<AddPaymentDialog>("Add New Payment Method", parameters);
+        var result = await dialog.Result;
+
+        if (!result.Canceled && result.Data is AddPaymentDialog.AddPaymentModel newModel)
+        {
+            var newMethod = new PaymentMethod
+            {
+                Id = _paymentMethods.Any() ? _paymentMethods.Max(p => p.Id) + 1 : 1,
+                Name = newModel.Name,
+                LogoUrl = newModel.LogoUrl,
+                IsActive = newModel.IsActive
+            };
+            
+            _paymentMethods.Add(newMethod);
+            Snackbar.Add("Payment Method berhasil ditambahkan.", Severity.Success, opt => { opt.SnackbarVariant = Variant.Filled; });
+            StateHasChanged();
+        }
+    }
+
+    private async Task OpenEditDialog(PaymentMethod methodToEdit)
+    {
+        var model = new EditPaymentDialog.EditPaymentModel
+        {
+            Id = methodToEdit.Id,
+            Name = methodToEdit.Name,
+            LogoUrl = methodToEdit.LogoUrl,
+            IsActive = methodToEdit.IsActive
+        };
+        
+        var existingNames = _paymentMethods.Select(p => p.Name).ToList();
+        var parameters = new DialogParameters 
+        { 
+            ["Model"] = model,
+            ["ExistingNames"] = existingNames
+        };
+        
+        var dialog = await DialogService.ShowAsync<EditPaymentDialog>("Edit Payment Method", parameters);
+        var result = await dialog.Result;
+
+        if (!result.Canceled && result.Data is EditPaymentDialog.EditPaymentModel updatedModel)
+        {
+            var originalMethod = _paymentMethods.FirstOrDefault(p => p.Id == updatedModel.Id);
+            if (originalMethod != null)
+            {
+                originalMethod.Name = updatedModel.Name;
+                originalMethod.LogoUrl = updatedModel.LogoUrl;
+                originalMethod.IsActive = updatedModel.IsActive;
+
+                Snackbar.Add("Payment Method berhasil diperbarui.", Severity.Success, opt => { opt.SnackbarVariant = Variant.Filled; });
+                StateHasChanged();
+            }
+        }
+    }
+
+    public class PaymentMethod
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string LogoUrl { get; set; } = string.Empty;
+        public bool IsActive { get; set; }
+    }
+}
+
+<style>
+    .chip {
+        border-radius: 16px !important;
+    }
+    .logo-payment {
+        width: 40px;
+        height: 40px;
+        object-fit: contain;
+        border-radius: 8px;
+    }
+</style>

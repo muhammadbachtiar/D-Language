@@ -1,14 +1,11 @@
-﻿@* Required *@
+﻿@inject MudTheme AppTheme
+@rendermode InteractiveServer
+
+@* MudBlazor Providers - Must be at this level to work with InteractiveServer pages *@
 <MudPopoverProvider @rendermode="InteractiveServer"/>
-
-@* Needed for dialogs *@
-<MudDialogProvider @rendermode="InteractiveServer" />
-
-@inject MudTheme AppTheme
 <MudThemeProvider Theme="AppTheme" IsDarkMode="@_isDark" />
-
-@* Needed for snackbars *@
-<MudSnackbarProvider  @rendermode="InteractiveServer" />
+<MudDialogProvider @rendermode="InteractiveServer"/>    @* Needed for dialogs *@
+<MudSnackbarProvider @rendermode="InteractiveServer"/>  @* Needed for snackbars *@
 
 <Router AppAssembly="typeof(Program).Assembly">
     <Found Context="routeData">
@@ -18,5 +15,5 @@
 </Router>
 
 @code {
-    private bool _isDark = false;
+    private bool _isDark = false; 
 }

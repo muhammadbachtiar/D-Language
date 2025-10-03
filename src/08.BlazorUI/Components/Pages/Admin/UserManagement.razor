@@ -1,0 +1,239 @@
+@page "/admin/user-management"
+@rendermode InteractiveServer
+@using MudBlazor
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+@namespace MyApp.BlazorUI.Components.Shared
+@using MyApp.BlazorUI.Components.Pages.Admin
+
+
+<AdminNavBar></AdminNavBar>
+<MudContainer MaxWidth="MaxWidth.ExtraLarge">
+    <MudTabs Elevation="0" Rounded="true" Centered="false">
+        <MudTabPanel Text="User" Icon="@Icons.Material.Filled.Person">
+            <MudTable Class="pt-8" Items="@_users" Filter="@_userFilter" Hover="true" Striped="true" Bordered="false">
+                <ToolBarContent>
+                    <MudText Typo="Typo.h6">User (@_users.Count())</MudText>
+                    <MudSpacer />
+                    <MudTextField @bind-Value="searchStringUser" Placeholder="Search by Name or Email..." Variant="Variant.Outlined" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="search mt-0"></MudTextField>
+                </ToolBarContent>
+                <HeaderContent>
+                    <MudTh>Email</MudTh>
+                    <MudTh>Name</MudTh>
+                    <MudTh>Role</MudTh>
+                    <MudTh>Status</MudTh>
+                    <MudTh>Action</MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd DataLabel="Email">@context.Email</MudTd>
+                    <MudTd DataLabel="Name">@context.Name</MudTd>
+                    <MudTd DataLabel="Role">
+                        <MudChip T="string" Label="true" Color="Color.Info" Size="Size.Small" Class="chip">@context.Role</MudChip>
+                    </MudTd>
+                    <MudTd DataLabel="Status">
+                        @if (context.IsActive)
+                        {
+                            <MudChip T="string" Label="true" Color="Color.Success" Size="Size.Small" Class="chip">Active</MudChip>
+                        }
+                        else
+                        {
+                            <MudChip T="string" Label="true" Color="Color.Error" Size="Size.Small" Class="chip">Inactive</MudChip>
+                        }
+                    </MudTd>
+                    <MudTd DataLabel="Action">
+                        <MudButton Variant="Variant.Filled"
+                                   Color="Color.Warning"
+                                   Size="Size.Small"
+                                   Class="chip text-normal"
+                                   OnClick="@(() => OpenEditDialog(context))">
+                            Edit
+                        </MudButton>
+                    </MudTd>
+                </RowTemplate>
+            </MudTable>
+        </MudTabPanel>
+        <MudTabPanel Text="Admin" Icon="@Icons.Material.Filled.Badge">
+            <MudTable Items="@_admins" Filter="@_adminFilter" Hover="true" Striped="true" Bordered="false" Class="mt-4">
+                <ToolBarContent>
+                    <MudButton @onclick="OpenAddAdminDialog" Class="button-add" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add">Add Admin</MudButton>
+                    <MudSpacer />
+                    <MudTextField @bind-Value="searchStringAdmin" Placeholder="Search by Name or Email..." Variant="Variant.Outlined" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="search mt-0"></MudTextField>
+                </ToolBarContent>
+                <HeaderContent>
+                    <MudTh>Email</MudTh>
+                    <MudTh>Name</MudTh>
+                    <MudTh>Role</MudTh>
+                    <MudTh>Status</MudTh>
+                    <MudTh>Action</MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd DataLabel="Email">@context.Email</MudTd>
+                    <MudTd DataLabel="Name">@context.Name</MudTd>
+                    <MudTd DataLabel="Role">
+                        <MudChip T="string" Label="true" Color="Color.Secondary" Size="Size.Small" Class="chip" Icon="@Icons.Material.Filled.VerifiedUser">@context.Role</MudChip>
+                    </MudTd>
+                    <MudTd DataLabel="Status">
+                        @if (context.IsActive)
+                        {
+                            <MudChip T="string" Label="true" Color="Color.Success" Size="Size.Small" Class="chip">Active</MudChip>
+                        }
+                        else
+                        {
+                            <MudChip T="string" Label="true" Color="Color.Error" Size="Size.Small" Class="chip">Inactive</MudChip>
+                        }
+                    </MudTd>
+                    <MudTd DataLabel="Action">
+                        <MudButton Variant="Variant.Filled"
+                                   Color="Color.Warning"
+                                   Size="Size.Small"
+                                   Class="chip text-normal"
+                                   OnClick="@(() => OpenEditDialog(context))">
+                            Edit
+                        </MudButton>
+                    </MudTd>
+                </RowTemplate>
+            </MudTable>
+        </MudTabPanel>
+    </MudTabs>
+</MudContainer>
+
+
+@code {
+    private List<User> _allUsers = new();
+    private IEnumerable<User> _users => _allUsers.Where(u => u.Role == "User");
+    private IEnumerable<User> _admins => _allUsers.Where(u => u.Role == "Admin");
+
+    private string searchStringUser = "";
+    private string searchStringAdmin = "";
+
+    protected override void OnInitialized()
+    {
+        _allUsers = new List<User>
+        {
+            new User { Id = 1, Email = "nurimamiskandar@gmail.com", Name = "Nur Imam Iskandar", Role = "User", IsActive = true, Password = "userpass1" },
+            new User { Id = 2, Email = "imam.stmik15@gmail.com", Name = "Iskandar", Role = "User", IsActive = true, Password = "userpass2" },
+            new User { Id = 3, Email = "iniemaildummysaya@gmail.com", Name = "Dummy User", Role = "User", IsActive = false, Password = "userpass3" },
+            new User { Id = 4, Email = "yusrisahrul.works@gmail.com", Name = "Yusri Sahrul", Role = "User", IsActive = true, Password = "userpass4" },
+            new User { Id = 5, Email = "admin@dlanguage.com", Name = "Super Admin", Role = "Admin", IsActive = true, Password = "adminpass1" },
+            new User { Id = 6, Email = "yusribootcamp@gmail.com", Name = "Yusri Sahrul Test", Role = "Admin", IsActive = true, Password = "adminpass2" }
+        };
+    }
+
+    private Func<User, bool> _userFilter => user =>
+    {
+        if (string.IsNullOrWhiteSpace(searchStringUser)) return true;
+        if (user.Name.Contains(searchStringUser, StringComparison.OrdinalIgnoreCase)) return true;
+        if (user.Email.Contains(searchStringUser, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    };
+
+    private Func<User, bool> _adminFilter => admin =>
+    {
+        if (string.IsNullOrWhiteSpace(searchStringAdmin)) return true;
+        if (admin.Name.Contains(searchStringAdmin, StringComparison.OrdinalIgnoreCase)) return true;
+        if (admin.Email.Contains(searchStringAdmin, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    };
+
+    private async Task OpenEditDialog(User userToEdit)
+    {
+        var model = new EditUserDialog.EditUserModel
+        {
+            Id = userToEdit.Id,
+            Email = userToEdit.Email,
+            Name = userToEdit.Name,
+            Role = userToEdit.Role,
+            IsActive = userToEdit.IsActive,
+        };
+
+        var parameters = new DialogParameters { ["Model"] = model };
+        var options = new DialogOptions { CloseButton = true, CloseOnEscapeKey = true, FullWidth = true, MaxWidth = MaxWidth.Small };
+        var dialogTitle = userToEdit.Role == "Admin" ? "Edit Admin" : "Edit User";
+
+        var dialog = await DialogService.ShowAsync<EditUserDialog>(dialogTitle, parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled && result.Data is EditUserDialog.EditUserModel updatedModel)
+        {
+            var originalUser = _allUsers.FirstOrDefault(u => u.Id == userToEdit.Id);
+
+            if (originalUser != null)
+            {
+                originalUser.Name = updatedModel.Name;
+                originalUser.IsActive = updatedModel.IsActive;
+
+                if (originalUser.Role == "Admin")
+                {
+                    originalUser.Email = updatedModel.Email;
+                    if (!string.IsNullOrWhiteSpace(updatedModel.Password))
+                    {
+                        originalUser.Password = updatedModel.Password;
+                    }
+                }
+            }
+            StateHasChanged();
+            Snackbar.Add($"Data '{updatedModel.Name}' berhasil diperbarui.", Severity.Success, options => 
+            {
+                options.SnackbarVariant = Variant.Filled;
+            });
+        }
+    }
+    private async Task OpenAddAdminDialog()
+    {
+        var existingEmails = _allUsers.Select(u => u.Email).ToList();
+        var parameters = new DialogParameters { ["ExistingEmails"] = existingEmails };
+        var options = new DialogOptions { CloseButton = true, CloseOnEscapeKey = true, FullWidth = true, MaxWidth = MaxWidth.Small };
+
+        var dialog = await DialogService.ShowAsync<AddUserDialog>("Add New Admin", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled && result.Data is AddUserDialog.AddUserModel newAdminModel)
+        {
+            var newAdmin = new User
+            {
+                Id = _allUsers.Any() ? _allUsers.Max(u => u.Id) + 1 : 1,
+                Name = newAdminModel.Name,
+                Email = newAdminModel.Email,
+                Password = newAdminModel.Password,
+                IsActive = newAdminModel.IsActive,
+                Role = "Admin"
+            };
+
+            _allUsers.Add(newAdmin);
+            StateHasChanged();
+            Snackbar.Add($"Admin '{newAdminModel.Name}' berhasil ditambahkan.", Severity.Success, options =>
+            {
+                options.SnackbarVariant = Variant.Filled;
+            });
+        }
+    }
+    public class User
+    {
+        public int Id { get; set; }
+        public string Email { get; set; } = "";
+        public string Name { get; set; } = "";
+        public string Role { get; set; } = "";
+        public bool IsActive { get; set; }
+        public string Password { get; set; } = "";
+    }
+}
+
+<style>
+    .chip {
+        border-radius: 16px !important;
+    }
+    .text-normal {
+        text-transform: none !important;
+    }
+    .search .mud-input-root {
+        padding-top: 4px !important;
+        padding-bottom: 4px !important;
+        min-height: 32px !important;
+    }
+    .button-add {
+        font-size: Clamp(8px, 1.1vw, 14px) !important;
+        margin-right: 4px !important;
+        text-transform: none !important;
+        height: 32px !important;
+    }
+</style>

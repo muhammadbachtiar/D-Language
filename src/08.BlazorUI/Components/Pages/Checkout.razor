@@ -1,0 +1,186 @@
+@page "/checkout"
+@using MudBlazor
+@using System.Diagnostics
+@rendermode InteractiveServer
+@inject IDialogService DialogService
+
+
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-6 container">
+        <MudStack Class="pa-0 mb-20" Spacing="1">
+            <MudCheckBox @bind-Value="IsCheckedAll" Class="checkbox" Size="Size.Medium" Label="Pilih Semua" Color="Color.Primary"/>
+            <MudDivider Class="line"/>
+            @foreach(var item in CartItems)
+            {
+                <CartItemList 
+                    Item="item" 
+                    Selected="item.IsSelected"
+                    OnDeleteItem="DeleteItem" 
+                    SelectedChanged="(v) => OnItemSelectedChanged(item, v)"/>
+                <MudDivider Class="line"/>
+            }
+        </MudStack>
+</MudContainer>
+
+<MudPaper Elevation="6" Class="checkout-bar">
+    <MudContainer MaxWidth="MaxWidth.Large" Class="py-4">
+        <MudStack Row="true" AlignItems="AlignItems.Center">
+            <MudText Class="text-price">Total Price</MudText>
+            <MudText Class="text-total-price " Color="Color.Primary">IDR @SelectedTotal.ToString("N0")</MudText>
+            <MudSpacer/>
+            <MudButton OnClick="OpenPaymentDialog" Disabled="@IsPayButtonDisabled" Class="button-pay" Variant="Variant.Filled" Color="Color.Primary">Pay Now</MudButton>
+        </MudStack>
+    </MudContainer>
+</MudPaper>
+
+
+@code{
+    private bool IsPayButtonDisabled => !CartItems.Any(item => item.IsSelected);
+    public bool IsCheckedAll{
+        get => CartItems.All(item => item.IsSelected);
+        set
+        {
+            foreach (var item in CartItems)
+            {
+                item.IsSelected = value;
+            }
+            StateHasChanged();
+        }
+    }
+    private void OnItemSelectedChanged(CourseModel item, bool value)
+    {
+        item.IsSelected = value;
+        StateHasChanged();
+    }
+    private double SelectedTotal => CartItems.Where(ci => ci.IsSelected).Sum(ci => ci.Price);
+
+
+    private List<CourseModel> CartItems = new List<CourseModel>
+    {
+        new CourseModel
+        {
+            Id = 1,
+            Category = "English",
+            Title = "Basic English for Junior",
+            Schedule = DateTime.Now,
+            Price = 400000,
+            Image = "images/course-complete-package-expert-english.png"
+        },
+        new CourseModel
+        {
+            Id = 2,
+            Category = "Arab",
+            Title = "Basic Arabic for Senior",
+            Schedule = DateTime.Now,
+            Price = 4000000,
+            Image = "images/course-arabic-beginner-to-middle.png"
+        },
+        new CourseModel
+        {
+            Id = 3,
+            Category = "Bahasa Indonesia",
+            Title = "Basic Bahasa Indonesia for Senior",
+            Schedule = DateTime.Now,
+            Price = 5000000,
+            Image = "images/course-bahasa-indonesia.png"
+        },
+        new CourseModel
+        {
+            Id = 4,
+            Category = "Germany",
+            Title = "Basic German for Senior",
+            Schedule = DateTime.Now,
+            Price = 4000000,
+            Image = "images/course-germany-language-for-junior.png"
+        },
+        new CourseModel
+        {
+            Id = 5,
+            Category = "Mandarin",
+            Title = "Basic Mandarin for Senior",
+            Schedule = DateTime.Now,
+            Price = 4000000,
+            Image = "images/course-level-one-mandarin.png"
+        },
+    };
+
+    private void DeleteItem(CourseModel item){
+        CartItems.Remove(item);
+        StateHasChanged();
+    }
+    private async Task OpenPaymentDialog()
+    {
+        Console.WriteLine("Opening Payment Dialog...");
+
+        var options = new DialogOptions
+        {
+            CloseOnEscapeKey = true,
+            FullWidth = true,
+            MaxWidth = MaxWidth.Small,
+            Position = DialogPosition.Center
+        };
+
+        var parameters = new DialogParameters
+        {
+            // ["Total"] = TotalHarga
+        };
+
+        var dlg = DialogService.Show<PaymentDialog>("Select Payment", parameters, options);
+        var result = await dlg.Result;
+
+        if (!result.Canceled)
+        {
+            var metode = (string?)result.Data;
+            Console.WriteLine($"Selected: {metode}");
+        }
+    }
+
+}
+
+
+<style>
+    .button-pay{
+        text-transform:none; 
+        width:clamp(128px,18.2vw,233px); 
+        border-radius:8px; 
+        font-weight:500; 
+        font-size:clamp(12px,1.25vw,16px);
+    }
+    .text-price{
+        font-size:clamp(12px,1.4vw,18px); 
+        color:#333333;
+    }
+    .text-total-price{
+        font-size:clamp(12px,1.9vw,24px);
+        font-weight:600;
+    }
+    .line{
+        border-width:1px;  
+        border-color:#BDBDBD; 
+        opacity:1;
+    }
+    .checkout-bar{
+        position:fixed; 
+        left: 0; right: 0; bottom: 0;
+    }
+    .checkbox{
+        width: fit-content;
+    }
+    @@media (max-width: 600px) {
+        .line{
+            margin-top: 4px;
+            margin-bottom: 4px;
+        }
+        .checkbox .mud-icon-root {
+            width: 20px !important;
+            height: 20px !important;
+        }
+        .container{
+            margin-top: 8px !important;
+        }
+        .checkbox .mud-typography {
+            font-size: 14px !important; 
+        }
+
+    }
+</style>

@@ -1,0 +1,87 @@
+@using MudBlazor
+
+<MudStack Row="true" Style="width:100%;" AlignItems="AlignItems.Center" Spacing="1">
+    <MudCheckBox Value="Item.IsSelected"
+             ValueChanged="@((bool v) => OnSelectedChanged(v))"
+             Color="Color.Primary"
+             Size="Size.Medium"
+             Class="checkbox" />
+
+    <MudImage Src="@Item.Image" Class="course-image" Alt="course-image"/>
+    <MudStack Class="ml-6 info" Spacing="1">
+        <MudText Class="text-course-type">@Item.Category</MudText>
+        <MudText Class="text-course-title">@Item.Title</MudText>
+        <MudText Class="text-course-schedule">Schedule : @Item.Schedule.ToString("dddd, dd MMMM yyyy")</MudText>
+        <MudText Class="text-course-price" Color="Color.Secondary">IDR @Item.Price.ToString("N0")</MudText>
+    </MudStack>
+    <MudSpacer/>
+    <MudIconButton OnClick="HandleDeleteClick" Icon="@Icons.Material.Filled.DeleteForever" Color="Color.Error" Class="delete-course-button"/>
+</MudStack>
+
+@code{
+    [Parameter, EditorRequired] public CourseModel Item { get; set; } = default!;
+    [Parameter] public EventCallback<CourseModel> OnDeleteItem { get; set; }
+    [Parameter] public bool Selected { get; set; }        
+    [Parameter] public EventCallback<bool> SelectedChanged { get; set; }
+    
+    private async Task HandleDeleteClick()
+    {
+        await OnDeleteItem.InvokeAsync(Item);
+    }
+    private async Task OnSelectedChanged(bool value)
+    {
+        Item.IsSelected = value;          
+        await SelectedChanged.InvokeAsync(value); 
+    }
+}
+
+<style>
+    .info {
+        min-width: 0;
+    }
+    .course-image{
+        height: auto;
+        width: clamp(100px, 17vw, 200px);
+        border:1px solid #BDBDBD;
+    }
+    .text-course-type{
+        font-size: clamp(12px,1.9vw,16px); 
+        font-weight: 400;
+        color: #828282;
+    }
+    .text-course-title{
+        font-size: clamp(12px,1.9vw,24px); 
+        font-weight: 600;
+        color: #333333;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .text-course-schedule{
+        font-size: clamp(8px,1.9vw,16px); 
+        font-weight: 400;
+        color: #4F4F4F;
+    }
+
+    .text-course-price{
+        font-size: clamp(12px,1.9vw,20px); 
+        font-weight: 600;
+    }
+    .delete-course-button{
+        padding: 0 !important;
+    }
+    .delete-course-button .mud-icon-root{
+        height: 40px !important; 
+        width: clamp(24px,3.1vw, 40px ) !important;
+    }
+    @@media (max-width: 600px) {
+        .info {
+            margin-left: 4px !important;
+        }
+        .checkbox .mud-icon-root {
+            width: 20px !important;
+            height: 20px !important;
+        }
+
+    }
+</style>
