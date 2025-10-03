@@ -1,0 +1,107 @@
+@using System.ComponentModel.DataAnnotations
+@using MudBlazor
+@inject IWebHostEnvironment WebHostEnvironment
+@inject ISnackbar Snackbar
+@using MyApp.BlazorUI.Components.Shared
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">Add New Payment Method</MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudForm @ref="_form" Model="@Model" Class="gap-4 d-flex flex-column">
+            <MudTextField @bind-Value="Model.Name"
+                          For="@(() => Model.Name)"
+                          Label="Payment Name"
+                          Variant="Variant.Outlined"
+                          Immediate="true"
+                          Validation="@(ValidateName)" />
+
+            <ImageUpload FileChanged="OnFileSelectedInDialog" />
+
+            @if (_selectedFile is not null)
+            {
+                <MudText Typo="Typo.body2">File dipilih: <strong>@_selectedFile.Name</strong></MudText>
+            }
+            
+            <MudSwitch T="bool"
+                       @bind-Value="Model.IsActive"
+                       Color="Color.Success"
+                       Label="@(Model.IsActive ? "Active" : "Inactive")" />
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Text" OnClick="@Cancel">Cancel</MudButton>
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   Disabled="@(!(_form?.IsValid ?? false))"
+                   OnClick="@Save">
+            Create
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] public IMudDialogInstance MudDialog { get; set; } = default!;
+    [Parameter] public List<string> ExistingNames { get; set; } = new();
+
+    private MudForm? _form;
+    private AddPaymentModel Model { get; set; } = new();
+    private IBrowserFile? _selectedFile;
+    private void OnFileSelectedInDialog(IBrowserFile? file)
+    {
+        _selectedFile = file;
+    }
+    private async Task Save()
+    {
+        await _form.Validate();
+        if (!_form.IsValid) return;
+
+        if (_selectedFile is null)
+        {
+            Snackbar.Add("Harap pilih file logo.", Severity.Warning);
+            return;
+        }
+
+        try
+        {
+            var extension = Path.GetExtension(_selectedFile.Name);
+            var uniqueFileName = $"{Guid.NewGuid()}{extension}";
+            var savePath = Path.Combine(WebHostEnvironment.WebRootPath, "images", uniqueFileName);
+
+            await using var stream = _selectedFile.OpenReadStream(maxAllowedSize: 5_242_880);
+            await using var fs = new FileStream(savePath, FileMode.Create);
+            await stream.CopyToAsync(fs);
+            
+            Model.LogoUrl = $"images/{uniqueFileName}";
+            MudDialog.Close(DialogResult.Ok(Model));
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error saat mengunggah file: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+
+    private IEnumerable<string> ValidateName(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) yield break;
+        if (ExistingNames.Any(x => x.Equals(name, StringComparison.OrdinalIgnoreCase)))
+        {
+            yield return "Nama metode pembayaran ini sudah ada.";
+        }
+    }
+
+    public class AddPaymentModel
+    {
+        [Required(ErrorMessage = "Nama metode pembayaran wajib diisi")]
+        [StringLength(50, MinimumLength = 2, ErrorMessage = "Nama harus antara 2 dan 50 karakter")]
+        public string Name { get; set; } = "";
+
+        [Required(ErrorMessage = "URL Logo wajib diisi")]
+        [Url(ErrorMessage = "Format URL tidak valid")]
+        public string LogoUrl { get; set; } = "";
+
+        public bool IsActive { get; set; } = true;
+    }
+}

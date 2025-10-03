@@ -1,0 +1,131 @@
+@using System.ComponentModel.DataAnnotations
+@using MudBlazor
+
+<MudDialog ActionsClass="justify-end">
+    <DialogContent>
+        <MudForm @ref="_form" Model="@Model" Class="gap-4 d-flex flex-column">
+
+            @if (Model.Role == "Admin")
+            {
+                <MudTextField @bind-Value="Model.Name"
+                              For="@(() => Model.Name)"
+                              Label="Name"
+                              Variant="Variant.Outlined"
+                              Immediate="true" />
+
+                <MudTextField @bind-Value="Model.Email"
+                              For="@(() => Model.Email)"
+                              Label="Email"
+                              Variant="Variant.Outlined"
+                              Immediate="true" />
+                
+                <MudTextField @bind-Value="Model.Password"
+                              For="@(() => Model.Password)"
+                              Label="New Password"
+                              Variant="Variant.Outlined"
+                              InputType="InputType.Password"
+                              Immediate="true"
+                              HelperText="Kosongkan jika tidak ingin mengubah password" />
+            }
+            else
+            {
+                <MudTextField @bind-Value="Model.Name"
+                              For="@(() => Model.Name)"
+                              Label="Name"
+                              Variant="Variant.Outlined"
+                              Immediate="true" />
+
+                <MudTextField Value="Model.Email"
+                              Label="Email"
+                              Variant="Variant.Outlined"
+                              Disabled="true"
+                              ReadOnly="true" />
+
+                <MudTextField Value="Model.Role"
+                              Label="Role"
+                              Disabled="true"
+                              Variant="Variant.Outlined"
+                              ReadOnly="true" />
+            }
+
+            <MudSwitch T="bool"
+                       @bind-Value="Model.IsActive"
+                       Color="Color.Success"
+                       Label="@(Model.IsActive ? "Active" : "Inactive")" />
+
+        </MudForm>
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton Variant="Variant.Text" OnClick="@Cancel">Cancel</MudButton>
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   Disabled="@(!_canSave)"
+                   OnClick="@Save">
+            Save
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] public IMudDialogInstance MudDialog { get; set; } = default!;
+    [Parameter] public EditUserModel Model { get; set; } = new();
+
+    private MudForm? _form;
+    private EditUserModel _initialModel = new();
+
+    protected override void OnInitialized()
+    {
+        // Simpan state awal dari model untuk perbandingan
+        _initialModel = new EditUserModel
+        {
+            Id = Model.Id,
+            Name = Model.Name,
+            Email = Model.Email,
+            IsActive = Model.IsActive,
+            Role = Model.Role
+        };
+    }
+
+    private bool HasChanges =>
+        _initialModel.Name != Model.Name ||
+        _initialModel.IsActive != Model.IsActive ||
+        (Model.Role == "Admin" && _initialModel.Email != Model.Email) ||
+        !string.IsNullOrEmpty(Model.Password);
+
+    private bool _canSave => HasChanges && (_form?.IsValid ?? false);
+
+    private async Task Save()
+    {
+        if (_form is not null)
+        {
+            await _form.Validate();
+            if (_form.IsValid)
+            {
+                MudDialog.Close(DialogResult.Ok(Model));
+            }
+        }
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+
+    public class EditUserModel
+    {
+        public int Id { get; set; }
+
+        [Required(ErrorMessage = "Nama wajib diisi")]
+        [StringLength(100, MinimumLength = 3, ErrorMessage = "Nama harus antara 3 dan 100 karakter")]
+        public string Name { get; set; } = "";
+
+        [Required(ErrorMessage = "Email wajib diisi")]
+        [EmailAddress(ErrorMessage = "Format email tidak valid")]
+        public string Email { get; set; } = "";
+
+        public string Role { get; set; } = "";
+        
+        public bool IsActive { get; set; }
+
+        [StringLength(100, MinimumLength = 8, ErrorMessage = "Password minimal harus 8 karakter")]
+        public string? Password { get; set; }
+    }
+}
