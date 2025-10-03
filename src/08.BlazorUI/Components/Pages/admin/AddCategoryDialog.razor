@@ -1,0 +1,64 @@
+@using MyApp.BlazorUI.Shared
+
+<MudDialog>
+    <TitleContent>
+        Add New Category
+    </TitleContent>
+    <DialogContent>
+         <MudForm @ref="_form" Model="@_category" Validation="@(new Func<object, string?>(Validate))">
+            <MudTextField @bind-Value="_category.Title" Label="Title" Variant="Variant.Outlined" Required="true" />
+             <ImageUpload FileChanged="OnFileSelectedInDialog" />
+            <MudText>@_category.Thumbnail</MudText>
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Cancel</MudButton>
+        <MudButton Color="Color.Primary" OnClick="Submit">Save</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance? MudDialog { get; set; }
+
+    private MudForm? _form;
+    private CategoryModel _category = new();
+
+
+       private async void OnFileSelectedInDialog(IBrowserFile? file)
+    {
+         if (file != null)
+        {
+            var imageUrl = await ConvertFileToUrl(file);
+            _category.Thumbnail = imageUrl;
+        }
+    }
+
+    private async Task<string> ConvertFileToUrl(IBrowserFile file)
+    {
+        var resizedFile = await file.RequestImageFileAsync("image/jpeg", 800, 600);
+        var buffer = new byte[resizedFile.Size];
+        await resizedFile.OpenReadStream().ReadAsync(buffer);
+        return $"data:image/jpeg;base64,{Convert.ToBase64String(buffer)}";
+    }
+
+    private string? Validate(object value)
+    {
+        if (value == null || string.IsNullOrWhiteSpace(value.ToString()))
+        {
+            return "Field is required";
+        }
+        return null;
+    }
+    private void Submit()
+    {
+        if (_form!.IsValid)
+        {
+            _category.Id = 0; // Will be set by parent on creation
+            MudDialog?.Close(DialogResult.Ok(_category));
+        }
+    }
+
+    private void Cancel() => MudDialog?.Cancel();
+
+}

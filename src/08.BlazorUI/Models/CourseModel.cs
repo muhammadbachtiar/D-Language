@@ -1,12 +1,10 @@
-
 public class CourseModel
-{
-    public int Id { get; set; }
-    public string Image { get; set; } = string.Empty;
-    public string Category { get; set; } = string.Empty;
-    public string Title { get; set; } = string.Empty;
-    // ----- Inherit nanti -----
-    public DateTime Schedule { get; set; }
-    public double Price { get; set; }
-    public bool IsSelected { get; set; }
-}
+    {
+        public int Id { get; set; }
+        public string? Title { get; set; }
+        public int IdCategory { get; set; }
+        public string? Description { get; set; }
+        public string? Thumbnail { get; set; }
+        public decimal Price { get; set; }
+        public List<string> Schedule { get; set; } = new();
+    }

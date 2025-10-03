@@ -1,0 +1,29 @@
+@using MyApp.BlazorUI.Shared
+
+<MudDialog>
+    <TitleContent>
+        Delete Course
+    </TitleContent>
+    <DialogContent>
+        <MudText>Are you sure you want to delete the course '@Course?.Title'?</MudText>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Cancel</MudButton>
+        <MudButton Color="Color.Error" OnClick="Submit">Delete</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance? MudDialog { get; set; }
+
+    [Parameter]
+    public CourseModel Course { get; set; } = new();
+
+    private void Submit()
+    {
+        MudDialog?.Close(DialogResult.Ok(Course));
+    }
+
+    private void Cancel() => MudDialog?.Cancel();
+}

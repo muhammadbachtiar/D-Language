@@ -1,0 +1,166 @@
+@page "/category-management"
+@rendermode InteractiveServer
+@inject IJSRuntime JS
+@inject NavigationManager NavigationManager
+@inject IDialogService DialogService
+@using System.ComponentModel.DataAnnotations
+
+<PageTitle>Category Management</PageTitle>
+
+<MudLayout>
+    <MudAppBar Fixed="true" Elevation="2" Dense="true">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@(() => _drawerOpen = !_drawerOpen)" />
+        <MudText Typo="Typo.h6" Class="ml-3">Category Management</MudText>
+        <MudSpacer />
+    </MudAppBar>
+
+    <MudDrawer @bind-Open="@_drawerOpen" Anchor="Anchor.Left" Elevation="2" Variant="@DrawerVariant.Responsive" Width="260px" ClipMode="DrawerClipMode.Docked">
+        <MudNavMenu Class="mud-nav-menu-custom">
+            <MudNavLink Href="/dashboard" Icon="@Icons.Material.Filled.Dashboard" Match="NavLinkMatch.All">Dashboard</MudNavLink>
+            <MudNavLink Href="/user-management" Icon="@Icons.Material.Filled.People" Match="NavLinkMatch.All">User Management</MudNavLink>
+            <MudNavLink Href="/payment-method" Icon="@Icons.Material.Filled.Payment" Match="NavLinkMatch.All">Payment Method</MudNavLink>
+            <MudNavLink Href="/category-management" Icon="@Icons.Material.Filled.Category" Match="NavLinkMatch.All">Category Management</MudNavLink>
+            <MudNavLink Href="/course-management" Icon="@Icons.Material.Filled.Category" Match="NavLinkMatch.All">Course Management</MudNavLink>
+            <MudNavLink Href="#" Icon="@Icons.Material.Filled.ExitToApp">Logout</MudNavLink>
+        </MudNavMenu>
+    </MudDrawer>
+
+    <MudMainContent Class="pt-16 px-6 pb-6" Style="@($"margin-left: {(_drawerOpen ? "260px" : "56px")}; transition: margin-left 0.3s;")">
+        <MudContainer MaxWidth="MaxWidth.Large">
+        <MudButton Variant="Variant.Filled" Color="Color.Success" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenAddCategoryDialogAsync" Class="mr-3">Add Category</MudButton>
+            <MudCard Elevation="3" Class="mt-4">
+                <MudCardContent>
+                    <MudTable Items="@Categories" Hover="true" Dense="true" Breakpoint="Breakpoint.Sm" Loading="@(Categories == null)" LoadingProgressColor="Color.Info">
+                        <HeaderContent>
+                            <MudTh Class="table-header">ID</MudTh>
+                            <MudTh Class="table-header">Title</MudTh>
+                            <MudTh Class="table-header">Thumbnail</MudTh>
+                            <MudTh Class="table-header">Actions</MudTh>
+                        </HeaderContent>
+                        <RowTemplate>
+                            <MudTd DataLabel="ID">@context.Id</MudTd>
+                            <MudTd DataLabel="Title">@context.Title</MudTd>
+                            <MudTd DataLabel="Thumbnail">
+                                <MudImage Src="@context.Thumbnail" Alt="@context.Title" Width="50" Height="50" ObjectFit="ObjectFit.Cover" Class="rounded" />
+                            </MudTd>
+                            <MudTd DataLabel="Actions">
+                                <MudButton Variant="Variant.Filled" Color="Color.Warning" Size="Size.Small" StartIcon="@Icons.Material.Filled.Edit" Class="mr-2"  OnClick="@(async () => await OpenEditCategoryDialogAsync(context))">Edit</MudButton>
+                                <MudButton Variant="Variant.Filled" Color="Color.Error" Size="Size.Small" StartIcon="@Icons.Material.Filled.Delete" OnClick="@(async () => await OpenDeleteDialogAsync(context))">Delete</MudButton>
+                            </MudTd>
+                        </RowTemplate>
+                    </MudTable>
+                </MudCardContent>
+            </MudCard>
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
+
+
+<style>
+    .mud-nav-menu-custom {
+        background-color: #f8f9fa;
+        height: 100%;
+        padding-top: 16px;
+    }
+    .table-header {
+        background-color: #2F4F4F !important;
+        color: white !important;
+        font-weight: 500;
+        padding: 12px !important;
+    }
+    .mud-table-container {
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    .mud-nav-link {
+        padding: 12px 16px !important;
+        margin: 4px 8px !important;
+        border-radius: 4px !important;
+    }
+    .mud-nav-link:hover {
+        background-color: #e9ecef !important;
+    }
+</style>
+
+@code {
+    private bool _drawerOpen = true;
+
+    private CategoryModel _category = new();
+    private CategoryModel _originalCategory = new();
+    private List<CategoryModel> Categories { get; set; } = new();
+    private readonly DialogOptions _dialogOptions = new() { 
+        CloseButton = true, 
+        MaxWidth = MaxWidth.Small, 
+        FullWidth = true,
+        Position = DialogPosition.Center
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCategories();
+        StateHasChanged();
+    }
+
+    private async Task OpenAddCategoryDialogAsync()
+    {
+        var options = new DialogOptions { CloseOnEscapeKey = true };
+        var dialog = await DialogService.ShowAsync<AddCategoryDialog>("Add New Category", options);
+        var result = await dialog.Result;
+        if (result != null && !result.Canceled && result.Data is CategoryModel newCategory)
+        {
+            newCategory.Id = Categories.Max(c => c.Id) + 1;
+            Categories.Add(new CategoryModel
+            {
+                Id = newCategory.Id,
+                Title = newCategory.Title,
+                Thumbnail = newCategory.Thumbnail
+            });
+        }
+    }
+
+    private async Task OpenDeleteDialogAsync(CategoryModel category)
+{
+    var parameters = new DialogParameters { ["Category"] = category };
+
+    var options = new DialogOptions { CloseOnEscapeKey = true };
+
+    var dialog = await DialogService.ShowAsync<DeleteCategoryDialog>("Delete Category", parameters, options);
+    var result = await dialog.Result;
+
+    if (result != null && !result.Canceled && result.Data is CategoryModel deletedCategory)
+    {
+        Categories.RemoveAll(c => c.Id == deletedCategory.Id);
+    }
+}
+
+private async Task OpenEditCategoryDialogAsync(CategoryModel category)
+{
+    var options = new DialogOptions { CloseOnEscapeKey = true };
+    var parameters = new DialogParameters { ["Category"] = category };
+    var dialog = await DialogService.ShowAsync<EditCategoryDialog>("Edit Category", parameters, options);
+    var result = await dialog.Result;
+    if (result != null && !result.Canceled && result.Data is CategoryModel updatedCategory)
+    {
+        var index = Categories.FindIndex(c => c.Id == updatedCategory.Id);
+        if (index != -1)
+        {
+            Categories[index] = updatedCategory;
+        }
+    }
+}
+
+
+    private async Task LoadCategories()
+    {
+        // Simulate API call
+        await Task.Delay(500);
+        Categories = new List<CategoryModel>
+        {
+            new CategoryModel { Id = 1, Title = "Electronics", Thumbnail = "https://via.placeholder.com/50?text=Electronics" },
+            new CategoryModel { Id = 2, Title = "Clothing", Thumbnail = "https://via.placeholder.com/50?text=Clothing" },
+            new CategoryModel { Id = 3, Title = "Books", Thumbnail = "https://via.placeholder.com/50?text=Books" }
+        };
+    }
+
+
+}

@@ -2,7 +2,7 @@
 @rendermode InteractiveServer
 
 @* MudBlazor Providers - Must be at this level to work with InteractiveServer pages *@
-<MudPopoverProvider />
+<MudPopoverProvider @rendermode="InteractiveServer"/>
 <MudThemeProvider Theme="AppTheme" IsDarkMode="@_isDark" />
 <MudDialogProvider @rendermode="InteractiveServer"/>    @* Needed for dialogs *@
 <MudSnackbarProvider @rendermode="InteractiveServer"/>  @* Needed for snackbars *@
