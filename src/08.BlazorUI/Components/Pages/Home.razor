@@ -104,59 +104,7 @@
 </MudContainer>
 <br>
 @* Footer *@
-<MudPaper Width="100%" Style="background-color: #226957;" Square="true" Class="mt-5">
-    <MudContainer Fixed="true" Gutters="true" Style="min-height: 220px; max-width: 1280px;" Class="d-flex justify-center align-center py-6">
-        <MudGrid Justify="Justify.Center">
-            <MudItem xs="12" sm="12" md="4" Style="padding-right: 30px;">
-                <MudText Class="mb-3" Style="font-weight: 500; font-size: 16px; color: white;">About Us</MudText>
-                <MudText Class="mb-3" Style="font-weight: 400; font-size: 14px; color: white; text-align: justify;">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</MudText>
-            </MudItem>
-            <MudItem xs="12" sm="5" md="3">
-                <MudText Class="mb-3" Style="font-weight: 500; font-size: 16px; color: white;">Product</MudText>
-                <MudText Class="mb-3" Style="font-weight: 400; font-size: 14px; color: white; text-align: justify;">
-                    <MudStack Wrap="Wrap.Wrap" Class="px-2" Row="true" Style="max-width: 228px; max-height: 100px;">
-                        <MudStack Wrap="Wrap.Wrap" Class="px-2" Row="false" Style="max-width: 228px; max-height: 100px;">
-                            @{
-                                int index = 0;
-                                foreach (var flag in flags) {
-                                    if (index % 2 == 0) {
-                                        <MudText @onclick="NavToClass" Style="font-weight: 400; font-size: 14px; color: white; margin-bottom: -10px; cursor: pointer;">• @flag.name</MudText>
-                                    }
-                                    index++;
-                                }
-                            }
-                        </MudStack>
-
-                        <MudStack Wrap="Wrap.Wrap" Class="px-2" Row="false" Style="max-width: 228px; max-height: 100px;">
-                            @{
-                                int index = 0;
-                                foreach (var flag in flags) {
-                                    if (index % 2 != 0) {
-                                        <MudText @onclick="NavToClass" Style="font-weight: 400; font-size: 14px; color: white; margin-bottom: -10px; cursor: pointer;">• @flag.name</MudText>
-                                    }
-                                    index++;
-                                }
-                            }
-                        </MudStack>
-                    </MudStack>
-                </MudText>
-            </MudItem>
-            <MudItem xs="12" sm="7" md="4">
-                <MudText Class="mb-3" Style="font-weight: 500; font-size: 16px; color: white;">Address</MudText>
-                <MudText Class="mb-5" Style="font-weight: 400; font-size: 14px; color: white; text-align: justify;">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque.</MudText>
-                
-                <MudText Class="mb-2" Style="font-weight: 500; font-size: 16px; color: white;">Contact Us</MudText>
-                <MudStack Row="true" Spacing="2">
-                    <MudFab DropShadow="false" IconColor="Color.Secondary" Size="Size.Medium" Style="background-color: white;" StartIcon="@Icons.Material.Filled.Call" />
-                    <MudFab DropShadow="false" IconColor="Color.Secondary" Size="Size.Medium" Style="background-color: white;" StartIcon="@Icons.Custom.Brands.Instagram" />
-                    <MudFab DropShadow="false" IconColor="Color.Secondary" Size="Size.Medium" Style="background-color: white;" StartIcon="@Icons.Custom.Brands.YouTube" />
-                    <MudFab DropShadow="false" IconColor="Color.Secondary" Size="Size.Medium" Style="background-color: white;" StartIcon="@Icons.Custom.Brands.Telegram" />
-                    <MudFab DropShadow="false" IconColor="Color.Secondary" Size="Size.Medium" Style="background-color: white;" StartIcon="@Icons.Material.Filled.Email" />
-                </MudStack>
-                </MudItem>
-        </MudGrid>
-    </MudContainer>
-</MudPaper>
+<Footer></Footer>
 
 
 <style>
