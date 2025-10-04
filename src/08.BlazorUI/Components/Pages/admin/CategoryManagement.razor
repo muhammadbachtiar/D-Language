@@ -8,31 +8,36 @@
 <PageTitle>Category Management</PageTitle>
 
 <MudContainer MaxWidth="MaxWidth.ExtraLarge">
-    <MudText Class="my-2" Style="font-size: 2rem; font-weight: 400;">Category Management</MudText>
-    <MudButton Variant="Variant.Filled" Color="Color.Success" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenAddCategoryDialogAsync" Class="mr-3">Add Category</MudButton>
-        <MudCard Elevation="3" Class="mt-4">
-            <MudCardContent>
-                <MudTable Items="@Categories" Hover="true" Dense="true" Breakpoint="Breakpoint.Sm" Loading="@(Categories == null)" LoadingProgressColor="Color.Info">
-                    <HeaderContent>
-                        <MudTh Class="table-header">ID</MudTh>
-                        <MudTh Class="table-header">Title</MudTh>
-                        <MudTh Class="table-header">Thumbnail</MudTh>
-                        <MudTh Class="table-header">Actions</MudTh>
-                    </HeaderContent>
-                    <RowTemplate>
-                        <MudTd DataLabel="ID">@context.Id</MudTd>
-                        <MudTd DataLabel="Title">@context.Title</MudTd>
-                        <MudTd DataLabel="Thumbnail">
-                            <MudImage Src="@context.Thumbnail" Alt="@context.Title" Height="50" ObjectFit="ObjectFit.Cover" Class="rounded" />
-                        </MudTd>
-                        <MudTd DataLabel="Actions">
-                            <MudButton Variant="Variant.Filled" Color="Color.Warning" Size="Size.Small" StartIcon="@Icons.Material.Filled.Edit" Class="mr-2"  OnClick="@(async () => await OpenEditCategoryDialogAsync(context))">Edit</MudButton>
-                            <MudButton Variant="Variant.Filled" Color="Color.Error" Size="Size.Small" StartIcon="@Icons.Material.Filled.Delete" OnClick="@(async () => await OpenDeleteDialogAsync(context))">Delete</MudButton>
-                        </MudTd>
-                    </RowTemplate>
-                </MudTable>
-            </MudCardContent>
-        </MudCard>
+    <MudStack AlignItems="AlignItems.Start" Class="my-4">
+        <MudText Style="font-size: 2rem; font-weight: 400;">Category Management</MudText>
+        <MudButton Variant="Variant.Filled" 
+                Color="Color.Primary"
+                StartIcon="@Icons.Material.Filled.Add"
+                OnClick="OpenAddCategoryDialogAsync"
+                Class="px-6 py-2">
+            Add Category
+        </MudButton>
+    </MudStack>
+    
+    <MudTable Items="@Categories" Class="themed-table" Hover="true" Bordered="true" Loading="@(Categories == null)" LoadingProgressColor="Color.Info">
+        <HeaderContent>
+            <MudTh>ID</MudTh>
+            <MudTh>Title</MudTh>
+            <MudTh>Thumbnail</MudTh>
+            <MudTh>Actions</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="ID">@context.Id</MudTd>
+            <MudTd DataLabel="Title">@context.Title</MudTd>
+            <MudTd DataLabel="Thumbnail">
+                <MudImage Src="@context.Thumbnail" Alt="@context.Title" Height="50" ObjectFit="ObjectFit.Cover" Class="ml-1 logo-payment rounded" />
+            </MudTd>
+            <MudTd DataLabel="Actions">
+                <MudButton Variant="Variant.Filled" Color="Color.Warning" Size="Size.Small" StartIcon="@Icons.Material.Filled.Edit" Class="chip"  OnClick="@(async () => await OpenEditCategoryDialogAsync(context))">Edit</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Error" Size="Size.Small" StartIcon="@Icons.Material.Filled.Delete" Class="chip" OnClick="@(async () => await OpenDeleteDialogAsync(context))">Delete</MudButton>
+            </MudTd>
+        </RowTemplate>
+    </MudTable>
 </MudContainer>
 
 @code {
@@ -120,3 +125,24 @@
         };
     }
 }
+
+<style>
+    .chip {
+        border-radius: 16px !important;
+    }
+    .themed-table thead tr th {
+        background-color: var(--mud-palette-primary) !important;
+        color: var(--mud-palette-primary-text) !important;
+    }
+    .mud-table-container {
+        border-radius: 8px;
+        overflow: hidden;
+        border: 2px solid var(--mud-palette-primary); 
+    }
+    .themed-table.mud-table-bordered td {
+        border-bottom: 1px solid var(--mud-palette-primary);
+    }
+    .logo-payment {
+        margin: -1rem;
+    }
+</style>

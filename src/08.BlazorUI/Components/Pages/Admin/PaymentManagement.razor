@@ -8,17 +8,18 @@
 @using MyApp.BlazorUI.Components.Shared
 
 <MudContainer MaxWidth="MaxWidth.ExtraLarge">
-    <MudStack AlignItems="AlignItems.Start" Class="mb-4">
-        <MudText Typo="Typo.h4" GutterBottom="true">Payment Method</MudText>
+    <MudStack AlignItems="AlignItems.Start" Class="my-4">
+        <MudText Style="font-size: 2rem; font-weight: 400;">Payment Method</MudText>
         <MudButton Variant="Variant.Filled" 
                    Color="Color.Primary" 
                    StartIcon="@Icons.Material.Filled.Add"
-                   @onclick="OpenAddDialog">
+                   @onclick="OpenAddDialog"
+                   Class="px-6 py-2">
             Add Payment Method
         </MudButton>
     </MudStack>
 
-    <MudTable Items="@_paymentMethods" Class="themed-table" Hover="true" Elevation="1"  Bordered="true" Striped="true" LoadingProgressColor="Color.Info">
+    <MudTable Items="@_paymentMethods" Class="themed-table" Hover="true" Elevation="1" Bordered="true" Striped="true" LoadingProgressColor="Color.Info">
         <HeaderContent>
             <MudTh>ID</MudTh>
             <MudTh>Name</MudTh>

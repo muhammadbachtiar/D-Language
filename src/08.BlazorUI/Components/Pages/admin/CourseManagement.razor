@@ -8,39 +8,37 @@
 <PageTitle>Course Management</PageTitle>
 
 <MudContainer MaxWidth="MaxWidth.ExtraLarge">
-    <MudText Class="my-2" Style="font-size: 2rem; font-weight: 400;">Course Management</MudText>
-    <MudButton Variant="Variant.Filled" Color="Color.Success" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenAddCourseDialogAsync" Class="mr-3">Add Course</MudButton>
-    <MudCard Elevation="3" Class="mt-4">
-        <MudCardContent>
-            <MudTable Items="@Courses" Hover="true" Dense="true" Breakpoint="Breakpoint.Sm" Loading="@(Courses == null)" LoadingProgressColor="Color.Info">
-                <HeaderContent>
-                    <MudTh Class="table-header">ID</MudTh>
-                    <MudTh Class="table-header">Title</MudTh>
-                    <MudTh Class="table-header">Category ID</MudTh>
-                    <MudTh Class="table-header">Description</MudTh>
-                    <MudTh Class="table-header">Thumbnail</MudTh>
-                    <MudTh Class="table-header">Price</MudTh>
-                    <MudTh Class="table-header">Schedule</MudTh>
-                    <MudTh Class="table-header">Actions</MudTh>
-                </HeaderContent>
-                <RowTemplate>
-                    <MudTd DataLabel="ID">@context.Id</MudTd>
-                    <MudTd DataLabel="Title">@context.Title</MudTd>
-                    <MudTd DataLabel="Category ID">@context.CategoryId</MudTd>
-                    <MudTd DataLabel="Description">@context.Description</MudTd>
-                    <MudTd DataLabel="Thumbnail">
-                        <MudImage Src="@context.Thumbnail" Alt="@context.Title" Height="50" ObjectFit="ObjectFit.Cover" Class="rounded" />
-                    </MudTd>
-                    <MudTd DataLabel="Price">IDR @context.Price.ToString("N0")</MudTd>
-                    <MudTd DataLabel="Schedule">@string.Join(", ", context.Schedule)</MudTd>
-                    <MudTd DataLabel="Actions">
-                        <MudButton Variant="Variant.Filled" Color="Color.Warning" Size="Size.Small" StartIcon="@Icons.Material.Filled.Edit" Class="mr-2" OnClick="@(async () => await OpenEditCourseDialogAsync(context))">Edit</MudButton>
-                        <MudButton Variant="Variant.Filled" Color="Color.Error" Size="Size.Small" StartIcon="@Icons.Material.Filled.Delete" OnClick="@(async () => await OpenDeleteDialogAsync(context))">Delete</MudButton>
-                    </MudTd>
-                </RowTemplate>
-            </MudTable>
-        </MudCardContent>
-    </MudCard>
+    <MudStack AlignItems="AlignItems.Start" Class="my-4">
+        <MudText Style="font-size: 2rem; font-weight: 400;">Course Management</MudText>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenAddCourseDialogAsync" Class="px-6 py-2">Add Course</MudButton>
+    </MudStack>
+    <MudTable Items="@Courses" Class="themed-table" Hover="true" Bordered="true" Loading="@(Courses == null)" LoadingProgressColor="Color.Info">
+        <HeaderContent>
+            <MudTh>ID</MudTh>
+            <MudTh>Title</MudTh>
+            <MudTh>Category ID</MudTh>
+            <MudTh>Description</MudTh>
+            <MudTh>Thumbnail</MudTh>
+            <MudTh>Price</MudTh>
+            <MudTh>Schedule</MudTh>
+            <MudTh>Actions</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="ID">@context.Id</MudTd>
+            <MudTd DataLabel="Title">@context.Title</MudTd>
+            <MudTd DataLabel="Category ID">@context.CategoryId</MudTd>
+            <MudTd DataLabel="Description">@context.Description</MudTd>
+            <MudTd DataLabel="Thumbnail">
+                <MudImage Src="@context.Thumbnail" Alt="@context.Title" Height="50" ObjectFit="ObjectFit.Cover" Class="rounded" />
+            </MudTd>
+            <MudTd DataLabel="Price">IDR @context.Price.ToString("N0")</MudTd>
+            <MudTd DataLabel="Schedule">@string.Join(", ", context.Schedule)</MudTd>
+            <MudTd DataLabel="Actions">
+                <MudButton Variant="Variant.Filled" Color="Color.Warning" Size="Size.Small" StartIcon="@Icons.Material.Filled.Edit" Class="chip" OnClick="@(async () => await OpenEditCourseDialogAsync(context))">Edit</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Error" Size="Size.Small" StartIcon="@Icons.Material.Filled.Delete" Class="chip" OnClick="@(async () => await OpenDeleteDialogAsync(context))">Delete</MudButton>
+            </MudTd>
+        </RowTemplate>
+    </MudTable>
 </MudContainer>
 
 @code {
@@ -196,5 +194,22 @@
         new("images/Class/Indonesian.svg", "Indonesian", "Kursus Bahasa Indonesia", 650000),
         new("images/Class/Germany-Junior.svg", "Deutsch", "Germany Language for Junior", 450000),
     };
-
 }
+
+<style>
+    .chip {
+        border-radius: 16px !important;
+    }
+    .themed-table thead tr th {
+        background-color: var(--mud-palette-primary) !important;
+        color: var(--mud-palette-primary-text) !important;
+    }
+    .mud-table-container {
+        border-radius: 8px;
+        overflow: hidden;
+        border: 2px solid var(--mud-palette-primary); 
+    }
+    .themed-table.mud-table-bordered td {
+        border-bottom: 1px solid var(--mud-palette-primary);
+    }
+</style>

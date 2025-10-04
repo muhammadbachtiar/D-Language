@@ -13,38 +13,38 @@
     <MudGrid>
         @* Info *@
         <MudItem xs="12" sm="6" md="3">
-            <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 gap-3">
-                <MudIcon Icon="@Icons.Material.Filled.Language" Color="Color.Secondary" Style="font-size: 4rem;" />
+            <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 gap-1" Height="100%">
+                <MudIcon Icon="@Icons.Material.Filled.Person" Color="Color.Primary" Style="font-size: 4em;" />
                 <MudStack Spacing="0">
-                    <MudText Style="font-size: 24px; font-weight: 400;">Language</MudText>
-                    <MudText Style="font-size: 16px; font-weight: 400;">8</MudText>
+                    <MudText Class="info">User</MudText>
+                    <MudText Class="info" Style="font-size: 16px; font-weight: 400;">128</MudText>
                 </MudStack>
             </MudPaper>
         </MudItem>
         <MudItem xs="12" sm="6" md="3">
-            <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 gap-3">
-                <MudIcon Icon="@Icons.Material.Filled.Class" Color="Color.Info" Style="font-size: 4rem;" />
+            <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 gap-1" Height="100%">
+                <MudIcon Icon="@Icons.Material.Filled.Payment" Color="Color.Secondary" Style="font-size: 4em;" />
                 <MudStack Spacing="0">
-                    <MudText Style="font-size: 24px; font-weight: 400;">Courses</MudText>
-                    <MudText Style="font-size: 16px; font-weight: 400;">35</MudText>
+                    <MudText Class="info">Payment</MudText>
+                    <MudText Class="info" Style="font-size: 16px; font-weight: 400;">8</MudText>
                 </MudStack>
             </MudPaper>
         </MudItem>
         <MudItem xs="12" sm="6" md="3">
-            <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 gap-3">
-                <MudIcon Icon="@Icons.Material.Filled.Person" Color="Color.Primary" Style="font-size: 4rem;" />
+            <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 gap-1">
+                <MudIcon Icon="@Icons.Material.Filled.Language" Style="font-size: 4em;" />
                 <MudStack Spacing="0">
-                    <MudText Style="font-size: 24px; font-weight: 400;">User</MudText>
-                    <MudText Style="font-size: 16px; font-weight: 400;">128</MudText>
+                    <MudText Class="info">Language</MudText>
+                    <MudText Class="info" Style="font-size: 16px; font-weight: 400;">8</MudText>
                 </MudStack>
             </MudPaper>
         </MudItem>
         <MudItem xs="12" sm="6" md="3">
-            <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 gap-3">
-                <MudIcon Icon="@Icons.Material.Filled.Language" Style="font-size: 4rem;" />
+            <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 gap-1">
+                <MudIcon Icon="@Icons.Material.Filled.Class" Color="Color.Info" Style="font-size: 4em;" />
                 <MudStack Spacing="0">
-                    <MudText Style="font-size: 24px; font-weight: 400;">Language</MudText>
-                    <MudText Style="font-size: 16px; font-weight: 400;">8</MudText>
+                    <MudText Class="info">Courses</MudText>
+                    <MudText Class="info" Style="font-size: 16px; font-weight: 400;">35</MudText>
                 </MudStack>
             </MudPaper>
         </MudItem>
@@ -52,7 +52,7 @@
         @* Chart *@
         <MudItem xs="12" md="5">
             <MudPaper Class="d-flex align-center justify-center mud-width-full py-8">
-                <MudChart ChartType="ChartType.Donut" Width="300px" Height="300px" InputData="@data" InputLabels="@labels">
+                <MudChart ChartType="ChartType.Donut" Width="80%" Height="80%" InputData="@data" InputLabels="@labels">
                     <CustomGraphics>
                         <text class="donut-inner-text" x="50%" y="35%" dominant-baseline="middle" text-anchor="middle" fill="black" font-family="Helvetica" font-size="20">Total</text>
                         <text class="donut-inner-text" x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="black" font-family="Helvetica" font-size="50">@data.Sum().ToString()</text>
@@ -62,7 +62,7 @@
         </MudItem>
         <MudItem xs="12" md="7">
             <MudPaper Class="d-flex align-center justify-center mud-width-full py-8">
-                <MudChart ChartType="ChartType.Bar" ChartSeries="@_series" @bind-SelectedIndex="_index" XAxisLabels="@_xAxisLabels" Width="@_width" Height="@_height" AxisChartOptions="_axisChartOptions"></MudChart>
+                <MudChart ChartType="ChartType.Bar" ChartSeries="@_series" @bind-SelectedIndex="_index" XAxisLabels="@_xAxisLabels" Width="100%" Height="100%" AxisChartOptions="_axisChartOptions"></MudChart>
             </MudPaper>
         </MudItem>
     </MudGrid>
@@ -83,8 +83,6 @@
 
     @* Bar Chart *@
     private int _index = -1; //default value cannot be 0 -> first selectedindex is 0.
-    private string _width = "650px";
-    private string _height = "350px";
     private AxisChartOptions _axisChartOptions = new AxisChartOptions();
 
     private List<ChartSeries> _series = new List<ChartSeries>()
@@ -94,4 +92,19 @@
         new ChartSeries() { Name = "Sweden", Data = new double[] { 8, 6, 11, 13, 4, 16, 10, 16, 18 } },
     };
     private string[] _xAxisLabels = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep" };
+
+    private CourseModel _course = new();
 }
+
+<style>
+    .info {
+        font-size: 1.5rem;
+        font-weight: 400;
+    }
+    @@media(min-width: 960px) and (max-width: 1200px) {
+        .info {
+            font-size: 1.2em;
+            font-weight: 400;
+        }
+    }
+</style>
