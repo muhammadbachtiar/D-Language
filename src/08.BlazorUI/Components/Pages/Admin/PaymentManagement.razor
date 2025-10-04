@@ -11,14 +11,14 @@
     <MudStack AlignItems="AlignItems.Start" Class="mb-4">
         <MudText Typo="Typo.h4" GutterBottom="true">Payment Method</MudText>
         <MudButton Variant="Variant.Filled" 
-                   Color="Color.Success" 
+                   Color="Color.Primary" 
                    StartIcon="@Icons.Material.Filled.Add"
                    @onclick="OpenAddDialog">
             Add Payment Method
         </MudButton>
     </MudStack>
 
-    <MudTable Items="@_paymentMethods" Hover="true" Elevation="0" Bordered="false" Striped="true" LoadingProgressColor="Color.Info">
+    <MudTable Items="@_paymentMethods" Class="themed-table" Hover="true" Elevation="1"  Bordered="true" Striped="true" LoadingProgressColor="Color.Info">
         <HeaderContent>
             <MudTh>ID</MudTh>
             <MudTh>Name</MudTh>
@@ -146,6 +146,18 @@
 <style>
     .chip {
         border-radius: 16px !important;
+    }
+    .themed-table thead tr th {
+        background-color: var(--mud-palette-primary) !important;
+        color: var(--mud-palette-primary-text) !important;
+    }
+    .mud-table-container {
+        border-radius: 8px;
+        overflow: hidden;
+        border: 2px solid var(--mud-palette-primary); 
+    }
+    .themed-table.mud-table-bordered td {
+        border-bottom: 1px solid var(--mud-palette-primary);
     }
     .logo-payment {
         width: 40px;

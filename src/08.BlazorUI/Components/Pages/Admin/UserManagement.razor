@@ -8,7 +8,7 @@
 <MudContainer MaxWidth="MaxWidth.ExtraLarge">
     <MudTabs Elevation="0" Rounded="true" Centered="false">
         <MudTabPanel Text="User" Icon="@Icons.Material.Filled.Person">
-            <MudTable Class="pt-8" Items="@_users" Filter="@_userFilter" Hover="true" Striped="true" Bordered="false" LoadingProgressColor="Color.Info">
+            <MudTable Class="themed-table mt-4" Items="@_users" Filter="@_userFilter" Hover="true" Striped="true" Bordered="true" LoadingProgressColor="Color.Info">
                 <ToolBarContent>
                     <MudText Typo="Typo.h6">User (@_users.Count())</MudText>
                     <MudSpacer />
@@ -50,7 +50,7 @@
             </MudTable>
         </MudTabPanel>
         <MudTabPanel Text="Admin" Icon="@Icons.Material.Filled.Badge">
-            <MudTable Items="@_admins" Filter="@_adminFilter" Hover="true" Striped="true" Bordered="false" Class="mt-4">
+            <MudTable Items="@_admins" Filter="@_adminFilter" Elevation="1" Hover="true" Striped="true" Bordered="true" Class="themed-table mt-4" LoadingProgressColor="Color.Info">
                 <ToolBarContent>
                     <MudButton @onclick="OpenAddAdminDialog" Class="button-add" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add">Add Admin</MudButton>
                     <MudSpacer />
@@ -226,6 +226,18 @@
         padding-top: 4px !important;
         padding-bottom: 4px !important;
         min-height: 32px !important;
+    }
+        .themed-table thead tr th {
+        background-color: var(--mud-palette-primary) !important;
+        color: var(--mud-palette-primary-text) !important;
+    }
+    .mud-table-container {
+        border-radius: 8px;
+        overflow: hidden;
+        border: 2px solid var(--mud-palette-primary); 
+    }
+    .themed-table.mud-table-bordered td {
+        border-bottom: 1px solid var(--mud-palette-primary);
     }
     .button-add {
         font-size: Clamp(8px, 1.1vw, 14px) !important;

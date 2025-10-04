@@ -2,7 +2,7 @@
 @using MudBlazor
 @rendermode InteractiveServer
 
-<MudContainer MaxWidth="MaxWidth.Large" Class="mt-6 container">
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-6 container" Style="min-height: calc(100vh - 240px);">
     <MudStack Class="pa-0 mb-4" Spacing="1">
         @foreach(var course in MyClasses)
         {
@@ -11,9 +11,10 @@
         }
     </MudStack>
 </MudContainer>
-
+<Footer/>
 
 @code{
+
     private List<CourseModel> MyClasses = new List<CourseModel>
     {
         new CourseModel
@@ -24,6 +25,33 @@
             Schedule = new List<string> { "2025-10-03" },
             Price = 4000000,
             Thumbnail = "images/course-level-one-mandarin.png"
+        },
+        new CourseModel
+        {
+            Id = 2,
+            IdCategory = 2,
+            Title = "Basic Arabic for Senior",
+            Schedule = new List<string> { "2025-10-03" },
+            Price = 4000000,
+            Thumbnail = "images/course-arabic-beginner-to-middle.png"
+        },
+        new CourseModel
+        {
+            Id = 2,
+            IdCategory = 2,
+            Title = "Basic Arabic for Senior",
+            Schedule = new List<string> { "2025-10-03" },
+            Price = 4000000,
+            Thumbnail = "images/course-arabic-beginner-to-middle.png"
+        },
+        new CourseModel
+        {
+            Id = 2,
+            IdCategory = 2,
+            Title = "Basic Arabic for Senior",
+            Schedule = new List<string> { "2025-10-03" },
+            Price = 4000000,
+            Thumbnail = "images/course-arabic-beginner-to-middle.png"
         },
         new CourseModel
         {

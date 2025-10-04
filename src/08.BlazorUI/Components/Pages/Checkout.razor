@@ -5,7 +5,8 @@
 @inject IDialogService DialogService
 @using MyApp.BlazorUI.Components.Shared
 
-<MudContainer MaxWidth="MaxWidth.Large" Class="mt-6 container">
+@if (CartItems.Any()){
+    <MudContainer MaxWidth="MaxWidth.Large" Class="mt-6 container">
         <MudStack Class="pa-0 mb-20" Spacing="1">
             <MudCheckBox @bind-Value="IsCheckedAll" Class="checkbox" Size="Size.Medium" Label="Pilih Semua" Color="Color.Primary"/>
             <MudDivider Class="line"/>
@@ -19,18 +20,24 @@
                 <MudDivider Class="line"/>
             }
         </MudStack>
-</MudContainer>
-
-<MudPaper Elevation="6" Class="checkout-bar">
-    <MudContainer MaxWidth="MaxWidth.Large" Class="py-4">
-        <MudStack Row="true" AlignItems="AlignItems.Center">
-            <MudText Class="text-price">Total Price</MudText>
-            <MudText Class="text-total-price " Color="Color.Primary">IDR @SelectedTotal.ToString("N0")</MudText>
-            <MudSpacer/>
-            <MudButton OnClick="OpenPaymentDialog" Disabled="@IsPayButtonDisabled" Class="button-pay" Variant="Variant.Filled" Color="Color.Primary">Pay Now</MudButton>
-        </MudStack>
     </MudContainer>
-</MudPaper>
+
+    <MudPaper Elevation="6" Class="checkout-bar" >
+        <MudContainer MaxWidth="MaxWidth.Large" Class="py-4">
+            <MudStack Row="true" AlignItems="AlignItems.Center">
+                <MudText Class="text-price">Total Price</MudText>
+                <MudText Class="text-total-price " Color="Color.Primary">IDR @SelectedTotal.ToString("N0")</MudText>
+                <MudSpacer/>
+                <MudButton OnClick="OpenPaymentDialog" Disabled="@IsPayButtonDisabled" Class="button-pay" Variant="Variant.Filled" Color="Color.Primary">Pay Now</MudButton>
+            </MudStack>
+        </MudContainer>
+    </MudPaper>
+}else{
+    <MudContainer MaxWidth="MaxWidth.Large" Class="mt-16">
+        <MudText Typo="Typo.h6" Align="Align.Center">Keranjang Kosong</MudText>
+    </MudContainer>
+}
+
 
 
 @code{
@@ -157,6 +164,8 @@
         border-width:1px;  
         border-color:#BDBDBD; 
         opacity:1;
+        margin-top:  clamp(8px,1.25vw,16px);
+        margin-bottom:  clamp(8px,1.25vw,16px);
     }
     .checkout-bar{
         position:fixed; 
