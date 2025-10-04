@@ -9,7 +9,7 @@
 
     <MudImage Src="@Item.Thumbnail" Class="course-image" Alt="course-image"/>
     <MudStack Class="ml-6 info" Spacing="1">
-        <MudText Class="text-course-type">@Item.IdCategory</MudText>
+        <MudText Class="text-course-type">@Item.Category?.Title</MudText>
         <MudText Class="text-course-title">@Item.Title</MudText>
         <MudText Class="text-course-schedule">Schedule : @Item.Schedule</MudText>
         <MudText Class="text-course-price" Color="Color.Secondary">IDR @Item.Price.ToString("N0")</MudText>

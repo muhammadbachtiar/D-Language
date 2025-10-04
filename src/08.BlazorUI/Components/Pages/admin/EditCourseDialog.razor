@@ -7,7 +7,7 @@
     <DialogContent>
         <MudForm @ref="_form" Model="@_course" Validation="@(new Func<object, string?>(Validate))">
             <MudTextField @bind-Value="_course.Title" Label="Title" Variant="Variant.Outlined" Required="true" />
-            <MudSelect T="int" @bind-Value="_course.IdCategory" Label="Category ID" Variant="Variant.Outlined" Required="true">
+            <MudSelect T="int" @bind-Value="_course.CategoryId" Label="Category ID" Variant="Variant.Outlined" Required="true">
                 <MudSelectItem Value="1" />
                 <MudSelectItem Value="2" />
                 <MudSelectItem Value="3" />
@@ -44,7 +44,7 @@
         {
             Id = Course.Id,
             Title = Course.Title,
-            IdCategory = Course.IdCategory,
+            CategoryId = Course.CategoryId,
             Description = Course.Description,
             Thumbnail = Course.Thumbnail,
             Price = Course.Price,

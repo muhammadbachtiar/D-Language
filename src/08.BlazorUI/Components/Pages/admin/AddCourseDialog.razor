@@ -10,7 +10,7 @@
             <ImageUpload FileChanged="OnFileSelectedInDialog" />
             <MudText>@_course.Thumbnail</MudText>
             <MudTextField @bind-Value="_course.Title" Label="Title" Variant="Variant.Outlined" Required="true" />
-            <MudSelect T="int" @bind-Value="_course.IdCategory" Label="Category ID" Variant="Variant.Outlined" Required="true">
+            <MudSelect T="int" @bind-Value="_course.CategoryId" Label="Category ID" Variant="Variant.Outlined" Required="true">
                 <MudSelectItem Value="1" />
                 <MudSelectItem Value="2" />
                 <MudSelectItem Value="3" />

@@ -4,7 +4,7 @@
 <MudStack Row="true" Style="width:100%;" AlignItems="AlignItems.Center" Spacing="1">
     <MudImage Src="@Item.Thumbnail" Class="course-image" Alt="course-image"/>
     <MudStack Class="ml-6 info" Spacing="1" AlignItems="AlignItems.Start">
-        <MudText Class="text-course-type">@Item.IdCategory</MudText>
+        <MudText Class="text-course-type">@Item.Category?.Title</MudText>
         <MudText Class="text-course-title">@Item.Title</MudText>
         <MudText Class="text-course-schedule" Color="Color.Secondary">Schedule : @Item.Schedule</MudText>
     </MudStack>

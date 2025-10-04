@@ -26,7 +26,7 @@
                 <RowTemplate>
                     <MudTd DataLabel="ID">@context.Id</MudTd>
                     <MudTd DataLabel="Title">@context.Title</MudTd>
-                    <MudTd DataLabel="Category ID">@context.IdCategory</MudTd>
+                    <MudTd DataLabel="Category ID">@context.CategoryId</MudTd>
                     <MudTd DataLabel="Description">@context.Description</MudTd>
                     <MudTd DataLabel="Thumbnail">
                         <MudImage Src="@context.Thumbnail" Alt="@context.Title" Height="50" ObjectFit="ObjectFit.Cover" Class="rounded" />
@@ -72,7 +72,7 @@
             {
                 Id = Courses.Max(c => c.Id) + 1,
                 Title = newCourse.Title,
-                IdCategory = 1,
+                CategoryId = 1,
                 Description = "Default description",
                 Thumbnail = newCourse.Thumbnail,
                 Price = 0,
@@ -109,7 +109,7 @@
                 {
                     Id = updatedCourse.Id,
                     Title = updatedCourse.Title,
-                    IdCategory = Courses[index].IdCategory,
+                    CategoryId = Courses[index].CategoryId,
                     Description = Courses[index].Description,
                     Thumbnail = updatedCourse.Thumbnail,
                     Price = Courses[index].Price,
@@ -128,7 +128,7 @@
             {
                 Id = 1,
                 Title = "Basic English for Junior",
-                IdCategory = 3,
+                CategoryId = 3,
                 Description = "Introduction to English language",
                 Thumbnail = "images/Class/English-Basic.svg",
                 Price = 400000,
@@ -138,7 +138,7 @@
             {
                 Id = 2,
                 Title = "Complit Package - Expert English, TOEFL and IELT",
-                IdCategory = 3,
+                CategoryId = 3,
                 Description = "",
                 Thumbnail = "images/Class/English-Expert.svg",
                 Price = 2000000,
@@ -148,7 +148,7 @@
             {
                 Id = 3,
                 Title = "Level 1 Mandarin",
-                IdCategory = 7,
+                CategoryId = 7,
                 Description = "",
                 Thumbnail = "images/Class/Mandarin-Level1.svg",
                 Price = 200000,
@@ -158,7 +158,7 @@
             {
                 Id = 4,
                 Title = "Arabic Course - Beginner to Middle",
-                IdCategory = 1,
+                CategoryId = 1,
                 Description = "",
                 Thumbnail = "images/Class/Arabic-Beginner.svg",
                 Price = 550000,
@@ -168,7 +168,7 @@
             {
                 Id = 5,
                 Title = "Kursus Bahasa Indonesia",
-                IdCategory = 5,
+                CategoryId = 5,
                 Description = "",
                 Thumbnail = "images/Class/Indonesian.svg",
                 Price = 650000,
@@ -178,7 +178,7 @@
             {
                 Id = 6,
                 Title = "Germany Language for Junior",
-                IdCategory = 2,
+                CategoryId = 2,
                 Description = "",
                 Thumbnail = "images/Class/Germany-Junior.svg",
                 Price = 450000,
