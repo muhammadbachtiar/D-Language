@@ -5,11 +5,8 @@
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
 @inject IWebHostEnvironment WebHostEnvironment
-@using MyApp.BlazorUI.Components.Pages.Admin
 @using MyApp.BlazorUI.Components.Shared
 
-
-<AdminNavBar></AdminNavBar>
 <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-4">
     <MudStack AlignItems="AlignItems.Start" Class="mb-4">
         <MudText Typo="Typo.h4" GutterBottom="true">Payment Method</MudText>
@@ -21,7 +18,7 @@
         </MudButton>
     </MudStack>
 
-    <MudTable Items="@_paymentMethods" Hover="true" Elevation="0" Bordered="false" Striped="true">
+    <MudTable Items="@_paymentMethods" Hover="true" Elevation="0" Bordered="false" Striped="true" LoadingProgressColor="Color.Info">
         <HeaderContent>
             <MudTh>ID</MudTh>
             <MudTh>Name</MudTh>

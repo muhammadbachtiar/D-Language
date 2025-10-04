@@ -1,4 +1,4 @@
-@page "/category-management"
+@page "/admin/category-management"
 @rendermode InteractiveServer
 @inject IJSRuntime JS
 @inject NavigationManager NavigationManager
@@ -17,10 +17,10 @@
     <MudDrawer @bind-Open="@_drawerOpen" Anchor="Anchor.Left" Elevation="2" Variant="@DrawerVariant.Responsive" Width="260px" ClipMode="DrawerClipMode.Docked">
         <MudNavMenu Class="mud-nav-menu-custom">
             <MudNavLink Href="/dashboard" Icon="@Icons.Material.Filled.Dashboard" Match="NavLinkMatch.All">Dashboard</MudNavLink>
-            <MudNavLink Href="/user-management" Icon="@Icons.Material.Filled.People" Match="NavLinkMatch.All">User Management</MudNavLink>
-            <MudNavLink Href="/payment-method" Icon="@Icons.Material.Filled.Payment" Match="NavLinkMatch.All">Payment Method</MudNavLink>
-            <MudNavLink Href="/category-management" Icon="@Icons.Material.Filled.Category" Match="NavLinkMatch.All">Category Management</MudNavLink>
-            <MudNavLink Href="/course-management" Icon="@Icons.Material.Filled.Category" Match="NavLinkMatch.All">Course Management</MudNavLink>
+            <MudNavLink Href="/admin/user-management" Icon="@Icons.Material.Filled.People" Match="NavLinkMatch.All">User Management</MudNavLink>
+            <MudNavLink Href="/admin/payment-management" Icon="@Icons.Material.Filled.Payment" Match="NavLinkMatch.All">Payment Method</MudNavLink>
+            <MudNavLink Href="/admin/category-management" Icon="@Icons.Material.Filled.Category" Match="NavLinkMatch.All">Category Management</MudNavLink>
+            <MudNavLink Href="/admin/course-management" Icon="@Icons.Material.Filled.Category" Match="NavLinkMatch.All">Course Management</MudNavLink>
             <MudNavLink Href="#" Icon="@Icons.Material.Filled.ExitToApp">Logout</MudNavLink>
         </MudNavMenu>
     </MudDrawer>

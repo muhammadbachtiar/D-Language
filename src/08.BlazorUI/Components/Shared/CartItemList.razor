@@ -7,11 +7,11 @@
              Size="Size.Medium"
              Class="checkbox" />
 
-    <MudImage Src="@Item.Image" Class="course-image" Alt="course-image"/>
+    <MudImage Src="@Item.Thumbnail" Class="course-image" Alt="course-image"/>
     <MudStack Class="ml-6 info" Spacing="1">
-        <MudText Class="text-course-type">@Item.Category</MudText>
+        <MudText Class="text-course-type">@Item.IdCategory</MudText>
         <MudText Class="text-course-title">@Item.Title</MudText>
-        <MudText Class="text-course-schedule">Schedule : @Item.Schedule.ToString("dddd, dd MMMM yyyy")</MudText>
+        <MudText Class="text-course-schedule">Schedule : @Item.Schedule</MudText>
         <MudText Class="text-course-price" Color="Color.Secondary">IDR @Item.Price.ToString("N0")</MudText>
     </MudStack>
     <MudSpacer/>
@@ -19,8 +19,8 @@
 </MudStack>
 
 @code{
-    [Parameter, EditorRequired] public CourseModel Item { get; set; } = default!;
-    [Parameter] public EventCallback<CourseModel> OnDeleteItem { get; set; }
+    [Parameter, EditorRequired] public CartItemModel Item { get; set; } = default!;
+    [Parameter] public EventCallback<CartItemModel> OnDeleteItem { get; set; }
     [Parameter] public bool Selected { get; set; }        
     [Parameter] public EventCallback<bool> SelectedChanged { get; set; }
     

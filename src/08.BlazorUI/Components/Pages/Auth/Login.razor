@@ -6,83 +6,55 @@
 
 <PageTitle>Login</PageTitle>
 
-<MudLayout>
-    <MudAppBar Elevation="0" Color="Color.Transparent">
-        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="0">
-            <MudImage Src="images/logo.svg" Class="logo-image" Alt="Logo-Dlanguage"/>
-            <MudText Typo="Typo.h5" Class="logo-text">
-                Language
+<MudContainer Class="d-flex justify-center align-center main-container">
+    <MudPaper Elevation="0" Class="paper-container">
+        <MudText Typo="Typo.h5" Color="Color.Primary" Style="font-weight: 500;">Welcome Back!</MudText>
+        <MudText Typo="Typo.subtitle1" Class="mb-10 mt-4">Please login first</MudText>
+
+        <EditForm Model="Model" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
+            <DataAnnotationsValidator />
+            
+            <MudTextField @bind-Value="Model.Email" 
+                            Placeholder="Email"
+                            Variant="Variant.Outlined" 
+                            Class="mb-6"
+                            For="@(() => Model.Email)" />
+
+            <MudTextField @bind-Value="Model.Password" 
+                            Placeholder="Password" 
+                            InputType="@(isPasswordVisible ? InputType.Text : InputType.Password)"
+                            Adornment="Adornment.End"
+                            AdornmentIcon="@(isPasswordVisible ? Icons.Material.Filled.Visibility : Icons.Material.Filled.VisibilityOff)"
+                            OnAdornmentClick="TogglePasswordVisibility"
+                            AdornmentAriaLabel="Show/Hide Password"
+                            Variant="Variant.Outlined" 
+                            Class="mb-6"
+                            For="@(() => Model.Password)" />
+
+            <MudText Class="mb-10" Typo="Typo.body1">
+                Forgot Password? <MudLink Href="@AppRoutes.ResetPassword" Color="Color.Info">Click Here</MudLink>
             </MudText>
-        </MudStack>
 
-        <MudSpacer />
+            <MudStack Row="true" Justify="Justify.FlexEnd" Class="mb-15">
+                <MudButton 
+                    Variant="Variant.Filled" 
+                    Color="Color.Primary" 
+                    Size="Size.Large"
+                    Disabled="isLoading"
+                    Class="button-login"
+                    ButtonType="ButtonType.Submit">
+                    @(isLoading ? "Logging In..." : "Login")
+                </MudButton>
+            </MudStack>
 
-        <MudButton Href="@AppRoutes.Login"
-                Variant="Variant.Filled" 
-                Color="Color.Primary" 
-                Class="mr-2 button" 
-                Size="Size.Large">
-            Login
-        </MudButton>
-        <MudButton Href="@AppRoutes.Register"
-                Variant="Variant.Filled" 
-                Color="Color.Secondary" 
-                Class="button"
-                Size="Size.Large">
-            Sign Up
-        </MudButton>
-    </MudAppBar>
+            <MudText Class="text-center" Typo="Typo.body1">
+                Don't have account? <MudLink Href="@AppRoutes.Register" Color="Color.Info">Sign Up here</MudLink>
+            </MudText>
+        </EditForm>
+    </MudPaper>
+</MudContainer>
 
-    <MudMainContent>
-        <MudContainer Class="d-flex justify-center align-center main-container">
-            <MudPaper Elevation="0" Class="paper-container">
-                <MudText Typo="Typo.h5" Color="Color.Primary" Style="font-weight: 500;">Welcome Back!</MudText>
-                <MudText Typo="Typo.subtitle1" Class="mb-10 mt-4">Please login first</MudText>
 
-                <EditForm Model="Model" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
-                    <DataAnnotationsValidator />
-                    
-                    <MudTextField @bind-Value="Model.Email" 
-                                  Placeholder="Email"
-                                  Variant="Variant.Outlined" 
-                                  Class="mb-6"
-                                  For="@(() => Model.Email)" />
-
-                    <MudTextField @bind-Value="Model.Password" 
-                                  Placeholder="Password" 
-                                  InputType="@(isPasswordVisible ? InputType.Text : InputType.Password)"
-                                  Adornment="Adornment.End"
-                                  AdornmentIcon="@(isPasswordVisible ? Icons.Material.Filled.Visibility : Icons.Material.Filled.VisibilityOff)"
-                                  OnAdornmentClick="TogglePasswordVisibility"
-                                  AdornmentAriaLabel="Show/Hide Password"
-                                  Variant="Variant.Outlined" 
-                                  Class="mb-6"
-                                  For="@(() => Model.Password)" />
-
-                    <MudText Class="mb-10" Typo="Typo.body1">
-                        Forgot Password? <MudLink Href="@AppRoutes.ResetPassword" Color="Color.Info">Click Here</MudLink>
-                    </MudText>
-
-                    <MudStack Row="true" Justify="Justify.FlexEnd" Class="mb-15">
-                        <MudButton 
-                            Variant="Variant.Filled" 
-                            Color="Color.Primary" 
-                            Size="Size.Large"
-                            Disabled="isLoading"
-                            Class="button-login"
-                            ButtonType="ButtonType.Submit">
-                            @(isLoading ? "Logging In..." : "Login")
-                        </MudButton>
-                    </MudStack>
-
-                    <MudText Class="text-center" Typo="Typo.body1">
-                        Don't have account? <MudLink Href="@AppRoutes.Register" Color="Color.Info">Sign Up here</MudLink>
-                    </MudText>
-                </EditForm>
-            </MudPaper>
-        </MudContainer>
-    </MudMainContent>
-</MudLayout>
 
 @code {
     private bool isLoading = false;

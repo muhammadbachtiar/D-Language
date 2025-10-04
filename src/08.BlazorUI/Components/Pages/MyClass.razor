@@ -19,26 +19,29 @@
         new CourseModel
         {
             Id = 1,
-            Category = "English",
-            Title = "Basic English for Junior",
-            Schedule = DateTime.Now.AddDays(5),
-            Image = "images/course-complete-package-expert-english.png"
+            IdCategory = 5,
+            Title = "Basic Mandarin for Senior",
+            Schedule = new List<string> { "2025-10-03" },
+            Price = 4000000,
+            Thumbnail = "images/course-level-one-mandarin.png"
         },
         new CourseModel
         {
             Id = 2,
-            Category = "Arab",
+            IdCategory = 2,
             Title = "Basic Arabic for Senior",
-            Schedule = DateTime.Now.AddDays(10),
-            Image = "images/course-arabic-beginner-to-middle.png"
+            Schedule = new List<string> { "2025-10-03" },
+            Price = 4000000,
+            Thumbnail = "images/course-arabic-beginner-to-middle.png"
         },
         new CourseModel
         {
             Id = 2,
-            Category = "Arab",
+            IdCategory = 2,
             Title = "Basic Arabic for Senior",
-            Schedule = DateTime.Now.AddDays(15),
-            Image = "images/course-arabic-beginner-to-middle.png"
+            Schedule = new List<string> { "2025-10-03" },
+            Price = 4000000,
+            Thumbnail = "images/course-arabic-beginner-to-middle.png"
         }
     };
 }

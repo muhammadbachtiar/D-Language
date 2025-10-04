@@ -1,10 +1,14 @@
 ﻿@inherits LayoutComponentBase
+@using MudBlazor
 
-<div class="page">
-    <main>
+<MudLayout>
+    <NavBar IsLogin="true" IsAdmin="true" />
+
+    <MudMainContent>
         @Body
-    </main>
-</div>
+    </MudMainContent>
+    
+</MudLayout>
 
 <div id="blazor-error-ui" data-nosnippet>
     An unhandled error has occurred.

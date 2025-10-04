@@ -3,8 +3,7 @@
 @using System.Diagnostics
 @rendermode InteractiveServer
 @inject IDialogService DialogService
-
-
+@using MyApp.BlazorUI.Components.Shared
 
 <MudContainer MaxWidth="MaxWidth.Large" Class="mt-6 container">
         <MudStack Class="pa-0 mb-20" Spacing="1">
@@ -47,64 +46,64 @@
             StateHasChanged();
         }
     }
-    private void OnItemSelectedChanged(CourseModel item, bool value)
+    private void OnItemSelectedChanged(CartItemModel item, bool value)
     {
         item.IsSelected = value;
         StateHasChanged();
     }
-    private double SelectedTotal => CartItems.Where(ci => ci.IsSelected).Sum(ci => ci.Price);
+    private decimal SelectedTotal => CartItems.Where(ci => ci.IsSelected).Sum(ci => ci.Price);
 
 
-    private List<CourseModel> CartItems = new List<CourseModel>
+    private List<CartItemModel> CartItems = new List<CartItemModel>
     {
-        new CourseModel
+        new CartItemModel
         {
             Id = 1,
-            Category = "English",
+            IdCategory = 1,
             Title = "Basic English for Junior",
-            Schedule = DateTime.Now,
+            Schedule = new List<string> { "2025-10-03" },
             Price = 400000,
-            Image = "images/course-complete-package-expert-english.png"
+            Thumbnail = "images/course-complete-package-expert-english.png"
         },
-        new CourseModel
+        new CartItemModel
         {
             Id = 2,
-            Category = "Arab",
+            IdCategory = 2,
             Title = "Basic Arabic for Senior",
-            Schedule = DateTime.Now,
+            Schedule = new List<string> { "2025-10-03" },
             Price = 4000000,
-            Image = "images/course-arabic-beginner-to-middle.png"
+            Thumbnail = "images/course-arabic-beginner-to-middle.png"
         },
-        new CourseModel
+        new CartItemModel
         {
             Id = 3,
-            Category = "Bahasa Indonesia",
+            IdCategory = 3,
             Title = "Basic Bahasa Indonesia for Senior",
-            Schedule = DateTime.Now,
+            Schedule = new List<string> { "2025-10-03" },
             Price = 5000000,
-            Image = "images/course-bahasa-indonesia.png"
+            Thumbnail = "images/course-bahasa-indonesia.png"
         },
-        new CourseModel
+        new CartItemModel
         {
             Id = 4,
-            Category = "Germany",
+            IdCategory = 4,
             Title = "Basic German for Senior",
-            Schedule = DateTime.Now,
+            Schedule = new List<string> { "2025-10-03" },
             Price = 4000000,
-            Image = "images/course-germany-language-for-junior.png"
+            Thumbnail = "images/course-germany-language-for-junior.png"
         },
-        new CourseModel
+        new CartItemModel
         {
             Id = 5,
-            Category = "Mandarin",
+            IdCategory = 5,
             Title = "Basic Mandarin for Senior",
-            Schedule = DateTime.Now,
+            Schedule = new List<string> { "2025-10-03" },
             Price = 4000000,
-            Image = "images/course-level-one-mandarin.png"
+            Thumbnail = "images/course-level-one-mandarin.png"
         },
     };
 
-    private void DeleteItem(CourseModel item){
+    private void DeleteItem(CartItemModel item){
         CartItems.Remove(item);
         StateHasChanged();
     }
