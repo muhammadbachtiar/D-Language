@@ -7,85 +7,41 @@
 
 <PageTitle>Course Management</PageTitle>
 
-<MudLayout>
-    <MudAppBar Fixed="true" Elevation="2" Dense="true">
-        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@(() => _drawerOpen = !_drawerOpen)" />
-        <MudText Typo="Typo.h6" Class="ml-3">Course Management</MudText>
-        <MudSpacer />
-    </MudAppBar>
-      <MudDrawer @bind-Open="@_drawerOpen" Anchor="Anchor.Left" Elevation="2" Variant="@DrawerVariant.Responsive" Width="260px" ClipMode="DrawerClipMode.Docked">
-        <MudNavMenu Class="mud-nav-menu-custom">
-            <MudNavLink Href="/dashboard" Icon="@Icons.Material.Filled.Dashboard" Match="NavLinkMatch.All">Dashboard</MudNavLink>
-            <MudNavLink Href="/user-management" Icon="@Icons.Material.Filled.People" Match="NavLinkMatch.All">User Management</MudNavLink>
-            <MudNavLink Href="/payment-method" Icon="@Icons.Material.Filled.Payment" Match="NavLinkMatch.All">Payment Method</MudNavLink>
-            <MudNavLink Href="/category-management" Icon="@Icons.Material.Filled.Category" Match="NavLinkMatch.All">Category Management</MudNavLink>
-                        <MudNavLink Href="/course-management" Icon="@Icons.Material.Filled.Category" Match="NavLinkMatch.All">Course Management</MudNavLink>
-            <MudNavLink Href="#" Icon="@Icons.Material.Filled.ExitToApp">Logout</MudNavLink>
-        </MudNavMenu>
-    </MudDrawer>
-    <MudMainContent Class="pt-16 px-6 pb-6" Style="@($"margin-left: {(_drawerOpen ? "260px" : "56px")}; transition: margin-left 0.3s;")">
-        <MudContainer MaxWidth="MaxWidth.Large">
-            <MudButton Variant="Variant.Filled" Color="Color.Success" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenAddCourseDialogAsync" Class="mr-3">Add Course</MudButton>
-            <MudCard Elevation="3" Class="mt-4">
-                <MudCardContent>
-                    <MudTable Items="@Courses" Hover="true" Dense="true" Breakpoint="Breakpoint.Sm" Loading="@(Courses == null)" LoadingProgressColor="Color.Info">
-                        <HeaderContent>
-                            <MudTh Class="table-header">ID</MudTh>
-                            <MudTh Class="table-header">Title</MudTh>
-                            <MudTh Class="table-header">Category ID</MudTh>
-                            <MudTh Class="table-header">Description</MudTh>
-                            <MudTh Class="table-header">Thumbnail</MudTh>
-                            <MudTh Class="table-header">Price</MudTh>
-                            <MudTh Class="table-header">Schedule</MudTh>
-                            <MudTh Class="table-header">Actions</MudTh>
-                        </HeaderContent>
-                        <RowTemplate>
-                            <MudTd DataLabel="ID">@context.Id</MudTd>
-                            <MudTd DataLabel="Title">@context.Title</MudTd>
-                            <MudTd DataLabel="Category ID">@context.IdCategory</MudTd>
-                            <MudTd DataLabel="Description">@context.Description</MudTd>
-                            <MudTd DataLabel="Thumbnail">
-                                <MudImage Src="@context.Thumbnail" Alt="@context.Title" Width="50" Height="50" ObjectFit="ObjectFit.Cover" Class="rounded" />
-                            </MudTd>
-                            <MudTd DataLabel="Price">IDR @context.Price.ToString("N0")</MudTd>
-                            <MudTd DataLabel="Schedule">@string.Join(", ", context.Schedule)</MudTd>
-                            <MudTd DataLabel="Actions">
-                                <MudButton Variant="Variant.Filled" Color="Color.Warning" Size="Size.Small" StartIcon="@Icons.Material.Filled.Edit" Class="mr-2" OnClick="@(async () => await OpenEditCourseDialogAsync(context))">Edit</MudButton>
-                                <MudButton Variant="Variant.Filled" Color="Color.Error" Size="Size.Small" StartIcon="@Icons.Material.Filled.Delete" OnClick="@(async () => await OpenDeleteDialogAsync(context))">Delete</MudButton>
-                            </MudTd>
-                        </RowTemplate>
-                    </MudTable>
-                </MudCardContent>
-            </MudCard>
-        </MudContainer>
-    </MudMainContent>
-</MudLayout>
-
-<style>
-    .mud-nav-menu-custom {
-        background-color: #f8f9fa;
-        height: 100%;
-        padding-top: 16px;
-    }
-    .table-header {
-        background-color: #2F4F4F !important;
-        color: white !important;
-        font-weight: 500;
-        padding: 12px !important;
-    }
-    .mud-table-container {
-        border-radius: 8px;
-        overflow: hidden;
-    }
-    .mud-nav-link {
-        padding: 12px 16px !important;
-        margin: 4px 8px !important;
-        border-radius: 4px !important;
-    }
-    .mud-nav-link:hover {
-        background-color: #e9ecef !important;
-    }
-</style>
+<MudContainer MaxWidth="MaxWidth.ExtraLarge">
+    <MudText Class="my-2" Style="font-size: 2rem; font-weight: 400;">Course Management</MudText>
+    <MudButton Variant="Variant.Filled" Color="Color.Success" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenAddCourseDialogAsync" Class="mr-3">Add Course</MudButton>
+    <MudCard Elevation="3" Class="mt-4">
+        <MudCardContent>
+            <MudTable Items="@Courses" Hover="true" Dense="true" Breakpoint="Breakpoint.Sm" Loading="@(Courses == null)" LoadingProgressColor="Color.Info">
+                <HeaderContent>
+                    <MudTh Class="table-header">ID</MudTh>
+                    <MudTh Class="table-header">Title</MudTh>
+                    <MudTh Class="table-header">Category ID</MudTh>
+                    <MudTh Class="table-header">Description</MudTh>
+                    <MudTh Class="table-header">Thumbnail</MudTh>
+                    <MudTh Class="table-header">Price</MudTh>
+                    <MudTh Class="table-header">Schedule</MudTh>
+                    <MudTh Class="table-header">Actions</MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd DataLabel="ID">@context.Id</MudTd>
+                    <MudTd DataLabel="Title">@context.Title</MudTd>
+                    <MudTd DataLabel="Category ID">@context.IdCategory</MudTd>
+                    <MudTd DataLabel="Description">@context.Description</MudTd>
+                    <MudTd DataLabel="Thumbnail">
+                        <MudImage Src="@context.Thumbnail" Alt="@context.Title" Height="50" ObjectFit="ObjectFit.Cover" Class="rounded" />
+                    </MudTd>
+                    <MudTd DataLabel="Price">IDR @context.Price.ToString("N0")</MudTd>
+                    <MudTd DataLabel="Schedule">@string.Join(", ", context.Schedule)</MudTd>
+                    <MudTd DataLabel="Actions">
+                        <MudButton Variant="Variant.Filled" Color="Color.Warning" Size="Size.Small" StartIcon="@Icons.Material.Filled.Edit" Class="mr-2" OnClick="@(async () => await OpenEditCourseDialogAsync(context))">Edit</MudButton>
+                        <MudButton Variant="Variant.Filled" Color="Color.Error" Size="Size.Small" StartIcon="@Icons.Material.Filled.Delete" OnClick="@(async () => await OpenDeleteDialogAsync(context))">Delete</MudButton>
+                    </MudTd>
+                </RowTemplate>
+            </MudTable>
+        </MudCardContent>
+    </MudCard>
+</MudContainer>
 
 @code {
     private bool _drawerOpen = true;
@@ -171,25 +127,74 @@
             new CourseModel
             {
                 Id = 1,
-                Title = "Basic English",
-                IdCategory = 1,
+                Title = "Basic English for Junior",
+                IdCategory = 3,
                 Description = "Introduction to English language",
-                Thumbnail = "https://via.placeholder.com/50?text=English",
-                Price = 500000,
+                Thumbnail = "images/Class/English-Basic.svg",
+                Price = 400000,
                 Schedule = new List<string> { "2025-10-03", "2025-10-10" }
             },
             new CourseModel
             {
                 Id = 2,
-                Title = "Japanese Kanji",
+                Title = "Complit Package - Expert English, TOEFL and IELT",
+                IdCategory = 3,
+                Description = "",
+                Thumbnail = "images/Class/English-Expert.svg",
+                Price = 2000000,
+                Schedule = new List<string> { "2025-10-03", "2025-10-10" }
+            },
+            new CourseModel
+            {
+                Id = 3,
+                Title = "Level 1 Mandarin",
+                IdCategory = 7,
+                Description = "",
+                Thumbnail = "images/Class/Mandarin-Level1.svg",
+                Price = 200000,
+                Schedule = new List<string> { "2025-10-03", "2025-10-10" }
+            },
+            new CourseModel
+            {
+                Id = 4,
+                Title = "Arabic Course - Beginner to Middle",
+                IdCategory = 1,
+                Description = "",
+                Thumbnail = "images/Class/Arabic-Beginner.svg",
+                Price = 550000,
+                Schedule = new List<string> { "2025-10-03", "2025-10-10" }
+            },
+            new CourseModel
+            {
+                Id = 5,
+                Title = "Kursus Bahasa Indonesia",
+                IdCategory = 5,
+                Description = "",
+                Thumbnail = "images/Class/Indonesian.svg",
+                Price = 650000,
+                Schedule = new List<string> { "2025-10-03", "2025-10-10" }
+            },
+            new CourseModel
+            {
+                Id = 6,
+                Title = "Germany Language for Junior",
                 IdCategory = 2,
-                Description = "Learn Japanese Kanji characters",
-                Thumbnail = "https://via.placeholder.com/50?text=Japanese",
-                Price = 600000,
-                Schedule = new List<string> { "2025-10-04", "2025-10-11" }
+                Description = "",
+                Thumbnail = "images/Class/Germany-Junior.svg",
+                Price = 450000,
+                Schedule = new List<string> { "2025-10-03", "2025-10-10" }
             }
         };
     }
 
-    
+    record Course (string imgUrl, string subject, string title, double price);
+    private readonly List<Course> courses = new() {
+        new("images/Class/English-Basic.svg", "English", "Basic English for Junior", 400000),
+        new("images/Class/English-Expert.svg", "English", "Complit Package - Expert English, TOEFL and IELT", 2000000),
+        new("images/Class/Mandarin-Level1.svg", "Mandarin", "Level 1 Mandarin", 200000),
+        new("images/Class/Arabic-Beginner.svg", "Arabic", "Arabic Course - Beginner to Middle", 550000),
+        new("images/Class/Indonesian.svg", "Indonesian", "Kursus Bahasa Indonesia", 650000),
+        new("images/Class/Germany-Junior.svg", "Deutsch", "Germany Language for Junior", 450000),
+    };
+
 }

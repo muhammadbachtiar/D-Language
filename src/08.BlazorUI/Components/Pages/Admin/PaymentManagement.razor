@@ -7,7 +7,7 @@
 @inject IWebHostEnvironment WebHostEnvironment
 @using MyApp.BlazorUI.Components.Shared
 
-<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-4">
+<MudContainer MaxWidth="MaxWidth.ExtraLarge">
     <MudStack AlignItems="AlignItems.Start" Class="mb-4">
         <MudText Typo="Typo.h4" GutterBottom="true">Payment Method</MudText>
         <MudButton Variant="Variant.Filled" 
@@ -66,12 +66,12 @@
     {
         _paymentMethods = new List<PaymentMethod>
         {
-            new PaymentMethod { Id = 1, Name = "DANA", LogoUrl = "images/payment-dana.svg", IsActive = true },
-            new PaymentMethod { Id = 2, Name = "Gopay", LogoUrl = "images/payment-gopay.svg", IsActive = true },
-            new PaymentMethod { Id = 3, Name = "BCA", LogoUrl = "images/payment-bca.svg", IsActive = true },
-            new PaymentMethod { Id = 4, Name = "Mandiri", LogoUrl = "images/payment-mandiri.svg", IsActive = true },
-            new PaymentMethod { Id = 5, Name = "OVO", LogoUrl = "images/payment-ovo.svg", IsActive = true },
-            new PaymentMethod { Id = 6, Name = "BNI", LogoUrl = "images/payment-bni.svg", IsActive = true }
+            new PaymentMethod { Id = 1, Name = "DANA", LogoUrl = "images/Payments/payment-dana.svg", IsActive = true },
+            new PaymentMethod { Id = 2, Name = "Gopay", LogoUrl = "images/Payments/payment-gopay.svg", IsActive = true },
+            new PaymentMethod { Id = 3, Name = "BCA", LogoUrl = "images/Payments/payment-bca.svg", IsActive = true },
+            new PaymentMethod { Id = 4, Name = "Mandiri", LogoUrl = "images/Payments/payment-mandiri.svg", IsActive = true },
+            new PaymentMethod { Id = 5, Name = "OVO", LogoUrl = "images/Payments/payment-ovo.svg", IsActive = true },
+            new PaymentMethod { Id = 6, Name = "BNI", LogoUrl = "images/Payments/payment-bni.svg", IsActive = true }
         };
     }
 

@@ -4,13 +4,17 @@
 @if (IsAdmin)
 {
     <!-- ===================== ADMIN NAV ===================== -->
-    <MudAppBar Fixed="true" Elevation="2" Dense="true" Color="Color.Primary">
+    <MudAppBar Fixed="true" Elevation="2" Dense="false" Color="Color.Primary">
         <MudIconButton Icon="@Icons.Material.Filled.Menu"
                        Color="Color.Inherit"
                        Edge="Edge.Start"
                        OnClick="@(() => _drawerOpen = !_drawerOpen)" />
-        <MudText Typo="Typo.h6" Class="ml-3">D-Language Admin</MudText>
+        <MudText Typo="Typo.h6" Class="d-flex align-center gap-2">
+            <MudImage Src="images/logo.svg" alt="D'Language Logo" Elevation="0" Class="rounded-lg logo" Style="height: 2rem;" />
+            Language Admin
+        </MudText>
         <MudSpacer />
+        <MudAvatar Color="Color.Primary">A</MudAvatar>
     </MudAppBar>
 
     <MudDrawer @bind-Open="_drawerOpen"
@@ -24,8 +28,8 @@
             <MudNavLink Href="@AppRoutes.AdminUserManagement" Icon="@Icons.Material.Filled.People" Match="NavLinkMatch.All">User Management</MudNavLink>
             <MudNavLink Href="@AppRoutes.AdminPaymentManagement" Icon="@Icons.Material.Filled.Payment" Match="NavLinkMatch.All">Payment Method</MudNavLink>
             <MudNavLink Href="@AppRoutes.AdminCategoryManagement" Icon="@Icons.Material.Filled.Category" Match="NavLinkMatch.All">Category Management</MudNavLink>
-            <MudNavLink Href="@AppRoutes.AdminCourseManagement" Icon="@Icons.Material.Filled.Category" Match="NavLinkMatch.All">Course Management</MudNavLink>
-            <MudNavLink Href="#" Icon="@Icons.Material.Filled.ExitToApp">Logout</MudNavLink>
+            <MudNavLink Href="@AppRoutes.AdminCourseManagement" Icon="@Icons.Material.Filled.Class" Match="NavLinkMatch.All">Course Management</MudNavLink>
+            <MudNavLink Href="@AppRoutes.Login" Icon="@Icons.Material.Filled.ExitToApp">Logout</MudNavLink>
         </MudNavMenu>
     </MudDrawer>
 }
@@ -93,15 +97,13 @@ else
 @code {
 
     [Parameter] public bool IsLogin { get; set; } = false;
-
-
     [Parameter] public bool IsAdmin { get; set; } = false;
 
     private bool _open;
     private Anchor _anchor;
 
 
-    private bool _drawerOpen;
+    private bool _drawerOpen = true;
 
     private void OpenDrawer(Anchor anchor)
     {
@@ -118,14 +120,6 @@ else
         min-width: 5rem;
     }
 
-    .mud-nav-link .mud-nav-link-text {
-        text-align: right;
-    }
-
-    .mud-icon-root {
-        @* margin-left: 0.5rem; *@
-    }
-
     .card-link {
         transition: transform 0.2s ease, box-shadow 0.2s ease;
         cursor: pointer;
@@ -134,6 +128,31 @@ else
     .card-link:hover {
         transform: translateY(-4px);
         box-shadow: 0 4px 20px rgba(234, 158, 31, 0.2);
+    }
+
+    .mud-nav-menu-custom {
+        background-color: #f8f9fa;
+        height: 100%;
+        padding-top: 16px;
+        font-size: 1rem;
+    }
+    .table-header {
+        background-color: #226957 !important;
+        color: white !important;
+        font-weight: 500;
+        padding: 12px !important;
+    }
+    .mud-table-container {
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    .mud-nav-link {
+        padding: 12px 16px !important;
+        margin: 4px 8px !important;
+        border-radius: 4px !important;
+    }
+    .mud-nav-link:hover {
+        background-color: #e9ecef !important;
     }
 
     @@media(max-width:960px) {
