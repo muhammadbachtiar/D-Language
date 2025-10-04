@@ -5,10 +5,11 @@ using MudBlazor;
 var builder = WebApplication.CreateBuilder(args);
 
 // MudBlazor Service
-   builder.Services.AddMudServices(options =>
+builder.Services.AddMudServices(options =>
     {
         options.PopoverOptions.ThrowOnDuplicateProvider = false;
     });
+
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
