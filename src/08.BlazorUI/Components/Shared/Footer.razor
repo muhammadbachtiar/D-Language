@@ -11,33 +11,14 @@
             </MudItem>
             <MudItem xs="12" sm="5" md="3">
                 <MudText Class="mb-3" Style="font-weight: 500; font-size: 16px; color: white;">Product</MudText>
-                <MudText Class="mb-3" Style="font-weight: 400; font-size: 14px; color: white; text-align: justify;">
-                    <MudStack Wrap="Wrap.Wrap" Class="px-2" Row="true" Style="max-width: 228px; max-height: 100px;">
-                        <MudStack Wrap="Wrap.Wrap" Class="px-2" Row="false" Style="max-width: 228px; max-height: 100px;">
-                            @{
-                                int index = 0;
-                                foreach (var flag in flags) {
-                                    if (index % 2 == 0) {
-                                        <MudText @onclick="NavToClass" Style="font-weight: 400; font-size: 14px; color: white; margin-bottom: -10px; cursor: pointer;">• @flag.name</MudText>
-                                    }
-                                    index++;
-                                }
-                            }
-                        </MudStack>
 
-                        <MudStack Wrap="Wrap.Wrap" Class="px-2" Row="false" Style="max-width: 228px; max-height: 100px;">
-                            @{
-                                int index = 0;
-                                foreach (var flag in flags) {
-                                    if (index % 2 != 0) {
-                                        <MudText @onclick="NavToClass" Style="font-weight: 400; font-size: 14px; color: white; margin-bottom: -10px; cursor: pointer;">• @flag.name</MudText>
-                                    }
-                                    index++;
-                                }
-                            }
-                        </MudStack>
-                    </MudStack>
-                </MudText>
+                <MudStack Wrap="Wrap.Wrap" Spacing="0" Row="true" Style="width: 230px;" Class="pa-1">
+                    @foreach (var flag in flags) {
+                        <MudLink Href="@AppRoutes.MenuClass" Style="min-width: 110px; margin: 4px 0;">
+                            <MudText Style="font-weight: 400; font-size: 14px; color: rgb(255, 255, 255); pointer;">• @flag.name</MudText>
+                        </MudLink>
+                    }
+                </MudStack>
             </MudItem>
             <MudItem xs="12" sm="7" md="4">
                 <MudText Class="mb-3" Style="font-weight: 500; font-size: 16px; color: white;">Address</MudText>
@@ -45,11 +26,11 @@
                 
                 <MudText Class="mb-2" Style="font-weight: 500; font-size: 16px; color: white;">Contact Us</MudText>
                 <MudStack Row="true" Spacing="2">
-                    <MudFab DropShadow="false" IconColor="Color.Secondary" Size="Size.Medium" Style="background-color: white;" StartIcon="@Icons.Material.Filled.Call" />
-                    <MudFab DropShadow="false" IconColor="Color.Secondary" Size="Size.Medium" Style="background-color: white;" StartIcon="@Icons.Custom.Brands.Instagram" />
-                    <MudFab DropShadow="false" IconColor="Color.Secondary" Size="Size.Medium" Style="background-color: white;" StartIcon="@Icons.Custom.Brands.YouTube" />
-                    <MudFab DropShadow="false" IconColor="Color.Secondary" Size="Size.Medium" Style="background-color: white;" StartIcon="@Icons.Custom.Brands.Telegram" />
-                    <MudFab DropShadow="false" IconColor="Color.Secondary" Size="Size.Medium" Style="background-color: white;" StartIcon="@Icons.Material.Filled.Email" />
+                    <MudLink Href="#"><MudFab DropShadow="false" IconColor="Color.Secondary" Size="Size.Medium" Style="background-color: white;" StartIcon="@Icons.Material.Filled.Call" /></MudLink>
+                    <MudLink Href="#"><MudFab DropShadow="false" IconColor="Color.Secondary" Size="Size.Medium" Style="background-color: white;" StartIcon="@Icons.Custom.Brands.Instagram" /></MudLink>
+                    <MudLink Href="#"><MudFab DropShadow="false" IconColor="Color.Secondary" Size="Size.Medium" Style="background-color: white;" StartIcon="@Icons.Custom.Brands.YouTube" /></MudLink>
+                    <MudLink Href="#"><MudFab DropShadow="false" IconColor="Color.Secondary" Size="Size.Medium" Style="background-color: white;" StartIcon="@Icons.Custom.Brands.Telegram" /></MudLink>
+                    <MudLink Href="#"><MudFab DropShadow="false" IconColor="Color.Secondary" Size="Size.Medium" Style="background-color: white;" StartIcon="@Icons.Material.Filled.Email" /></MudLink>
                 </MudStack>
                 </MudItem>
         </MudGrid>
@@ -58,15 +39,6 @@
 
 
 @code {
-    record Course (string imgUrl, string subject, string title, double price);
-    private readonly List<Course> courses = new() {
-        new("images/Class/English-Basic.svg", "English", "Basic English for Junior", 400000),
-        new("images/Class/English-Expert.svg", "English", "Complit Package - Expert English, TOEFL and IELT", 2000000),
-        new("images/Class/Mandarin-Level1.svg", "Mandarin", "Level 1 Mandarin", 200000),
-        new("images/Class/Arabic-Beginner.svg", "Arabic", "Arabic Course - Beginner to Middle", 550000),
-        new("images/Class/Indonesian.svg", "Indonesian", "Kursus Bahasa Indonesia", 650000),
-        new("images/Class/Germany-Junior.svg", "Deutsch", "Germany Language for Junior", 450000),
-    };
 
     record Flags (string imgUrl, string name);
 
@@ -80,14 +52,4 @@
         new("images/Flags/China.svg", "Mandarin"),
         new("images/Flags/Malasyia.svg", "Melayu"),
     };
-
-    private async Task NavToClass () {
-        NavigationManager.NavigateTo(AppRoutes.MenuClass);
-        await JS.InvokeVoidAsync("scrollToTop");
-    }
-
-    private async Task NavToDetail () {
-        NavigationManager.NavigateTo(AppRoutes.ClassDetails);
-        await JS.InvokeVoidAsync("scrollToTop");
-    }
 }

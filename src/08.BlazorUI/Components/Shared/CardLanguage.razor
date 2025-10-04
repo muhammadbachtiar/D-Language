@@ -3,17 +3,18 @@
 @inject NavigationManager NavigationManager
 @rendermode InteractiveServer
 
-<MudCard @onclick="NavToClass" Class="rounded-lg card-language" Elevation="0" Outlined="true">
-    <MudCardContent Class="pa-3 d-flex flex-column justify-space-around align-center" Style="height: 220px;">
-        <MudStack>
-            <MudCardMedia Image="@imgUrl" alt="@name" Class="rounded-lg" Style="width: 200px; height: 130px;" />
-        </MudStack>
-        <MudStack>
-            <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">@name</MudText>
-        </MudStack>
-    </MudCardContent>
-</MudCard>
-
+<MudLink Href="@AppRoutes.MenuClass">
+    <MudCard @onclick="NavToClass" Class="rounded-lg card-language" Elevation="0" Outlined="true">
+        <MudCardContent Class="pa-3 d-flex flex-column justify-space-around align-center" Style="height: 220px;">
+            <MudStack>
+                <MudCardMedia Image="@imgUrl" alt="@name" Class="rounded-lg" Style="width: 200px; height: 130px;" />
+            </MudStack>
+            <MudStack>
+                <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">@name</MudText>
+            </MudStack>
+        </MudCardContent>
+    </MudCard>
+</MudLink>
 
 @code {
     [Parameter] public int Elevation {get; set;} = 0;
