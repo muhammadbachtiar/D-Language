@@ -1,31 +1,11 @@
 @page "/invoice-details/{InvoiceNumber}"
 @using System.Runtime.CompilerServices
 @rendermode InteractiveServer
-@inject NavigationManager NavigationManager
-@inject IJSRuntime JS
 
 <PageTitle>Invoice Detail</PageTitle>
 
-@* Header *@
-<MudAppBar Color="Color.Transparent" Fixed="false" Elevation="0">
-    <MudContainer MaxWidth="MaxWidth.Small" Gutters="false">
-        <MudLink Href="@AppRoutes.Home" Class="d-flex align-center gap-1 gap-sm-2" Underline="Underline.None">
-            <MudImage Src="images/logo.svg" alt="D'Language Logo" Elevation="0" Class="rounded-lg logo" />
-            <MudText Typo="Typo.h6">Language</MudText>
-        </MudLink>
-    </MudContainer>
-    @* <MudSpacer /> *@
-    <MudContainer MaxWidth="MaxWidth.Small" Gutters="false" Class="d-flex justify-end align-center gap-1 gap-sm-2">
-        <MudButton Href="@AppRoutes.Login" Variant="Variant.Filled" Color="Color.Primary" Class="flex-shrink-0 button">
-            <span class="mud-button-label" style="text-transform: capitalize;">Login</span>
-        </MudButton>
-        <MudButton Href="@AppRoutes.Register" Variant="Variant.Filled" Color="Color.Secondary" Class="flex-shrink-0 button">
-            <span class="mud-button-label" style="text-transform: capitalize;">Sign Up</span>
-        </MudButton>
-    </MudContainer>
-</MudAppBar>
  <MudContainer MaxWidth="MaxWidth.Large" Style="min-height: calc(100vh - 240px); padding: 24px;" Gutters="false">
-    <MudBreadcrumbs Items="_breadcrumbs" Style="margin-bottom: 20px; color: #4CAF50;" />
+    <MudBreadcrumbs Items="_breadcrumbs" Style="margin-bottom: 20px;" />
     @if (SelectedInvoice == null)
     {
         <MudText>No invoice details found.</MudText>
@@ -45,13 +25,13 @@
             </MudItem>
         </MudGrid>
 
-        <MudTable Items="@InvoiceDetails" Hover="true" Dense="true" Breakpoint="Breakpoint.Sm" Style="border: 1px solid #4CAF50;">
+        <MudTable Items="@InvoiceDetails" Hover="true" Dense="true" Breakpoint="Breakpoint.Sm">
             <HeaderContent>
-                <MudTh Style="background-color: #2F4F4F; color: white;">No</MudTh>
-                <MudTh Style="background-color: #2F4F4F; color: white;">Course Name</MudTh>
-                <MudTh Style="background-color: #2F4F4F; color: white;">Language</MudTh>
-                <MudTh Style="background-color: #2F4F4F; color: white;">Schedule</MudTh>
-                <MudTh Style="background-color: #2F4F4F; color: white;">Price</MudTh>
+                <MudTh Style="padding: 20px; background-color: #226957; color: white;">No</MudTh>
+                <MudTh Style="background-color: #226957; color: white;">Course Name</MudTh>
+                <MudTh Style="background-color: #226957; color: white;">Language</MudTh>
+                <MudTh Style="background-color: #226957; color: white;">Schedule</MudTh>
+                <MudTh Style="background-color: #226957; color: white;">Price</MudTh>
             </HeaderContent>
             <RowTemplate>
                 <MudTd Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>@context.No</MudTd>
@@ -63,60 +43,8 @@
         </MudTable>
     }
 </MudContainer>
-@* Footer *@
-<MudPaper Width="100%" Style="background-color: #226957;" Square="true" Class="mt-5">
-    <MudContainer Fixed="true" Gutters="true" Style="min-height: 220px; max-width: 1280px;" Class="d-flex justify-center align-center py-6">
-        <MudGrid Justify="Justify.Center">
-            <MudItem xs="12" sm="12" md="4" Style="padding-right: 30px;">
-                <MudText Class="mb-3" Style="font-weight: 500; font-size: 16px; color: white;">About Us</MudText>
-                <MudText Class="mb-3" Style="font-weight: 400; font-size: 14px; color: white; text-align: justify;">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</MudText>
-            </MudItem>
-            <MudItem xs="12" sm="5" md="3">
-                <MudText Class="mb-3" Style="font-weight: 500; font-size: 16px; color: white;">Product</MudText>
-                <MudText Class="mb-3" Style="font-weight: 400; font-size: 14px; color: white; text-align: justify;">
-                    <MudStack Wrap="Wrap.Wrap" Class="px-2" Row="true" Style="max-width: 228px; max-height: 100px;">
-                        <MudStack Wrap="Wrap.Wrap" Class="px-2" Row="false" Style="max-width: 228px; max-height: 100px;">
-                            @{
-                                int index = 0;
-                                foreach (var flag in flags) {
-                                    if (index % 2 == 0) {
-                                        <MudText @onclick="NavToClass" Style="font-weight: 400; font-size: 14px; color: white; margin-bottom: -10px; cursor: pointer;">• @flag.name</MudText>
-                                    }
-                                    index++;
-                                }
-                            }
-                        </MudStack>
+<Footer /> 
 
-                        <MudStack Wrap="Wrap.Wrap" Class="px-2" Row="false" Style="max-width: 228px; max-height: 100px;">
-                            @{
-                                int index = 0;
-                                foreach (var flag in flags) {
-                                    if (index % 2 != 0) {
-                                        <MudText @onclick="NavToClass" Style="font-weight: 400; font-size: 14px; color: white; margin-bottom: -10px; cursor: pointer;">• @flag.name</MudText>
-                                    }
-                                    index++;
-                                }
-                            }
-                        </MudStack>
-                    </MudStack>
-                </MudText>
-            </MudItem>
-            <MudItem xs="12" sm="7" md="4">
-                <MudText Class="mb-3" Style="font-weight: 500; font-size: 16px; color: white;">Address</MudText>
-                <MudText Class="mb-5" Style="font-weight: 400; font-size: 14px; color: white; text-align: justify;">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque.</MudText>
-                
-                <MudText Class="mb-2" Style="font-weight: 500; font-size: 16px; color: white;">Contact Us</MudText>
-                <MudStack Row="true" Spacing="2">
-                    <MudFab DropShadow="false" IconColor="Color.Secondary" Size="Size.Medium" Style="background-color: white;" StartIcon="@Icons.Material.Filled.Call" />
-                    <MudFab DropShadow="false" IconColor="Color.Secondary" Size="Size.Medium" Style="background-color: white;" StartIcon="@Icons.Custom.Brands.Instagram" />
-                    <MudFab DropShadow="false" IconColor="Color.Secondary" Size="Size.Medium" Style="background-color: white;" StartIcon="@Icons.Custom.Brands.YouTube" />
-                    <MudFab DropShadow="false" IconColor="Color.Secondary" Size="Size.Medium" Style="background-color: white;" StartIcon="@Icons.Custom.Brands.Telegram" />
-                    <MudFab DropShadow="false" IconColor="Color.Secondary" Size="Size.Medium" Style="background-color: white;" StartIcon="@Icons.Material.Filled.Email" />
-                </MudStack>
-                </MudItem>
-        </MudGrid>
-    </MudContainer>
-</MudPaper>
 
 
 <style>
@@ -152,39 +80,6 @@
 @code {
     [Parameter]
     public string? InvoiceNumber { get; set; }
-    record Course (string imgUrl, string subject, string title, double price);
-    private readonly List<Course> courses = new() {
-        new("images/Class/English-Basic.svg", "English", "Basic English for Junior", 400000),
-        new("images/Class/English-Expert.svg", "English", "Complit Package - Expert English, TOEFL and IELT", 2000000),
-        new("images/Class/Mandarin-Level1.svg", "Mandarin", "Level 1 Mandarin", 200000),
-        new("images/Class/Arabic-Beginner.svg", "Arabic", "Arabic Course - Beginner to Middle", 550000),
-        new("images/Class/Indonesian.svg", "Indonesian", "Kursus Bahasa Indonesia", 650000),
-        new("images/Class/Germany-Junior.svg", "Deutsch", "Germany Language for Junior", 450000),
-    };
-
-    record Flags (string imgUrl, string name);
-
-    private readonly List<Flags> flags = new() {
-        new("images/Flags/Arab.svg", "Arabic"),
-        new("images/Flags/Deutsch.svg", "Deutsch"),
-        new("images/Flags/English.svg", "English"),
-        new("images/Flags/French.svg", "French"),
-        new("images/Flags/Indonesia.svg", "Indonesian"),
-        new("images/Flags/Japan.svg", "Japanesee"),
-        new("images/Flags/China.svg", "Mandarin"),
-        new("images/Flags/Malasyia.svg", "Melayu"),
-    };
-
-    private async Task NavToClass () {
-        NavigationManager.NavigateTo(AppRoutes.MenuClass);
-        await JS.InvokeVoidAsync("scrollToTop");
-    }
-
-    private async Task NavToDetail () {
-        NavigationManager.NavigateTo(AppRoutes.ClassDetails);
-        await JS.InvokeVoidAsync("scrollToTop");
-    }
-
     private List<BreadcrumbItem> _breadcrumbs = new()
     {
         new BreadcrumbItem("Home", href: "/"),
@@ -251,12 +146,6 @@
             SelectedInvoice = null;
             InvoiceDetails = new();
         }
-    }
-
-    private void Logout()
-    {
-        // Implement logout logic
-        NavigationManager.NavigateTo(AppRoutes.Home);
     }
 
     public class InvoiceModel
