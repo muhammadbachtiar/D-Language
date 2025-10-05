@@ -1,0 +1,93 @@
+using AutoMapper;
+using MyApp.WebAPI.Data;
+using MyApp.WebAPI.DTOs;
+using MyApp.WebAPI.Models;
+using Microsoft.EntityFrameworkCore;
+using AutoMapper.QueryableExtensions;
+
+namespace MyApp.WebAPI.Services
+{
+    public class CourseService : ICourseService
+    {
+        private readonly DlanguageDbContext _context;
+        private readonly IMapper _mapper;
+        private readonly ILogger<CourseService> _logger;
+
+        public CourseService(DlanguageDbContext context, IMapper mapper, ILogger<CourseService> logger)
+        {
+            _context = context;
+            _mapper = mapper;
+            _logger = logger;
+        }
+
+        public async Task<IEnumerable<CourseDto>> GetAllCoursesAsync()
+        {
+            var courses = await _context.Courses
+                .OrderBy(c => c.Id)
+                .ToListAsync();
+
+            return _mapper.Map<IEnumerable<CourseDto>>(courses);
+        }
+
+        public async Task<CourseDto?> GetCourseByIdAsync(int id)
+        {
+            var course = await _context.Courses
+                .Where(c => c.Id == id)
+                .FirstOrDefaultAsync();
+
+            return course != null ? _mapper.Map<CourseDto>(course) : null;
+        }
+
+        public async Task<CourseDto> CreateCourseAsync(CreateCourseDto createCourseDto)
+        {
+            var course = _mapper.Map<Course>(createCourseDto);
+            _context.Courses.Add(course);
+            await _context.SaveChangesAsync();
+            _logger.LogInformation("Course created: {CourseName} with ID: {CourseId}",
+                course.Title, course.Id);
+            return _mapper.Map<CourseDto>(course);
+        }
+
+        public async Task<CourseDto?> UpdateCourseAsync(int id, UpdateCourseDto updateCourseDto)
+        {
+            var course = await _context.Courses.FindAsync(id);
+            if (course == null)
+            {
+                return null;
+            }
+
+            _mapper.Map(updateCourseDto, course);
+            course.UpdatedAt = DateTimeOffset.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Course updated: {CourseName} with ID: {CourseId}",
+                course.Title, course.Id);
+
+            return _mapper.Map<CourseDto>(course);
+        }
+
+        public async Task<bool> DeleteCourseAsync(int id)
+        {
+            var course = await _context.Courses.FindAsync(id);
+            if (course == null)
+            {
+                return false;
+            }
+            
+            _context.Courses.Remove(course);
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Course deleted: {CourseName} with ID: {CourseId}",
+                course.Title, course.Id);
+
+            return true;
+        }
+        
+        public async Task<bool> CourseExistsAsync(int id)
+        {
+            return await _context.Courses.AnyAsync(c => c.Id == id);
+        }
+
+    }
+}
