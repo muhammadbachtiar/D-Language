@@ -10,6 +10,7 @@ using FluentValidation;
 using FluentValidation.AspNetCore;
 // Import System.Reflection untuk assembly operations
 using System.Reflection;
+using MyApp.WebAPI.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,6 +19,7 @@ builder.Services.AddDbContext<DlanguageDbContext>(opt =>
 
 
 // Add services to the container.
+builder.Services.AddScoped<ICategoryService, CategoryService>();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
