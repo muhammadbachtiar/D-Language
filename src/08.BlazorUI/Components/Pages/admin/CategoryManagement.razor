@@ -23,12 +23,14 @@
         <HeaderContent>
             <MudTh>ID</MudTh>
             <MudTh>Title</MudTh>
+            <MudTh>Description</MudTh>
             <MudTh>Thumbnail</MudTh>
             <MudTh>Actions</MudTh>
         </HeaderContent>
         <RowTemplate>
             <MudTd DataLabel="ID">@context.Id</MudTd>
             <MudTd DataLabel="Title">@context.Title</MudTd>
+            <MudTd DataLabel="Description">@context.Description</MudTd>
             <MudTd DataLabel="Thumbnail">
                 <MudImage Src="@context.Thumbnail" Alt="@context.Title" Height="50" ObjectFit="ObjectFit.Cover" Class="ml-1 logo-payment rounded" />
             </MudTd>
@@ -61,7 +63,7 @@
 
     private async Task OpenAddCategoryDialogAsync()
     {
-        var options = new DialogOptions { CloseOnEscapeKey = true };
+        var options = new DialogOptions { CloseOnEscapeKey = true,  MaxWidth = MaxWidth.Medium, FullWidth = true };
         var dialog = await DialogService.ShowAsync<AddCategoryDialog>("Add New Category", options);
         var result = await dialog.Result;
         if (result != null && !result.Canceled && result.Data is CategoryModel newCategory)
@@ -93,7 +95,7 @@
 
     private async Task OpenEditCategoryDialogAsync(CategoryModel category)
     {
-        var options = new DialogOptions { CloseOnEscapeKey = true };
+        var options = new DialogOptions { CloseOnEscapeKey = true,  MaxWidth = MaxWidth.Medium, FullWidth = true };
         var parameters = new DialogParameters { ["Category"] = category };
         var dialog = await DialogService.ShowAsync<EditCategoryDialog>("Edit Category", parameters, options);
         var result = await dialog.Result;
@@ -113,16 +115,16 @@
         // Simulate API call
         await Task.Delay(500);
         Categories = new List<CategoryModel>
-        {
-            new CategoryModel { Id = 1, Title = "Arabic", Thumbnail = "images/Flags/Arab.svg" },
-            new CategoryModel { Id = 2, Title = "Deutsch", Thumbnail = "images/Flags/Deutsch.svg" },
-            new CategoryModel { Id = 3, Title = "English", Thumbnail = "images/Flags/English.svg" },
-            new CategoryModel { Id = 4, Title = "French", Thumbnail = "images/Flags/French.svg" },
-            new CategoryModel { Id = 5, Title = "Indonesian", Thumbnail = "images/Flags/Indonesia.svg" },
-            new CategoryModel { Id = 6, Title = "Japanesee", Thumbnail = "images/Flags/Japan.svg" },
-            new CategoryModel { Id = 7, Title = "Mandarin", Thumbnail = "images/Flags/China.svg" },
-            new CategoryModel { Id = 8, Title = "Melayu", Thumbnail = "images/Flags/Malasyia.svg" }
-        };
+    {
+        new CategoryModel { Id = 1, Title = "Arabic", Thumbnail = "images/Flags/Arab.svg", Description = "Bahasa utama di Timur Tengah dan Afrika Utara, dikenal dengan huruf Arab dan sejarah sastra yang kaya." },
+        new CategoryModel { Id = 2, Title = "Deutsch", Thumbnail = "images/Flags/Deutsch.svg", Description = "Bahasa Jerman yang digunakan di Jerman, Austria, dan Swiss, terkenal dengan struktur gramatikal yang kompleks." },
+        new CategoryModel { Id = 3, Title = "English", Thumbnail = "images/Flags/English.svg", Description = "Bahasa global yang digunakan secara luas dalam bisnis, teknologi, dan pendidikan." },
+        new CategoryModel { Id = 4, Title = "French", Thumbnail = "images/Flags/French.svg", Description = "Bahasa romantis yang digunakan di Prancis dan banyak negara Afrika, terkenal dengan budaya dan kulinernya." },
+        new CategoryModel { Id = 5, Title = "Indonesian", Thumbnail = "images/Flags/Indonesia.svg", Description = "Bahasa resmi Indonesia, mudah dipelajari dan digunakan secara luas di Asia Tenggara." },
+        new CategoryModel { Id = 6, Title = "Japanesee", Thumbnail = "images/Flags/Japan.svg", Description = "Bahasa Jepang dengan tiga sistem penulisan: Hiragana, Katakana, dan Kanji, digunakan di Jepang." },
+        new CategoryModel { Id = 7, Title = "Mandarin", Thumbnail = "images/Flags/China.svg", Description = "Bahasa resmi Tiongkok, memiliki karakter Han dan merupakan bahasa dengan penutur terbanyak di dunia." },
+        new CategoryModel { Id = 8, Title = "Melayu", Thumbnail = "images/Flags/Malasyia.svg", Description = "Bahasa Melayu digunakan di Malaysia, Brunei, dan sebagian Indonesia, mirip dengan Bahasa Indonesia." }
+    };    
     }
 }
 

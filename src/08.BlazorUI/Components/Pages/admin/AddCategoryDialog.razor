@@ -7,6 +7,7 @@
     <DialogContent>
          <MudForm @ref="_form" Model="@_category" Validation="@(new Func<object, string?>(Validate))">
             <MudTextField @bind-Value="_category.Title" Label="Title" Variant="Variant.Outlined" Required="true" />
+            <MudTextField @bind-Value="_category.Description" Label="Description" Variant="Variant.Outlined" Required="true" Lines="3" />
              <ImageUpload FileChanged="OnFileSelectedInDialog" />
             <MudText>@_category.Thumbnail</MudText>
         </MudForm>
