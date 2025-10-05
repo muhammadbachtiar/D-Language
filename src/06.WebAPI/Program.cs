@@ -1,19 +1,50 @@
+using WebApplication1.Data;
+using Microsoft.EntityFrameworkCore;
+// using WebApplication1.Extensions;
+// // Import custom middleware dari folder Middleware
+// using WebApplication1.Middleware;
+// Import FluentValidation core library
+using FluentValidation;
+// Import FluentValidation ASP.NET Core integration
+using FluentValidation.AspNetCore;
+// Import System.Reflection untuk assembly operations
+using System.Reflection;
+
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddDbContext<DlanguageDbContext>(opt =>
+    opt.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+builder.Services.AddAutoMapper(typeof(Program).Assembly);
+
+builder.Services.AddControllers();
+// builder.Services.AddSqlServerDatabase(builder.Configuration);
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<DlanguageDbContext>();
+    dbContext.Database.EnsureCreated();
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
 
 app.UseHttpsRedirection();
-
+app.MapControllers();
 var summaries = new[]
 {
     "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
