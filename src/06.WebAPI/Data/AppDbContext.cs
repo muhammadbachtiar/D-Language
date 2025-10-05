@@ -1,8 +1,8 @@
 
 using Microsoft.EntityFrameworkCore;
-using WebApplication1.Models;
+using MyApp.WebAPI.Models;
 
-namespace WebApplication1.Data
+namespace MyApp.WebAPI.Data
 {
     public class DlanguageDbContext : DbContext
     {

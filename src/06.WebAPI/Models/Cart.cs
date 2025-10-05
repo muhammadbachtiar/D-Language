@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace WebApplication1.Models
+namespace MyApp.WebAPI.Models
 {
     public class Cart
     {
