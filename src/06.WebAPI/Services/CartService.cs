@@ -29,7 +29,7 @@ namespace MyApp.WebAPI.Services
                 {
                     Id = c.Id,
                     UserId = c.UserId,
-                    Name = c.User != null ? c.User.Name : null
+                    UserName = c.User != null ? c.User.Name : null
                 })
                 .OrderBy(c => c.Id)
                 .ToListAsync();
@@ -45,7 +45,7 @@ namespace MyApp.WebAPI.Services
                 {
                     Id = c.Id,
                     UserId = c.UserId,
-                    Name = c.User != null ? c.User.Name : null
+                    UserName = c.User != null ? c.User.Name : null
                 })
                 .Where(c => c.Id == id)
                 .FirstOrDefaultAsync();

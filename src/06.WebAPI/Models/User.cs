@@ -27,9 +27,7 @@ namespace MyApp.WebAPI.Models
         public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
 
         public Cart? Cart { get; set; }
-
-        // public virtual ICollection<Cart> Carts { get; set; } = new List<Cart>();
         public virtual ICollection<Invoice> Invoices { get; set; } = new List<Invoice>();
-        // public virtual ICollection<MyCourse> MyCourses { get; set; } = new List<MyCourse>();
+        public virtual ICollection<MyCourse> MyCourses { get; set; } = new List<MyCourse>();
     }
 }
