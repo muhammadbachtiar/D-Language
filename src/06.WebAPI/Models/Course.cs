@@ -25,6 +25,6 @@ namespace MyApp.WebAPI.Models
         public virtual ICollection<Schedule> Schedules { get; set; } = new List<Schedule>();
         public virtual ICollection<CartItem> CartItems { get; set; } = new List<CartItem>();
         public virtual ICollection<InvoiceItem> InvoiceItems { get; set; } = new List<InvoiceItem>();
-        public virtual ICollection<MyCourse> MyCourses { get; set; } = new List<MyCourse>();
+        // public virtual ICollection<MyCourse> MyCourses { get; set; } = new List<MyCourse>();
     }
 }

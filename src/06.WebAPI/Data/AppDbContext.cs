@@ -221,33 +221,47 @@ namespace MyApp.WebAPI.Data
         {
             mb.Entity<User>().HasData(
                 new User { Id = 1, Name = "Admin", Email = "admin@email.com", Password = "admin123", Role = UserRole.Admin, IsActive = true },
-                new User { Id = 2, Name = "Budi", Email = "budi@email.com", Password = "user123", Role = UserRole.User, IsActive = true }
+                new User { Id = 2, Name = "Agung", Email = "Agung@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true },
+                new User { Id = 3, Name = "Bachtiar", Email = "Bachtiar@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true },
+                new User { Id = 4, Name = "Yasir", Email = "Yasir@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true }
             );
 
             mb.Entity<Category>().HasData(
-                new Category { Id = 1, Title = "Bahasa", Description = "Kategori untuk kursus bahasa", ImageUrl = "bahasa.jpg" },
-                new Category { Id = 2, Title = "English", Description = "Kategori untuk kursus bahasa Inggris", ImageUrl = "english.jpg" },
-                new Category { Id = 3, Title = "Japan", Description = "Kategori untuk kursus bahasa Jepang", ImageUrl = "japan.jpg" }
+                new Category { Id = 1, Title = "Arabic", Description = "Bahasa utama di Timur Tengah dan Afrika Utara, dikenal dengan huruf Arab dan sejarah sastra yang kaya.", ImageUrl = "images/Flags/Arab.svg" },
+                new Category { Id = 2, Title = "Deutsch", Description = "Bahasa Jerman yang digunakan di Jerman, Austria, dan Swiss, terkenal dengan struktur gramatikal yang kompleks.", ImageUrl = "images/Flags/deutsch.svg" },
+                new Category { Id = 3, Title = "English", Description = "Bahasa global yang digunakan secara luas dalam bisnis, teknologi, dan pendidikan.", ImageUrl = "images/Flags/english.svg" },
+                new Category { Id = 4, Title = "French", Description = "Bahasa romantis yang digunakan di Prancis dan banyak negara Afrika, terkenal dengan budaya dan kulinernya.", ImageUrl = "images/Flags/french.svg" },
+                new Category { Id = 5, Title = "Indonesian", Description = "Bahasa resmi Indonesia, mudah dipelajari dan digunakan secara luas di Asia Tenggara.", ImageUrl = "images/Flags/Indonesia.svg" },
+                new Category { Id = 6, Title = "Japanesee", Description = "Bahasa Jepang dengan tiga sistem penulisan: Hiragana, Katakana, dan Kanji, digunakan di Jepang.", ImageUrl = "images/Flags/Japan.svg" },
+                new Category { Id = 7, Title = "Mandarin", Description = "Bahasa resmi Tiongkok, memiliki karakter Han dan merupakan bahasa dengan penutur terbanyak di dunia.", ImageUrl = "images/Flags/China.svg" },
+                new Category { Id = 8, Title = "Melayu", Description = "Bahasa Melayu digunakan di Malaysia, Brunei, dan sebagian Indonesia, mirip dengan Bahasa Indonesia.", ImageUrl = "images/Flags/Malasyia.svg" }
             );
 
             mb.Entity<Course>().HasData(
-                new Course { Id = 1, Title = "Bahasa Indonesia Junior", Description = "Belajar bahasa Indonesia untuk pemula", ImageUrl = "bahasa.jpg", Price = 1500000m, CategoryId = 1 },
-                new Course { Id = 2, Title = "Bahasa Inggris Junior", Description = "Belajar bahasa Inggris untuk pemula", ImageUrl = "english.jpg", Price = 1750000m, CategoryId = 2 },
-                new Course { Id = 3, Title = "Belajar Jepang", Description = "Prinsip dasar bahasa Jepang", ImageUrl = "japan.jpg", Price = 1200000m, CategoryId = 3 }
+                new Course { Id = 1, Title = "Basic English for Junior", Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.", ImageUrl = "images/Class/English-Basic.svg", Price = 400000m, CategoryId = 3 },
+                new Course { Id = 2, Title = "Complit Package - Expert English, TOEFL and IELT", Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.", ImageUrl = "images/Class/English-Expert.svg", Price = 2000000m, CategoryId = 3 },
+                new Course { Id = 3, Title = "Level 1 Mandarin", Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.", ImageUrl = "images/Class/Mandarin-Level1.svg", Price = 200000, CategoryId = 7 },
+                new Course { Id = 4, Title = "Arabic Course s- Beginner to Middle", Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.", ImageUrl = "images/Class/Arabic-Beginner.svg", Price = 550000, CategoryId = 1 },
+                new Course { Id = 5, Title = "Kursus Bahasa Indonesia", Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.", ImageUrl = "images/Class/Indonesian.svg", Price = 650000, CategoryId = 5 },
+                new Course { Id = 6, Title = "Germany Language for Junior", Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.", ImageUrl = "images/Class/Germany-Junior.svg", Price = 450000, CategoryId = 2 }
             );
+            
             mb.Entity<Schedule>().HasData(
-                new Schedule { Id = 1, CourseId = 1, ScheduleAt = new DateTime(2025, 10, 10, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 2, CourseId = 1, ScheduleAt = new DateTime(2025, 10, 17, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 3, CourseId = 2, ScheduleAt = new DateTime(2025, 10, 12, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 4, CourseId = 3, ScheduleAt = new DateTime(2025, 10, 15, 03, 30, 00, DateTimeKind.Utc) }
+                new Schedule { Id = 1, CourseId = 1, ScheduleAt = new DateTime(2025, 11, 10, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 2, CourseId = 1, ScheduleAt = new DateTime(2025, 11, 17, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 3, CourseId = 2, ScheduleAt = new DateTime(2025, 11, 12, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 4, CourseId = 3, ScheduleAt = new DateTime(2025, 11, 15, 03, 30, 00, DateTimeKind.Utc) }
             );
 
+            mb.Entity<PaymentMethod>().HasData(
+                new PaymentMethod { Id = 1, Title = "Gopay", ImageUrl = "images/Payments/Gopay.svg" },
+                new PaymentMethod { Id = 2, Title = "OVO", ImageUrl = "images/Payments/OVO.svg" },
+                new PaymentMethod { Id = 3, Title = "DANA", ImageUrl = "images/Payments/DANA.svg" },
+                new PaymentMethod { Id = 4, Title = "Mandiri", ImageUrl = "images/Payments/Mandiri.svg" },
+                new PaymentMethod { Id = 5, Title = "BCA", ImageUrl = "images/Payments/BCA.svg" },
+                new PaymentMethod { Id = 6, Title = "BNI", ImageUrl = "images/Payments/BN.svgI" }
+            );
 
-            // mb.Entity<PaymentMethod>().HasData(
-            //     new PaymentMethod { Id = 1, Title = "Gopay", Logo = "gopay.png" },
-            //     new PaymentMethod { Id = 2, Title = "OVO", Logo = "ovo.png" },
-            //     new PaymentMethod { Id = 3, Title = "Bank Transfer", Logo = "bank.png" }
-            // );
             // mb.Entity<Cart>().HasData(
             //     new Cart { Id = 1, UserId = 2 }
             // );
