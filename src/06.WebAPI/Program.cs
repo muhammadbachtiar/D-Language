@@ -20,6 +20,12 @@ builder.Services.AddDbContext<DlanguageDbContext>(opt =>
 
 // Add services to the container.
 builder.Services.AddScoped<ICategoryService, CategoryService>();
+
+builder.Services.AddScoped<IUserService, UserService>();
+
+builder.Services.AddScoped<IScheduleService, ScheduleService>();
+
+builder.Services.AddScoped<ICartItemService, CartItemService>();
 builder.Services.AddScoped<ICourseService, CourseService>();
 builder.Services.AddScoped<ICartService, CartService>();
 

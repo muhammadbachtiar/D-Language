@@ -7,6 +7,7 @@ namespace MyApp.WebAPI.Models
         public int Id { get; set; }
         public int InvoiceId { get; set; }
         public int CourseId { get; set; }
+        public int ScheduleId { get; set; }
         public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
         public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
 
