@@ -11,6 +11,11 @@ namespace MyApp.WebAPI.Mappings
             CreateMap<Category, CategoryDto>();
             CreateMap<CreateCategoryDto, Category>();
             CreateMap<UpdateCategoryDto, Category>();
+
+            CreateMap<Course, CourseDto>()
+                .ForMember(c => c.Title, opt => opt.MapFrom(src => src.Title));
+            CreateMap<CreateCourseDto, Course>();
+            CreateMap<UpdateCourseDto, Course>();
         }
     }
 }
