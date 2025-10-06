@@ -410,14 +410,14 @@ namespace MyApp.WebAPI.Data
             //     new CartItem { Id = 2, CartId = 1, CourseId = 4, Quantity = 1, UnitPrice = 700000m }
             // );
 
-            // mb.Entity<Invoice>().HasData(
-            //     new Invoice { Id = 1, NumberInvoice = "DLA-20251003-0001", UserId = 2, PaymentMethodId = 1, TotalAmount = 2200000m, Status = 0 }
-            // );
+            mb.Entity<Invoice>().HasData(
+                new Invoice { Id = 1, UserId = 2, PaymentMethodId = 1, NumberInvoice = "INV-1001", TotalAmount = 600000, PaidAt = DateTimeOffset.UtcNow, CreatedAt = DateTimeOffset.UtcNow }
+            );
 
-            // mb.Entity<InvoiceItem>().HasData(
-            //     new InvoiceItem { Id = 1, InvoiceId = 1, CourseId = 1, Quantity = 1, UnitPrice = 1500000m },
-            //     new InvoiceItem { Id = 2, InvoiceId = 1, CourseId = 4, Quantity = 1, UnitPrice = 700000m }
-            // );
+            mb.Entity<InvoiceItem>().HasData(
+                new InvoiceItem { Id = 1, InvoiceId = 1, CourseId = 1, ScheduleId = 1 },
+                new InvoiceItem { Id = 2, InvoiceId = 1, CourseId = 2, ScheduleId = 3 }
+            );
         }
     }
 
