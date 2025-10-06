@@ -1,0 +1,23 @@
+namespace MyApp.WebAPI.DTOs
+{
+    public sealed class InvoiceDto
+    {
+        public int Id { get; set; }
+        public string? NumberInvoice { get; set; }
+        public string? Useremail { get; set; }
+        public string? UserName { get; set; }
+        public int TotalCourse { get; set; }
+        public decimal TotalAmount { get; set; }
+        public DateTimeOffset PaidAt { get; set; }
+        public List<InvoiceItemDto> InvoiceItem { get; set; } = new List<InvoiceItemDto>();
+    }
+
+    public sealed class CreateInvoiceDto
+    {
+        public int UserId { get; set; }
+        public int PaymentMethodId { get; set; }
+        public decimal TotalAmount { get; set; }
+        public List<CreateInvoiceItemDto> Items { get; set; } = new List<CreateInvoiceItemDto>();
+    }
+
+}

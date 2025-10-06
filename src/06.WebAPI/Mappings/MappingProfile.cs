@@ -52,6 +52,19 @@ namespace MyApp.WebAPI.Mappings
                 .ForMember(dest => dest.ScheduleAt, opt => opt.MapFrom(src => src.Schedule != null ? src.Schedule.ScheduleAt : DateTimeOffset.MinValue));
             CreateMap<CreateMyCourseDto, MyCourse>();
             CreateMap<UpdateMyCourseDto, MyCourse>();
+
+            CreateMap<Invoice, InvoiceDto>()
+                .ForMember(dest => dest.Useremail, opt => opt.MapFrom(src => src.User != null ? src.User.Email : null))
+                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User != null ? src.User.Name : null))
+                .ForMember(dest => dest.TotalCourse, opt => opt.MapFrom(src => src.Items.Count))
+                .ForMember(dest => dest.InvoiceItem, opt => opt.MapFrom(src => src.Items));
+            CreateMap<CreateInvoiceDto, Invoice>();
+
+            CreateMap<InvoiceItem, InvoiceItemDto>()
+                .ForMember(dest => dest.CourseTitle, opt => opt.MapFrom(src => src.Course != null ? src.Course.Title : null))
+                .ForMember(dest => dest.CategoryTitle, opt => opt.MapFrom(src => src.Course != null && src.Course.Category != null ? src.Course.Category.Title : null))
+                .ForMember(dest => dest.ScheduleAt, opt => opt.MapFrom(src => src.Schedule != null ? src.Schedule.ScheduleAt : DateTimeOffset.MinValue));
+            CreateMap<CreateInvoiceItemDto, InvoiceItem>();
         }
     }
 }
