@@ -30,6 +30,11 @@ namespace MyApp.WebAPI.Mappings
             CreateMap<CreateCartItemDto, CartItem>();
             CreateMap<UpdateCartItemDto, CartItem>();
 
+            CreateMap<Course, CourseDto>()
+                .ForMember(c => c.Title, opt => opt.MapFrom(src => src.Title));
+            CreateMap<CreateCourseDto, Course>();
+            CreateMap<UpdateCourseDto, Course>();
+
         }
     }
 }
