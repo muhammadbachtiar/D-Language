@@ -1,0 +1,171 @@
+using AutoMapper;
+using Microsoft.EntityFrameworkCore;
+using MyApp.WebAPI.Data;
+using MyApp.WebAPI.DTOs;
+using MyApp.WebAPI.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace MyApp.WebAPI.Services
+{
+    public class CartItemService : ICartItemService
+    {
+        private readonly DlanguageDbContext _context;
+        private readonly IMapper _mapper;
+        private readonly ILogger<CartItemService> _logger;
+
+        public CartItemService(DlanguageDbContext context, IMapper mapper, ILogger<CartItemService> logger)
+        {
+            _context = context;
+            _mapper = mapper;
+            _logger = logger;
+        }
+
+        public async Task<IEnumerable<CartItemDto>> GetAllCartItemsAsync()
+        {
+            var cartItems = await _context.CartItems
+                .Include(ci => ci.Course)
+                .Include(ci => ci.Schedule)
+                .OrderBy(ci => ci.Id)
+                .ToListAsync();
+            return _mapper.Map<IEnumerable<CartItemDto>>(cartItems);
+        }
+
+        public async Task<CartItemDto?> GetCartItemByIdAsync(int id)
+        {
+            var cartItem = await _context.CartItems
+                .Include(ci => ci.Course)
+                .Include(ci => ci.Schedule)
+                .Where(ci => ci.Id == id)
+                .FirstOrDefaultAsync();
+            return cartItem != null ? _mapper.Map<CartItemDto>(cartItem) : null;
+        }
+
+        public async Task<CartItemDto> CreateCartItemAsync(CreateCartItemDto createCartItemDto)
+        {
+            // Validate CartId, CourseId, and ScheduleId
+            if (!await _context.Carts.AnyAsync(c => c.Id == createCartItemDto.CartId))
+            {
+                _logger.LogWarning("Attempt to create cart item with non-existent CartId: {CartId}", createCartItemDto.CartId);
+                throw new InvalidOperationException("Cart does not exist.");
+            }
+
+            if (!await _context.Courses.AnyAsync(c => c.Id == createCartItemDto.CourseId))
+            {
+                _logger.LogWarning("Attempt to create cart item with non-existent CourseId: {CourseId}", createCartItemDto.CourseId);
+                throw new InvalidOperationException("Course does not exist.");
+            }
+
+            if (!await _context.Schedules.AnyAsync(s => s.Id == createCartItemDto.ScheduleId))
+            {
+                _logger.LogWarning("Attempt to create cart item with non-existent ScheduleId: {ScheduleId}", createCartItemDto.ScheduleId);
+                throw new InvalidOperationException("Schedule does not exist.");
+            }
+
+            // Optional: Check for duplicate cart item (same CourseId and ScheduleId in the same Cart)
+            if (await _context.CartItems.AnyAsync(ci => ci.CartId == createCartItemDto.CartId &&
+                                                       ci.CourseId == createCartItemDto.CourseId &&
+                                                       ci.ScheduleId == createCartItemDto.ScheduleId))
+            {
+                _logger.LogWarning("Attempt to create duplicate cart item for CartId: {CartId}, CourseId: {CourseId}, ScheduleId: {ScheduleId}",
+                    createCartItemDto.CartId, createCartItemDto.CourseId, createCartItemDto.ScheduleId);
+                throw new InvalidOperationException("Cart already contains this course and schedule.");
+            }
+
+            var cartItem = _mapper.Map<CartItem>(createCartItemDto);
+            cartItem.CreatedAt = DateTime.UtcNow; // Convert to DateTime for database
+            cartItem.UpdatedAt = DateTime.UtcNow;
+
+            _context.CartItems.Add(cartItem);
+            await _context.SaveChangesAsync();
+
+            var createdCartItem = await _context.CartItems
+                .Include(ci => ci.Course)
+                .Include(ci => ci.Schedule)
+                .FirstAsync(ci => ci.Id == cartItem.Id);
+
+            _logger.LogInformation("Cart item created for Cart: {CartId}, Course: {CourseTitle}, Schedule: {ScheduleAt}, ID: {CartItemId}",
+                createdCartItem.CartId, createdCartItem.Course?.Title, createdCartItem.Schedule?.ScheduleAt, createdCartItem.Id);
+            return _mapper.Map<CartItemDto>(createdCartItem);
+        }
+
+        public async Task<CartItemDto?> UpdateCartItemAsync(int id, UpdateCartItemDto updateCartItemDto)
+        {
+            var cartItem = await _context.CartItems
+                .Include(ci => ci.Course)
+                .Include(ci => ci.Schedule)
+                .FirstOrDefaultAsync(ci => ci.Id == id);
+            if (cartItem == null)
+            {
+                _logger.LogWarning("Cart item not found for update: ID {CartItemId}", id);
+                return null;
+            }
+
+            // Validate CartId, CourseId, and ScheduleId
+            if (!await _context.Carts.AnyAsync(c => c.Id == updateCartItemDto.CartId))
+            {
+                _logger.LogWarning("Attempt to update cart item with non-existent CartId: {CartId}", updateCartItemDto.CartId);
+                throw new InvalidOperationException("Cart does not exist.");
+            }
+
+            if (!await _context.Courses.AnyAsync(c => c.Id == updateCartItemDto.CourseId))
+            {
+                _logger.LogWarning("Attempt to update cart item with non-existent CourseId: {CourseId}", updateCartItemDto.CourseId);
+                throw new InvalidOperationException("Course does not exist.");
+            }
+
+            if (!await _context.Schedules.AnyAsync(s => s.Id == updateCartItemDto.ScheduleId))
+            {
+                _logger.LogWarning("Attempt to update cart item with non-existent ScheduleId: {ScheduleId}", updateCartItemDto.ScheduleId);
+                throw new InvalidOperationException("Schedule does not exist.");
+            }
+
+            // Optional: Check for duplicate cart item (same CourseId and ScheduleId in the same Cart)
+            if (await _context.CartItems.AnyAsync(ci => ci.CartId == updateCartItemDto.CartId &&
+                                                       ci.CourseId == updateCartItemDto.CourseId &&
+                                                       ci.ScheduleId == updateCartItemDto.ScheduleId &&
+                                                       ci.Id != id))
+            {
+                _logger.LogWarning("Attempt to update cart item to duplicate for CartId: {CartId}, CourseId: {CourseId}, ScheduleId: {ScheduleId}",
+                    updateCartItemDto.CartId, updateCartItemDto.CourseId, updateCartItemDto.ScheduleId);
+                throw new InvalidOperationException("Cart already contains this course and schedule.");
+            }
+
+            _mapper.Map(updateCartItemDto, cartItem);
+            cartItem.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Cart item updated for Cart: {CartId}, Course: {CourseTitle}, Schedule: {ScheduleAt}, ID: {CartItemId}",
+                cartItem.CartId, cartItem.Course?.Title, cartItem.Schedule?.ScheduleAt, cartItem.Id);
+            return _mapper.Map<CartItemDto>(cartItem);
+        }
+
+        public async Task<bool> DeleteCartItemAsync(int id)
+        {
+            var cartItem = await _context.CartItems
+                .Include(ci => ci.Course)
+                .Include(ci => ci.Schedule)
+                .FirstOrDefaultAsync(ci => ci.Id == id);
+            if (cartItem == null)
+            {
+                _logger.LogWarning("Cart item not found for deletion: ID {CartItemId}", id);
+                return false;
+            }
+
+            _context.CartItems.Remove(cartItem);
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Cart item deleted for Cart: {CartId}, Course: {CourseTitle}, Schedule: {ScheduleAt}, ID: {CartItemId}",
+                cartItem.CartId, cartItem.Course?.Title, cartItem.Schedule?.ScheduleAt, cartItem.Id);
+            return true;
+        }
+
+        public async Task<bool> CartItemExistsAsync(int id)
+        {
+            return await _context.CartItems.AnyAsync(ci => ci.Id == id);
+        }
+    }
+}

@@ -25,6 +25,8 @@ builder.Services.AddScoped<IUserService, UserService>();
 
 builder.Services.AddScoped<IScheduleService, ScheduleService>();
 
+builder.Services.AddScoped<ICartItemService, CartItemService>();
+
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 

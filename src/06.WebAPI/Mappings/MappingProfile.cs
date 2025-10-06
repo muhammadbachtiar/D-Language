@@ -23,6 +23,13 @@ namespace MyApp.WebAPI.Mappings
             CreateMap<Schedule, ScheduleDto>()
                 .ForMember(dest => dest.CourseTitle, opt => opt.MapFrom(src => src.Course != null ? src.Course.Title : null));
             CreateMap<CreateScheduleDto, Schedule>();
+            
+            CreateMap<CartItem, CartItemDto>()
+                .ForMember(dest => dest.CourseTitle, opt => opt.MapFrom(src =>  src.Course != null ? src.Course.Title : null))
+                .ForMember(dest => dest.ScheduleAt, opt => opt.MapFrom(src => src.Schedule != null ? src.Schedule.ScheduleAt :  DateTime.MinValue));
+            CreateMap<CreateCartItemDto, CartItem>();
+            CreateMap<UpdateCartItemDto, CartItem>();
+
         }
     }
 }
