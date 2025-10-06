@@ -23,10 +23,21 @@ namespace MyApp.WebAPI.Services
         public async Task<IEnumerable<CourseDto>> GetAllCoursesAsync()
         {
             var courses = await _context.Courses
+                .Include(c => c.Category)
+                .Select(c => new CourseDto
+                {
+                    Id = c.Id,
+                    Title = c.Title,
+                    Description = c.Description,
+                    ImageUrl = c.ImageUrl,
+                    Price = c.Price,
+                    CategoryId = c.CategoryId,
+                    CategoryTitle = c.Category != null ? c.Category.Title : null
+                })
                 .OrderBy(c => c.Id)
                 .ToListAsync();
 
-            return _mapper.Map<IEnumerable<CourseDto>>(courses);
+            return courses;
         }
 
         public async Task<CourseDto?> GetCourseByIdAsync(int id)
