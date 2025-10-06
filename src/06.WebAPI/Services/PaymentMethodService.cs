@@ -1,0 +1,90 @@
+using AutoMapper;
+using MyApp.WebAPI.Data;
+using MyApp.WebAPI.DTOs;
+using AutoMapper.QueryableExtensions;
+using Microsoft.EntityFrameworkCore;
+using MyApp.WebAPI.Models;
+
+namespace MyApp.WebAPI.Services
+{
+    public class PaymentMethodService : IPaymentMethodService
+    {
+        private readonly DlanguageDbContext _context;
+        private readonly IMapper _mapper;
+        private readonly ILogger<PaymentMethodService> _logger;
+
+        public PaymentMethodService(DlanguageDbContext context, IMapper mapper, ILogger<PaymentMethodService> logger)
+        {
+            _context = context;
+            _mapper = mapper;
+            _logger = logger;
+        }
+        public async Task<IEnumerable<PaymentMethodDto>> GetAllPaymentMethodsAsync()
+        {
+            return await _context.PaymentMethods
+                .AsNoTracking()
+                .OrderBy(c => c.Id)
+                .ProjectTo<PaymentMethodDto>(_mapper.ConfigurationProvider)
+                .ToListAsync();
+        }
+        public async Task<PaymentMethodDto?> GetPaymentMethodByIdAsync(int id)
+        {
+            return await _context.PaymentMethods
+                .AsNoTracking()
+                .Where(c => c.Id == id)
+                .ProjectTo<PaymentMethodDto>(_mapper.ConfigurationProvider)
+                .FirstOrDefaultAsync();
+        }
+        public async Task<PaymentMethodDto> CreatePaymentMethodAsync(CreatePaymentMethodDto createPaymentMethodDto)
+        {
+            var paymentMethod = _mapper.Map<PaymentMethod>(createPaymentMethodDto);
+            _context.PaymentMethods.Add(paymentMethod);
+            await _context.SaveChangesAsync();
+            _logger.LogInformation("PaymentMethod created: {PaymentMethodName} with ID: {PaymentMethodId}",
+                paymentMethod.Title, paymentMethod.Id);
+            return _mapper.Map<PaymentMethodDto>(paymentMethod);
+        }
+
+        public async Task<PaymentMethodDto?> UpdatePaymentMethodAsync(int id, UpdatePaymentMethodDto updatePaymentMethodDto)
+        {
+            var paymentMethod = await _context.PaymentMethods.FindAsync(id);
+            if (paymentMethod == null)
+            {
+                return null;
+            }
+
+            _mapper.Map(updatePaymentMethodDto, paymentMethod);
+            paymentMethod.UpdatedAt = DateTimeOffset.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("PaymentMethod updated: {PaymentMethodName} with ID: {PaymentMethodId}",
+                paymentMethod.Title, paymentMethod.Id);
+
+            return _mapper.Map<PaymentMethodDto>(paymentMethod);
+        }
+
+        public async Task<bool> DeletePaymentMethodAsync(int id)
+        {
+            var paymentMethod = await _context.PaymentMethods.FindAsync(id);
+            if (paymentMethod == null)
+            {
+                return false;
+            }
+
+            _context.PaymentMethods.Remove(paymentMethod);
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("PaymentMethod deleted: {PaymentMethodName} with ID: {PaymentMethodId}",
+                paymentMethod.Title, paymentMethod.Id);
+
+            return true;
+        }
+        
+        public async Task<bool> PaymentMethodExistsAsync(int id)
+        {
+            return await _context.PaymentMethods.AnyAsync(c => c.Id == id);
+        }
+
+    }
+}

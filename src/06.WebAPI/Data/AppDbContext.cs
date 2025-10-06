@@ -32,10 +32,11 @@ namespace MyApp.WebAPI.Data
             ConfigureCategory(modelBuilder);
             ConfigureCourse(modelBuilder);
             ConfigureSchedule(modelBuilder);
-            // ConfigurePaymentMethod(modelBuilder);
+            ConfigurePaymentMethod(modelBuilder);
             ConfigureCart(modelBuilder);
             ConfigureCartItem(modelBuilder);
-            // ConfigureInvoice(modelBuilder);
+            ConfigureInvoice(modelBuilder);
+            ConfigureInvoiceItem(modelBuilder);
             ConfigureMyCourse(modelBuilder);
 
             // ========== GLOBAL CONFIGURATIONS ==========
@@ -244,6 +245,78 @@ namespace MyApp.WebAPI.Data
                       .HasDatabaseName("UX_MyCourses_UserId_CourseId");
             });
         }
+        private void ConfigurePaymentMethod(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<PaymentMethod>(entity =>
+            {
+                entity.ToTable("PaymentMethods");
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.Title)
+                      .IsRequired()
+                      .HasMaxLength(100)
+                      .HasComment("Payment method title");
+                entity.Property(e => e.ImageUrl)
+                      .IsRequired()
+                      .HasMaxLength(255)
+                      .HasComment("Payment method image URL");
+
+                entity.HasIndex(e => e.Title)
+                      .IsUnique()
+                      .HasDatabaseName("UX_PaymentMethods_Title");
+            });
+        }
+
+        private void ConfigureInvoice(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Invoice>(entity =>
+            {
+                entity.ToTable("Invoices");
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.NumberInvoice)
+                      .IsRequired()
+                      .HasMaxLength(50);
+
+                entity.Property(e => e.TotalAmount)
+                      .HasColumnType("decimal(18,2)");
+
+                entity.HasOne(e => e.User)
+                      .WithMany(u => u.Invoices)
+                      .HasForeignKey(e => e.UserId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.PaymentMethod)
+                      .WithMany(pm => pm.Invoices)
+                      .HasForeignKey(e => e.PaymentMethodId)
+                      .OnDelete(DeleteBehavior.Restrict);
+            });
+        }
+
+        private void ConfigureInvoiceItem(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<InvoiceItem>(entity =>
+            {
+                entity.ToTable("InvoiceItems");
+                entity.HasKey(e => e.Id);
+
+                entity.HasOne(ii => ii.Invoice)
+                      .WithMany(i => i.Items)
+                      .HasForeignKey(ii => ii.InvoiceId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(ii => ii.Course)
+                      .WithMany(c => c.InvoiceItems)
+                      .HasForeignKey(ii => ii.CourseId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(ii => ii.Schedule)
+                      .WithMany(s => s.InvoiceItems)
+                      .HasForeignKey(ii => ii.ScheduleId)
+                      .OnDelete(DeleteBehavior.Restrict);
+            });
+        }
+
         private void ApplyGlobalConfigurations(ModelBuilder modelBuilder)
         {
             // ========== GLOBAL NAMING CONVENTIONS ==========

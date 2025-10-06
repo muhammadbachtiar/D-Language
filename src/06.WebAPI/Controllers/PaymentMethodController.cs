@@ -1,0 +1,80 @@
+using AutoMapper;
+using Microsoft.AspNetCore.Mvc;
+using MyApp.WebAPI.Data;
+using MyApp.WebAPI.DTOs;
+using MyApp.WebAPI.Models;
+using MyApp.WebAPI.Services;
+
+namespace MyApp.WebAPI.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class PaymentMethodController : ControllerBase
+    {
+        private readonly IPaymentMethodService _paymentMethodService;
+        private readonly ILogger<PaymentMethodController> _logger;
+
+        public PaymentMethodController(IPaymentMethodService paymentMethodService, ILogger<PaymentMethodController> logger)
+        {
+            _paymentMethodService = paymentMethodService;
+            _logger = logger;
+        }
+
+        [HttpGet]
+        [ProducesResponseType(typeof(PagedResponse<IEnumerable<PaymentMethodDto>>), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetAll() => Ok(await _paymentMethodService.GetAllPaymentMethodsAsync());
+
+        [HttpGet("{id}")] 
+        [ProducesResponseType(typeof(ApiResponse<PaymentMethodDto>), StatusCodes.Status200OK)] 
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> GetPaymentMethodById(int id)
+        {
+            var paymentMethod = await _paymentMethodService.GetPaymentMethodByIdAsync(id);
+
+            if (paymentMethod == null)
+            {
+                return NotFound(ApiResponse<object>.ErrorResult($"Payment method with ID {id} not found"));
+            }
+            return Ok(ApiResponse<PaymentMethodDto>.SuccessResult(paymentMethod));
+        }
+
+        [HttpPost]
+        [ProducesResponseType(typeof(ApiResponse<PaymentMethodDto>), StatusCodes.Status201Created)] 
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)] 
+        public async Task<ActionResult> CreatePaymentMethod(CreatePaymentMethodDto createPaymentMethodDto)
+        {
+            var paymentMethod = await _paymentMethodService.CreatePaymentMethodAsync(createPaymentMethodDto);
+            var response = ApiResponse<PaymentMethodDto>.SuccessResult(paymentMethod, "Payment method created successfully");
+            return CreatedAtAction(nameof(GetPaymentMethodById), new { id = paymentMethod.Id }, response);
+        }
+
+        [HttpPut("{id}")]
+        [ProducesResponseType(typeof(ApiResponse<PaymentMethodDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<ApiResponse<PaymentMethodDto>>> UpdatePaymentMethod(int id, UpdatePaymentMethodDto updatePaymentMethodDto)
+        {
+            var paymentMethod = await _paymentMethodService.UpdatePaymentMethodAsync(id, updatePaymentMethodDto);
+
+            if (paymentMethod == null)
+            {
+                return NotFound(ApiResponse<object>.ErrorResult($"Payment method with ID {id} not found"));
+            }
+            return Ok(ApiResponse<PaymentMethodDto>.SuccessResult(paymentMethod, "Payment method updated successfully"));
+        }
+
+        [HttpDelete("{id}")] 
+        [ProducesResponseType(StatusCodes.Status204NoContent)] 
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> DeletePaymentMethod(int id)
+        {
+            var result = await _paymentMethodService.DeletePaymentMethodAsync(id);
+
+            if (!result)
+            {
+                return NotFound(ApiResponse<object>.ErrorResult($"Payment method with ID {id} not found"));
+            }
+            return NoContent();
+        }
+    }
+    
+}
