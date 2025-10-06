@@ -377,7 +377,7 @@ namespace MyApp.WebAPI.Data
                 new Course { Id = 5, Title = "Kursus Bahasa Indonesia", Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.", ImageUrl = "images/Class/Indonesian.svg", Price = 650000, CategoryId = 5 },
                 new Course { Id = 6, Title = "Germany Language for Junior", Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.", ImageUrl = "images/Class/Germany-Junior.svg", Price = 450000, CategoryId = 2 }
             );
-            
+
             mb.Entity<Schedule>().HasData(
                 new Schedule { Id = 1, CourseId = 1, ScheduleAt = new DateTime(2025, 11, 10, 04, 00, 00, DateTimeKind.Utc) },
                 new Schedule { Id = 2, CourseId = 1, ScheduleAt = new DateTime(2025, 11, 17, 04, 00, 00, DateTimeKind.Utc) },
@@ -395,9 +395,14 @@ namespace MyApp.WebAPI.Data
             );
 
             mb.Entity<Cart>().HasData(
-                new Cart { Id = 1, UserId = 2, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc)},
-                new Cart { Id = 2, UserId = 3, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc)},
-                new Cart { Id = 3, UserId = 4, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc)}
+                new Cart { Id = 1, UserId = 2, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc) },
+                new Cart { Id = 2, UserId = 3, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc) },
+                new Cart { Id = 3, UserId = 4, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc) }
+            );
+            mb.Entity<MyCourse>().HasData(
+                new MyCourse { Id = 1, UserId = 1, CourseId = 1, ScheduleId = 1, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
+                new MyCourse { Id = 2, UserId = 1, CourseId = 2, ScheduleId = 1, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
+                new MyCourse { Id = 3, UserId = 2, CourseId = 4, ScheduleId = 3, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow }
             );
 
             // mb.Entity<CartItem>().HasData(
