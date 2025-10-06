@@ -35,6 +35,8 @@ namespace MyApp.WebAPI.Mappings
             CreateMap<CreateCourseDto, Course>();
             CreateMap<UpdateCourseDto, Course>();
 
-        }
+            CreateMap<Cart, CartDto>();
+            CreateMap<CreateCartDto, Cart>();
+            CreateMap<UpdateCartDto, Cart>();
     }
 }

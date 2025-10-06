@@ -33,7 +33,7 @@ namespace MyApp.WebAPI.Data
             ConfigureCourse(modelBuilder);
             ConfigureSchedule(modelBuilder);
             // ConfigurePaymentMethod(modelBuilder);
-            // ConfigureCart(modelBuilder);
+            ConfigureCart(modelBuilder);
             ConfigureCartItem(modelBuilder);
             // ConfigureInvoice(modelBuilder);
             ConfigureMyCourse(modelBuilder);
@@ -161,6 +161,31 @@ namespace MyApp.WebAPI.Data
                 entity.HasIndex(e => new { e.CourseId, e.ScheduleAt })
                       .IsUnique()
                       .HasDatabaseName("UX_Schedules_CourseId_ScheduleAt");
+            });
+        }
+
+        private void ConfigureCart(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Cart>(entity =>
+            {
+                entity.ToTable("Cart");
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.UserId)
+                    .IsRequired(); // pastikan FK tidak nullable jika one-to-one wajib
+
+                entity.Property(e => e.CreatedAt).IsRequired();
+                entity.Property(e => e.UpdatedAt).IsRequired();
+
+                entity.HasOne(c => c.User)
+                    .WithOne(u => u.Cart) // pastikan User.Cart adalah singular
+                    .HasForeignKey<Cart>(c => c.UserId)
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_Cart_User");
+
+                entity.HasIndex(e => e.UserId)
+                    .IsUnique() // enforce one-to-one
+                    .HasDatabaseName("UX_UserId");
             });
         }
 
@@ -296,9 +321,11 @@ namespace MyApp.WebAPI.Data
                 new PaymentMethod { Id = 6, Title = "BNI", ImageUrl = "images/Payments/BN.svgI" }
             );
 
-            // mb.Entity<Cart>().HasData(
-            //     new Cart { Id = 1, UserId = 2 }
-            // );
+            mb.Entity<Cart>().HasData(
+                new Cart { Id = 1, UserId = 2, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc)},
+                new Cart { Id = 2, UserId = 3, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc)},
+                new Cart { Id = 3, UserId = 4, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc)}
+            );
 
             // mb.Entity<CartItem>().HasData(
             //     new CartItem { Id = 1, CartId = 1, CourseId = 1, Quantity = 1, UnitPrice = 1500000m },
