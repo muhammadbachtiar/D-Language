@@ -1,0 +1,81 @@
+using AutoMapper;
+using Microsoft.AspNetCore.Mvc;
+using MyApp.WebAPI.Data;
+using MyApp.WebAPI.DTOs;
+using MyApp.WebAPI.Models;
+using MyApp.WebAPI.Services;
+
+namespace MyApp.WebAPI.Controllers
+{
+
+    [ApiController]
+    [Route("api/[controller]")]
+    [Produces("application/json")] 
+    public class MyCoursesController : ControllerBase
+    {
+        private readonly IMyCourseService _myCourseService;
+        private readonly ILogger<MyCoursesController> _logger;
+
+        public MyCoursesController(IMyCourseService myCourseService, ILogger<MyCoursesController> logger)
+        {
+            _myCourseService = myCourseService;
+            _logger = logger;
+        }
+
+        [HttpGet]
+        [ProducesResponseType(typeof(PagedResponse<IEnumerable<MyCourseDto>>), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetAll() => Ok(await _myCourseService.GetAllMyCoursesAsync());
+
+        [HttpGet("{id}")] 
+        [ProducesResponseType(typeof(ApiResponse<MyCourseDto>), StatusCodes.Status200OK)] 
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> GetMyCourseById(int id)
+        {
+            var myCourse = await _myCourseService.GetMyCourseByIdAsync(id);
+
+            if (myCourse == null)
+            {
+                return NotFound(ApiResponse<object>.ErrorResult($"MyCourse with ID {id} not found"));
+            }
+            return Ok(ApiResponse<MyCourseDto>.SuccessResult(myCourse, "MyCourse retrieved successfully"));
+        }
+
+        [HttpPost]
+        [ProducesResponseType(typeof(ApiResponse<MyCourseDto>), StatusCodes.Status201Created)] 
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)] 
+        public async Task<ActionResult> CreateMyCourse(CreateMyCourseDto createMyCourseDto)
+        {
+            var myCourse = await _myCourseService.CreateMyCourseAsync(createMyCourseDto);
+            var response = ApiResponse<MyCourseDto>.SuccessResult(myCourse, "MyCourse created successfully");
+            return CreatedAtAction(nameof(GetMyCourseById), new { id = myCourse.Id }, response);
+        }
+
+        [HttpPut("{id}")]
+        [ProducesResponseType(typeof(ApiResponse<MyCourseDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<ApiResponse<MyCourseDto>>> UpdateMyCourse(int id, UpdateMyCourseDto updateMyCourseDto)
+        {
+            var myCourse = await _myCourseService.UpdateMyCourseAsync(id, updateMyCourseDto);
+
+            if (myCourse == null)
+            {
+                return NotFound(ApiResponse<object>.ErrorResult($"MyCourse with ID {id} not found"));
+            }
+            return Ok(ApiResponse<MyCourseDto>.SuccessResult(myCourse, "MyCourse updated successfully"));
+        }
+
+        [HttpDelete("{id}")] 
+        [ProducesResponseType(StatusCodes.Status204NoContent)] 
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> DeleteMyCourse(int id)
+        {
+            var result = await _myCourseService.DeleteMyCourseAsync(id);
+
+            if (!result)
+            {
+                return NotFound(ApiResponse<object>.ErrorResult($"MyCourse with ID {id} not found"));
+            }
+            return NoContent();
+        }
+    }
+} 
