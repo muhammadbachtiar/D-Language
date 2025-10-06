@@ -11,6 +11,18 @@ namespace MyApp.WebAPI.Mappings
             CreateMap<Category, CategoryDto>();
             CreateMap<CreateCategoryDto, Category>();
             CreateMap<UpdateCategoryDto, Category>();
+
+            CreateMap<User, UserDto>();
+            CreateMap<CreateUserDto, User>();
+            CreateMap<CreateUserAdminDto, User>();
+            CreateMap<UpdateUserDto, User>()
+                .ForMember(dest => dest.Password, opt => opt.Ignore())
+                .ForMember(dest => dest.Role, opt => opt.Condition(src => src.Role != null))
+                .ForMember(dest => dest.IsActive, opt => opt.Condition(src => src.IsActive.HasValue));
+
+            CreateMap<Schedule, ScheduleDto>()
+                .ForMember(dest => dest.CourseTitle, opt => opt.MapFrom(src => src.Course != null ? src.Course.Title : null));
+            CreateMap<CreateScheduleDto, Schedule>();
         }
     }
 }

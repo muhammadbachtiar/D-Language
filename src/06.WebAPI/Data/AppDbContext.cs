@@ -21,6 +21,8 @@ namespace MyApp.WebAPI.Data
         public DbSet<Invoice> Invoices => Set<Invoice>();
         public DbSet<InvoiceItem> InvoiceItems => Set<InvoiceItem>();
 
+        public DbSet<MyCourse> MyCourses => Set<MyCourse>();
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -34,7 +36,7 @@ namespace MyApp.WebAPI.Data
             // ConfigureCart(modelBuilder);
             ConfigureCartItem(modelBuilder);
             // ConfigureInvoice(modelBuilder);
-            // ConfigureInvoiceItem(modelBuilder);
+            ConfigureMyCourse(modelBuilder);
 
             // ========== GLOBAL CONFIGURATIONS ==========
             ApplyGlobalConfigurations(modelBuilder);
@@ -183,6 +185,38 @@ namespace MyApp.WebAPI.Data
                     .WithMany()
                     .HasForeignKey(ci => ci.ScheduleId)
                     .OnDelete(DeleteBehavior.Restrict);
+            });
+        }
+
+
+        private void ConfigureMyCourse(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<MyCourse>(entity =>
+            {
+                entity.ToTable("MyCourses");
+                entity.HasKey(e => e.Id);
+
+                entity.HasOne(m => m.Schedule)
+                      .WithMany(s => s.MyCourses) 
+                      .HasForeignKey(m => m.ScheduleId)
+                      .OnDelete(DeleteBehavior.Restrict)
+                      .HasConstraintName("FK_MyCourse_Schedules_ScheduleId");
+
+                entity.HasOne(m => m.Course)
+                      .WithMany(c => c.MyCourses)
+                      .HasForeignKey(m => m.CourseId)
+                      .OnDelete(DeleteBehavior.Restrict) 
+                      .HasConstraintName("FK_MyCourse_Courses_CourseId"); 
+
+                entity.HasOne(m => m.User)
+                      .WithMany(u => u.MyCourses) 
+                      .HasForeignKey(m => m.UserId)
+                      .OnDelete(DeleteBehavior.Cascade) 
+                      .HasConstraintName("FK_MyCourse_Users_UserId");
+
+                entity.HasIndex(e => new { e.UserId, e.CourseId })
+                      .IsUnique()
+                      .HasDatabaseName("UX_MyCourses_UserId_CourseId");
             });
         }
         private void ApplyGlobalConfigurations(ModelBuilder modelBuilder)

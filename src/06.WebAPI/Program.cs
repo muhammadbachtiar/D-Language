@@ -20,6 +20,11 @@ builder.Services.AddDbContext<DlanguageDbContext>(opt =>
 
 // Add services to the container.
 builder.Services.AddScoped<ICategoryService, CategoryService>();
+
+builder.Services.AddScoped<IUserService, UserService>();
+
+builder.Services.AddScoped<IScheduleService, ScheduleService>();
+
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
