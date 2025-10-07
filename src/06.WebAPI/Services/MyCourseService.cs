@@ -44,6 +44,21 @@ namespace MyApp.WebAPI.Services
                 .FirstOrDefaultAsync();
 
         }
+        public async Task<IEnumerable<MyCourseDto>> GetMyCoursesByUserIdAsync(int userId)
+        {
+            var myCourses = await _context.MyCourses
+                .Include(mc => mc.User)
+                .Include(mc => mc.Course)
+                    .ThenInclude(c => c!.Category)
+                .Include(mc => mc.Schedule)
+                .Where(mc => mc.UserId == userId)
+                .OrderBy(mc => mc.Schedule!.ScheduleAt)
+                .ToListAsync();
+
+            _logger.LogInformation("Retrieved {Count} courses for User: {UserId}", myCourses.Count, userId);
+
+            return _mapper.Map<IEnumerable<MyCourseDto>>(myCourses);
+        }
 
         public async Task<MyCourseDto> CreateMyCourseAsync(CreateMyCourseDto createMyCourseDto)
         {
@@ -54,21 +69,21 @@ namespace MyApp.WebAPI.Services
             await _context.Entry(myCourse)
                 .Reference(mc => mc.Course)
                 .LoadAsync();
-            
+
             if (myCourse.Course != null)
             {
                 await _context.Entry(myCourse.Course)
                     .Reference(c => c.Category)
                     .LoadAsync();
             }
-            
+
             await _context.Entry(myCourse)
                 .Reference(mc => mc.Schedule)
                 .LoadAsync();
-            
+
             _logger.LogInformation("MyCourse created for Course: {CourseName} with ID: {MyCourseId}",
                 myCourse.Course?.Title ?? "Unknown", myCourse.Id);
-                
+
             return _mapper.Map<MyCourseDto>(myCourse);
         }
 

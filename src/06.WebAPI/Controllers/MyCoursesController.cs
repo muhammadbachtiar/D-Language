@@ -39,6 +39,21 @@ namespace MyApp.WebAPI.Controllers
             }
             return Ok(ApiResponse<MyCourseDto>.SuccessResult(myCourse, "MyCourse retrieved successfully"));
         }
+        [HttpGet("User/{userId}")]
+        [ProducesResponseType(typeof(ApiResponse<IEnumerable<MyCourseDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<IEnumerable<MyCourseDto>>>> GetMyCoursesByUserId(int userId)
+        {
+            _logger.LogInformation("Fetching courses for User: {UserId}", userId);
+            
+            var myCourses = await _myCourseService.GetMyCoursesByUserIdAsync(userId);
+            var response = ApiResponse<IEnumerable<MyCourseDto>>.SuccessResult(
+                myCourses, 
+                $"Retrieved {myCourses.Count()} courses for user {userId}"
+            );
+            
+            return Ok(response);
+        }
+
 
         [HttpPost]
         [ProducesResponseType(typeof(ApiResponse<MyCourseDto>), StatusCodes.Status201Created)] 

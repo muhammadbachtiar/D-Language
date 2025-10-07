@@ -49,8 +49,10 @@ namespace MyApp.WebAPI.Mappings
             CreateMap<UpdatePaymentMethodDto, PaymentMethod>();
 
             CreateMap<MyCourse, MyCourseDto>()
-                .ForMember(dest => dest.CourseTitle, opt => opt.MapFrom(src => src.Course != null ? src.Course.Title : null))
+                .ForMember(dest => dest.UserId, opt => opt.MapFrom(src => src.UserId))
+                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User != null ? src.User.Name : null))
                 .ForMember(dest => dest.CategoryTitle, opt => opt.MapFrom(src => src.Course != null && src.Course.Category != null ? src.Course.Category.Title : null))
+                .ForMember(dest => dest.CourseTitle, opt => opt.MapFrom(src => src.Course != null ? src.Course.Title : null))
                 .ForMember(dest => dest.ScheduleAt, opt => opt.MapFrom(src => src.Schedule != null ? src.Schedule.ScheduleAt : DateTimeOffset.MinValue));
             CreateMap<CreateMyCourseDto, MyCourse>();
             CreateMap<UpdateMyCourseDto, MyCourse>();
