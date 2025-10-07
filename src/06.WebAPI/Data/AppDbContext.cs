@@ -352,7 +352,7 @@ namespace MyApp.WebAPI.Data
         private void SeedData(ModelBuilder mb)
         {
             mb.Entity<User>().HasData(
-                new User { Id = 1, Name = "Admin", Email = "admin@email.com", Password = "admin123", Role = UserRole.Admin, IsActive = true },
+                new User { Id = 1, Name = "Admin", Email = "admin@email.com", Password = "admin123", Role = UserRole.User, IsActive = true },
                 new User { Id = 2, Name = "Agung", Email = "Agung@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true },
                 new User { Id = 3, Name = "Bachtiar", Email = "Bachtiar@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true },
                 new User { Id = 4, Name = "Yasir", Email = "Yasir@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true },
