@@ -4,7 +4,7 @@ namespace MyApp.WebAPI.DTOs
     {
         public int Id { get; set; }
         public string? NumberInvoice { get; set; }
-        public string? Useremail { get; set; }
+        public string? UserEmail { get; set; }
         public string? UserName { get; set; }
         public int TotalCourse { get; set; }
         public decimal TotalAmount { get; set; }
@@ -19,5 +19,9 @@ namespace MyApp.WebAPI.DTOs
         public decimal TotalAmount { get; set; }
         public List<CreateInvoiceItemDto> Items { get; set; } = new List<CreateInvoiceItemDto>();
     }
-
+    public sealed class CheckoutDto
+    {
+        public int UserId { get; set; }
+        public int PaymentMethodId { get; set; }
+    }
 }

@@ -38,7 +38,9 @@ namespace MyApp.WebAPI.Mappings
             CreateMap<CreateCourseDto, Course>();
             CreateMap<UpdateCourseDto, Course>();
 
-            CreateMap<Cart, CartDto>();
+            CreateMap<Cart, CartDto>()
+                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User != null ? src.User.Name : null))
+                .ForMember(dest => dest.CartItems, opt => opt.MapFrom(src => src.CartItems));
             CreateMap<CreateCartDto, Cart>();
             CreateMap<UpdateCartDto, Cart>();
 
@@ -54,7 +56,7 @@ namespace MyApp.WebAPI.Mappings
             CreateMap<UpdateMyCourseDto, MyCourse>();
 
             CreateMap<Invoice, InvoiceDto>()
-                .ForMember(dest => dest.Useremail, opt => opt.MapFrom(src => src.User != null ? src.User.Email : null))
+                .ForMember(dest => dest.UserEmail, opt => opt.MapFrom(src => src.User != null ? src.User.Email : null))
                 .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User != null ? src.User.Name : null))
                 .ForMember(dest => dest.TotalCourse, opt => opt.MapFrom(src => src.Items.Count))
                 .ForMember(dest => dest.InvoiceItem, opt => opt.MapFrom(src => src.Items));
