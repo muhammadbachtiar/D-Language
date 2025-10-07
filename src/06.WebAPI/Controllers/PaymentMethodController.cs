@@ -9,12 +9,12 @@ namespace MyApp.WebAPI.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class PaymentMethodController : ControllerBase
+    public class PaymentMethodsController : ControllerBase
     {
         private readonly IPaymentMethodService _paymentMethodService;
-        private readonly ILogger<PaymentMethodController> _logger;
+        private readonly ILogger<PaymentMethodsController> _logger;
 
-        public PaymentMethodController(IPaymentMethodService paymentMethodService, ILogger<PaymentMethodController> logger)
+        public PaymentMethodsController(IPaymentMethodService paymentMethodService, ILogger<PaymentMethodsController> logger)
         {
             _paymentMethodService = paymentMethodService;
             _logger = logger;
