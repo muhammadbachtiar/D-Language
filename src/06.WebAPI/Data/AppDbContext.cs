@@ -443,6 +443,7 @@ namespace MyApp.WebAPI.Data
                 new Cart { Id = 5, UserId = 6, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc) },
                 new Cart { Id = 6, UserId = 7, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc) }
             );
+
             mb.Entity<MyCourse>().HasData(
                 new MyCourse { Id = 1, UserId = 2, CourseId = 1, ScheduleId = 1, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
                 new MyCourse { Id = 2, UserId = 2, CourseId = 2, ScheduleId = 1, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
@@ -455,10 +456,17 @@ namespace MyApp.WebAPI.Data
                 new MyCourse { Id = 9, UserId = 4, CourseId = 6, ScheduleId = 3, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow }
             );
 
-            // mb.Entity<CartItem>().HasData(
-            //     new CartItem { Id = 1, CartId = 1, CourseId = 1, Quantity = 1, UnitPrice = 1500000m },
-            //     new CartItem { Id = 2, CartId = 1, CourseId = 4, Quantity = 1, UnitPrice = 700000m }
-            // );
+            mb.Entity<CartItem>().HasData(
+                new CartItem { Id = 1, CartId = 4, CourseId = 1, ScheduleId = 1 },
+                new CartItem { Id = 2, CartId = 4, CourseId = 2, ScheduleId = 10 },
+                new CartItem { Id = 3, CartId = 4, CourseId = 4, ScheduleId = 23 },
+                new CartItem { Id = 4, CartId = 5, CourseId = 1, ScheduleId = 2 },
+                new CartItem { Id = 5, CartId = 5, CourseId = 2, ScheduleId = 11 },
+                new CartItem { Id = 6, CartId = 5, CourseId = 5, ScheduleId = 31 },
+                new CartItem { Id = 7, CartId = 6, CourseId = 2, ScheduleId = 13 },
+                new CartItem { Id = 8, CartId = 6, CourseId = 3, ScheduleId = 17 },
+                new CartItem { Id = 9, CartId = 6, CourseId = 6, ScheduleId = 41 }
+            );
 
             mb.Entity<Invoice>().HasData(
                 new Invoice { Id = 1, UserId = 2, PaymentMethodId = 1, NumberInvoice = "INV-1001", TotalAmount = 600000, PaidAt = DateTimeOffset.UtcNow, CreatedAt = DateTimeOffset.UtcNow }

@@ -23,7 +23,8 @@ namespace MyApp.WebAPI.Services
         public async Task<IEnumerable<CourseDto>> GetAllCoursesAsync()
         {
             var courses = await _context.Courses
-                .Include(c => c.Category)
+                .AsNoTracking()
+                .OrderBy(c => c.Id)
                 .Select(c => new CourseDto
                 {
                     Id = c.Id,
@@ -34,16 +35,25 @@ namespace MyApp.WebAPI.Services
                     CategoryId = c.CategoryId,
                     CategoryTitle = c.Category != null ? c.Category.Title : null
                 })
-                .OrderBy(c => c.Id)
                 .ToListAsync();
 
-            return courses;
+            return _mapper.Map<IEnumerable<CourseDto>>(courses);
         }
 
         public async Task<CourseDto?> GetCourseByIdAsync(int id)
         {
             var course = await _context.Courses
                 .Where(c => c.Id == id)
+                .Select(c => new CourseDto
+                {
+                    Id = c.Id,
+                    Title = c.Title,
+                    Description = c.Description,
+                    ImageUrl = c.ImageUrl,
+                    Price = c.Price,
+                    CategoryId = c.CategoryId,
+                    CategoryTitle = c.Category != null ? c.Category.Title : null
+                })
                 .FirstOrDefaultAsync();
 
             return course != null ? _mapper.Map<CourseDto>(course) : null;
