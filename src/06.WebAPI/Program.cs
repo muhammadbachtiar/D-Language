@@ -11,6 +11,7 @@ using FluentValidation.AspNetCore;
 // Import System.Reflection untuk assembly operations
 using System.Reflection;
 using MyApp.WebAPI.Services;
+using MyApp.WebAPI.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -43,6 +44,11 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+
+// Add Middleware
+// app.UseMiddleware<ApiExceptionMiddleware>();
+app.UseMiddleware<GlobalExceptionHandlingMiddleware>();
+
 
 using (var scope = app.Services.CreateScope())
 {

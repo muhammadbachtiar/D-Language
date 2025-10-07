@@ -4,6 +4,8 @@ using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Models;
 using Microsoft.EntityFrameworkCore;
 using AutoMapper.QueryableExtensions;
+using Microsoft.AspNetCore.Http.HttpResults;
+using MyApp.WebAPI.Exceptions;
 
 namespace MyApp.WebAPI.Services
 {
@@ -23,7 +25,6 @@ namespace MyApp.WebAPI.Services
         public async Task<IEnumerable<CourseDto>> GetAllCoursesAsync()
         {
             var courses = await _context.Courses
-                .Include(c => c.Category)
                 .Select(c => new CourseDto
                 {
                     Id = c.Id,
@@ -45,6 +46,11 @@ namespace MyApp.WebAPI.Services
             var course = await _context.Courses
                 .Where(c => c.Id == id)
                 .FirstOrDefaultAsync();
+
+            if (course == null)
+            {
+                throw new NotFoundException("Course not found", new { courseId = id });
+            }
 
             return course != null ? _mapper.Map<CourseDto>(course) : null;
         }
