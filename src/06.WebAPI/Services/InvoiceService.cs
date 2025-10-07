@@ -157,7 +157,7 @@ namespace MyApp.WebAPI.Services
         {
             var timestamp = DateTimeOffset.UtcNow.ToString("yyyyMMddHHmmss");
             var random = new Random().Next(1000, 9999);
-            return $"INV-{timestamp}-{random}";
+            return $"DLA-{timestamp}-{random}";
         }
     }
 }
