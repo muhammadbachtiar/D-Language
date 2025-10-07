@@ -355,7 +355,10 @@ namespace MyApp.WebAPI.Data
                 new User { Id = 1, Name = "Admin", Email = "admin@email.com", Password = "admin123", Role = UserRole.Admin, IsActive = true },
                 new User { Id = 2, Name = "Agung", Email = "Agung@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true },
                 new User { Id = 3, Name = "Bachtiar", Email = "Bachtiar@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true },
-                new User { Id = 4, Name = "Yasir", Email = "Yasir@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true }
+                new User { Id = 4, Name = "Yasir", Email = "Yasir@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true },
+                new User { Id = 5, Name = "Sotong", Email = "Sotong@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true },
+                new User { Id = 6, Name = "Rendang", Email = "Rendang@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true },
+                new User { Id = 7, Name = "Pecel", Email = "Pecel@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true }
             );
 
             mb.Entity<Category>().HasData(
@@ -380,9 +383,47 @@ namespace MyApp.WebAPI.Data
 
             mb.Entity<Schedule>().HasData(
                 new Schedule { Id = 1, CourseId = 1, ScheduleAt = new DateTime(2025, 11, 10, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 2, CourseId = 1, ScheduleAt = new DateTime(2025, 11, 17, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 3, CourseId = 2, ScheduleAt = new DateTime(2025, 11, 12, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 4, CourseId = 3, ScheduleAt = new DateTime(2025, 11, 15, 03, 30, 00, DateTimeKind.Utc) }
+                new Schedule { Id = 2, CourseId = 1, ScheduleAt = new DateTime(2025, 11, 11, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 3, CourseId = 1, ScheduleAt = new DateTime(2025, 11, 12, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 4, CourseId = 1, ScheduleAt = new DateTime(2025, 11, 13, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 5, CourseId = 1, ScheduleAt = new DateTime(2025, 11, 14, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 6, CourseId = 1, ScheduleAt = new DateTime(2025, 11, 15, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 7, CourseId = 1, ScheduleAt = new DateTime(2025, 11, 16, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 8, CourseId = 2, ScheduleAt = new DateTime(2025, 11, 10, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 9, CourseId = 2, ScheduleAt = new DateTime(2025, 11, 11, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 10, CourseId = 2, ScheduleAt = new DateTime(2025, 11, 12, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 11, CourseId = 2, ScheduleAt = new DateTime(2025, 11, 13, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 12, CourseId = 2, ScheduleAt = new DateTime(2025, 11, 14, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 13, CourseId = 2, ScheduleAt = new DateTime(2025, 11, 15, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 14, CourseId = 2, ScheduleAt = new DateTime(2025, 11, 16, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 15, CourseId = 3, ScheduleAt = new DateTime(2025, 11, 10, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 16, CourseId = 3, ScheduleAt = new DateTime(2025, 11, 11, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 17, CourseId = 3, ScheduleAt = new DateTime(2025, 11, 12, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 18, CourseId = 3, ScheduleAt = new DateTime(2025, 11, 13, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 19, CourseId = 3, ScheduleAt = new DateTime(2025, 11, 14, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 20, CourseId = 3, ScheduleAt = new DateTime(2025, 11, 15, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 21, CourseId = 3, ScheduleAt = new DateTime(2025, 11, 16, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 22, CourseId = 4, ScheduleAt = new DateTime(2025, 11, 10, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 23, CourseId = 4, ScheduleAt = new DateTime(2025, 11, 11, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 24, CourseId = 4, ScheduleAt = new DateTime(2025, 11, 12, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 25, CourseId = 4, ScheduleAt = new DateTime(2025, 11, 13, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 26, CourseId = 4, ScheduleAt = new DateTime(2025, 11, 14, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 27, CourseId = 4, ScheduleAt = new DateTime(2025, 11, 15, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 28, CourseId = 4, ScheduleAt = new DateTime(2025, 11, 16, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 29, CourseId = 5, ScheduleAt = new DateTime(2025, 11, 10, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 30, CourseId = 5, ScheduleAt = new DateTime(2025, 11, 11, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 31, CourseId = 5, ScheduleAt = new DateTime(2025, 11, 12, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 32, CourseId = 5, ScheduleAt = new DateTime(2025, 11, 13, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 33, CourseId = 5, ScheduleAt = new DateTime(2025, 11, 14, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 34, CourseId = 5, ScheduleAt = new DateTime(2025, 11, 15, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 35, CourseId = 5, ScheduleAt = new DateTime(2025, 11, 16, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 36, CourseId = 6, ScheduleAt = new DateTime(2025, 11, 10, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 37, CourseId = 6, ScheduleAt = new DateTime(2025, 11, 11, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 38, CourseId = 6, ScheduleAt = new DateTime(2025, 11, 12, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 39, CourseId = 6, ScheduleAt = new DateTime(2025, 11, 13, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 40, CourseId = 6, ScheduleAt = new DateTime(2025, 11, 14, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 41, CourseId = 6, ScheduleAt = new DateTime(2025, 11, 15, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 42, CourseId = 6, ScheduleAt = new DateTime(2025, 11, 16, 04, 00, 00, DateTimeKind.Utc) }
             );
 
             mb.Entity<PaymentMethod>().HasData(
@@ -391,18 +432,27 @@ namespace MyApp.WebAPI.Data
                 new PaymentMethod { Id = 3, Title = "DANA", ImageUrl = "images/Payments/DANA.svg" },
                 new PaymentMethod { Id = 4, Title = "Mandiri", ImageUrl = "images/Payments/Mandiri.svg" },
                 new PaymentMethod { Id = 5, Title = "BCA", ImageUrl = "images/Payments/BCA.svg" },
-                new PaymentMethod { Id = 6, Title = "BNI", ImageUrl = "images/Payments/BN.svgI" }
+                new PaymentMethod { Id = 6, Title = "BNI", ImageUrl = "images/Payments/BNI.svgI" }
             );
 
             mb.Entity<Cart>().HasData(
                 new Cart { Id = 1, UserId = 2, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc) },
                 new Cart { Id = 2, UserId = 3, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc) },
-                new Cart { Id = 3, UserId = 4, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc) }
+                new Cart { Id = 3, UserId = 4, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc) },
+                new Cart { Id = 4, UserId = 5, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc) },
+                new Cart { Id = 5, UserId = 6, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc) },
+                new Cart { Id = 6, UserId = 7, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc) }
             );
             mb.Entity<MyCourse>().HasData(
-                new MyCourse { Id = 1, UserId = 1, CourseId = 1, ScheduleId = 1, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
-                new MyCourse { Id = 2, UserId = 1, CourseId = 2, ScheduleId = 1, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
-                new MyCourse { Id = 3, UserId = 2, CourseId = 4, ScheduleId = 3, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow }
+                new MyCourse { Id = 1, UserId = 2, CourseId = 1, ScheduleId = 1, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
+                new MyCourse { Id = 2, UserId = 2, CourseId = 2, ScheduleId = 1, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
+                new MyCourse { Id = 3, UserId = 2, CourseId = 4, ScheduleId = 3, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
+                new MyCourse { Id = 4, UserId = 3, CourseId = 1, ScheduleId = 1, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
+                new MyCourse { Id = 5, UserId = 3, CourseId = 2, ScheduleId = 1, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
+                new MyCourse { Id = 6, UserId = 3, CourseId = 5, ScheduleId = 3, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
+                new MyCourse { Id = 7, UserId = 4, CourseId = 2, ScheduleId = 1, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
+                new MyCourse { Id = 8, UserId = 4, CourseId = 3, ScheduleId = 1, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
+                new MyCourse { Id = 9, UserId = 4, CourseId = 6, ScheduleId = 3, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow }
             );
 
             // mb.Entity<CartItem>().HasData(
