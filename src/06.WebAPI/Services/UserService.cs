@@ -47,18 +47,42 @@ namespace MyApp.WebAPI.Services
                 throw new InvalidOperationException("Email is already in use.");
             }
 
-            var user = _mapper.Map<User>(createUserDto);
-            user.Password = HashPassword(user.Password); 
-            user.Role = Enum.Parse<UserRole>("User");
-            user.IsActive = true; 
-            user.CreatedAt = DateTime.UtcNow;
-            user.UpdatedAt = DateTime.UtcNow;
+            await using var transaction = await _context.Database.BeginTransactionAsync();
 
-            _context.Users.Add(user);
-            await _context.SaveChangesAsync();
+            try
+            {
+                var user = _mapper.Map<User>(createUserDto);
+                user.Password = HashPassword(user.Password);
+                user.Role = Enum.Parse<UserRole>("User");
+                user.IsActive = true;
+                user.CreatedAt = DateTime.UtcNow;
+                user.UpdatedAt = DateTime.UtcNow;
 
-            _logger.LogInformation("User created: {UserName} with ID: {UserId}", user.Name, user.Id);
-            return _mapper.Map<UserDto>(user);
+                _context.Users.Add(user);
+                await _context.SaveChangesAsync();
+
+                var cart = new Cart
+                {
+                    UserId = user.Id,
+                    CreatedAt = DateTimeOffset.UtcNow,
+                    UpdatedAt = DateTimeOffset.UtcNow
+                };
+
+                _context.Carts.Add(cart);
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+
+                _logger.LogInformation("User created: {UserName} with ID: {UserId}", user.Name, user.Id);
+
+                return _mapper.Map<UserDto>(user);
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                _logger.LogError(ex, "Error creating user and cart for email: {Email}", createUserDto.Email);
+                throw;
+            }
         }
 
         public async Task<UserDto> CreateUserAdminAsync(CreateUserAdminDto createUserAdminDto)
@@ -69,23 +93,52 @@ namespace MyApp.WebAPI.Services
                 throw new InvalidOperationException("Email is already in use.");
             }
 
-            if (createUserAdminDto.Role != "user" && createUserAdminDto.Role != "admin")
+            if (createUserAdminDto.Role != "User" && createUserAdminDto.Role != "Admin")
             {
                 _logger.LogWarning("Invalid role specified: {Role}", createUserAdminDto.Role);
                 throw new InvalidOperationException("Role must be 'user' or 'admin'.");
             }
 
-            var user = _mapper.Map<User>(createUserAdminDto);
-            user.Password = HashPassword(user.Password); // Hash password
-            user.CreatedAt = DateTime.UtcNow;
-            user.UpdatedAt = DateTime.UtcNow;
+            // Gunakan transaksi hanya kalau role adalah 'user'
+            using var transaction = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                var user = _mapper.Map<User>(createUserAdminDto);
+                user.Password = HashPassword(user.Password);
+                user.CreatedAt = DateTime.UtcNow;
+                user.UpdatedAt = DateTime.UtcNow;
 
-            _context.Users.Add(user);
-            await _context.SaveChangesAsync();
+                _context.Users.Add(user);
+                await _context.SaveChangesAsync();
 
-            _logger.LogInformation("User created by admin: {UserName} with ID: {UserId} and Role: {Role}", 
-                user.Name, user.Id, user.Role);
-            return _mapper.Map<UserDto>(user);
+                if (user.Role == UserRole.User)
+                {
+                    var cart = new Cart
+                    {
+                        UserId = user.Id,
+                        CreatedAt = DateTimeOffset.UtcNow,
+                        UpdatedAt = DateTimeOffset.UtcNow
+                    };
+                    _context.Carts.Add(cart);
+                    await _context.SaveChangesAsync();
+
+                    _logger.LogInformation("Cart created automatically for user {UserId}", user.Id);
+                }
+
+                // Commit transaksi kalau semuanya berhasil
+                await transaction.CommitAsync();
+
+                _logger.LogInformation("User created by admin: {UserName} with ID: {UserId} and Role: {Role}",
+                    user.Name, user.Id, user.Role);
+
+                return _mapper.Map<UserDto>(user);
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                _logger.LogError(ex, "Error creating user (admin-created) with email: {Email}", createUserAdminDto.Email);
+                throw;
+            }
         }
 
         public async Task<UserDto?> UpdateUserAsync(int id, UpdateUserDto updateUserDto)
@@ -103,7 +156,7 @@ namespace MyApp.WebAPI.Services
                 throw new InvalidOperationException("Email is already in use by another user.");
             }
 
-            if (updateUserDto.Role != null && updateUserDto.Role != "user" && updateUserDto.Role != "admin")
+            if (updateUserDto.Role != null && updateUserDto.Role != "User" && updateUserDto.Role != "Admin")
             {
                 _logger.LogWarning("Invalid role specified for update: {Role}", updateUserDto.Role);
                 throw new InvalidOperationException("Role must be 'user' or 'admin'.");
