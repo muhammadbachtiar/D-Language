@@ -34,7 +34,7 @@ namespace MyApp.WebAPI.Models
         /// <summary>
         /// Create successful response
         /// </summary>
-        public static ApiResponse<T> SuccessResult(T data, string message = "Success")
+        public static ApiResponse<T> SuccessResult(T? data, string message = "Success")
         {
             return new ApiResponse<T>
             {
