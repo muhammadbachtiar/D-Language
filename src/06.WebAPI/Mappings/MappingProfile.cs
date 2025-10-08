@@ -8,6 +8,9 @@ namespace MyApp.WebAPI.Mappings
     {
         public MappingProfile()
         {
+            CreateMap<User, ResetPasswordDto>();
+            CreateMap<User, RequestPasswordResetDto>();
+
             CreateMap<Category, CategoryDto>();
             CreateMap<CreateCategoryDto, Category>();
             CreateMap<UpdateCategoryDto, Category>();
