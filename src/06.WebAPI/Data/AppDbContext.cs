@@ -261,6 +261,10 @@ namespace MyApp.WebAPI.Data
                       .HasMaxLength(255)
                       .HasComment("Payment method image URL");
 
+                entity.Property(e => e.IsActive)
+                      .IsRequired()
+                      .HasComment("Payment method status");
+
                 entity.HasIndex(e => e.Title)
                       .IsUnique()
                       .HasDatabaseName("UX_PaymentMethods_Title");
@@ -427,12 +431,12 @@ namespace MyApp.WebAPI.Data
             );
 
             mb.Entity<PaymentMethod>().HasData(
-                new PaymentMethod { Id = 1, Title = "Gopay", ImageUrl = "images/Payments/Gopay.svg" },
-                new PaymentMethod { Id = 2, Title = "OVO", ImageUrl = "images/Payments/OVO.svg" },
-                new PaymentMethod { Id = 3, Title = "DANA", ImageUrl = "images/Payments/DANA.svg" },
-                new PaymentMethod { Id = 4, Title = "Mandiri", ImageUrl = "images/Payments/Mandiri.svg" },
-                new PaymentMethod { Id = 5, Title = "BCA", ImageUrl = "images/Payments/BCA.svg" },
-                new PaymentMethod { Id = 6, Title = "BNI", ImageUrl = "images/Payments/BNI.svgI" }
+                new PaymentMethod { Id = 1, Title = "Gopay", ImageUrl = "images/Payments/Gopay.svg", IsActive = true },
+                new PaymentMethod { Id = 2, Title = "OVO", ImageUrl = "images/Payments/OVO.svg", IsActive = true },
+                new PaymentMethod { Id = 3, Title = "DANA", ImageUrl = "images/Payments/DANA.svg", IsActive = true },
+                new PaymentMethod { Id = 4, Title = "Mandiri", ImageUrl = "images/Payments/Mandiri.svg", IsActive = true },
+                new PaymentMethod { Id = 5, Title = "BCA", ImageUrl = "images/Payments/BCA.svg", IsActive = true },
+                new PaymentMethod { Id = 6, Title = "BNI", ImageUrl = "images/Payments/BNI.svgI", IsActive = true }
             );
 
             mb.Entity<Cart>().HasData(

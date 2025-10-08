@@ -11,6 +11,7 @@ namespace MyApp.WebAPI.Models
         public string Title { get; set; } = default!;
         [Required]
         public string ImageUrl { get; set; } = default!;
+        public bool IsActive { get; set; } = default!;
         public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
         public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
 
