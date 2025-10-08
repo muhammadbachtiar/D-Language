@@ -65,6 +65,10 @@ namespace MyApp.WebAPI.Models
         /// </summary>
         public string? StackTrace { get; set; }
 
+        // Tambahkan frames untuk format yang lebih rapi
+        public string[] StackTraceFrames { get; set; }
+
+
         /// <summary>
         /// Convert to JSON string
         /// </summary>

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using MyApp.WebAPI.Exceptions;
 using MyApp.WebAPI.Models;
 
@@ -65,12 +66,14 @@ namespace MyApp.WebAPI.Middleware
         private async Task HandleExceptionAsync(HttpContext context, Exception exception)
         {
             context.Response.ContentType = "application/json";
-            
+
             var traceId = context.TraceIdentifier; // For tracking in logs
             ErrorResponse errorResponse;
 
+            var includeStack = _environment.IsDevelopment();
+
             // ===== HANDLE DIFFERENT EXCEPTION TYPES =====
-            
+
             switch (exception)
             {
                 // ===== CUSTOM API EXCEPTIONS =====
@@ -84,11 +87,12 @@ namespace MyApp.WebAPI.Middleware
                         Details = apiException.Details,
                         TraceId = traceId,
                         // Show stack trace only in development
-                        StackTrace = _environment.IsDevelopment() ? apiException.StackTrace : null
+                        // StackTrace = _environment.IsDevelopment() ? apiException.StackTrace : null,
+                        StackTraceFrames = includeStack ? FormatExceptionStackTrace(exception) : null
                     };
-                    
+
                     // Special handling for validation errors with field-specific errors
-                    if (apiException is ValidationException validationException && 
+                    if (apiException is ValidationException validationException &&
                         validationException.Details is Dictionary<string, string[]> validationErrors)
                     {
                         errorResponse = new ValidationErrorResponse
@@ -158,7 +162,7 @@ namespace MyApp.WebAPI.Middleware
 
                 // ===== TASK CANCELED (TIMEOUT) =====
                 // Async operation was cancelled due to timeout
-                case TaskCanceledException taskCanceledException 
+                case TaskCanceledException taskCanceledException
                     when taskCanceledException.InnerException is TimeoutException:
                     context.Response.StatusCode = (int)HttpStatusCode.RequestTimeout;
                     errorResponse = new ErrorResponse
@@ -177,7 +181,7 @@ namespace MyApp.WebAPI.Middleware
                     errorResponse = new ErrorResponse
                     {
                         ErrorCode = "INTERNAL_SERVER_ERROR",
-                        Message = _environment.IsDevelopment() ? 
+                        Message = _environment.IsDevelopment() ?
                             exception.Message : // Show details in dev
                             "An internal server error occurred", // Generic message in production
                         TraceId = traceId,
@@ -185,7 +189,7 @@ namespace MyApp.WebAPI.Middleware
                     };
 
                     // Log full details for internal errors
-                    _logger.LogError(exception, 
+                    _logger.LogError(exception,
                         "Internal server error occurred. TraceId: {TraceId}", traceId);
                     break;
             }
@@ -199,6 +203,46 @@ namespace MyApp.WebAPI.Middleware
 
             // Send error response
             await context.Response.WriteAsync(jsonResponse);
+        }
+
+        // Helper: format stack trace menjadi array frame yang rapi
+        private static string[] FormatExceptionStackTrace(Exception ex)
+        {
+            if (ex?.StackTrace == null)
+                return Array.Empty<string>();
+
+            // Normalisasi newlines, split per baris, trim
+            var rawLines = ex.StackTrace
+                .Replace("\r\n", "\n")
+                .Split('\n', StringSplitOptions.RemoveEmptyEntries)
+                .Select(line => line.Trim())
+                .ToArray();
+
+            var cleanedLines = new List<string>(rawLines.Length);
+
+            // Optional: regex untuk mengurangi noise seperti async state machine names and generated method tokens
+            var asyncStatePattern = new Regex(@"\b<(?<name>.*?)>b__\d+.*\b", RegexOptions.Compiled);
+            var iteratorPattern = new Regex(@"\b<(?<name>.*?)>d__\d+.*\b", RegexOptions.Compiled);
+
+            foreach (var line in rawLines)
+            {
+                var cleaned = line;
+
+                // Remove "at " prefix to shorten (but keep it if you prefer)
+                if (cleaned.StartsWith("at ", StringComparison.OrdinalIgnoreCase))
+                    cleaned = cleaned.Substring(3).Trim();
+
+                // Remove compiler-generated state machine noise but keep original method name group if possible
+                cleaned = asyncStatePattern.Replace(cleaned, m => m.Groups["name"].Value);
+                cleaned = iteratorPattern.Replace(cleaned, m => m.Groups["name"].Value);
+
+                // Collapse multiple spaces, normalize " in " file info spacing
+                cleaned = Regex.Replace(cleaned, @"\s+", " ").Trim();
+
+                cleanedLines.Add(cleaned);
+            }
+
+            return cleanedLines.ToArray();
         }
     }
 }
