@@ -2,6 +2,7 @@ using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using MyApp.WebAPI.Data;
 using MyApp.WebAPI.DTOs;
+using MyApp.WebAPI.Exceptions;
 using MyApp.WebAPI.Models;
 using System;
 using System.Collections.Generic;
@@ -40,6 +41,9 @@ namespace MyApp.WebAPI.Services
                 .Include(ci => ci.Schedule)
                 .Where(ci => ci.Id == id)
                 .FirstOrDefaultAsync();
+
+            if (cartItem == null) throw new NotFoundException("Cart Item not found", new { CartItemId = id });
+
             return cartItem != null ? _mapper.Map<CartItemDto>(cartItem) : null;
         }
 

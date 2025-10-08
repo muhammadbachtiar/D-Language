@@ -5,6 +5,7 @@ using MyApp.WebAPI.Models;
 using Microsoft.EntityFrameworkCore;
 using AutoMapper.QueryableExtensions;
 using SQLitePCL;
+using MyApp.WebAPI.Exceptions;
 
 namespace MyApp.WebAPI.Services
 {
@@ -49,6 +50,8 @@ namespace MyApp.WebAPI.Services
                 })
                 .Where(c => c.Id == id)
                 .FirstOrDefaultAsync();
+
+            if (cart == null) throw new NotFoundException("Cart not found", new { CartId = id });
 
             return cart != null ? _mapper.Map<CartDto>(cart) : null;
         }

@@ -4,6 +4,7 @@ using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Models;
 using Microsoft.EntityFrameworkCore;
 using AutoMapper.QueryableExtensions;
+using MyApp.WebAPI.Exceptions;
 
 namespace MyApp.WebAPI.Services
 {
@@ -34,6 +35,8 @@ namespace MyApp.WebAPI.Services
             var category = await _context.Categories
                 .Where(c => c.Id == id)
                 .FirstOrDefaultAsync();
+
+            if (category == null) throw new NotFoundException("Category not found", new { CategoryId = id });
 
             return category != null ? _mapper.Map<CategoryDto>(category) : null;
         }
