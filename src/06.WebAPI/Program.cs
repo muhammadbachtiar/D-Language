@@ -11,20 +11,148 @@ using FluentValidation.AspNetCore;
 // Import System.Reflection untuk assembly operations
 using System.Reflection;
 using MyApp.WebAPI.Services;
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
+using Microsoft.AspNetCore.Identity;
+using MyApp.WebAPI.Models;
+using MyApp.WebAPI.Configuration;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// ========== DATABASE ==========
 builder.Services.AddDbContext<DlanguageDbContext>(opt =>
     opt.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+// ========== AUTOMAPPER ==========
+builder.Services.AddAutoMapper(typeof(Program).Assembly);
 
-// Add services to the container.
+// ========== CONTROLLERS ==========
+builder.Services.AddControllers();
+
+// ========== API DOCUMENTATION ==========
+builder.Services.AddOpenApi();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(c =>
+    {
+        c.SwaggerDoc("v1", new()
+        {
+            Title = "D-Language API",
+            Version = "v1",
+            Description = "API for D-Language Learning Platform"
+        });
+
+        // Add JWT Authentication to Swagger
+        c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+        {
+            Description = @"JWT Authorization header using the Bearer scheme. 
+                          Enter 'Bearer' [space] and then your token in the text input below.
+                          Example: 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'",
+            Name = "Authorization",
+            In = ParameterLocation.Header,
+            Type = SecuritySchemeType.ApiKey,
+            Scheme = "Bearer"
+        });
+
+        c.AddSecurityRequirement(new OpenApiSecurityRequirement()
+        {
+            {
+                new OpenApiSecurityScheme
+                {
+                    Reference = new OpenApiReference
+                    {
+                        Type = ReferenceType.SecurityScheme,
+                        Id = "Bearer"
+                    },
+                    Scheme = "oauth2",
+                    Name = "Bearer",
+                    In = ParameterLocation.Header,
+                },
+                new List<string>()
+            }
+        });
+        var xmlFilename = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+        c.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, xmlFilename));
+    });
+
+// ========== JWT CONFIGURATION ==========
+var jwtSettings = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>();
+if (jwtSettings == null || string.IsNullOrEmpty(jwtSettings.SecretKey))
+{
+    throw new InvalidOperationException("JwtSettings is not configured properly in appsettings.json");
+}
+builder.Services.AddSingleton(jwtSettings);
+// ========== EMAIL CONFIGURATION ========== ✅ TAMBAHKAN INI
+var emailSettings = builder.Configuration.GetSection("EmailSettings").Get<EmailSettings>();
+if (emailSettings == null)
+{
+    throw new InvalidOperationException("EmailSettings is not configured properly in appsettings.json");
+}
+builder.Services.AddSingleton(emailSettings);
+
+// ========== APP SETTINGS ========== ✅ TAMBAHKAN INI
+var appSettings = builder.Configuration.GetSection("AppSettings").Get<AppSettings>();
+if (appSettings == null)
+{
+    throw new InvalidOperationException("AppSettings is not configured properly in appsettings.json");
+}
+builder.Services.AddSingleton(appSettings);
+
+// ========== ASP.NET CORE IDENTITY ==========
+builder.Services.AddIdentity<User, IdentityRole<int>>(options =>
+{
+    // Password settings
+    options.Password.RequiredLength = 8;
+    options.Password.RequireDigit = true;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireNonAlphanumeric = true;
+    options.Password.RequiredUniqueChars = 1;
+
+    // Lockout settings (protect against brute force attacks)
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.AllowedForNewUsers = true;
+
+    // User settings
+    options.User.RequireUniqueEmail = true;
+    options.SignIn.RequireConfirmedEmail = false; // For demo purposes
+})
+.AddEntityFrameworkStores<DlanguageDbContext>()
+.AddDefaultTokenProviders();
+
+// ========== JWT AUTHENTICATION ==========
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.SaveToken = true;
+    options.RequireHttpsMetadata = false;
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = jwtSettings.ValidateIssuer,
+        ValidateAudience = jwtSettings.ValidateAudience,
+        ValidateLifetime = jwtSettings.ValidateLifetime,
+        ValidateIssuerSigningKey = jwtSettings.ValidateIssuerSigningKey,
+        ValidIssuer = jwtSettings.Issuer,
+        ValidAudience = jwtSettings.Audience,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.SecretKey)),
+        ClockSkew = TimeSpan.FromMinutes(jwtSettings.ClockSkew)
+    };
+});
+builder.Services.AddAuthorization(AuthorizationPolicies.ConfigurePolicies);
+
+// ========== REGISTER SERVICES ==========
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
-
 builder.Services.AddScoped<IUserService, UserService>();
-
 builder.Services.AddScoped<IScheduleService, ScheduleService>();
-
 builder.Services.AddScoped<ICartItemService, CartItemService>();
 builder.Services.AddScoped<ICourseService, CourseService>();
 builder.Services.AddScoped<ICartService, CartService>();
@@ -32,25 +160,128 @@ builder.Services.AddScoped<IPaymentMethodService, PaymentMethodService>();
 builder.Services.AddScoped<IMyCourseService, MyCourseService>();
 builder.Services.AddScoped<IInvoiceService, InvoiceService>();
 builder.Services.AddScoped<IInvoiceItemService, InvoiceItemService>();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
-
-builder.Services.AddAutoMapper(typeof(Program).Assembly);
-
-builder.Services.AddControllers();
-// builder.Services.AddSqlServerDatabase(builder.Configuration);
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddScoped<IAdminService, AdminService>();
+builder.Services.AddScoped<IEmailService, EmailService>();
+// ========== CORS ==========
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
 
 var app = builder.Build();
 
+// ========== DATABASE INITIALIZATION ==========
 using (var scope = app.Services.CreateScope())
 {
-    var dbContext = scope.ServiceProvider.GetRequiredService<DlanguageDbContext>();
-    dbContext.Database.EnsureCreated();
+    var services = scope.ServiceProvider;
+    var logger = services.GetRequiredService<ILogger<Program>>();
+    
+    try
+    {
+        var context = services.GetRequiredService<DlanguageDbContext>();
+        var userManager = services.GetRequiredService<UserManager<User>>();
+        var roleManager = services.GetRequiredService<RoleManager<IdentityRole<int>>>();
+
+        logger.LogInformation("Checking database...");
+        
+        await context.Database.EnsureCreatedAsync();
+        
+        logger.LogInformation("Database ready.");
+        
+        if (!await roleManager.RoleExistsAsync("User"))
+        {
+            await roleManager.CreateAsync(new IdentityRole<int>("User"));
+            logger.LogInformation("✅ Role 'User' created");
+        }
+        
+        if (!await roleManager.RoleExistsAsync("Admin"))
+        {
+            await roleManager.CreateAsync(new IdentityRole<int>("Admin"));
+            logger.LogInformation("✅ Role 'Admin' created");
+        }
+        
+        // Seed users jika belum ada
+        if (!userManager.Users.Any())
+        {
+            logger.LogInformation("Seeding initial users...");
+
+            var adminUser = new User
+            {
+                UserName = "admin@dlanguage.com",
+                Email = "admin@dlanguage.com",
+                Name = "Admin",
+                Role = UserRole.Admin,
+                IsActive = true,
+                EmailConfirmed = true,
+                CreatedAt = DateTimeOffset.UtcNow,
+                UpdatedAt = DateTimeOffset.UtcNow
+            };
+            var adminResult = await userManager.CreateAsync(adminUser, "Admin@123");
+
+            if (adminResult.Succeeded)
+            {
+                await userManager.AddToRoleAsync(adminUser, "Admin");
+                logger.LogInformation("✅ Admin user created: {Email}", adminUser.Email);
+            }
+            else
+            {
+                logger.LogError("❌ Failed to create admin: {Errors}",
+                    string.Join(", ", adminResult.Errors.Select(e => e.Description)));
+            }
+
+            var normalUser = new User
+            {
+                UserName = "user@dlanguage.com",
+                Email = "user@dlanguage.com",
+                Name = "Normal User",
+                Role = UserRole.User,
+                IsActive = true,
+                EmailConfirmed = true,
+                CreatedAt = DateTimeOffset.UtcNow,
+                UpdatedAt = DateTimeOffset.UtcNow
+            };
+            var userResult = await userManager.CreateAsync(normalUser, "User@123");
+
+            if (userResult.Succeeded)
+            {
+                await userManager.AddToRoleAsync(normalUser, "User");
+                
+                // ✅ CREATE CART untuk normal user
+                var userCart = new Cart
+                {
+                    UserId = normalUser.Id,
+                    CreatedAt = DateTimeOffset.UtcNow,
+                    UpdatedAt = DateTimeOffset.UtcNow
+                };
+                context.Carts.Add(userCart);
+                await context.SaveChangesAsync();
+                
+                logger.LogInformation("✅ Normal user created: {Email} (WITH CART)", normalUser.Email);
+            }
+            else
+            {
+                logger.LogError("❌ Failed to create user: {Errors}",
+                    string.Join(", ", userResult.Errors.Select(e => e.Description)));
+            }
+        }
+        else
+        {
+            logger.LogInformation("Users already exist. Skipping seed.");
+        }
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "❌ An error occurred while initializing the database.");
+        throw;
+    }
 }
 
-// Configure the HTTP request pipeline.
+// ========== MIDDLEWARE PIPELINE ==========
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -59,6 +290,12 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors("AllowAll");
+
+ // IMPORTANT: Authentication must come before Authorization
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapControllers();
 
 app.Run();

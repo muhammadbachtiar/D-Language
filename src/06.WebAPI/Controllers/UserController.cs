@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System;
 using Microsoft.Extensions.Logging;
 using MyApp.WebAPI.Models;
+using MyApp.WebAPI.Configuration;
 
 namespace MyApp.WebAPI.Controllers
 {
@@ -23,6 +24,7 @@ namespace MyApp.WebAPI.Controllers
             _logger = logger;
         }
 
+        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpGet]
         [ProducesResponseType(typeof(ApiResponse<IEnumerable<UserDto>>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetAll()
@@ -32,6 +34,7 @@ namespace MyApp.WebAPI.Controllers
             return Ok(ApiResponse<IEnumerable<UserDto>>.SuccessResult(users));
         }
 
+        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpGet("{id}")]
         [ProducesResponseType(typeof(ApiResponse<UserDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
@@ -66,6 +69,7 @@ namespace MyApp.WebAPI.Controllers
             }
         }
 
+        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpPost("admin")]
         [ProducesResponseType(typeof(ApiResponse<UserDto>), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
@@ -85,7 +89,7 @@ namespace MyApp.WebAPI.Controllers
                 return BadRequest(ApiResponse<object>.ErrorResult(ex.Message));
             }
         }
-
+        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpPut("{id}")]
         [ProducesResponseType(typeof(ApiResponse<UserDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
@@ -109,7 +113,7 @@ namespace MyApp.WebAPI.Controllers
                 return BadRequest(ApiResponse<object>.ErrorResult(ex.Message));
             }
         }
-
+        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpDelete("{id}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]

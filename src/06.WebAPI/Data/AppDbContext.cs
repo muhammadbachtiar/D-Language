@@ -1,17 +1,19 @@
 
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using MyApp.WebAPI.Models;
+using Microsoft.AspNetCore.Identity;
 
 namespace MyApp.WebAPI.Data
 {
-    public class DlanguageDbContext : DbContext
+    public class DlanguageDbContext : IdentityDbContext<User, IdentityRole<int>, int>
     {
         public DlanguageDbContext(DbContextOptions<DlanguageDbContext> options) : base(options)
         {
 
         }
 
-        public DbSet<User> Users => Set<User>();
+        // public DbSet<User> Users => Set<User>();
         public DbSet<Category> Categories => Set<Category>();
         public DbSet<Course> Courses => Set<Course>();
         public DbSet<Schedule> Schedules => Set<Schedule>();
@@ -52,7 +54,7 @@ namespace MyApp.WebAPI.Data
             modelBuilder.Entity<User>(entity =>
             {
                 entity.ToTable("Users");
-                entity.HasKey(e => e.Id);
+                // entity.HasKey(e => e.Id);
 
                 entity.Property(e => e.Name)
                       .IsRequired()
@@ -65,10 +67,12 @@ namespace MyApp.WebAPI.Data
                 entity.HasIndex(e => e.Email)
                       .IsUnique()
                       .HasDatabaseName("UX_Users_Email");
-                entity.Property(e => e.Password)
-                      .IsRequired()
-                      .HasMaxLength(255)
-                      .HasComment("User password");
+                // entity.Property(e => e.Password)
+                //       .IsRequired()
+                //       .HasMaxLength(500)
+                //       .HasComment("User password");
+                entity.Property(e => e.RefreshToken)
+                      .HasMaxLength(500);
                 entity.Property(e => e.IsActive)
                       .IsRequired()
                       .HasComment("1=Active, 0=Inactive");
@@ -96,6 +100,10 @@ namespace MyApp.WebAPI.Data
                       .IsRequired()
                       .HasMaxLength(1000)
                       .HasComment("Category description");
+                entity.Property(e => e.IsActive)
+                      .IsRequired()
+                      .HasDefaultValue(true)
+                      .HasComment("Soft delete flag");
                 entity.HasIndex(e => e.Title)
                       .IsUnique()
                       .HasDatabaseName("UX_Categories_Title");
@@ -355,25 +363,25 @@ namespace MyApp.WebAPI.Data
 
         private void SeedData(ModelBuilder mb)
         {
-            mb.Entity<User>().HasData(
-                new User { Id = 1, Name = "Admin", Email = "admin@email.com", Password = "admin123", Role = UserRole.User, IsActive = true },
-                new User { Id = 2, Name = "Agung", Email = "Agung@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true },
-                new User { Id = 3, Name = "Bachtiar", Email = "Bachtiar@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true },
-                new User { Id = 4, Name = "Yasir", Email = "Yasir@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true },
-                new User { Id = 5, Name = "Sotong", Email = "Sotong@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true },
-                new User { Id = 6, Name = "Rendang", Email = "Rendang@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true },
-                new User { Id = 7, Name = "Pecel", Email = "Pecel@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true }
-            );
+            // mb.Entity<User>().HasData(
+            //     new User { Id = 1, Name = "Admin", Email = "admin@email.com", Password = "admin123", Role = UserRole.User, IsActive = true },
+            //     new User { Id = 2, Name = "Agung", Email = "Agung@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true },
+            //     new User { Id = 3, Name = "Bachtiar", Email = "Bachtiar@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true },
+            //     new User { Id = 4, Name = "Yasir", Email = "Yasir@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true },
+            //     new User { Id = 5, Name = "Sotong", Email = "Sotong@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true },
+            //     new User { Id = 6, Name = "Rendang", Email = "Rendang@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true },
+            //     new User { Id = 7, Name = "Pecel", Email = "Pecel@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true }
+            // );
 
             mb.Entity<Category>().HasData(
-                new Category { Id = 1, Title = "Arabic", Description = "Bahasa utama di Timur Tengah dan Afrika Utara, dikenal dengan huruf Arab dan sejarah sastra yang kaya.", ImageUrl = "images/Flags/Arab.svg" },
-                new Category { Id = 2, Title = "Deutsch", Description = "Bahasa Jerman yang digunakan di Jerman, Austria, dan Swiss, terkenal dengan struktur gramatikal yang kompleks.", ImageUrl = "images/Flags/deutsch.svg" },
-                new Category { Id = 3, Title = "English", Description = "Bahasa global yang digunakan secara luas dalam bisnis, teknologi, dan pendidikan.", ImageUrl = "images/Flags/english.svg" },
-                new Category { Id = 4, Title = "French", Description = "Bahasa romantis yang digunakan di Prancis dan banyak negara Afrika, terkenal dengan budaya dan kulinernya.", ImageUrl = "images/Flags/french.svg" },
-                new Category { Id = 5, Title = "Indonesian", Description = "Bahasa resmi Indonesia, mudah dipelajari dan digunakan secara luas di Asia Tenggara.", ImageUrl = "images/Flags/Indonesia.svg" },
-                new Category { Id = 6, Title = "Japanesee", Description = "Bahasa Jepang dengan tiga sistem penulisan: Hiragana, Katakana, dan Kanji, digunakan di Jepang.", ImageUrl = "images/Flags/Japan.svg" },
-                new Category { Id = 7, Title = "Mandarin", Description = "Bahasa resmi Tiongkok, memiliki karakter Han dan merupakan bahasa dengan penutur terbanyak di dunia.", ImageUrl = "images/Flags/China.svg" },
-                new Category { Id = 8, Title = "Melayu", Description = "Bahasa Melayu digunakan di Malaysia, Brunei, dan sebagian Indonesia, mirip dengan Bahasa Indonesia.", ImageUrl = "images/Flags/Malasyia.svg" }
+                new Category { Id = 1, Title = "Arabic", Description = "Bahasa utama di Timur Tengah dan Afrika Utara, dikenal dengan huruf Arab dan sejarah sastra yang kaya.", ImageUrl = "images/Flags/Arab.svg", IsActive = true },
+                new Category { Id = 2, Title = "Deutsch", Description = "Bahasa Jerman yang digunakan di Jerman, Austria, dan Swiss, terkenal dengan struktur gramatikal yang kompleks.", ImageUrl = "images/Flags/deutsch.svg", IsActive = true },
+                new Category { Id = 3, Title = "English", Description = "Bahasa global yang digunakan secara luas dalam bisnis, teknologi, dan pendidikan.", ImageUrl = "images/Flags/english.svg", IsActive = true },
+                new Category { Id = 4, Title = "French", Description = "Bahasa romantis yang digunakan di Prancis dan banyak negara Afrika, terkenal dengan budaya dan kulinernya.", ImageUrl = "images/Flags/french.svg", IsActive = true },
+                new Category { Id = 5, Title = "Indonesian", Description = "Bahasa resmi Indonesia, mudah dipelajari dan digunakan secara luas di Asia Tenggara.", ImageUrl = "images/Flags/Indonesia.svg", IsActive = true },
+                new Category { Id = 6, Title = "Japanesee", Description = "Bahasa Jepang dengan tiga sistem penulisan: Hiragana, Katakana, dan Kanji, digunakan di Jepang.", ImageUrl = "images/Flags/Japan.svg", IsActive = true },
+                new Category { Id = 7, Title = "Mandarin", Description = "Bahasa resmi Tiongkok, memiliki karakter Han dan merupakan bahasa dengan penutur terbanyak di dunia.", ImageUrl = "images/Flags/China.svg", IsActive = true },
+                new Category { Id = 8, Title = "Melayu", Description = "Bahasa Melayu digunakan di Malaysia, Brunei, dan sebagian Indonesia, mirip dengan Bahasa Indonesia.", ImageUrl = "images/Flags/Malasyia.svg", IsActive = true }
             );
 
             mb.Entity<Course>().HasData(
@@ -439,47 +447,47 @@ namespace MyApp.WebAPI.Data
                 new PaymentMethod { Id = 6, Title = "BNI", ImageUrl = "images/Payments/BNI.svgI", IsActive = true }
             );
 
-            mb.Entity<Cart>().HasData(
-                new Cart { Id = 1, UserId = 2, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc) },
-                new Cart { Id = 2, UserId = 3, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc) },
-                new Cart { Id = 3, UserId = 4, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc) },
-                new Cart { Id = 4, UserId = 5, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc) },
-                new Cart { Id = 5, UserId = 6, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc) },
-                new Cart { Id = 6, UserId = 7, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc) }
-            );
+            // mb.Entity<Cart>().HasData(
+            //     new Cart { Id = 1, UserId = 2, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc) },
+            //     new Cart { Id = 2, UserId = 3, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc) },
+            //     new Cart { Id = 3, UserId = 4, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc) },
+            //     new Cart { Id = 4, UserId = 5, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc) },
+            //     new Cart { Id = 5, UserId = 6, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc) },
+            //     new Cart { Id = 6, UserId = 7, CreatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc), UpdatedAt = new DateTime(2025, 11, 24, 06, 00, 00, DateTimeKind.Utc) }
+            // );
 
-            mb.Entity<MyCourse>().HasData(
-                new MyCourse { Id = 1, UserId = 2, CourseId = 1, ScheduleId = 1, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
-                new MyCourse { Id = 2, UserId = 2, CourseId = 2, ScheduleId = 1, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
-                new MyCourse { Id = 3, UserId = 2, CourseId = 4, ScheduleId = 3, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
-                new MyCourse { Id = 4, UserId = 3, CourseId = 1, ScheduleId = 1, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
-                new MyCourse { Id = 5, UserId = 3, CourseId = 2, ScheduleId = 1, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
-                new MyCourse { Id = 6, UserId = 3, CourseId = 5, ScheduleId = 3, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
-                new MyCourse { Id = 7, UserId = 4, CourseId = 2, ScheduleId = 1, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
-                new MyCourse { Id = 8, UserId = 4, CourseId = 3, ScheduleId = 1, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
-                new MyCourse { Id = 9, UserId = 4, CourseId = 6, ScheduleId = 3, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow }
-            );
+            // mb.Entity<MyCourse>().HasData(
+            //     new MyCourse { Id = 1, UserId = 2, CourseId = 1, ScheduleId = 1, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
+            //     new MyCourse { Id = 2, UserId = 2, CourseId = 2, ScheduleId = 1, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
+            //     new MyCourse { Id = 3, UserId = 2, CourseId = 4, ScheduleId = 3, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
+            //     new MyCourse { Id = 4, UserId = 3, CourseId = 1, ScheduleId = 1, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
+            //     new MyCourse { Id = 5, UserId = 3, CourseId = 2, ScheduleId = 1, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
+            //     new MyCourse { Id = 6, UserId = 3, CourseId = 5, ScheduleId = 3, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
+            //     new MyCourse { Id = 7, UserId = 4, CourseId = 2, ScheduleId = 1, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
+            //     new MyCourse { Id = 8, UserId = 4, CourseId = 3, ScheduleId = 1, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow },
+            //     new MyCourse { Id = 9, UserId = 4, CourseId = 6, ScheduleId = 3, CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow }
+            // );
 
-            mb.Entity<CartItem>().HasData(
-                new CartItem { Id = 1, CartId = 4, CourseId = 1, ScheduleId = 1 },
-                new CartItem { Id = 2, CartId = 4, CourseId = 2, ScheduleId = 10 },
-                new CartItem { Id = 3, CartId = 4, CourseId = 4, ScheduleId = 23 },
-                new CartItem { Id = 4, CartId = 5, CourseId = 1, ScheduleId = 2 },
-                new CartItem { Id = 5, CartId = 5, CourseId = 2, ScheduleId = 11 },
-                new CartItem { Id = 6, CartId = 5, CourseId = 5, ScheduleId = 31 },
-                new CartItem { Id = 7, CartId = 6, CourseId = 2, ScheduleId = 13 },
-                new CartItem { Id = 8, CartId = 6, CourseId = 3, ScheduleId = 17 },
-                new CartItem { Id = 9, CartId = 6, CourseId = 6, ScheduleId = 41 }
-            );
+            // mb.Entity<CartItem>().HasData(
+            //     new CartItem { Id = 1, CartId = 4, CourseId = 1, ScheduleId = 1 },
+            //     new CartItem { Id = 2, CartId = 4, CourseId = 2, ScheduleId = 10 },
+            //     new CartItem { Id = 3, CartId = 4, CourseId = 4, ScheduleId = 23 },
+            //     new CartItem { Id = 4, CartId = 5, CourseId = 1, ScheduleId = 2 },
+            //     new CartItem { Id = 5, CartId = 5, CourseId = 2, ScheduleId = 11 },
+            //     new CartItem { Id = 6, CartId = 5, CourseId = 5, ScheduleId = 31 },
+            //     new CartItem { Id = 7, CartId = 6, CourseId = 2, ScheduleId = 13 },
+            //     new CartItem { Id = 8, CartId = 6, CourseId = 3, ScheduleId = 17 },
+            //     new CartItem { Id = 9, CartId = 6, CourseId = 6, ScheduleId = 41 }
+            // );
 
-            mb.Entity<Invoice>().HasData(
-                new Invoice { Id = 1, UserId = 2, PaymentMethodId = 1, NumberInvoice = "INV-1001", TotalAmount = 600000, PaidAt = DateTimeOffset.UtcNow, CreatedAt = DateTimeOffset.UtcNow }
-            );
+            // mb.Entity<Invoice>().HasData(
+            //     new Invoice { Id = 1, UserId = 2, PaymentMethodId = 1, NumberInvoice = "INV-1001", TotalAmount = 600000, PaidAt = DateTimeOffset.UtcNow, CreatedAt = DateTimeOffset.UtcNow }
+            // );
 
-            mb.Entity<InvoiceItem>().HasData(
-                new InvoiceItem { Id = 1, InvoiceId = 1, CourseId = 1, ScheduleId = 1 },
-                new InvoiceItem { Id = 2, InvoiceId = 1, CourseId = 2, ScheduleId = 3 }
-            );
+            // mb.Entity<InvoiceItem>().HasData(
+            //     new InvoiceItem { Id = 1, InvoiceId = 1, CourseId = 1, ScheduleId = 1 },
+            //     new InvoiceItem { Id = 2, InvoiceId = 1, CourseId = 2, ScheduleId = 3 }
+            // );
         }
     }
 
