@@ -2,6 +2,7 @@ using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using MyApp.WebAPI.Data;
 using MyApp.WebAPI.DTOs;
+using MyApp.WebAPI.Exceptions;
 using MyApp.WebAPI.Models;
 using System;
 using System.Collections.Generic;
@@ -38,6 +39,9 @@ namespace MyApp.WebAPI.Services
                 .Include(s => s.Course)
                 .Where(s => s.Id == id)
                 .FirstOrDefaultAsync();
+
+            if (schedule == null) throw new NotFoundException($"Schedule dengan ID: {id} tidak ditemukan", new { id });
+
             return schedule != null ? _mapper.Map<ScheduleDto>(schedule) : null;
         }
 

@@ -63,10 +63,7 @@ namespace MyApp.WebAPI.Models
         /// Purpose: Detailed error information for developers
         /// Should be null in production for security
         /// </summary>
-        public string? StackTrace { get; set; }
-
-        // Tambahkan frames untuk format yang lebih rapi
-        public string[] StackTraceFrames { get; set; }
+        // public string? StackTrace { get; set; }
 
 
         /// <summary>

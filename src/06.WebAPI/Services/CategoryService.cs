@@ -36,7 +36,7 @@ namespace MyApp.WebAPI.Services
                 .Where(c => c.Id == id)
                 .FirstOrDefaultAsync();
 
-            if (category == null) throw new NotFoundException("Category not found", new { CategoryId = id });
+            if (category == null) throw new NotFoundException($"Kategori dengan ID:{id} tidak ditemukan", new { CategoryId = id });
 
             return category != null ? _mapper.Map<CategoryDto>(category) : null;
         }

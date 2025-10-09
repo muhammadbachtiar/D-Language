@@ -47,7 +47,7 @@ namespace MyApp.WebAPI.Services
                 .Where(c => c.Id == id)
                 .FirstOrDefaultAsync();
 
-            if (course == null) throw new NotFoundException("Course not found", new { courseId = id });
+            if (course == null) throw new NotFoundException($"Kelas dengan ID:{id} tidak ditemukan", new { courseId = id });
 
             return course != null ? _mapper.Map<CourseDto>(course) : null;
         }

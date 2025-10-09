@@ -70,8 +70,6 @@ namespace MyApp.WebAPI.Middleware
             var traceId = context.TraceIdentifier; // For tracking in logs
             ErrorResponse errorResponse;
 
-            var includeStack = _environment.IsDevelopment();
-
             // ===== HANDLE DIFFERENT EXCEPTION TYPES =====
 
             switch (exception)
@@ -88,7 +86,6 @@ namespace MyApp.WebAPI.Middleware
                         TraceId = traceId,
                         // Show stack trace only in development
                         // StackTrace = _environment.IsDevelopment() ? apiException.StackTrace : null,
-                        StackTraceFrames = includeStack ? FormatExceptionStackTrace(exception) : null
                     };
 
                     // Special handling for validation errors with field-specific errors
@@ -101,7 +98,7 @@ namespace MyApp.WebAPI.Middleware
                             Message = validationException.Message,
                             ValidationErrors = validationErrors,
                             TraceId = traceId,
-                            StackTrace = _environment.IsDevelopment() ? validationException.StackTrace : null
+                            // StackTrace = _environment.IsDevelopment() ? validationException.StackTrace : null
                         };
                     }
                     break;
@@ -116,7 +113,7 @@ namespace MyApp.WebAPI.Middleware
                         Message = "A required argument was null",
                         Details = argumentNullException.ParamName,
                         TraceId = traceId,
-                        StackTrace = _environment.IsDevelopment() ? argumentNullException.StackTrace : null
+                        // StackTrace = _environment.IsDevelopment() ? argumentNullException.StackTrace : null
                     };
                     break;
 
@@ -129,7 +126,7 @@ namespace MyApp.WebAPI.Middleware
                         ErrorCode = "ARGUMENT_INVALID",
                         Message = argumentException.Message,
                         TraceId = traceId,
-                        StackTrace = _environment.IsDevelopment() ? argumentException.StackTrace : null
+                        // StackTrace = _environment.IsDevelopment() ? argumentException.StackTrace : null
                     };
                     break;
 
@@ -156,7 +153,7 @@ namespace MyApp.WebAPI.Middleware
                         Message = "The request timed out",
                         Details = timeoutException.Message,
                         TraceId = traceId,
-                        StackTrace = _environment.IsDevelopment() ? timeoutException.StackTrace : null
+                        // StackTrace = _environment.IsDevelopment() ? timeoutException.StackTrace : null
                     };
                     break;
 
@@ -170,7 +167,7 @@ namespace MyApp.WebAPI.Middleware
                         ErrorCode = "TIMEOUT",
                         Message = "The request timed out",
                         TraceId = traceId,
-                        StackTrace = _environment.IsDevelopment() ? taskCanceledException.StackTrace : null
+                        // StackTrace = _environment.IsDevelopment() ? taskCanceledException.StackTrace : null
                     };
                     break;
 
@@ -185,7 +182,7 @@ namespace MyApp.WebAPI.Middleware
                             exception.Message : // Show details in dev
                             "An internal server error occurred", // Generic message in production
                         TraceId = traceId,
-                        StackTrace = _environment.IsDevelopment() ? exception.StackTrace : null
+                        // StackTrace = _environment.IsDevelopment() ? exception.StackTrace : null
                     };
 
                     // Log full details for internal errors
@@ -203,46 +200,6 @@ namespace MyApp.WebAPI.Middleware
 
             // Send error response
             await context.Response.WriteAsync(jsonResponse);
-        }
-
-        // Helper: format stack trace menjadi array frame yang rapi
-        private static string[] FormatExceptionStackTrace(Exception ex)
-        {
-            if (ex?.StackTrace == null)
-                return Array.Empty<string>();
-
-            // Normalisasi newlines, split per baris, trim
-            var rawLines = ex.StackTrace
-                .Replace("\r\n", "\n")
-                .Split('\n', StringSplitOptions.RemoveEmptyEntries)
-                .Select(line => line.Trim())
-                .ToArray();
-
-            var cleanedLines = new List<string>(rawLines.Length);
-
-            // Optional: regex untuk mengurangi noise seperti async state machine names and generated method tokens
-            var asyncStatePattern = new Regex(@"\b<(?<name>.*?)>b__\d+.*\b", RegexOptions.Compiled);
-            var iteratorPattern = new Regex(@"\b<(?<name>.*?)>d__\d+.*\b", RegexOptions.Compiled);
-
-            foreach (var line in rawLines)
-            {
-                var cleaned = line;
-
-                // Remove "at " prefix to shorten (but keep it if you prefer)
-                if (cleaned.StartsWith("at ", StringComparison.OrdinalIgnoreCase))
-                    cleaned = cleaned.Substring(3).Trim();
-
-                // Remove compiler-generated state machine noise but keep original method name group if possible
-                cleaned = asyncStatePattern.Replace(cleaned, m => m.Groups["name"].Value);
-                cleaned = iteratorPattern.Replace(cleaned, m => m.Groups["name"].Value);
-
-                // Collapse multiple spaces, normalize " in " file info spacing
-                cleaned = Regex.Replace(cleaned, @"\s+", " ").Trim();
-
-                cleanedLines.Add(cleaned);
-            }
-
-            return cleanedLines.ToArray();
         }
     }
 }

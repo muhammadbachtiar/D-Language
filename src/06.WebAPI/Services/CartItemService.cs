@@ -42,7 +42,7 @@ namespace MyApp.WebAPI.Services
                 .Where(ci => ci.Id == id)
                 .FirstOrDefaultAsync();
 
-            if (cartItem == null) throw new NotFoundException("Cart Item not found", new { CartItemId = id });
+            if (cartItem == null) throw new NotFoundException($"Keranjang item dengan ID:{id} tidak ditemukan", new { CartItemId = id });
 
             return cartItem != null ? _mapper.Map<CartItemDto>(cartItem) : null;
         }

@@ -4,6 +4,7 @@ using MyApp.WebAPI.DTOs;
 using AutoMapper.QueryableExtensions;
 using Microsoft.EntityFrameworkCore;
 using MyApp.WebAPI.Models;
+using MyApp.WebAPI.Exceptions;
 
 namespace MyApp.WebAPI.Services
 {
@@ -29,11 +30,15 @@ namespace MyApp.WebAPI.Services
         }
         public async Task<PaymentMethodDto?> GetPaymentMethodByIdAsync(int id)
         {
-            return await _context.PaymentMethods
+            var item = await _context.PaymentMethods
                 .AsNoTracking()
                 .Where(c => c.Id == id)
                 .ProjectTo<PaymentMethodDto>(_mapper.ConfigurationProvider)
                 .FirstOrDefaultAsync();
+
+            if (item == null) throw new NotFoundException($"Payment Method dengan ID: {id} tidak ditemukan", new { id });
+
+            return item;
         }
         public async Task<PaymentMethodDto> CreatePaymentMethodAsync(CreatePaymentMethodDto createPaymentMethodDto)
         {
