@@ -19,6 +19,11 @@ builder.Services.AddDbContext<DlanguageDbContext>(opt =>
 
 
 // Add services to the container.
+builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.Configure<MailtrapSettings>(
+    builder.Configuration.GetSection("Mailtrap")
+);
+builder.Services.AddSingleton<IEmailService, EmailService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 
 builder.Services.AddScoped<IUserService, UserService>();

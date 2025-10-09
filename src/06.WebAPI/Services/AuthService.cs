@@ -12,14 +12,19 @@ namespace MyApp.WebAPI.Services
     {
         private readonly DlanguageDbContext _context;
         private readonly IMapper _mapper;
+        private readonly ITokenService _tokenService;
+        private readonly IEmailService _emailService;
         private readonly ILogger<AuthService> _logger;
 
-        public AuthService(DlanguageDbContext context, IMapper mapper, ILogger<AuthService> logger)
+        public AuthService(DlanguageDbContext context, ITokenService tokenService, IEmailService emailService, IMapper mapper, ILogger<AuthService> logger)
         {
             _context = context;
+            _tokenService = tokenService;
+            _emailService = emailService;
             _mapper = mapper;
             _logger = logger;
         }
+
 
         public async Task RequestPasswordResetAsync(RequestPasswordResetDto requestDto)
         {
@@ -31,13 +36,19 @@ namespace MyApp.WebAPI.Services
                 return;
             }
 
-            var Token = Convert.ToBase64String(Guid.NewGuid().ToByteArray());
+            var token = await _tokenService.GenerateJwtTokenAsync(user, TimeSpan.FromMinutes(15));
 
-            var resetLink = $"https://d-language.com/reset-password?token={Token}";
+            var resetLink = $"https://d-language.com/reset-password?token={token}";
+
+            await _emailService.SendEmailAsync(
+                user.Email,
+                "Reset Password - D Language",
+                $"<p>Klik tautan berikut untuk reset password kamu:</p><p><a href='{resetLink}'>Klik Disini</a></p><p>Tautan ini berlaku selama 15 menit.</p>"
+            );
 
             _logger.LogInformation("Password reset link generated for {Email}: {Link}", user.Email, resetLink);
+            Console.WriteLine($"[DEBUG]  reset link: {resetLink}");
 
-            Console.WriteLine($"[DEBUG] Mock reset link: {resetLink}");
         }
 
 
