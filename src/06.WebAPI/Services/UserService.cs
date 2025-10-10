@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Identity;
 
 namespace MyApp.WebAPI.Services
 {
@@ -14,12 +15,14 @@ namespace MyApp.WebAPI.Services
     {
         private readonly DlanguageDbContext _context;
         private readonly IMapper _mapper;
+        private readonly UserManager<User> _userManager;
         private readonly ILogger<UserService> _logger;
 
-        public UserService(DlanguageDbContext context, IMapper mapper, ILogger<UserService> logger)
+        public UserService(DlanguageDbContext context, UserManager<User> userManager, IMapper mapper, ILogger<UserService> logger)
         {
             _context = context;
             _mapper = mapper;
+            _userManager = userManager;
             _logger = logger;
         }
 
@@ -51,16 +54,26 @@ namespace MyApp.WebAPI.Services
 
             try
             {
-                var user = _mapper.Map<User>(createUserDto);
-                user.Password = HashPassword(user.Password);
-                user.Role = Enum.Parse<UserRole>("User");
-                user.IsActive = true;
-                user.CreatedAt = DateTime.UtcNow;
-                user.UpdatedAt = DateTime.UtcNow;
+                var user = new User
+                {
+                    UserName = createUserDto.Email,
+                    Email = createUserDto.Email,
+                    Name = createUserDto.Name,
+                    Role = UserRole.User,
+                    IsActive = true,
+                    CreatedAt = DateTimeOffset.UtcNow,
+                    UpdatedAt = DateTimeOffset.UtcNow
+                };
 
-                _context.Users.Add(user);
-                await _context.SaveChangesAsync();
+                // Gunakan UserManager untuk create user dengan password
+                var result = await _userManager.CreateAsync(user, createUserDto.Password);
+                if (!result.Succeeded)
+                {
+                    var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                    throw new InvalidOperationException($"Failed to create user: {errors}");
+                }
 
+                // Create cart untuk user
                 var cart = new Cart
                 {
                     UserId = user.Id,
@@ -96,21 +109,34 @@ namespace MyApp.WebAPI.Services
             if (createUserAdminDto.Role != "User" && createUserAdminDto.Role != "Admin")
             {
                 _logger.LogWarning("Invalid role specified: {Role}", createUserAdminDto.Role);
-                throw new InvalidOperationException("Role must be 'user' or 'admin'.");
+                throw new InvalidOperationException("Role must be 'User' or 'Admin'.");
             }
 
-            // Gunakan transaksi hanya kalau role adalah 'user'
             using var transaction = await _context.Database.BeginTransactionAsync();
             try
             {
-                var user = _mapper.Map<User>(createUserAdminDto);
-                user.Password = HashPassword(user.Password);
-                user.CreatedAt = DateTime.UtcNow;
-                user.UpdatedAt = DateTime.UtcNow;
+                var userRole = Enum.Parse<UserRole>(createUserAdminDto.Role);
+                
+                var user = new User
+                {
+                    UserName = createUserAdminDto.Email,
+                    Email = createUserAdminDto.Email,
+                    Name = createUserAdminDto.Name,
+                    Role = userRole,
+                    IsActive = true,
+                    CreatedAt = DateTimeOffset.UtcNow,
+                    UpdatedAt = DateTimeOffset.UtcNow
+                };
 
-                _context.Users.Add(user);
-                await _context.SaveChangesAsync();
+                // Gunakan UserManager untuk create user dengan password
+                var result = await _userManager.CreateAsync(user, createUserAdminDto.Password);
+                if (!result.Succeeded)
+                {
+                    var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                    throw new InvalidOperationException($"Failed to create user: {errors}");
+                }
 
+                // Create cart hanya untuk role User
                 if (user.Role == UserRole.User)
                 {
                     var cart = new Cart
@@ -125,7 +151,6 @@ namespace MyApp.WebAPI.Services
                     _logger.LogInformation("Cart created automatically for user {UserId}", user.Id);
                 }
 
-                // Commit transaksi kalau semuanya berhasil
                 await transaction.CommitAsync();
 
                 _logger.LogInformation("User created by admin: {UserName} with ID: {UserId} and Role: {Role}",
@@ -143,7 +168,7 @@ namespace MyApp.WebAPI.Services
 
         public async Task<UserDto?> UpdateUserAsync(int id, UpdateUserDto updateUserDto)
         {
-            var user = await _context.Users.FindAsync(id);
+            var user = await _userManager.FindByIdAsync(id.ToString());
             if (user == null)
             {
                 _logger.LogWarning("User not found for update: ID {UserId}", id);
@@ -159,17 +184,41 @@ namespace MyApp.WebAPI.Services
             if (updateUserDto.Role != null && updateUserDto.Role != "User" && updateUserDto.Role != "Admin")
             {
                 _logger.LogWarning("Invalid role specified for update: {Role}", updateUserDto.Role);
-                throw new InvalidOperationException("Role must be 'user' or 'admin'.");
+                throw new InvalidOperationException("Role must be 'User' or 'Admin'.");
             }
 
-            _mapper.Map(updateUserDto, user);
-            if (updateUserDto.Password != null)
+            // Update properties
+            user.Name = updateUserDto.Name ?? user.Name;
+            user.Email = updateUserDto.Email ?? user.Email;
+            user.UserName = updateUserDto.Email ?? user.UserName;
+            
+            if (updateUserDto.Role != null)
             {
-                user.Password = HashPassword(updateUserDto.Password); // Hash new password if provided
+                user.Role = Enum.Parse<UserRole>(updateUserDto.Role);
             }
-            user.UpdatedAt = DateTime.UtcNow;
 
-            await _context.SaveChangesAsync();
+            user.UpdatedAt = DateTimeOffset.UtcNow;
+
+            // Update user
+            var result = await _userManager.UpdateAsync(user);
+            if (!result.Succeeded)
+            {
+                var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                throw new InvalidOperationException($"Failed to update user: {errors}");
+            }
+
+            // Update password jika ada
+            if (!string.IsNullOrEmpty(updateUserDto.Password))
+            {
+                var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+                var passwordResult = await _userManager.ResetPasswordAsync(user, token, updateUserDto.Password);
+                
+                if (!passwordResult.Succeeded)
+                {
+                    var errors = string.Join(", ", passwordResult.Errors.Select(e => e.Description));
+                    throw new InvalidOperationException($"Failed to update password: {errors}");
+                }
+            }
 
             _logger.LogInformation("User updated: {UserName} with ID: {UserId}", user.Name, user.Id);
             return _mapper.Map<UserDto>(user);
@@ -177,7 +226,7 @@ namespace MyApp.WebAPI.Services
 
         public async Task<bool> DeleteUserAsync(int id)
         {
-            var user = await _context.Users.FindAsync(id);
+            var user = await _userManager.FindByIdAsync(id.ToString());
             if (user == null)
             {
                 _logger.LogWarning("User not found for deletion: ID {UserId}", id);
@@ -192,9 +241,14 @@ namespace MyApp.WebAPI.Services
                 return false;
             }
 
-            // Note: Carts and MyCourses will cascade delete due to on_delete: cascade
-            _context.Users.Remove(user);
-            await _context.SaveChangesAsync();
+            // Delete user menggunakan UserManager
+            var result = await _userManager.DeleteAsync(user);
+            if (!result.Succeeded)
+            {
+                var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                _logger.LogError("Failed to delete user {UserId}: {Errors}", id, errors);
+                return false;
+            }
 
             _logger.LogInformation("User deleted: {UserName} with ID: {UserId}", user.Name, user.Id);
             return true;

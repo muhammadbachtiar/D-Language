@@ -1,12 +1,15 @@
 using MyApp.WebAPI.DTOs;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
 namespace MyApp.WebAPI.Services
 {
     public interface IAuthService
     {
-        Task RequestPasswordResetAsync(RequestPasswordResetDto requestDto);
-        Task ResetPasswordAsync(ResetPasswordDto resetDto);
+        Task<AuthResponseDto> RegisterAsync(RegisterRequestDto request);
+        Task<AuthResponseDto> LoginAsync(LoginRequestDto request);
+        Task<AuthResponseDto> RefreshTokenAsync(RefreshTokenRequestDto request);
+        Task<bool> LogoutAsync(int userId);
+
+        Task<AuthResponseDto> ConfirmEmailAsync(int userId, string token);
+        Task<AuthResponseDto> ResendConfirmationEmailAsync(string email);
     }
 }

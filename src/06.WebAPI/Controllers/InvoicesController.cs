@@ -4,6 +4,8 @@ using MyApp.WebAPI.Data;
 using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Models;
 using MyApp.WebAPI.Services;
+using MyApp.WebAPI.Configuration;
+using Microsoft.AspNetCore.Authorization;
 
 namespace MyApp.WebAPI.Controllers
 {
@@ -20,7 +22,10 @@ namespace MyApp.WebAPI.Controllers
             _logger = logger;
         }
 
-        // GET: api/Invoices
+        /// <remarks>
+        /// Memerlukan role **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpGet]
         public async Task<ActionResult<IEnumerable<InvoiceDto>>> GetInvoices()
         {
@@ -28,7 +33,10 @@ namespace MyApp.WebAPI.Controllers
             return Ok(invoices);
         }
 
-        // GET: api/Invoices/5
+        /// <remarks>
+        /// Memerlukan role **user** atau **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
         [HttpGet("{id}")]
         public async Task<ActionResult<InvoiceDto>> GetInvoice(int id)
         {
@@ -42,7 +50,10 @@ namespace MyApp.WebAPI.Controllers
             return Ok(invoice);
         }
 
-        // GET: api/Invoices/user/5
+        /// <remarks>
+        /// Memerlukan role **user** atau **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
         [HttpGet("user/{userId}")]
         public async Task<ActionResult<IEnumerable<InvoiceDto>>> GetInvoicesByUserId(int userId)
         {
@@ -50,7 +61,10 @@ namespace MyApp.WebAPI.Controllers
             return Ok(invoices);
         }
 
-        // POST: api/Invoices
+        /// <remarks>
+        /// Memerlukan role **user** atau **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
         [HttpPost]
         public async Task<ActionResult<InvoiceDto>> PostInvoice(CreateInvoiceDto createInvoiceDto)
         {
@@ -66,7 +80,10 @@ namespace MyApp.WebAPI.Controllers
             }
         }
 
-        // DELETE: api/Invoices/5
+        /// <remarks>
+        /// Memerlukan role **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteInvoice(int id)
         {
@@ -79,7 +96,10 @@ namespace MyApp.WebAPI.Controllers
 
             return NoContent();
         }
-
+        /// <remarks>
+        /// Memerlukan role **user** atau **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
         [HttpPost("Checkout")]
         [ProducesResponseType(typeof(ApiResponse<InvoiceDto>), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]

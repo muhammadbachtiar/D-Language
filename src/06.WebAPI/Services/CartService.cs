@@ -49,23 +49,42 @@ namespace MyApp.WebAPI.Services
 
             return cart != null ? _mapper.Map<CartDto>(cart) : null;
         }
+        public async Task<CartDto?> GetCartByUserIdAsync(int userId)
+        {
+            var cart = await _context.Carts
+                .Include(c => c.User)
+                .Include(c => c.CartItems)
+                    .ThenInclude(ci => ci.Course)
+                        .ThenInclude(c => c!.Category)
+                .Include(c => c.CartItems)
+                    .ThenInclude(ci => ci.Schedule)
+                .FirstOrDefaultAsync(c => c.UserId == userId);
+
+            if (cart == null)
+            {
+                _logger.LogWarning("Cart not found for user ID: {UserId}", userId);
+                return null;
+            }
+
+            return _mapper.Map<CartDto>(cart);
+        }
 
         public async Task<CartDto> CreateCartAsync(CreateCartDto createCartDto)
         {
             var cart = _mapper.Map<Cart>(createCartDto);
             cart.CreatedAt = DateTimeOffset.UtcNow;
             cart.UpdatedAt = DateTimeOffset.UtcNow;
-            
+
             _context.Carts.Add(cart);
             await _context.SaveChangesAsync();
-            
+
             _logger.LogInformation("Cart created: with ID: {CartId}", cart.Id);
-            
+
             // Load relasi setelah save untuk response
             await _context.Entry(cart)
                 .Reference(c => c.User)
                 .LoadAsync();
-            
+
             return _mapper.Map<CartDto>(cart);
         }
 

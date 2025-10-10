@@ -19,7 +19,6 @@ namespace MyApp.WebAPI.Mappings
             CreateMap<CreateUserDto, User>();
             CreateMap<CreateUserAdminDto, User>();
             CreateMap<UpdateUserDto, User>()
-                .ForMember(dest => dest.Password, opt => opt.Ignore())
                 .ForMember(dest => dest.Role, opt => opt.Condition(src => src.Role != null))
                 .ForMember(dest => dest.IsActive, opt => opt.Condition(src => src.IsActive.HasValue));
 
