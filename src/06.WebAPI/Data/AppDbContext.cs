@@ -41,6 +41,19 @@ namespace MyApp.WebAPI.Data
             ConfigureInvoiceItem(modelBuilder);
             ConfigureMyCourse(modelBuilder);
 
+            // ========== RENAME ENTITY FRAMEWORK TABLES ==========
+            // modelBuilder.Entity<IdentityRole<int>>().ToTable("Roles");
+            // modelBuilder.Entity<IdentityUserRole<int>>().ToTable("UserRoles");
+
+            // ========== IGNORE UNUSED IDENTITY TABLES ==========
+            // Tabel ini tidak akan dibuat di database
+            modelBuilder.Ignore<IdentityRole<int>>();
+            modelBuilder.Ignore<IdentityUserRole<int>>();
+            modelBuilder.Ignore<IdentityUserClaim<int>>();
+            modelBuilder.Ignore<IdentityUserLogin<int>>();
+            modelBuilder.Ignore<IdentityUserToken<int>>();
+            modelBuilder.Ignore<IdentityRoleClaim<int>>();
+            
             // ========== GLOBAL CONFIGURATIONS ==========
             ApplyGlobalConfigurations(modelBuilder);
 
@@ -372,6 +385,7 @@ namespace MyApp.WebAPI.Data
             //     new User { Id = 6, Name = "Rendang", Email = "Rendang@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true },
             //     new User { Id = 7, Name = "Pecel", Email = "Pecel@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true }
             // );
+            
 
             mb.Entity<Category>().HasData(
                 new Category { Id = 1, Title = "Arabic", Description = "Bahasa utama di Timur Tengah dan Afrika Utara, dikenal dengan huruf Arab dan sejarah sastra yang kaya.", ImageUrl = "images/Flags/Arab.svg", IsActive = true },

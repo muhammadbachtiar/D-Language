@@ -21,7 +21,7 @@ namespace MyApp.WebAPI.Models
         [Required]
         public bool IsActive { get; set; } = true;
 
-        [Required, MaxLength(50)]
+        [Required]
         public UserRole Role { get; set; } = UserRole.User;
 
         public string? RefreshToken { get; set; }

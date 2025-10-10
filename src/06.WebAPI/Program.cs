@@ -117,7 +117,7 @@ builder.Services.AddIdentity<User, IdentityRole<int>>(options =>
 
     // User settings
     options.User.RequireUniqueEmail = true;
-    options.SignIn.RequireConfirmedEmail = false; // For demo purposes
+    options.SignIn.RequireConfirmedEmail = true; 
 })
 .AddEntityFrameworkStores<DlanguageDbContext>()
 .AddDefaultTokenProviders();
@@ -185,7 +185,7 @@ using (var scope = app.Services.CreateScope())
     {
         var context = services.GetRequiredService<DlanguageDbContext>();
         var userManager = services.GetRequiredService<UserManager<User>>();
-        var roleManager = services.GetRequiredService<RoleManager<IdentityRole<int>>>();
+        //var roleManager = services.GetRequiredService<RoleManager<IdentityRole<int>>>();
 
         logger.LogInformation("Checking database...");
         
@@ -193,17 +193,17 @@ using (var scope = app.Services.CreateScope())
         
         logger.LogInformation("Database ready.");
         
-        if (!await roleManager.RoleExistsAsync("User"))
-        {
-            await roleManager.CreateAsync(new IdentityRole<int>("User"));
-            logger.LogInformation("✅ Role 'User' created");
-        }
+        // if (!await roleManager.RoleExistsAsync("User"))
+        // {
+        //     await roleManager.CreateAsync(new IdentityRole<int>("User"));
+        //     logger.LogInformation("✅ Role 'User' created");
+        // }
         
-        if (!await roleManager.RoleExistsAsync("Admin"))
-        {
-            await roleManager.CreateAsync(new IdentityRole<int>("Admin"));
-            logger.LogInformation("✅ Role 'Admin' created");
-        }
+        // if (!await roleManager.RoleExistsAsync("Admin"))
+        // {
+        //     await roleManager.CreateAsync(new IdentityRole<int>("Admin"));
+        //     logger.LogInformation("✅ Role 'Admin' created");
+        // }
         
         // Seed users jika belum ada
         if (!userManager.Users.Any())
@@ -225,7 +225,7 @@ using (var scope = app.Services.CreateScope())
 
             if (adminResult.Succeeded)
             {
-                await userManager.AddToRoleAsync(adminUser, "Admin");
+                //await userManager.AddToRoleAsync(adminUser, "Admin");
                 logger.LogInformation("✅ Admin user created: {Email}", adminUser.Email);
             }
             else
@@ -249,7 +249,7 @@ using (var scope = app.Services.CreateScope())
 
             if (userResult.Succeeded)
             {
-                await userManager.AddToRoleAsync(normalUser, "User");
+                //await userManager.AddToRoleAsync(normalUser, "User");
                 
                 // ✅ CREATE CART untuk normal user
                 var userCart = new Cart

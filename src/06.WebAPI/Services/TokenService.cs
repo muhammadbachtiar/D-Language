@@ -34,13 +34,11 @@ namespace MyApp.WebAPI.Services
     public class TokenService : ITokenService
     {
         private readonly JwtSettings _jwtSettings;
-        private readonly UserManager<User> _userManager;
         private readonly ILogger<TokenService> _logger;
 
-        public TokenService(JwtSettings jwtSettings, UserManager<User> userManager, ILogger<TokenService> logger)
+        public TokenService(JwtSettings jwtSettings, ILogger<TokenService> logger)
         {
             _jwtSettings = jwtSettings;
-            _userManager = userManager;
             _logger = logger;
         }
 
@@ -54,7 +52,7 @@ namespace MyApp.WebAPI.Services
             var key = Encoding.UTF8.GetBytes(_jwtSettings.SecretKey);
 
             // Build claims dari user
-            var claims = await BuildClaimsAsync(user);
+            var claims = BuildClaims(user);
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {
@@ -156,9 +154,8 @@ namespace MyApp.WebAPI.Services
 
         /// <summary>
         /// Build Claims untuk JWT Token
-        /// Menambahkan informasi user, roles, dan custom claims ke token
         /// </summary>
-        private async Task<List<Claim>> BuildClaimsAsync(User user)
+        private List<Claim> BuildClaims(User user)
         {
             var claims = new List<Claim>
             {
@@ -169,14 +166,6 @@ namespace MyApp.WebAPI.Services
                 new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
                 new(JwtRegisteredClaimNames.Iat, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64)
             };
-
-            // Add roles ke claims
-            var roles = await _userManager.GetRolesAsync(user);
-            claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
-
-            // Add user custom claims
-            var userClaims = await _userManager.GetClaimsAsync(user);
-            claims.AddRange(userClaims);
 
             return claims;
         }

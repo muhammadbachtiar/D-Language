@@ -276,9 +276,6 @@ namespace MyApp.WebAPI.Services
 
         private async Task<UserDto> MapToUserProfileDto(User user)
         {
-            var roles = await _userManager.GetRolesAsync(user);
-            var claims = await _userManager.GetClaimsAsync(user);
-
             return new UserDto
             {
                 Id = user.Id,
@@ -286,7 +283,7 @@ namespace MyApp.WebAPI.Services
                 Email = user.Email ?? string.Empty,
                 Role = user.Role.ToString(),
                 IsActive = user.IsActive,
-                Claims = claims.Select(c => new ClaimDto { Type = c.Type, Value = c.Value }).ToList()
+                Claims = new List<ClaimDto>()
             };
         }
         
