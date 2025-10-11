@@ -1,0 +1,33 @@
+@page "/email-confirmation"
+
+<MudPaper Elevation="0" class="d-flex flex-column align-center ma-12 gap-10">
+    <MudItem>
+        <MudImage Fluid="true" Src="images/email-confirmation.png" Alt="Swedish Farm House" Width="250" Class="rounded-lg"/>
+    </MudItem>
+    <MudItem Class="d-flex flex-column align-center justify-space-between" Style="height: 9rem;">
+        <MudItem>
+            <MudText Class="textHeader" Align="Align.Center" Typo="Typo.h5" Color="Color.Primary">Email Confirmation</MudText>
+            <MudText Class="text" Align="Align.Center" Typo="Typo.subtitle1">
+                We have sent email to user@gmail.com to confirm the your email adress
+            </MudText>
+            <MudDivider DividerType="DividerType.FullWidth" Style="margin: 1rem 0 0;" />
+            <MudText Class="text" Align="Align.Center" Typo="Typo.subtitle1">
+                If you not got any email <MudLink Href="#">Resend confirmation email</MudLink>
+            </MudText>
+        </MudItem>
+        @* <MudItem>
+            <MudButton Href="@AppRoutes.Login" Variant="Variant.Filled" Color="Color.Primary" Class="button" Style="min-width: 130px; min-height: 50px;">Login Here</MudButton>
+        </MudItem> *@
+    </MudItem>
+</MudPaper>
+
+<style>
+    @@media(max-width:600px) {
+        .textHeader {
+            font-size: 1.5em;
+        }
+        .text {
+            font-size: 1em;
+        }
+    }
+</style>
