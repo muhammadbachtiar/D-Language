@@ -2,6 +2,7 @@ using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using MyApp.WebAPI.Data;
 using MyApp.WebAPI.DTOs;
+using MyApp.WebAPI.Exceptions;
 using MyApp.WebAPI.Models;
 using System;
 using System.Collections.Generic;
@@ -29,6 +30,9 @@ namespace MyApp.WebAPI.Services
                 .Include(s => s.Course)
                 .OrderBy(s => s.Id)
                 .ToListAsync();
+
+            if (schedules == null || !schedules.Any()) throw new NotFoundException($"Belum ada jadwal yang ditambahkan");
+            
             return _mapper.Map<IEnumerable<ScheduleDto>>(schedules);
         }
 
@@ -38,6 +42,9 @@ namespace MyApp.WebAPI.Services
                 .Include(s => s.Course)
                 .Where(s => s.Id == id)
                 .FirstOrDefaultAsync();
+
+            if (schedule == null) throw new NotFoundException($"Schedule dengan ID: {id} tidak ditemukan", new { id });
+
             return schedule != null ? _mapper.Map<ScheduleDto>(schedule) : null;
         }
 

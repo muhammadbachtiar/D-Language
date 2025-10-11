@@ -4,6 +4,7 @@ using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Models;
 using Microsoft.EntityFrameworkCore;
 using AutoMapper.QueryableExtensions;
+using MyApp.WebAPI.Exceptions;
 
 namespace MyApp.WebAPI.Services
 {
@@ -26,6 +27,8 @@ namespace MyApp.WebAPI.Services
                 .OrderBy(c => c.Id)
                 .ToListAsync();
 
+            if (categories == null || !categories.Any()) throw new NotFoundException($"Belum ada kategori yang ditambahkan");
+
             return _mapper.Map<IEnumerable<CategoryDto>>(categories);
         }
 
@@ -34,6 +37,8 @@ namespace MyApp.WebAPI.Services
             var category = await _context.Categories
                 .Where(c => c.Id == id)
                 .FirstOrDefaultAsync();
+
+            if (category == null) throw new NotFoundException($"Kategori dengan ID:{id} tidak ditemukan", new { CategoryId = id });
 
             return category != null ? _mapper.Map<CategoryDto>(category) : null;
         }
@@ -66,7 +71,7 @@ namespace MyApp.WebAPI.Services
 
             return _mapper.Map<CategoryDto>(category);
         }
-
+        //SOFT DELETE: Set IsActive = false
         public async Task<bool> DeleteCategoryAsync(int id)
         {
             var category = await _context.Categories.FindAsync(id);
@@ -76,18 +81,21 @@ namespace MyApp.WebAPI.Services
             }
 
             //check if category has courses
-            var hasCourses = await _context.Courses.AnyAsync(c => c.CategoryId == id);
-            if (hasCourses)
+            var hasActiveCourses = await _context.Courses
+                .AnyAsync(c => c.CategoryId == id);
+
+            if (hasActiveCourses)
             {
-                _logger.LogWarning("Attempt to delete category with ID: {CategoryId} which has associated courses", id);
-                return false;
+                throw new InvalidOperationException("Cannot delete category with active courses");
             }
-            _context.Categories.Remove(category);
+
+            category.IsActive = false;
+            category.UpdatedAt = DateTimeOffset.UtcNow;
+
             await _context.SaveChangesAsync();
 
-            _logger.LogInformation("Category deleted: {CategoryName} with ID: {CategoryId}",
-                category.Title, category.Id);
-
+            _logger.LogInformation("Category soft deleted: {Id} - {Title}", category.Id, category.Title);
+            
             return true;
         }
         

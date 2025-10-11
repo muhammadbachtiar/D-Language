@@ -3,6 +3,7 @@ using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Services;
 using Microsoft.AspNetCore.Authorization;
 using MyApp.WebAPI.Models;
+using MyApp.WebAPI.Configuration;
 
 [ApiController]
 [Route("api/[controller]")]
@@ -17,7 +18,10 @@ public class CartItemsController : ControllerBase
         _cartItemService = cartItemService;
         _logger = logger;
     }
-
+    /// <remarks>
+    /// Memerlukan role **admin**
+    /// </remarks>
+    [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
     [HttpGet]
     [ProducesResponseType(typeof(ApiResponse<IEnumerable<CartItemDto>>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll()
@@ -26,7 +30,10 @@ public class CartItemsController : ControllerBase
         var cartItems = await _cartItemService.GetAllCartItemsAsync();
         return Ok(ApiResponse<IEnumerable<CartItemDto>>.SuccessResult(cartItems));
     }
-
+    /// <remarks>
+    /// Memerlukan role **user** atau **admin**
+    /// </remarks>
+    [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(ApiResponse<CartItemDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
@@ -41,7 +48,10 @@ public class CartItemsController : ControllerBase
         }
         return Ok(ApiResponse<CartItemDto>.SuccessResult(cartItem));
     }
-
+    /// <remarks>
+    /// Memerlukan role **user** atau **admin**
+    /// </remarks>
+    [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
     [HttpPost]
     [ProducesResponseType(typeof(ApiResponse<CartItemDto>), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
@@ -61,7 +71,10 @@ public class CartItemsController : ControllerBase
             return BadRequest(ApiResponse<object>.ErrorResult(ex.Message));
         }
     }
-
+    /// <remarks>
+    /// Memerlukan role **user** atau **admin**
+    /// </remarks>
+    [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
     [HttpPut("{id}")]
     [ProducesResponseType(typeof(ApiResponse<CartItemDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
@@ -85,7 +98,10 @@ public class CartItemsController : ControllerBase
             return BadRequest(ApiResponse<object>.ErrorResult(ex.Message));
         }
     }
-
+    /// <remarks>
+    /// Memerlukan role **user** atau **admin**
+    /// </remarks>
+    [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]

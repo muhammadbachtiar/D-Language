@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Services;
+using Microsoft.AspNetCore.Authorization;
+using MyApp.WebAPI.Configuration;
 
 namespace MyApp.WebAPI.Controllers
 {
@@ -17,7 +19,10 @@ namespace MyApp.WebAPI.Controllers
             _logger = logger;
         }
 
-        // GET: api/InvoiceItems
+        /// <remarks>
+        /// Memerlukan role **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpGet]
         public async Task<ActionResult<IEnumerable<InvoiceItemDto>>> GetInvoiceItems()
         {
@@ -25,7 +30,10 @@ namespace MyApp.WebAPI.Controllers
             return Ok(invoiceItems);
         }
 
-        // GET: api/InvoiceItems/5
+        /// <remarks>
+        /// Memerlukan role **user** atau **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
         [HttpGet("{id}")]
         public async Task<ActionResult<InvoiceItemDto>> GetInvoiceItem(int id)
         {
@@ -39,7 +47,10 @@ namespace MyApp.WebAPI.Controllers
             return Ok(invoiceItem);
         }
 
-        // GET: api/InvoiceItems/invoice/5
+        /// <remarks>
+        /// Memerlukan role **user** atau **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
         [HttpGet("invoice/{invoiceId}")]
         public async Task<ActionResult<IEnumerable<InvoiceItemDto>>> GetInvoiceItemsByInvoiceId(int invoiceId)
         {
@@ -47,7 +58,10 @@ namespace MyApp.WebAPI.Controllers
             return Ok(invoiceItems);
         }
 
-        // POST: api/InvoiceItems/invoice/5
+        /// <remarks>
+        /// Memerlukan role **user** atau **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
         [HttpPost("invoice/{invoiceId}")]
         public async Task<ActionResult<InvoiceItemDto>> PostInvoiceItem(int invoiceId, CreateInvoiceItemDto createInvoiceItemDto)
         {
@@ -63,7 +77,10 @@ namespace MyApp.WebAPI.Controllers
             }
         }
 
-        // DELETE: api/InvoiceItems/5
+        /// <remarks>
+        /// Memerlukan role **user** atau **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteInvoiceItem(int id)
         {

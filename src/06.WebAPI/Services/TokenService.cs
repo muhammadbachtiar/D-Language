@@ -1,96 +1,173 @@
+using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
-using Microsoft.IdentityModel.Tokens;
+using MyApp.WebAPI.Configuration;
 using MyApp.WebAPI.Models;
+using Microsoft.AspNetCore.Identity;
 
 namespace MyApp.WebAPI.Services
 {
+    /// <summary>
+    /// Token Service Interface
+    /// Mendefinisikan operasi untuk JWT token management
+    /// </summary>
+    public interface ITokenService
+    {
+        Task<string> GenerateAccessTokenAsync(User user);
+        string GenerateRefreshToken();
+        ClaimsPrincipal? GetPrincipalFromExpiredToken(string token);
+        Task<bool> IsTokenValidAsync(string token);
+    }
+
+    /// <summary>
+    /// Token Service Implementation
+    /// Handles JWT token generation, validation, and refresh token management
+    /// 
+    /// Key Features:
+    /// - Generate JWT access tokens with claims
+    /// - Generate secure refresh tokens
+    /// - Validate tokens
+    /// - Extract claims from expired tokens (for refresh)
+    /// </summary>
     public class TokenService : ITokenService
     {
-        private readonly IConfiguration _config;
+        private readonly JwtSettings _jwtSettings;
         private readonly ILogger<TokenService> _logger;
 
-        public TokenService(IConfiguration config, ILogger<TokenService> logger)
+        public TokenService(JwtSettings jwtSettings, ILogger<TokenService> logger)
         {
-            _config = config;
+            _jwtSettings = jwtSettings;
             _logger = logger;
         }
 
-        public async Task<string> GenerateJwtTokenAsync(User user, TimeSpan? expiresIn = null)
+        /// <summary>
+        /// Generate JWT Access Token
+        /// Token berisi user information dan claims sebagai payload
+        /// </summary>
+        public async Task<string> GenerateAccessTokenAsync(User user)
         {
             var tokenHandler = new JwtSecurityTokenHandler();
-            var secret = _config["JwtSettings:SecretKey"];
-            if (string.IsNullOrEmpty(secret))
-                throw new InvalidOperationException("JWT SecretKey is missing in configuration.");
-            var key = Encoding.UTF8.GetBytes(secret);
-            var issuer = _config["JwtSettings:Issuer"];
-            var audience = _config["JwtSettings:Audience"];
+            var key = Encoding.UTF8.GetBytes(_jwtSettings.SecretKey);
 
-            var claims = new List<Claim>
-            {
-                new(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new(ClaimTypes.Email, user.Email ?? string.Empty),
-                new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-                new("token_type", "access")
-            };
-
-            var expires = DateTime.UtcNow.Add(expiresIn ?? TimeSpan.FromMinutes(60));
+            // Build claims dari user
+            var claims = BuildClaims(user);
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {
                 Subject = new ClaimsIdentity(claims),
-                Expires = expires,
-                Issuer = issuer,
-                Audience = audience,
+                Expires = DateTime.UtcNow.AddMinutes(_jwtSettings.AccessTokenExpirationMinutes),
+                Issuer = _jwtSettings.Issuer,
+                Audience = _jwtSettings.Audience,
                 SigningCredentials = new SigningCredentials(
-                    new SymmetricSecurityKey(key),
+                    new SymmetricSecurityKey(key), 
                     SecurityAlgorithms.HmacSha256Signature)
             };
 
             var token = tokenHandler.CreateToken(tokenDescriptor);
-            return await Task.FromResult(tokenHandler.WriteToken(token));
+            return tokenHandler.WriteToken(token);
         }
 
-        public ClaimsPrincipal? ValidateJwtToken(string token)
+        /// <summary>
+        /// Generate Refresh Token
+        /// Token random untuk memperbarui access token yang expired
+        /// </summary>
+        public string GenerateRefreshToken()
         {
+            var randomNumber = new byte[32];
+            using var rng = RandomNumberGenerator.Create();
+            rng.GetBytes(randomNumber);
+            return Convert.ToBase64String(randomNumber);
+        }
+
+        /// <summary>
+        /// Get Principal from Expired Token
+        /// Extract user claims dari expired token untuk proses refresh
+        /// </summary>
+        public ClaimsPrincipal? GetPrincipalFromExpiredToken(string token)
+        {
+            var tokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateAudience = _jwtSettings.ValidateAudience,
+                ValidateIssuer = _jwtSettings.ValidateIssuer,
+                ValidateIssuerSigningKey = _jwtSettings.ValidateIssuerSigningKey,
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.SecretKey)),
+                ValidateLifetime = false, // Tidak validate lifetime karena expired
+                ValidIssuer = _jwtSettings.Issuer,
+                ValidAudience = _jwtSettings.Audience
+            };
+
             var tokenHandler = new JwtSecurityTokenHandler();
-            var secret = _config["JwtSettings:SecretKey"];
-            if (string.IsNullOrEmpty(secret))
-                throw new InvalidOperationException("JWT SecretKey is missing in configuration.");
-
-            var key = Encoding.UTF8.GetBytes(secret);
-
+            
             try
             {
-                var validationParams = new TokenValidationParameters
-                {
-                    ValidateIssuerSigningKey = true,
-                    IssuerSigningKey = new SymmetricSecurityKey(key),
-                    ValidateIssuer = true,
-                    ValidateAudience = true,
-                    ValidIssuer = _config["JwtSettings:Issuer"],
-                    ValidAudience = _config["JwtSettings:Audience"],
-                    ClockSkew = TimeSpan.Zero
-                };
+                var principal = tokenHandler.ValidateToken(token, tokenValidationParameters, out SecurityToken securityToken);
 
-                var principal = tokenHandler.ValidateToken(token, validationParams, out SecurityToken validatedToken);
-
-                if (validatedToken is not JwtSecurityToken jwtToken ||
-                    !jwtToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha256, StringComparison.InvariantCultureIgnoreCase))
+                if (securityToken is not JwtSecurityToken jwtSecurityToken || 
+                    !jwtSecurityToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha256, StringComparison.InvariantCultureIgnoreCase))
                 {
-                    throw new SecurityTokenException("Invalid token algorithm");
+                    throw new SecurityTokenException("Invalid token");
                 }
 
                 return principal;
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Token validation failed");
+                _logger.LogWarning(ex, "Failed to get principal from expired token");
                 return null;
             }
+        }
+
+        /// <summary>
+        /// Validate Token
+        /// Cek apakah token valid dan belum expired
+        /// </summary>
+        public async Task<bool> IsTokenValidAsync(string token)
+        {
+            try
+            {
+                var tokenHandler = new JwtSecurityTokenHandler();
+                var key = Encoding.UTF8.GetBytes(_jwtSettings.SecretKey);
+
+                var tokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = new SymmetricSecurityKey(key),
+                    ValidateIssuer = _jwtSettings.ValidateIssuer,
+                    ValidIssuer = _jwtSettings.Issuer,
+                    ValidateAudience = _jwtSettings.ValidateAudience,
+                    ValidAudience = _jwtSettings.Audience,
+                    ValidateLifetime = true,
+                    ClockSkew = TimeSpan.FromMinutes(_jwtSettings.ClockSkew)
+                };
+
+                tokenHandler.ValidateToken(token, tokenValidationParameters, out SecurityToken validatedToken);
+                return await Task.FromResult(true);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Token validation failed");
+                return await Task.FromResult(false);
+            }
+        }
+
+        /// <summary>
+        /// Build Claims untuk JWT Token
+        /// </summary>
+        private List<Claim> BuildClaims(User user)
+        {
+            var claims = new List<Claim>
+            {
+                new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new(ClaimTypes.Email, user.Email ?? string.Empty),
+                new(ClaimTypes.Name, user.Name ?? string.Empty),
+                new(ClaimTypes.Role, user.Role.ToString()),
+                new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+                new(JwtRegisteredClaimNames.Iat, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64)
+            };
+
+            return claims;
         }
     }
 }
