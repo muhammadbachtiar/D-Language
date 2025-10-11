@@ -25,6 +25,8 @@ namespace MyApp.WebAPI.Services
         public async Task<IEnumerable<CourseDto>> GetAllCoursesAsync()
         {
             var courses = await _context.Courses
+                .AsNoTracking()
+                .OrderBy(c => c.Id)
                 .Select(c => new CourseDto
                 {
                     Id = c.Id,
@@ -35,7 +37,6 @@ namespace MyApp.WebAPI.Services
                     CategoryId = c.CategoryId,
                     CategoryTitle = c.Category != null ? c.Category.Title : null
                 })
-                .OrderBy(c => c.Id)
                 .ToListAsync();
 
             if (courses == null || !courses.Any()) throw new NotFoundException($"Belum ada kelas yang ditambahkan");
@@ -47,6 +48,16 @@ namespace MyApp.WebAPI.Services
         {
             var course = await _context.Courses
                 .Where(c => c.Id == id)
+                .Select(c => new CourseDto
+                {
+                    Id = c.Id,
+                    Title = c.Title,
+                    Description = c.Description,
+                    ImageUrl = c.ImageUrl,
+                    Price = c.Price,
+                    CategoryId = c.CategoryId,
+                    CategoryTitle = c.Category != null ? c.Category.Title : null
+                })
                 .FirstOrDefaultAsync();
 
             if (course == null) throw new NotFoundException($"Kelas dengan ID:{id} tidak ditemukan", new { courseId = id });

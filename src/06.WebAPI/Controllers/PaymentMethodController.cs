@@ -4,6 +4,8 @@ using MyApp.WebAPI.Data;
 using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Models;
 using MyApp.WebAPI.Services;
+using MyApp.WebAPI.Configuration;
+using Microsoft.AspNetCore.Authorization;
 
 namespace MyApp.WebAPI.Controllers
 {
@@ -19,11 +21,17 @@ namespace MyApp.WebAPI.Controllers
             _paymentMethodService = paymentMethodService;
             _logger = logger;
         }
-
+        /// <remarks>
+        /// Memerlukan role **user** atau **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
         [HttpGet]
         [ProducesResponseType(typeof(PagedResponse<IEnumerable<PaymentMethodDto>>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetAll() => Ok(await _paymentMethodService.GetAllPaymentMethodsAsync());
-
+        /// <remarks>
+        /// Memerlukan role **user** atau **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
         [HttpGet("{id}")] 
         [ProducesResponseType(typeof(ApiResponse<PaymentMethodDto>), StatusCodes.Status200OK)] 
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
@@ -37,7 +45,10 @@ namespace MyApp.WebAPI.Controllers
             }
             return Ok(ApiResponse<PaymentMethodDto>.SuccessResult(paymentMethod));
         }
-
+        /// <remarks>
+        /// Memerlukan role **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpPost]
         [ProducesResponseType(typeof(ApiResponse<PaymentMethodDto>), StatusCodes.Status201Created)] 
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)] 
@@ -47,7 +58,10 @@ namespace MyApp.WebAPI.Controllers
             var response = ApiResponse<PaymentMethodDto>.SuccessResult(paymentMethod, "Payment method created successfully");
             return CreatedAtAction(nameof(GetPaymentMethodById), new { id = paymentMethod.Id }, response);
         }
-
+        /// <remarks>
+        /// Memerlukan role **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpPut("{id}")]
         [ProducesResponseType(typeof(ApiResponse<PaymentMethodDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
@@ -61,7 +75,10 @@ namespace MyApp.WebAPI.Controllers
             }
             return Ok(ApiResponse<PaymentMethodDto>.SuccessResult(paymentMethod, "Payment method updated successfully"));
         }
-
+        /// <remarks>
+        /// Memerlukan role **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpDelete("{id}")] 
         [ProducesResponseType(StatusCodes.Status204NoContent)] 
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]

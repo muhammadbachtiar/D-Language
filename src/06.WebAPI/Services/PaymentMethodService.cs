@@ -48,9 +48,20 @@ namespace MyApp.WebAPI.Services
         {
             var paymentMethod = _mapper.Map<PaymentMethod>(createPaymentMethodDto);
             _context.PaymentMethods.Add(paymentMethod);
-            await _context.SaveChangesAsync();
-            _logger.LogInformation("PaymentMethod created: {PaymentMethodName} with ID: {PaymentMethodId}",
-                paymentMethod.Title, paymentMethod.Id);
+
+            try
+            {
+                await _context.SaveChangesAsync();
+                _logger.LogInformation("PaymentMethod created: {PaymentMethodName} with ID: {PaymentMethodId}",
+                    paymentMethod.Title, paymentMethod.Id);
+            }
+            catch (DbUpdateException ex)
+            {
+                _logger.LogError(ex, "Gagal menambahkan PaymentMethod: {PaymentMethodName}", paymentMethod.Title);
+                throw new ApplicationException("Gagal menyimpan data PaymentMethod ke database.", ex);
+
+            }
+
             return _mapper.Map<PaymentMethodDto>(paymentMethod);
         }
 

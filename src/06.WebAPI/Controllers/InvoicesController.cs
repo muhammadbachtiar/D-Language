@@ -1,6 +1,11 @@
+using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
+using MyApp.WebAPI.Data;
 using MyApp.WebAPI.DTOs;
+using MyApp.WebAPI.Models;
 using MyApp.WebAPI.Services;
+using MyApp.WebAPI.Configuration;
+using Microsoft.AspNetCore.Authorization;
 
 namespace MyApp.WebAPI.Controllers
 {
@@ -17,7 +22,10 @@ namespace MyApp.WebAPI.Controllers
             _logger = logger;
         }
 
-        // GET: api/Invoices
+        /// <remarks>
+        /// Memerlukan role **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpGet]
         public async Task<ActionResult<IEnumerable<InvoiceDto>>> GetInvoices()
         {
@@ -25,7 +33,10 @@ namespace MyApp.WebAPI.Controllers
             return Ok(invoices);
         }
 
-        // GET: api/Invoices/5
+        /// <remarks>
+        /// Memerlukan role **user** atau **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
         [HttpGet("{id}")]
         public async Task<ActionResult<InvoiceDto>> GetInvoice(int id)
         {
@@ -39,7 +50,10 @@ namespace MyApp.WebAPI.Controllers
             return Ok(invoice);
         }
 
-        // GET: api/Invoices/user/5
+        /// <remarks>
+        /// Memerlukan role **user** atau **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
         [HttpGet("user/{userId}")]
         public async Task<ActionResult<IEnumerable<InvoiceDto>>> GetInvoicesByUserId(int userId)
         {
@@ -47,7 +61,10 @@ namespace MyApp.WebAPI.Controllers
             return Ok(invoices);
         }
 
-        // POST: api/Invoices
+        /// <remarks>
+        /// Memerlukan role **user** atau **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
         [HttpPost]
         public async Task<ActionResult<InvoiceDto>> PostInvoice(CreateInvoiceDto createInvoiceDto)
         {
@@ -63,7 +80,10 @@ namespace MyApp.WebAPI.Controllers
             }
         }
 
-        // DELETE: api/Invoices/5
+        /// <remarks>
+        /// Memerlukan role **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteInvoice(int id)
         {
@@ -75,6 +95,37 @@ namespace MyApp.WebAPI.Controllers
             }
 
             return NoContent();
+        }
+        /// <remarks>
+        /// Memerlukan role **user** atau **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
+        [HttpPost("Checkout")]
+        [ProducesResponseType(typeof(ApiResponse<InvoiceDto>), StatusCodes.Status201Created)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<InvoiceDto>> Checkout(CheckoutDto checkoutDto)
+        {
+            try
+            {
+                _logger.LogInformation("Processing checkout for User: {UserId}", checkoutDto.UserId);
+                
+                var invoice = await _invoiceService.CheckoutAsync(checkoutDto);
+                var response = ApiResponse<InvoiceDto>.SuccessResult(invoice, "Checkout completed successfully");
+                
+                return CreatedAtAction(nameof(GetInvoice), new { id = invoice.Id }, response);
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning("Checkout failed for User: {UserId}. Reason: {Error}", 
+                    checkoutDto.UserId, ex.Message);
+                return BadRequest(ApiResponse<object>.ErrorResult(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error during checkout for User: {UserId}", checkoutDto.UserId);
+                return BadRequest(ApiResponse<object>.ErrorResult("Error processing checkout"));
+            }
         }
     }
 }

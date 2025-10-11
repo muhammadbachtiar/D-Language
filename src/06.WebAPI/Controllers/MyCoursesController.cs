@@ -4,6 +4,8 @@ using MyApp.WebAPI.Data;
 using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Models;
 using MyApp.WebAPI.Services;
+using MyApp.WebAPI.Configuration;
+using Microsoft.AspNetCore.Authorization;
 
 namespace MyApp.WebAPI.Controllers
 {
@@ -21,11 +23,17 @@ namespace MyApp.WebAPI.Controllers
             _myCourseService = myCourseService;
             _logger = logger;
         }
-
+        /// <remarks>
+        /// Memerlukan role **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpGet]
         [ProducesResponseType(typeof(PagedResponse<IEnumerable<MyCourseDto>>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetAll() => Ok(await _myCourseService.GetAllMyCoursesAsync());
-
+        /// <remarks>
+        /// Memerlukan role **user** atau **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
         [HttpGet("{id}")] 
         [ProducesResponseType(typeof(ApiResponse<MyCourseDto>), StatusCodes.Status200OK)] 
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
@@ -39,7 +47,29 @@ namespace MyApp.WebAPI.Controllers
             }
             return Ok(ApiResponse<MyCourseDto>.SuccessResult(myCourse, "MyCourse retrieved successfully"));
         }
+        /// <remarks>
+        /// Memerlukan role **user** atau **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
+        [HttpGet("User/{userId}")]
+        [ProducesResponseType(typeof(ApiResponse<IEnumerable<MyCourseDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<IEnumerable<MyCourseDto>>>> GetMyCoursesByUserId(int userId)
+        {
+            _logger.LogInformation("Fetching courses for User: {UserId}", userId);
+            
+            var myCourses = await _myCourseService.GetMyCoursesByUserIdAsync(userId);
+            var response = ApiResponse<IEnumerable<MyCourseDto>>.SuccessResult(
+                myCourses, 
+                $"Retrieved {myCourses.Count()} courses for user {userId}"
+            );
+            
+            return Ok(response);
+        }
 
+        /// <remarks>
+        /// Memerlukan role **user** atau **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
         [HttpPost]
         [ProducesResponseType(typeof(ApiResponse<MyCourseDto>), StatusCodes.Status201Created)] 
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)] 
@@ -49,7 +79,10 @@ namespace MyApp.WebAPI.Controllers
             var response = ApiResponse<MyCourseDto>.SuccessResult(myCourse, "MyCourse created successfully");
             return CreatedAtAction(nameof(GetMyCourseById), new { id = myCourse.Id }, response);
         }
-
+        /// <remarks>
+        /// Memerlukan role **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpPut("{id}")]
         [ProducesResponseType(typeof(ApiResponse<MyCourseDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
@@ -63,7 +96,10 @@ namespace MyApp.WebAPI.Controllers
             }
             return Ok(ApiResponse<MyCourseDto>.SuccessResult(myCourse, "MyCourse updated successfully"));
         }
-
+        /// <remarks>
+        /// Memerlukan role **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpDelete("{id}")] 
         [ProducesResponseType(StatusCodes.Status204NoContent)] 
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]

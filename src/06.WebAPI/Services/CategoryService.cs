@@ -71,7 +71,7 @@ namespace MyApp.WebAPI.Services
 
             return _mapper.Map<CategoryDto>(category);
         }
-
+        //SOFT DELETE: Set IsActive = false
         public async Task<bool> DeleteCategoryAsync(int id)
         {
             var category = await _context.Categories.FindAsync(id);
@@ -81,18 +81,21 @@ namespace MyApp.WebAPI.Services
             }
 
             //check if category has courses
-            var hasCourses = await _context.Courses.AnyAsync(c => c.CategoryId == id);
-            if (hasCourses)
+            var hasActiveCourses = await _context.Courses
+                .AnyAsync(c => c.CategoryId == id);
+
+            if (hasActiveCourses)
             {
-                _logger.LogWarning("Attempt to delete category with ID: {CategoryId} which has associated courses", id);
-                return false;
+                throw new InvalidOperationException("Cannot delete category with active courses");
             }
-            _context.Categories.Remove(category);
+
+            category.IsActive = false;
+            category.UpdatedAt = DateTimeOffset.UtcNow;
+
             await _context.SaveChangesAsync();
 
-            _logger.LogInformation("Category deleted: {CategoryName} with ID: {CategoryId}",
-                category.Title, category.Id);
-
+            _logger.LogInformation("Category soft deleted: {Id} - {Title}", category.Id, category.Title);
+            
             return true;
         }
         

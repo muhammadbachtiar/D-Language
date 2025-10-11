@@ -1,0 +1,212 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using MyApp.WebAPI.DTOs;
+using MyApp.WebAPI.Services;
+using MyApp.WebAPI.Models;
+using System.Security.Claims;
+namespace MyApp.WebAPI.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class AuthController : ControllerBase
+    {
+        private readonly IAuthService _authService;
+
+        public AuthController(IAuthService authService)
+        {
+            _authService = authService;
+        }
+
+        /// <remarks>
+        /// Register untuk user baru (tidak termasuk admin, admin **hanya bisa** ditambahkan oleh **admin lain**)
+        /// </remarks>
+        [HttpPost("Register")]
+        [ProducesResponseType(typeof(ApiResponse<AuthResponseDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<AuthResponseDto>), StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<ApiResponse<AuthResponseDto>>> Register([FromBody] RegisterRequestDto request)
+        {
+            var result = await _authService.RegisterAsync(request);
+
+            if (result.Success)
+            {
+                return Ok(new ApiResponse<AuthResponseDto>
+                {
+                    Success = true,
+                    Data = result,
+                    Message = "Registration successful"
+                });
+            }
+
+            return BadRequest(new ApiResponse<AuthResponseDto>
+            {
+                Success = false,
+                Data = result,
+                Message = result.Message
+            });
+        }
+
+        /// <summary>
+        /// Confirm email address
+        /// </summary>
+        [AllowAnonymous]
+        [HttpGet("confirm-email")]
+        [ProducesResponseType(typeof(AuthResponseDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(AuthResponseDto), StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> ConfirmEmail([FromQuery] int userId, [FromQuery] string token)
+        {
+            var result = await _authService.ConfirmEmailAsync(userId, token);
+            
+            if (!result.Success)
+            {
+                return BadRequest(result);
+            }
+
+            // ✅ Redirect ke frontend success page (optional)
+            // return Redirect($"{_appSettings.ClientUrl}/email-confirmed?success=true");
+            
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Resend email confirmation link
+        /// </summary>
+        [AllowAnonymous]
+        [HttpPost("resend-confirmation")]
+        [ProducesResponseType(typeof(AuthResponseDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(AuthResponseDto), StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> ResendConfirmation([FromBody] ResendConfirmationDto request)
+        {
+            var result = await _authService.ResendConfirmationEmailAsync(request.Email);
+            
+            if (!result.Success)
+            {
+                return BadRequest(result);
+            }
+
+            return Ok(result);
+        }
+
+        /// <remarks>
+        /// Login untuk **user** atau **admin**
+        /// </remarks>
+        [HttpPost("Login")]
+        [ProducesResponseType(typeof(ApiResponse<AuthResponseDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<AuthResponseDto>), StatusCodes.Status401Unauthorized)]
+        public async Task<ActionResult<ApiResponse<AuthResponseDto>>> Login([FromBody] LoginRequestDto request)
+        {
+            var result = await _authService.LoginAsync(request);
+
+            if (result.Success)
+            {
+                return Ok(new ApiResponse<AuthResponseDto>
+                {
+                    Success = true,
+                    Data = result,
+                    Message = "Login successful"
+                });
+            }
+
+            return Unauthorized(new ApiResponse<AuthResponseDto>
+            {
+                Success = false,
+                Data = result,
+                Message = result.Message
+            });
+        }
+
+        /// <remarks>
+        /// Refresh token untuk **user** atau **admin**
+        /// </remarks>
+        [HttpPost("Refresh-Token")]
+        [ProducesResponseType(typeof(ApiResponse<AuthResponseDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<AuthResponseDto>), StatusCodes.Status401Unauthorized)]
+        public async Task<ActionResult<ApiResponse<AuthResponseDto>>> RefreshToken([FromBody] RefreshTokenRequestDto request)
+        {
+            var result = await _authService.RefreshTokenAsync(request);
+
+            if (result.Success)
+            {
+                return Ok(new ApiResponse<AuthResponseDto>
+                {
+                    Success = true,
+                    Data = result,
+                    Message = "Token refreshed successfully"
+                });
+            }
+
+            return Unauthorized(new ApiResponse<AuthResponseDto>
+            {
+                Success = false,
+                Data = result,
+                Message = result.Message
+            });
+        }
+
+        /// <remarks>
+        /// Get profile untuk **user** atau **admin**
+        /// </remarks>
+        [HttpGet("Profile")]
+        [Authorize]
+        [ProducesResponseType(typeof(ApiResponse<AuthResponseDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<AuthResponseDto>), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ApiResponse<AuthResponseDto>), StatusCodes.Status404NotFound)]
+        public ActionResult<AuthResponseDto> GetProfile()
+        {
+            var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            var name = User.Identity?.Name;
+            var email = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
+            var role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized(new AuthResponseDto
+                {
+                    Success = false,
+                    Message = "Unauthorized"
+                });
+            }
+
+            return Ok(new AuthResponseDto
+            {
+                Success = true,
+                Message = "User info retrieved successfully",
+                User = new UserDto
+                {
+                    Id = int.Parse(userId),
+                    Name = name ?? "",
+                    Email = email ?? "",
+                    Role = role ?? "",
+                    IsActive = true
+                }
+            });
+        }
+        /// <remarks>
+        /// Logout untuk **user** atau **admin**
+        /// </remarks>
+        [HttpPost("Logout")]
+        [Authorize]
+        [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<ApiResponse<bool>>> Logout()
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
+            {
+                return BadRequest(new ApiResponse<bool>
+                {
+                    Success = false,
+                    Message = "Invalid user ID"
+                });
+            }
+
+            var result = await _authService.LogoutAsync(userId);
+            
+            return Ok(new ApiResponse<bool>
+            {
+                Success = result,
+                Data = result,
+                Message = result ? "Logout successful" : "Logout failed"
+            });
+        }
+    }
+}

@@ -4,6 +4,8 @@ using MyApp.WebAPI.Data;
 using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Models;
 using MyApp.WebAPI.Services;
+using Microsoft.AspNetCore.Authorization;
+using MyApp.WebAPI.Configuration;
 
 namespace MyApp.WebAPI.Controllers
 {
@@ -21,11 +23,17 @@ namespace MyApp.WebAPI.Controllers
             _categoryService = categoryService;
             _logger = logger;
         }
-
+        /// <remarks>
+        /// Anonimus dapat mengakses endpoint ini
+        /// </remarks>
+        [AllowAnonymous]
         [HttpGet]
         [ProducesResponseType(typeof(PagedResponse<IEnumerable<CategoryDto>>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetAll() => Ok(await _categoryService.GetAllCategoriesAsync());
-
+        /// <remarks>
+        /// Anonimus dapat mengakses endpoint ini
+        /// </remarks>
+        [AllowAnonymous]
         [HttpGet("{id}")] 
         [ProducesResponseType(typeof(ApiResponse<CategoryDto>), StatusCodes.Status200OK)] 
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
@@ -39,7 +47,10 @@ namespace MyApp.WebAPI.Controllers
             }
             return Ok(ApiResponse<CategoryDto>.SuccessResult(category));
         }
-
+        /// <remarks>
+        /// Memerlukan role **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpPost]
         [ProducesResponseType(typeof(ApiResponse<CategoryDto>), StatusCodes.Status201Created)] 
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)] 
@@ -49,7 +60,10 @@ namespace MyApp.WebAPI.Controllers
             var response = ApiResponse<CategoryDto>.SuccessResult(category, "Category created successfully");
             return CreatedAtAction(nameof(GetCategoryById), new { id = category.Id }, response);
         }
-
+        /// <remarks>
+        /// Memerlukan role **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpPut("{id}")]
         [ProducesResponseType(typeof(ApiResponse<CategoryDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
@@ -63,7 +77,10 @@ namespace MyApp.WebAPI.Controllers
             }
             return Ok(ApiResponse<CategoryDto>.SuccessResult(category, "Category updated successfully"));
         }
-
+        /// <remarks>
+        /// Memerlukan role **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpDelete("{id}")] 
         [ProducesResponseType(StatusCodes.Status204NoContent)] 
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
