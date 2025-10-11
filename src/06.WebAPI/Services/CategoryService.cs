@@ -27,6 +27,8 @@ namespace MyApp.WebAPI.Services
                 .OrderBy(c => c.Id)
                 .ToListAsync();
 
+            if (categories == null || !categories.Any()) throw new NotFoundException($"Belum ada kategori yang ditambahkan");
+
             return _mapper.Map<IEnumerable<CategoryDto>>(categories);
         }
 

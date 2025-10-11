@@ -22,11 +22,15 @@ namespace MyApp.WebAPI.Services
         }
         public async Task<IEnumerable<PaymentMethodDto>> GetAllPaymentMethodsAsync()
         {
-            return await _context.PaymentMethods
+            var items = await _context.PaymentMethods
                 .AsNoTracking()
                 .OrderBy(c => c.Id)
                 .ProjectTo<PaymentMethodDto>(_mapper.ConfigurationProvider)
                 .ToListAsync();
+
+            if (items == null || !items.Any()) throw new NotFoundException($"Belum ada payment method yang ditambahkan");
+
+            return items;
         }
         public async Task<PaymentMethodDto?> GetPaymentMethodByIdAsync(int id)
         {

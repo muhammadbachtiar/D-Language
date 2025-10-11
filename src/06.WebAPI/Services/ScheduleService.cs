@@ -30,6 +30,9 @@ namespace MyApp.WebAPI.Services
                 .Include(s => s.Course)
                 .OrderBy(s => s.Id)
                 .ToListAsync();
+
+            if (schedules == null || !schedules.Any()) throw new NotFoundException($"Belum ada jadwal yang ditambahkan");
+            
             return _mapper.Map<IEnumerable<ScheduleDto>>(schedules);
         }
 

@@ -31,6 +31,9 @@ namespace MyApp.WebAPI.Services
                 .Include(ci => ci.Schedule)
                 .OrderBy(ci => ci.Id)
                 .ToListAsync();
+
+            if (cartItems == null || !cartItems.Any()) throw new NotFoundException($"Keranjang masih kosong");
+
             return _mapper.Map<IEnumerable<CartItemDto>>(cartItems);
         }
 

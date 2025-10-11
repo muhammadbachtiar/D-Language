@@ -38,6 +38,8 @@ namespace MyApp.WebAPI.Services
                 .OrderBy(c => c.Id)
                 .ToListAsync();
 
+            if (courses == null || !courses.Any()) throw new NotFoundException($"Belum ada kelas yang ditambahkan");
+
             return courses;
         }
 

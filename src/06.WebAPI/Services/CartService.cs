@@ -35,6 +35,8 @@ namespace MyApp.WebAPI.Services
                 .OrderBy(c => c.Id)
                 .ToListAsync();
 
+            if (carts == null || !carts.Any()) throw new NotFoundException($"Belum ada item yang ditambahkan");
+
             return _mapper.Map<IEnumerable<CartDto>>(carts);
         }
 
