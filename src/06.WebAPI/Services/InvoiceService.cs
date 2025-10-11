@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using MyApp.WebAPI.Data;
 using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Models;
+using MyApp.WebAPI.Exceptions;
 
 namespace MyApp.WebAPI.Services
 {
@@ -37,7 +38,7 @@ namespace MyApp.WebAPI.Services
 
         public async Task<InvoiceDto?> GetInvoiceByIdAsync(int id)
         {
-            return await _context.Invoices
+            var item = await _context.Invoices
                 .AsNoTracking()
                 .Include(i => i.User)
                 .Include(i => i.Items)
@@ -48,11 +49,15 @@ namespace MyApp.WebAPI.Services
                 .Where(i => i.Id == id)
                 .ProjectTo<InvoiceDto>(_mapper.ConfigurationProvider)
                 .FirstOrDefaultAsync();
+
+            if (item == null) throw new NotFoundException($"Invoice dengan ID:{id} tidak ditemukan", new { id });
+
+            return item;
         }
 
         public async Task<IEnumerable<InvoiceDto>> GetInvoicesByUserIdAsync(int userId)
         {
-            return await _context.Invoices
+            var item = await _context.Invoices
                 .AsNoTracking()
                 .Include(i => i.User)
                 .Include(i => i.Items)
@@ -64,6 +69,10 @@ namespace MyApp.WebAPI.Services
                 .OrderByDescending(i => i.CreatedAt)
                 .ProjectTo<InvoiceDto>(_mapper.ConfigurationProvider)
                 .ToListAsync();
+
+            if (item.Count == 0) throw new NotFoundException($"Invoice dari UserId:{userId} tidak ditemukan", new { userId });
+
+            return item;
         }
 
         public async Task<InvoiceDto> CreateInvoiceAsync(CreateInvoiceDto createInvoiceDto)

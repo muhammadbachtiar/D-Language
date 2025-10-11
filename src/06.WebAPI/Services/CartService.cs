@@ -5,6 +5,7 @@ using MyApp.WebAPI.Models;
 using Microsoft.EntityFrameworkCore;
 using AutoMapper.QueryableExtensions;
 using SQLitePCL;
+using MyApp.WebAPI.Exceptions;
 
 namespace MyApp.WebAPI.Services
 {
@@ -33,6 +34,8 @@ namespace MyApp.WebAPI.Services
                 .OrderBy(c => c.Id)
                 .ToListAsync();
 
+            if (carts == null || !carts.Any()) throw new NotFoundException($"Belum ada item yang ditambahkan");
+
             return _mapper.Map<IEnumerable<CartDto>>(carts);
         }
 
@@ -46,6 +49,8 @@ namespace MyApp.WebAPI.Services
                 .Include(c => c.CartItems)
                     .ThenInclude(ci => ci.Schedule)
                 .FirstOrDefaultAsync(c => c.Id == id);
+
+            if (cart == null) throw new NotFoundException($"Keranjang dengan ID:{id} tidak ditemukan", new { CartId = id });
 
             return cart != null ? _mapper.Map<CartDto>(cart) : null;
         }

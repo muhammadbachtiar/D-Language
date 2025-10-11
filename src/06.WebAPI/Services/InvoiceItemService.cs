@@ -3,6 +3,7 @@ using AutoMapper.QueryableExtensions;
 using Microsoft.EntityFrameworkCore;
 using MyApp.WebAPI.Data;
 using MyApp.WebAPI.DTOs;
+using MyApp.WebAPI.Exceptions;
 using MyApp.WebAPI.Models;
 
 namespace MyApp.WebAPI.Services
@@ -34,7 +35,7 @@ namespace MyApp.WebAPI.Services
 
         public async Task<InvoiceItemDto?> GetInvoiceItemByIdAsync(int id)
         {
-            return await _context.InvoiceItems
+            var item = await _context.InvoiceItems
                 .AsNoTracking()
                 .Include(ii => ii.Course)
                     .ThenInclude(c => c!.Category)
@@ -42,11 +43,15 @@ namespace MyApp.WebAPI.Services
                 .Where(ii => ii.Id == id)
                 .ProjectTo<InvoiceItemDto>(_mapper.ConfigurationProvider)
                 .FirstOrDefaultAsync();
+
+            if (item == null) throw new NotFoundException($"Invoice Item dengan ID:{id} tidak ditemukan", new { id });
+
+            return item;
         }
 
         public async Task<IEnumerable<InvoiceItemDto>> GetInvoiceItemsByInvoiceIdAsync(int invoiceId)
         {
-            return await _context.InvoiceItems
+            var item = await _context.InvoiceItems
                 .AsNoTracking()
                 .Include(ii => ii.Course)
                     .ThenInclude(c => c!.Category)
@@ -55,6 +60,9 @@ namespace MyApp.WebAPI.Services
                 .OrderBy(ii => ii.Id)
                 .ProjectTo<InvoiceItemDto>(_mapper.ConfigurationProvider)
                 .ToListAsync();
+            if (item == null) throw new NotFoundException($"Invoice Item dengan InvoiceID:{invoiceId} tidak ditemukan", new { invoiceId });
+
+            return item;
         }
 
         public async Task<InvoiceItemDto> CreateInvoiceItemAsync(int invoiceId, CreateInvoiceItemDto createInvoiceItemDto)

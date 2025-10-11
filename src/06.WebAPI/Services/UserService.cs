@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using MyApp.WebAPI.Exceptions;
 using Microsoft.AspNetCore.Identity;
 
 namespace MyApp.WebAPI.Services
@@ -39,6 +40,9 @@ namespace MyApp.WebAPI.Services
             var user = await _context.Users
                 .Where(u => u.Id == id)
                 .FirstOrDefaultAsync();
+
+            if (user == null) throw new NotFoundException($"User dengan ID: {id} tidak ditemukan", new { id });
+
             return user != null ? _mapper.Map<UserDto>(user) : null;
         }
 

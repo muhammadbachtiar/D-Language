@@ -4,6 +4,8 @@ using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Models;
 using Microsoft.EntityFrameworkCore;
 using AutoMapper.QueryableExtensions;
+using Microsoft.AspNetCore.Http.HttpResults;
+using MyApp.WebAPI.Exceptions;
 
 namespace MyApp.WebAPI.Services
 {
@@ -37,7 +39,9 @@ namespace MyApp.WebAPI.Services
                 })
                 .ToListAsync();
 
-            return _mapper.Map<IEnumerable<CourseDto>>(courses);
+            if (courses == null || !courses.Any()) throw new NotFoundException($"Belum ada kelas yang ditambahkan");
+
+            return courses;
         }
 
         public async Task<CourseDto?> GetCourseByIdAsync(int id)
@@ -55,6 +59,8 @@ namespace MyApp.WebAPI.Services
                     CategoryTitle = c.Category != null ? c.Category.Title : null
                 })
                 .FirstOrDefaultAsync();
+
+            if (course == null) throw new NotFoundException($"Kelas dengan ID:{id} tidak ditemukan", new { courseId = id });
 
             return course != null ? _mapper.Map<CourseDto>(course) : null;
         }

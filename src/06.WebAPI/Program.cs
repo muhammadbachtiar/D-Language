@@ -11,6 +11,7 @@ using FluentValidation.AspNetCore;
 // Import System.Reflection untuk assembly operations
 using System.Reflection;
 using MyApp.WebAPI.Services;
+using MyApp.WebAPI.Middleware;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -174,6 +175,11 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+// Add Middleware
+// app.UseMiddleware<ApiExceptionMiddleware>();
+app.UseMiddleware<GlobalExceptionHandlingMiddleware>();
+
 
 // ========== DATABASE INITIALIZATION ==========
 using (var scope = app.Services.CreateScope())
