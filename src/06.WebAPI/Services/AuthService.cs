@@ -398,5 +398,78 @@ namespace MyApp.WebAPI.Services
                 };
             }
         }
+
+         public async Task<AuthResponseDto> RequestPasswordResetAsync(RequestPasswordResetDto request)
+        {
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == request.Email);
+
+            if (user == null)
+            {
+                _logger.LogInformation("Password reset requested for non-existing email: {Email}", request.Email);
+                return new AuthResponseDto
+                {
+                    Success = true,
+                    Message = "Reset password has been sent. Please check your inbox."
+                };
+            }
+
+            var Token = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+            var resetLink = $"{_appSettings.ClientUrl}/reset-password?email={user.Email}&token={Token}";
+
+            await _emailService.SendPasswordResetAsync(user.Email!, user.Name, resetLink);
+            _logger.LogInformation("Password reset link generated for {Email}: {Link}", user.Email, resetLink);
+            return new AuthResponseDto
+            {
+                Success = true,
+                Message = "Reset password has been sent. Please check your inbox."
+            };
+        }
+
+        public async Task<AuthResponseDto> ResetPasswordAsync(ResetPasswordDto resetDto)
+        {
+            if (resetDto.Password != resetDto.ConfirmPassword)
+            {
+                _logger.LogWarning("Password and ConfirmPassword do not match");
+                return new AuthResponseDto
+                {
+                    Success = false,
+                    Message = "Password and Confirm Password do not match."
+                };
+            }
+
+            var user = await _userManager.FindByEmailAsync(resetDto.Email);
+            if (user == null)
+            {
+                _logger.LogInformation("Password reset attempted for non-existing email: {Email}", resetDto.Email);
+                return new AuthResponseDto
+                {
+                    Success = false,
+                    Message = "Make sure you access the right link." 
+                };
+            }
+
+            var result = await _userManager.ResetPasswordAsync (user, resetDto.Token, resetDto.Password);
+            if (!result.Succeeded)
+            {
+                var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                _logger.LogWarning("Failed to reset password for email: {Email}. Errors: {Errors}", resetDto.Email, errors);
+                return new AuthResponseDto
+                {
+                    Success = false,
+                    Message = $"Failed to reset password: {errors}"
+                };
+            }
+
+            user.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Password successfully reset for user: {Email}", user.Email);
+            return new AuthResponseDto
+            {
+                Success = true,
+                Message = "Password reset successful."
+            };
+        }
     }
 }

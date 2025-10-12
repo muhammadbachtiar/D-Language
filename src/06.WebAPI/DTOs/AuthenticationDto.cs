@@ -46,11 +46,24 @@ namespace MyApp.WebAPI.DTOs
         [Required]
         public string RefreshToken { get; set; } = string.Empty;
     }
-    
+
     public class ResendConfirmationDto
     {
         [Required]
         [EmailAddress]
         public string Email { get; set; } = default!;
+    }
+    
+    public class RequestPasswordResetDto
+    {
+        public string Email { get; set; } = default!;
+    }
+
+    public class ResetPasswordDto
+    {
+        public string Email { get; set; } = default!;
+        public string Token { get; set; } = default!;
+        public string Password { get; set; } = default!;
+        public string ConfirmPassword { get; set; } = default!;
     }
 }

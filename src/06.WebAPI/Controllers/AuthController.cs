@@ -59,7 +59,7 @@ namespace MyApp.WebAPI.Controllers
         public async Task<IActionResult> ConfirmEmail([FromQuery] int userId, [FromQuery] string token)
         {
             var result = await _authService.ConfirmEmailAsync(userId, token);
-            
+
             if (!result.Success)
             {
                 return BadRequest(result);
@@ -67,7 +67,7 @@ namespace MyApp.WebAPI.Controllers
 
             // ✅ Redirect ke frontend success page (optional)
             // return Redirect($"{_appSettings.ClientUrl}/email-confirmed?success=true");
-            
+
             return Ok(result);
         }
 
@@ -230,7 +230,7 @@ namespace MyApp.WebAPI.Controllers
             }
 
             var result = await _authService.LogoutAsync(userId);
-            
+
             return Ok(new ApiResponse<bool>
             {
                 Success = result,
@@ -238,5 +238,80 @@ namespace MyApp.WebAPI.Controllers
                 Message = result ? "Logout successful" : "Logout failed"
             });
         }
+
+        [HttpPost("request-password-reset")]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<ApiResponse<AuthResponseDto>>> RequestPasswordReset([FromBody] RequestPasswordResetDto requestDto)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(new ApiResponse<AuthResponseDto>
+                {
+                    Success = false,
+                    Data = { },
+                    Message = "Invalid request data."
+                });
+
+            try
+            {
+                var result = await _authService.RequestPasswordResetAsync(requestDto);
+                
+                if (result.Success)
+                {
+                    return Ok(ApiResponse<object>.SuccessResult(null,
+                    "A reset link has been sent. Check your email"));
+                }
+                return BadRequest(result);
+            }
+            catch (Exception)
+            {
+                return BadRequest(new ApiResponse<AuthResponseDto>
+                {
+                    Success = false,
+                    Data = { },
+                    Message = "Failed to request password reset."
+                });
+            }
+        }
+
+        [HttpPost("reset-password")]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDto resetDto)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(new ApiResponse<AuthResponseDto>
+                {
+                    Success = false,
+                    Data = null,
+                    Message = "Invalid request data."
+                });
+            }
+
+            try
+            {
+                var result = await _authService.ResetPasswordAsync(resetDto);
+
+                if (result.Success)
+                {
+                    return Ok(new ApiResponse<AuthResponseDto>
+                    {
+                        Success = true,
+                        Message = "Password reset successfully."
+                    });
+                }
+                return BadRequest(result);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new ApiResponse<AuthResponseDto>
+                {
+                    Success = false,
+                    Message = ex.Message
+                });
+            }
+        }
+
     }
 }
