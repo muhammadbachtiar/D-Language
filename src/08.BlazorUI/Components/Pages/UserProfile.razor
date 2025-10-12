@@ -1,0 +1,37 @@
+@page "/user-profile"
+
+<MudContainer MaxWidth="MaxWidth.Medium" Class="mt-3">
+    <MudText Typo="Typo.h4">Hi, User!</MudText>
+
+    <MudPaper Elevation="20" Height="" Width="100%" Square="true" Class="mud-theme-primary my-20 px-4 py-8 d-flex justify-space-around align-center gap-4 flex-column rounded-xl">
+        <MudAvatar Color="Color.Secondary" Style="height: 7em; width: 7em; margin-top: -5em"><MudText Style="font-size: 3rem;">U</MudText></MudAvatar>
+        <MudText Typo="Typo.h3">User Name</MudText>
+        <MudText Typo="Typo.h6" Class="mt-n-1" Style="margin-top: -1rem;"><MudIcon Icon="@Icons.Material.Filled.Email" Title="Favorite" />user@email.com</MudText>
+
+        <MudText Typo="Typo.subtitle1" Italic="true" Align="Align.Center">
+            "To have another language is to possess a second soul."
+        </MudText>
+        <MudText Typo="Typo.subtitle2" Italic="true" Style="margin-top: -1rem;" Align="Align.Right">
+            — Charlemagne
+        </MudText>
+
+
+        <MudGrid Style="width: 20rem;">
+            <MudItem xs="4" Style="text-align: center;">
+                <MudText Typo="Typo.h6">4</MudText>
+                <MudText Typo="Typo.caption">My Class</MudText>
+            </MudItem>
+            <MudItem xs="4" Style="text-align: center;">
+                <MudText Typo="Typo.h6">2</MudText>
+                <MudText Typo="Typo.caption">Invoice</MudText>
+            </MudItem>
+            <MudItem xs="4" Style="text-align: center;">
+                <MudText Typo="Typo.h6">9</MudText>
+                <MudText Typo="Typo.caption">Cart</MudText>
+            </MudItem>
+        </MudGrid>
+
+    </MudPaper>
+
+    @* <CardClass></CardClass> *@
+</MudContainer>

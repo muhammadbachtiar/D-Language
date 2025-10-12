@@ -15,6 +15,7 @@ public static class AppRoutes
     public const string EmailConfirmationSuccess = "/email-confirmation-success";
     public const string EmailConfirmation = "/email-confirmation";
     public const string MenuClass = "/menu-class";
+    public const string UserProfile = "/user-profile";
 
     public const string AdminDashboard = "/admin/dashboard";
     public const string AdminUserManagement = "/admin/user-management";

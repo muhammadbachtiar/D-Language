@@ -47,16 +47,42 @@ else
         <MudSpacer />
         @if (IsLogin) {
             <MudHidden Breakpoint="Breakpoint.MdAndUp" Invert="true">
-                <MudIconButton Href="@AppRoutes.Checkout" Icon="@Icons.Material.Filled.ShoppingCart" Color="Color.Primary" aria-label="Cart" Class="flex-shrink-0 button" />
-                <MudButton Href="@AppRoutes.MyClass" Variant="Variant.Text" Color="Color.Primary" Class="flex-shrink-0 button">
+                <MudIconButton Icon="@Icons.Material.Filled.ShoppingCart" Color="Color.Primary" aria-label="Cart" Class="flex-shrink-0 button" />
+                <MudButton Href="@AppRoutes.MyClass"  Variant="Variant.Text" Color="Color.Primary" Class="flex-shrink-0 button">
                     <span class="mud-button-label" style="text-transform: capitalize;">My Class</span>
                 </MudButton>
                 <MudButton Href="@AppRoutes.Invoice" Variant="Variant.Text" Color="Color.Primary" Class="flex-shrink-0 button">
                     <span class="mud-button-label" style="text-transform: capitalize;">Invoice</span>
                 </MudButton>
                 <MudText Color="Color.Primary" Class="d-flex justify-center button" Style="margin: 0 -1.5rem;">|</MudText>
-                <MudIconButton Href="#" Icon="@Icons.Material.Filled.Person" Color="Color.Primary" aria-label="Person" Class="flex-shrink-0 button" />
-                <MudIconButton OnClick="HandleLogout" Icon="@Icons.Material.Filled.Logout" Style="color: #EB5757;" aria-label="Log Out" Class="flex-shrink-0 button" />
+                <MudIconButton Href="@AppRoutes.UserProfile" Icon="@Icons.Material.Filled.Person" Color="Color.Primary" aria-label="Cart" Class="flex-shrink-0 button" />
+@* 
+                <MudTooltip Style="padding: 2rem; background-color: #226957;">
+                    <ChildContent>
+                        <MudIconButton Icon="@Icons.Material.Filled.Person" Color="Color.Primary" />
+                    </ChildContent>
+                    <TooltipContent>
+                        <MudAvatar Color="Color.Secondary">M</MudAvatar>
+                        <MudText Typo="Typo.h6">Username</MudText>
+                        <MudText Typo="Typo.body2">user@email.com</MudText>
+                        <MudLink>Edit Profile</MudLink>
+                    </TooltipContent>
+                </MudTooltip>
+
+                <MudMenu Dense
+                        Variant="Variant.Text"
+                        Size="Size.Medium"
+                        Color="Color.Primary"
+                        Icon="@Icons.Material.Filled.Person">
+                    <MudMenuItem Style="padding: 2rem;">
+                        <MudAvatar Color="Color.Secondary">M</MudAvatar>
+                        <MudText Typo="Typo.h6">Username</MudText>
+                        <MudText Typo="Typo.body2">user@email.com</MudText>
+                        <MudLink>Edit Profile</MudLink>
+                        </MudMenuItem>
+                </MudMenu> *@
+
+                <MudIconButton Icon="@Icons.Material.Filled.Logout" Style="color: #EB5757;" aria-label="Log Out" Class="flex-shrink-0 button" />
             </MudHidden>
 
             @* Hamburger Button *@
@@ -68,7 +94,7 @@ else
                             Cart
                             <MudIcon Icon="@Icons.Material.Filled.ShoppingCart" Title="Cart" />
                         </MudNavLink>
-                        <MudNavLink Match="NavLinkMatch.All">
+                        <MudNavLink Href="@AppRoutes.MyClass" Match="NavLinkMatch.All">
                             My Class
                             <MudIcon Icon="@Icons.Material.Filled.MenuBook" Title="Cart" />
                         </MudNavLink>
@@ -76,7 +102,7 @@ else
                             Invoice
                             <MudIcon Icon="@Icons.Material.Filled.Article" Title="Cart" />
                         </MudNavLink>
-                        <MudNavLink Match="NavLinkMatch.All">
+                        <MudNavLink Href="@AppRoutes.UserProfile" Match="NavLinkMatch.All">
                             Account
                             <MudIcon Icon="@Icons.Material.Filled.Person" Title="Account" />
                         </MudNavLink>
