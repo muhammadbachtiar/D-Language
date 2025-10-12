@@ -374,8 +374,10 @@ namespace MyApp.WebAPI.Services
                 };
             }
 
-            var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-            var confirmationLink = $"{_appSettings.ApplicationUrl}/api/auth/confirm-email?userId={user.Id}&token={Uri.EscapeDataString(token)}";
+           var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            var encodedToken = Uri.EscapeDataString(token).Replace("+", "%2B");
+            var confirmationLink = $"{_appSettings.ApplicationUrl}/create-password?email={user.Email}&token={encodedToken}";
+
 
             try
             {
@@ -414,8 +416,9 @@ namespace MyApp.WebAPI.Services
             }
 
             var Token = await _userManager.GeneratePasswordResetTokenAsync(user);
+            var encodedToken = Uri.EscapeDataString(Token).Replace("+", "%2B");
 
-            var resetLink = $"{_appSettings.ClientUrl}/reset-password?email={user.Email}&token={Token}";
+            var resetLink = $"{_appSettings.ClientUrl}/create-password?email={user.Email}&token={encodedToken}";
 
             await _emailService.SendPasswordResetAsync(user.Email!, user.Name, resetLink);
             _logger.LogInformation("Password reset link generated for {Email}: {Link}", user.Email, resetLink);
@@ -457,7 +460,7 @@ namespace MyApp.WebAPI.Services
                 return new AuthResponseDto
                 {
                     Success = false,
-                    Message = $"Failed to reset password: {errors}"
+                    Message = $"{errors}"
                 };
             }
 
