@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Components.Authorization;
 using MyApp.BlazorUI.Services;
 using FluentValidation;
 using MyApp.BlazorUI.Validators;
+using FluentValidation.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,6 +16,8 @@ builder.Services.AddRazorComponents()
 
 // Register FluentValidation
 builder.Services.AddValidatorsFromAssemblyContaining<RegisterRequestValidator>();
+builder.Services.AddValidatorsFromAssemblyContaining<ResetPasswordModelValidator>();
+builder.Services.AddValidatorsFromAssemblyContaining<NewPasswordModelValidator>();
 
 // MudBlazor Service
 builder.Services.AddMudServices(options =>
