@@ -1,5 +1,8 @@
 @using MudBlazor
 @rendermode InteractiveServer
+@inject IAuthService AuthService
+@inject NavigationManager NavigationManager
+@inject ISnackbar Snackbar
 
 @if (IsAdmin)
 {
@@ -29,7 +32,7 @@
             <MudNavLink Href="@AppRoutes.AdminPaymentManagement" Icon="@Icons.Material.Filled.Payment" Match="NavLinkMatch.All">Payment Method</MudNavLink>
             <MudNavLink Href="@AppRoutes.AdminCategoryManagement" Icon="@Icons.Material.Filled.Category" Match="NavLinkMatch.All">Category Management</MudNavLink>
             <MudNavLink Href="@AppRoutes.AdminCourseManagement" Icon="@Icons.Material.Filled.Class" Match="NavLinkMatch.All">Course Management</MudNavLink>
-            <MudNavLink Href="@AppRoutes.Login" Icon="@Icons.Material.Filled.ExitToApp">Logout</MudNavLink>
+            <MudNavLink OnClick="HandleLogout" Icon="@Icons.Material.Filled.ExitToApp">Logout</MudNavLink>
         </MudNavMenu>
     </MudDrawer>
 }
@@ -103,7 +106,7 @@ else
                             Account
                             <MudIcon Icon="@Icons.Material.Filled.Person" Title="Account" />
                         </MudNavLink>
-                        <MudNavLink Match="NavLinkMatch.All">
+                        <MudNavLink OnClick="HandleLogout" Match="NavLinkMatch.All">
                             Log Out
                             <MudIcon Icon="@Icons.Material.Filled.Logout" Title="Log Out" />
                         </MudNavLink>
@@ -127,14 +130,26 @@ else
 
     private bool _open;
     private Anchor _anchor;
-
-
     private bool _drawerOpen = true;
 
     private void OpenDrawer(Anchor anchor)
     {
         _open = true;
         _anchor = anchor;
+    }
+    private async Task HandleLogout()
+    {
+        try
+        {
+            await AuthService.LogoutAsync();
+            Snackbar.Add("Logged out successfully", Severity.Success);
+            NavigationManager.NavigateTo(AppRoutes.Home, forceLoad: true);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Logout error: {ex.Message}");
+            Snackbar.Add("Failed to logout", Severity.Error);
+        }
     }
 }
 

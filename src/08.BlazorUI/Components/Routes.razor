@@ -1,6 +1,6 @@
 ﻿@inject MudTheme AppTheme
 @rendermode InteractiveServer
-
+@using Microsoft.AspNetCore.Components.Authorization
 
 @* MudBlazor Providers - Must be at this level to work with InteractiveServer pages *@
 <MudPopoverProvider @rendermode="InteractiveServer"/>
@@ -10,9 +10,22 @@
 
 <Router AppAssembly="typeof(Program).Assembly">
     <Found Context="routeData">
-        <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
+        <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
+            <Authorizing>
+                <MudProgressCircular Color="Color.Primary" Indeterminate="true" />
+            </Authorizing>
+            <NotAuthorized>
+                <RedirectToHome />
+            </NotAuthorized>
+        </AuthorizeRouteView>
         <FocusOnNavigate RouteData="routeData" Selector="h1" />
     </Found>
+    <NotFound>
+        <PageTitle>Not found</PageTitle>
+        <LayoutView Layout="typeof(Layout.MainLayout)">
+            <RedirectToHome />
+        </LayoutView>
+    </NotFound>
 </Router>
 
 @code {

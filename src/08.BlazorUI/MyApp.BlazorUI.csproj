@@ -8,6 +8,15 @@
 
   <ItemGroup>
     <PackageReference Include="MudBlazor" Version="8.13.0" />
+    <PackageReference Include="Blazored.LocalStorage" Version="4.5.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Authorization" Version="9.0.0" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.3.1" />
+    <PackageReference Include="FluentValidation" Version="12.0.0" />
+<PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\06.WebAPI\MyApp.WebAPI.csproj" /> 
   </ItemGroup>
 
 </Project>

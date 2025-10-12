@@ -1,8 +1,18 @@
 @page "/login"
 @using MudBlazor
 @using System.ComponentModel.DataAnnotations
+@using System.Security.Claims
+@using MyApp.WebAPI.DTOs
+@using MyApp.BlazorUI.Validators
+@using FluentValidation
+@using MudSeverity = MudBlazor.Severity
+@using Microsoft.AspNetCore.Components.Authorization
 @rendermode InteractiveServer
 @inject NavigationManager NavigationManager
+@inject IAuthService AuthService
+@inject ISnackbar Snackbar
+@inject AuthenticationStateProvider AuthStateProvider
+@inject IValidator<LoginRequestDto> LoginValidator
 
 <PageTitle>Login</PageTitle>
 
@@ -11,25 +21,23 @@
         <MudText Typo="Typo.h5" Color="Color.Primary" Style="font-weight: 500;">Welcome Back!</MudText>
         <MudText Typo="Typo.subtitle1" Class="mb-10 mt-4">Please login first</MudText>
 
-        <EditForm Model="Model" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
-            <DataAnnotationsValidator />
-            
-            <MudTextField @bind-Value="Model.Email" 
+        <MudForm Model="_loginModel" Validation="@(new Func<object, string, Task<IEnumerable<string>>>(ValidateValue))">            
+            <MudTextField @bind-Value="_loginModel.Email" 
                             Placeholder="Email"
                             Variant="Variant.Outlined" 
                             Class="mb-6"
-                            For="@(() => Model.Email)" />
+                            For="@(() => _loginModel.Email)" />
 
-            <MudTextField @bind-Value="Model.Password" 
+            <MudTextField @bind-Value="_loginModel.Password" 
                             Placeholder="Password" 
-                            InputType="@(isPasswordVisible ? InputType.Text : InputType.Password)"
+                            InputType="@(_isPasswordVisible ? InputType.Text : InputType.Password)"
                             Adornment="Adornment.End"
-                            AdornmentIcon="@(isPasswordVisible ? Icons.Material.Filled.Visibility : Icons.Material.Filled.VisibilityOff)"
+                            AdornmentIcon="@(_isPasswordVisible ? Icons.Material.Filled.Visibility : Icons.Material.Filled.VisibilityOff)"
                             OnAdornmentClick="TogglePasswordVisibility"
                             AdornmentAriaLabel="Show/Hide Password"
                             Variant="Variant.Outlined" 
                             Class="mb-6"
-                            For="@(() => Model.Password)" />
+                            For="@(() => _loginModel.Password)" />
 
             <MudText Class="mb-10" Typo="Typo.body1">
                 Forgot Password? <MudLink Href="@AppRoutes.ResetPassword" Color="Color.Info">Click Here</MudLink>
@@ -40,68 +48,115 @@
                     Variant="Variant.Filled" 
                     Color="Color.Primary" 
                     Size="Size.Large"
-                    Disabled="isLoading"
+                    Disabled="_isLoading"
                     Class="button-login"
-                    ButtonType="ButtonType.Submit">
-                    @(isLoading ? "Logging In..." : "Login")
+                    OnClick="HandleSubmit">
+                    @(_isLoading ? "Logging In..." : "Login")
                 </MudButton>
             </MudStack>
 
             <MudText Class="text-center" Typo="Typo.body1">
                 Don't have account? <MudLink Href="@AppRoutes.Register" Color="Color.Info">Sign Up here</MudLink>
             </MudText>
-        </EditForm>
+        </MudForm>
     </MudPaper>
 </MudContainer>
 
 
 
 @code {
-    private bool isLoading = false;
-    private bool isPasswordVisible = false;
-    private LoginModel Model = new();
-
-    public class LoginModel
+    private bool _isLoading = false;
+    private bool _isPasswordVisible = false;
+    private LoginRequestDto _loginModel = new();
+    private MudForm? _form;
+    private async Task<IEnumerable<string>> ValidateValue(object model, string propertyName)
     {
-        [Required(ErrorMessage = "Email is required")]
-        [EmailAddress(ErrorMessage = "Please enter a valid email")]
-        public string Email { get; set; } = string.Empty;
+        var validationResult = await LoginValidator.ValidateAsync(_loginModel);
         
-        [Required(ErrorMessage = "Password is required")]
-        [MinLength(8, ErrorMessage = "Password must be at least 8 characters")]
-        public string Password { get; set; } = string.Empty;
-    }
+        if (validationResult.IsValid)
+            return Array.Empty<string>();
 
+        // Filter errors for specific property if provided
+        if (!string.IsNullOrEmpty(propertyName))
+        {
+            return validationResult.Errors
+                .Where(e => e.PropertyName.Equals(propertyName, StringComparison.OrdinalIgnoreCase))
+                .Select(e => e.ErrorMessage);
+        }
+
+        return validationResult.Errors.Select(e => e.ErrorMessage);
+    }
+    private async Task HandleSubmit()
+    {
+        if (_form == null) return;
+
+        await _form.Validate();
+
+        if (!_form.IsValid)
+        {
+            Snackbar.Add("Please fix the validation errors", MudSeverity.Warning);
+            return;
+        }
+
+        await OnValidSubmit();
+    }
     private async Task OnValidSubmit()
     {
-        Console.WriteLine("=== OnValidSubmit called! ===");
-        isLoading = true;
-        StateHasChanged();
+        _isLoading = true;
         
         try
         {
-            Console.WriteLine($"Email: {Model.Email}");
-            Console.WriteLine($"Password: {Model.Password}");
+            var result = await AuthService.LoginAsync(_loginModel);
             
-            // Simulate login process
-            await Task.Delay(2000);
-            Console.WriteLine("Login successful!");
+            if (result != null && result.Success)
+            {
+                Snackbar.Add("Login successful!", MudSeverity.Success);
 
-            NavigationManager.NavigateTo(AppRoutes.Home);
+                await Task.Delay(100);
+                // Check if user is admin
+                var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+                var user = authState.User;
+                
+                Console.WriteLine($"User authenticated: {user.Identity?.IsAuthenticated}");
+                Console.WriteLine($"User role: {user.FindFirst(ClaimTypes.Role)?.Value}");
+                
+                // Check role from claims
+                if (user.IsInRole("Admin"))
+                {
+                    Console.WriteLine("Redirecting to Admin Dashboard");
+                    NavigationManager.NavigateTo(AppRoutes.AdminDashboard);
+                }
+                else
+                {
+                    Console.WriteLine("Redirecting to Home");
+                    NavigationManager.NavigateTo(AppRoutes.Home);
+                }
+            }
+            else
+            {
+                var errorMessage = result?.Message ?? "Invalid email or password";
+                Snackbar.Add(errorMessage, MudSeverity.Error);
+            }
+        }
+        catch (HttpRequestException httpEx)
+        {
+            Console.WriteLine($"HTTP Error: {httpEx.Message}");
+            Snackbar.Add("Cannot connect to server. Please try again later.", MudSeverity.Error);
         }
         catch (Exception ex)
         {
             Console.WriteLine($"Error: {ex.Message}");
+            Snackbar.Add($"An error occurred: {ex.Message}", MudSeverity.Error);
         }
         finally
         {
-            isLoading = false;
+            _isLoading = false;
             StateHasChanged();
         }
     }
     private void TogglePasswordVisibility()
     {
-        isPasswordVisible = !isPasswordVisible;
+        _isPasswordVisible = !_isPasswordVisible;
     }
 
     private void OnInvalidSubmit()

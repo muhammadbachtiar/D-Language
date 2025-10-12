@@ -4,6 +4,8 @@ using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Services;
 using MyApp.WebAPI.Models;
 using System.Security.Claims;
+using Microsoft.AspNetCore.Identity;
+
 namespace MyApp.WebAPI.Controllers
 {
     [Route("api/[controller]")]
@@ -11,10 +13,12 @@ namespace MyApp.WebAPI.Controllers
     public class AuthController : ControllerBase
     {
         private readonly IAuthService _authService;
+        private readonly UserManager<User> _userManager;
 
-        public AuthController(IAuthService authService)
+        public AuthController(IAuthService authService, UserManager<User> userManager)
         {
             _authService = authService;
+            _userManager = userManager;
         }
 
         /// <remarks>
@@ -77,7 +81,7 @@ namespace MyApp.WebAPI.Controllers
         public async Task<IActionResult> ResendConfirmation([FromBody] ResendConfirmationDto request)
         {
             var result = await _authService.ResendConfirmationEmailAsync(request.Email);
-            
+
             if (!result.Success)
             {
                 return BadRequest(result);
@@ -85,6 +89,32 @@ namespace MyApp.WebAPI.Controllers
 
             return Ok(result);
         }
+        
+        [AllowAnonymous]
+        [HttpGet("check-email-confirmed")]
+        [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> CheckEmailConfirmed([FromQuery] string email)
+        {
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user == null)
+            {
+                return NotFound(new ApiResponse<bool>
+                {
+                    Success = false,
+                    Message = "User not found",
+                    Data = false
+                });
+            }
+            
+            return Ok(new ApiResponse<bool>
+            {
+                Success = true,
+                Message = "Email confirmation status retrieved",
+                Data = user.EmailConfirmed
+            });
+        }
+
 
         /// <remarks>
         /// Login untuk **user** atau **admin**

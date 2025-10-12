@@ -1,7 +1,8 @@
 @page "/invoice-details/{InvoiceNumber}"
 @using System.Runtime.CompilerServices
 @rendermode InteractiveServer
-
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
 <PageTitle>Invoice Detail</PageTitle>
 
  <MudContainer MaxWidth="MaxWidth.Large" Style="min-height: calc(100vh - 240px); padding: 24px;" Gutters="false">

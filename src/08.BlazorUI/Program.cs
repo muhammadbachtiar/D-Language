@@ -1,8 +1,20 @@
 using MyApp.BlazorUI.Components;
 using MudBlazor.Services;
 using MudBlazor;
+using Blazored.LocalStorage;
+using Microsoft.AspNetCore.Components.Authorization;
+using MyApp.BlazorUI.Services;
+using FluentValidation;
+using MyApp.BlazorUI.Validators;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+builder.Services.AddRazorComponents()
+    .AddInteractiveServerComponents();
+
+// Register FluentValidation
+builder.Services.AddValidatorsFromAssemblyContaining<RegisterRequestValidator>();
 
 // MudBlazor Service
 builder.Services.AddMudServices(options =>
@@ -10,12 +22,40 @@ builder.Services.AddMudServices(options =>
         options.PopoverOptions.ThrowOnDuplicateProvider = false;
     });
 
-// Add services to the container.
-builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
+// Add Blazored LocalStorage
+builder.Services.AddBlazoredLocalStorage();
+
+// Add minimal authentication for Blazor Server (required by authorization middleware)
+builder.Services.AddAuthentication("Cookies")
+    .AddCookie("Cookies", options =>
+    {
+        options.LoginPath = "/login";
+        options.LogoutPath = "/logout";
+        options.AccessDeniedPath = "/access-denied";
+    });
+
+// Add Authorization
+builder.Services.AddAuthorizationCore(options =>
+{
+    // Set fallback policy to not require authentication for HTTP pipeline
+    options.FallbackPolicy = null;
+});
+
+// Add Cascade auth state
+builder.Services.AddCascadingAuthenticationState();
 
 
 
+// Configure HttpClient for API calls
+builder.Services.AddScoped(sp => new HttpClient
+{
+    BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"] ?? "http://localhost:5099")
+});
+
+// Add Authentication Services
+builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<CustomAuthStateProvider>();
 // Customize MudBlazor
 builder.Services.AddSingleton(new MudTheme      
 {
@@ -52,6 +92,8 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.UseAntiforgery();
 

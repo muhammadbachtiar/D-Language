@@ -1,0 +1,183 @@
+
+using System.Net.Http.Headers;
+using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
+using Microsoft.AspNetCore.Components.Authorization;
+using MyApp.WebAPI.DTOs;
+using MyApp.WebAPI.Models;
+
+namespace MyApp.BlazorUI.Services;
+
+public interface IAuthService
+{
+    Task<AuthResponseDto?> LoginAsync(LoginRequestDto request);
+    Task<AuthResponseDto?> RegisterAsync(RegisterRequestDto request);
+    Task<UserDto?> GetCurrentUserAsync();
+    Task<AuthResponseDto?> ResendConfirmationEmailAsync(string email);
+    Task<bool> CheckEmailConfirmedAsync(string email);
+    Task LogoutAsync();
+}
+
+public class AuthService : IAuthService
+{
+    private readonly HttpClient _httpClient;
+    private readonly ProtectedLocalStorage _localStorage;
+    private readonly AuthenticationStateProvider _authStateProvider;
+
+    public AuthService(HttpClient httpClient, ProtectedLocalStorage localStorage, AuthenticationStateProvider authStateProvider)
+    {
+        _httpClient = httpClient;
+        _localStorage = localStorage;
+        _authStateProvider = authStateProvider;
+    }
+
+    public async Task<AuthResponseDto?> LoginAsync(LoginRequestDto request)
+    {
+        try
+        {
+            var response = await _httpClient.PostAsJsonAsync("api/auth/login", request);
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var apiResponse = await response.Content.ReadFromJsonAsync<ApiResponse<AuthResponseDto>>();
+                
+                if (apiResponse?.Success == true && apiResponse.Data != null)
+                {
+                    await _localStorage.SetAsync("authToken", apiResponse.Data.AccessToken);
+                    await _localStorage.SetAsync("refreshToken", apiResponse.Data.RefreshToken);
+                    
+                    _httpClient.DefaultRequestHeaders.Authorization = 
+                        new AuthenticationHeaderValue("Bearer", apiResponse.Data.AccessToken);
+
+                    await ((CustomAuthStateProvider)_authStateProvider).NotifyUserAuthenticationAsync(apiResponse.Data.AccessToken);
+
+                    return apiResponse.Data;
+                }
+            }
+            
+            return null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public async Task<AuthResponseDto?> RegisterAsync(RegisterRequestDto request)
+    {
+        try
+        {
+            Console.WriteLine($"Attempting registration for: {request.Email}");
+            
+            var response = await _httpClient.PostAsJsonAsync("/api/auth/register", request);
+            
+            Console.WriteLine($"Response Status: {response.StatusCode}");
+            
+            var responseContent = await response.Content.ReadAsStringAsync();
+            Console.WriteLine($"Response Content: {responseContent}");
+
+            if (response.IsSuccessStatusCode)
+            {
+                var apiResponse = await response.Content.ReadFromJsonAsync<ApiResponse<AuthResponseDto>>();
+                Console.WriteLine($"API Success: {apiResponse?.Success}, Message: {apiResponse?.Data?.Message}");
+                return apiResponse?.Data;
+            }
+            else
+            {
+                var errorResponse = await response.Content.ReadFromJsonAsync<ApiResponse<AuthResponseDto>>();
+                Console.WriteLine($"API Error: {errorResponse?.Message}");
+                return errorResponse?.Data ?? new AuthResponseDto 
+                { 
+                    Success = false, 
+                    Message = errorResponse?.Message ?? "Registration failed" 
+                };
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Exception in RegisterAsync: {ex.Message}");
+            throw;
+        }
+    }
+    public async Task<UserDto?> GetCurrentUserAsync()
+    {
+        try
+        {
+            var response = await _httpClient.GetAsync("api/auth/profile");
+
+            if (response.IsSuccessStatusCode)
+            {
+                var apiResponse = await response.Content.ReadFromJsonAsync<ApiResponse<UserDto>>();
+                return apiResponse?.Data;
+            }
+
+            return null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public async Task LogoutAsync()
+    {
+        await _localStorage.DeleteAsync("authToken");
+        await _localStorage.DeleteAsync("refreshToken");
+
+        _httpClient.DefaultRequestHeaders.Authorization = null;
+
+        await ((CustomAuthStateProvider)_authStateProvider).NotifyUserLogoutAsync();
+    }
+    
+    public async Task<AuthResponseDto?> ResendConfirmationEmailAsync(string email)
+    {
+        try
+        {
+            var response = await _httpClient.PostAsJsonAsync("/api/auth/resend-confirmation", new { Email = email });
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var apiResponse = await response.Content.ReadFromJsonAsync<ApiResponse<AuthResponseDto>>();
+                return apiResponse?.Data;
+            }
+            
+            var errorResponse = await response.Content.ReadFromJsonAsync<ApiResponse<AuthResponseDto>>();
+            return errorResponse?.Data ?? new AuthResponseDto 
+            { 
+                Success = false, 
+                Message = errorResponse?.Message ?? "Failed to resend confirmation email" 
+            };
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error resending confirmation: {ex.Message}");
+            return new AuthResponseDto 
+            { 
+                Success = false, 
+                Message = "Network error. Please try again." 
+            };
+        }
+    }
+
+    public async Task<bool> CheckEmailConfirmedAsync(string email)
+    {
+        try
+        {
+            var response = await _httpClient.GetAsync($"/api/auth/check-email-confirmed?email={Uri.EscapeDataString(email)}");
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<ApiResponse<bool>>();
+                return result?.Data ?? false;
+            }
+            
+            return false;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error checking email status: {ex.Message}");
+            return false;
+        }
+    }
+
+
+}
