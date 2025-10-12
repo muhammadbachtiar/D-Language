@@ -5,7 +5,8 @@
 @namespace MyApp.BlazorUI.Components.Shared
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JS
-
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
 <PageTitle>List Menu Class</PageTitle>
 
 @* Header *@

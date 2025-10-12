@@ -1,14 +1,27 @@
 ﻿@inherits LayoutComponentBase
+@using Microsoft.AspNetCore.Components.Authorization
 @using MudBlazor
 
-<MudLayout>
-    <NavBar IsLogin="true" IsAdmin="true" />
-
-    <MudMainContent>
-        @Body
-    </MudMainContent>
-    
-</MudLayout>
+<CascadingAuthenticationState>
+    <AuthorizeView>
+        <Authorized>
+            <MudLayout>
+                <NavBar IsLogin="true" IsAdmin="@context.User.IsInRole("Admin")" />
+                <MudMainContent>
+                    @Body
+                </MudMainContent>
+            </MudLayout>
+        </Authorized>
+        <NotAuthorized>
+            <MudLayout>
+                <NavBar IsLogin="false" IsAdmin="false" />
+                <MudMainContent>
+                    @Body
+                </MudMainContent>
+            </MudLayout>
+        </NotAuthorized>
+    </AuthorizeView>
+</CascadingAuthenticationState>
 
 <div id="blazor-error-ui" data-nosnippet>
     An unhandled error has occurred.

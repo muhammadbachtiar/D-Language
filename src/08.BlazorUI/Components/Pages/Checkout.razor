@@ -4,7 +4,8 @@
 @rendermode InteractiveServer
 @inject IDialogService DialogService
 @using MyApp.BlazorUI.Components.Shared
-
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
 @if (CartItems.Any()){
     <MudContainer MaxWidth="MaxWidth.Large" Class="mt-6 container">
         <MudStack Class="pa-0 mb-20" Spacing="1">

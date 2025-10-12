@@ -1,5 +1,8 @@
 @using MudBlazor
 @rendermode InteractiveServer
+@inject IAuthService AuthService
+@inject NavigationManager NavigationManager
+@inject ISnackbar Snackbar
 
 @if (IsAdmin)
 {
@@ -29,7 +32,7 @@
             <MudNavLink Href="@AppRoutes.AdminPaymentManagement" Icon="@Icons.Material.Filled.Payment" Match="NavLinkMatch.All">Payment Method</MudNavLink>
             <MudNavLink Href="@AppRoutes.AdminCategoryManagement" Icon="@Icons.Material.Filled.Category" Match="NavLinkMatch.All">Category Management</MudNavLink>
             <MudNavLink Href="@AppRoutes.AdminCourseManagement" Icon="@Icons.Material.Filled.Class" Match="NavLinkMatch.All">Course Management</MudNavLink>
-            <MudNavLink Href="@AppRoutes.Login" Icon="@Icons.Material.Filled.ExitToApp">Logout</MudNavLink>
+            <MudNavLink OnClick="HandleLogout" Icon="@Icons.Material.Filled.ExitToApp">Logout</MudNavLink>
         </MudNavMenu>
     </MudDrawer>
 }
@@ -44,16 +47,16 @@ else
         <MudSpacer />
         @if (IsLogin) {
             <MudHidden Breakpoint="Breakpoint.MdAndUp" Invert="true">
-                <MudIconButton Icon="@Icons.Material.Filled.ShoppingCart" Color="Color.Primary" aria-label="Cart" Class="flex-shrink-0 button" />
-                <MudButton Variant="Variant.Text" Color="Color.Primary" Class="flex-shrink-0 button">
+                <MudIconButton Href="@AppRoutes.Checkout" Icon="@Icons.Material.Filled.ShoppingCart" Color="Color.Primary" aria-label="Cart" Class="flex-shrink-0 button" />
+                <MudButton Href="@AppRoutes.MyClass" Variant="Variant.Text" Color="Color.Primary" Class="flex-shrink-0 button">
                     <span class="mud-button-label" style="text-transform: capitalize;">My Class</span>
                 </MudButton>
-                <MudButton Variant="Variant.Text" Color="Color.Primary" Class="flex-shrink-0 button">
+                <MudButton Href="@AppRoutes.Invoice" Variant="Variant.Text" Color="Color.Primary" Class="flex-shrink-0 button">
                     <span class="mud-button-label" style="text-transform: capitalize;">Invoice</span>
                 </MudButton>
                 <MudText Color="Color.Primary" Class="d-flex justify-center button" Style="margin: 0 -1.5rem;">|</MudText>
-                <MudIconButton Icon="@Icons.Material.Filled.Person" Color="Color.Primary" aria-label="Cart" Class="flex-shrink-0 button" />
-                <MudIconButton Icon="@Icons.Material.Filled.Logout" Style="color: #EB5757;" aria-label="Log Out" Class="flex-shrink-0 button" />
+                <MudIconButton Href="#" Icon="@Icons.Material.Filled.Person" Color="Color.Primary" aria-label="Person" Class="flex-shrink-0 button" />
+                <MudIconButton OnClick="HandleLogout" Icon="@Icons.Material.Filled.Logout" Style="color: #EB5757;" aria-label="Log Out" Class="flex-shrink-0 button" />
             </MudHidden>
 
             @* Hamburger Button *@
@@ -77,7 +80,7 @@ else
                             Account
                             <MudIcon Icon="@Icons.Material.Filled.Person" Title="Account" />
                         </MudNavLink>
-                        <MudNavLink Match="NavLinkMatch.All">
+                        <MudNavLink OnClick="HandleLogout" Match="NavLinkMatch.All">
                             Log Out
                             <MudIcon Icon="@Icons.Material.Filled.Logout" Title="Log Out" />
                         </MudNavLink>
@@ -101,14 +104,26 @@ else
 
     private bool _open;
     private Anchor _anchor;
-
-
     private bool _drawerOpen = true;
 
     private void OpenDrawer(Anchor anchor)
     {
         _open = true;
         _anchor = anchor;
+    }
+    private async Task HandleLogout()
+    {
+        try
+        {
+            await AuthService.LogoutAsync();
+            Snackbar.Add("Logged out successfully", Severity.Success);
+            NavigationManager.NavigateTo(AppRoutes.Home, forceLoad: true);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Logout error: {ex.Message}");
+            Snackbar.Add("Failed to logout", Severity.Error);
+        }
     }
 }
 

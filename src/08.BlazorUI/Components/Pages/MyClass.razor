@@ -1,7 +1,8 @@
 @page "/my-class"
 @using MudBlazor
 @rendermode InteractiveServer
-
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
 <MudContainer MaxWidth="MaxWidth.Large" Class="mt-6 container" Style="min-height: calc(100vh - 240px);">
     <MudStack Class="pa-0 mb-4" Spacing="1">
         @foreach(var course in MyClasses)

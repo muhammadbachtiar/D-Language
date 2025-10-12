@@ -1,8 +1,16 @@
 @page "/register"
 @using MudBlazor
 @using System.ComponentModel.DataAnnotations
+@using MyApp.WebAPI.DTOs
+@using Serilog
+@using MyApp.BlazorUI.Validators
+@using FluentValidation
+@using MudSeverity = MudBlazor.Severity
 @rendermode InteractiveServer
 @inject NavigationManager NavigationManager
+@inject IAuthService AuthService
+@inject ISnackbar Snackbar
+@inject IValidator<RegisterRequestDto> RegisterValidator
 
 <PageTitle>Register</PageTitle>
 
@@ -15,122 +23,142 @@
         </MudStack>
         <MudText Typo="Typo.subtitle1" Class="mb-10 mt-4">Please register first</MudText>
 
-        <EditForm Model="Model" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
-            <DataAnnotationsValidator />
-            <MudTextField @bind-Value="Model.Name" 
+        <MudForm @ref="_form" Model="_registerModel" Validation="@(new Func<object, string, Task<IEnumerable<string>>>(ValidateValue))">
+            
+            <MudTextField @bind-Value="_registerModel.Name" 
                             Placeholder="Name"
                             Variant="Variant.Outlined" 
                             Class="mb-6"
-                            For="@(() => Model.Name)" />
+                            For="@(() => _registerModel.Name)" />
 
-            <MudTextField @bind-Value="Model.Email" 
+            <MudTextField @bind-Value="_registerModel.Email" 
                             Placeholder="Email"
                             Variant="Variant.Outlined" 
                             Class="mb-6"
-                            For="@(() => Model.Email)" />
+                            For="@(() => _registerModel.Email)" />
 
-            <MudTextField @bind-Value="Model.Password" 
+            <MudTextField @bind-Value="_registerModel.Password" 
                             Placeholder="Password" 
-                            InputType="@(isPasswordVisible ? InputType.Text : InputType.Password)"
+                            InputType="@(_isPasswordVisible ? InputType.Text : InputType.Password)"
                             Adornment="Adornment.End"
-                            AdornmentIcon="@(isPasswordVisible ? Icons.Material.Filled.Visibility : Icons.Material.Filled.VisibilityOff)"
+                            AdornmentIcon="@(_isPasswordVisible ? Icons.Material.Filled.Visibility : Icons.Material.Filled.VisibilityOff)"
                             OnAdornmentClick="TogglePasswordVisibility"
                             AdornmentAriaLabel="Show/Hide Password"
                             Variant="Variant.Outlined" 
                             Class="mb-6"
-                            For="@(() => Model.Password)" />
+                            For="@(() => _registerModel.Password)" />
 
-            <MudTextField @bind-Value="Model.ConfirmPassword" 
+            <MudTextField @bind-Value="_registerModel.ConfirmPassword" 
                             Placeholder="Confirm Password" 
-                            InputType="@(isConfirmPasswordVisible ? InputType.Text : InputType.Password)"
+                            InputType="@(_isConfirmPasswordVisible ? InputType.Text : InputType.Password)"
                             Adornment="Adornment.End"
-                            AdornmentIcon="@(isConfirmPasswordVisible ? Icons.Material.Filled.Visibility : Icons.Material.Filled.VisibilityOff)"
+                            AdornmentIcon="@(_isConfirmPasswordVisible ? Icons.Material.Filled.Visibility : Icons.Material.Filled.VisibilityOff)"
                             OnAdornmentClick="ToggleConfirmPasswordVisibility"
                             AdornmentAriaLabel="Show/Hide Password"
                             Variant="Variant.Outlined" 
                             Class="mb-10"
-                            For="@(() => Model.ConfirmPassword)" />
+                            For="@(() => _registerModel.ConfirmPassword)" />
 
             <MudStack Row="true" Justify="Justify.FlexEnd" Class="mb-15">
                 <MudButton 
                     Variant="Variant.Filled" 
                     Color="Color.Primary" 
                     Size="Size.Large"
-                    Disabled="isLoading"
+                    Disabled="_isLoading"
                     Class="button-signup"
-                    ButtonType="ButtonType.Submit">
-                    @(isLoading ? "Signing Up..." : "Sign Up")
+                    OnClick="HandleSubmit">
+                    @(_isLoading ? "Signing Up..." : "Sign Up")
                 </MudButton>
             </MudStack>
 
             <MudText Class="text-center" Typo="Typo.body1">
                 Have account? <MudLink Href="@AppRoutes.Login" Color="Color.Info">Login here</MudLink>
             </MudText>
-        </EditForm>
+        </MudForm>
     </MudPaper>
 </MudContainer>
 
 
 @code {
-    private bool isLoading = false;
-    private bool isPasswordVisible = false;
-    private bool isConfirmPasswordVisible = false;
-    private RegisterModel Model = new();
-
-    public class RegisterModel
+    private bool _isLoading = false;
+    private bool _isPasswordVisible = false;
+    private bool _isConfirmPasswordVisible = false;
+    private RegisterRequestDto _registerModel = new();
+    private MudForm? _form;
+    private async Task<IEnumerable<string>> ValidateValue(object model, string propertyName)
     {
-        [Required(ErrorMessage = "Name is required")]
-        public string Name { get; set; } = string.Empty;
-
-        [Required(ErrorMessage = "Email is required")]
-        [EmailAddress(ErrorMessage = "Please enter a valid email")]
-        public string Email { get; set; } = string.Empty;
+        var validationResult = await RegisterValidator.ValidateAsync(_registerModel);
         
-        [Required(ErrorMessage = "Password is required")]
-        [MinLength(8, ErrorMessage = "Password must be at least 8 characters")]
-        public string Password { get; set; } = string.Empty;
-        [Required(ErrorMessage = "Confirm Password is required")]
-        [Compare("Password", ErrorMessage = "Passwords do not match")]
-        public string ConfirmPassword { get; set; } = string.Empty;
-    }
+        if (validationResult.IsValid)
+            return Array.Empty<string>();
 
+        // Filter errors for specific property if provided
+        if (!string.IsNullOrEmpty(propertyName))
+        {
+            return validationResult.Errors
+                .Where(e => e.PropertyName.Equals(propertyName, StringComparison.OrdinalIgnoreCase))
+                .Select(e => e.ErrorMessage);
+        }
+
+        return validationResult.Errors.Select(e => e.ErrorMessage);
+    }
+    private async Task HandleSubmit()
+    {
+        if (_form == null) return;
+
+        await _form.Validate();
+
+        if (!_form.IsValid)
+        {
+            Snackbar.Add("Please fix the validation errors", MudSeverity.Warning);
+            return;
+        }
+
+        await OnValidSubmit();
+    }
     private async Task OnValidSubmit()
     {
-        Console.WriteLine("=== OnValidSubmit called! ===");
-        isLoading = true;
-        StateHasChanged();
+        _isLoading = true;
         
         try
         {
-            Console.WriteLine("Registering user...");
-            Console.WriteLine($"Name: {Model.Name}");
-            Console.WriteLine($"Email: {Model.Email}");
-            Console.WriteLine($"Password: {Model.Password}");
-            Console.WriteLine($"Confirm Password: {Model.ConfirmPassword}");
-
-            // Simulate Register process
-            await Task.Delay(2000);
-            Console.WriteLine("Register successful!");
-
-            NavigationManager.NavigateTo(AppRoutes.Home);
+            var result = await AuthService.RegisterAsync(_registerModel);
+            if(result != null && result.Success)
+            {
+                Snackbar.Add(result.Message ?? "Registration successful! Please check your email.", MudSeverity.Success);
+                await Task.Delay(1000);
+                NavigationManager.NavigateTo(AppRoutes.EmailConfirmation+$"/{Uri.EscapeDataString(_registerModel.Email)}");
+            }
+            else
+            {
+                var errorMessage = result?.Message ?? "Registration failed. Please try again.";
+                Console.WriteLine($"Registration failed: {errorMessage}");
+                Snackbar.Add(errorMessage, MudSeverity.Error);
+            }
+        }
+        catch (HttpRequestException httpEx)
+        {
+            Console.WriteLine($"HTTP Error: {httpEx.Message}");
+            Snackbar.Add("Cannot connect to server. Please try again later.", MudSeverity.Error);
         }
         catch (Exception ex)
         {
             Console.WriteLine($"Error: {ex.Message}");
+            Snackbar.Add($"An error occurred: {ex.Message}", MudSeverity.Error);
         }
         finally
         {
-            isLoading = false;
+            _isLoading = false;
             StateHasChanged();
         }
     }
     private void TogglePasswordVisibility()
     {
-        isPasswordVisible = !isPasswordVisible;
+        _isPasswordVisible = !_isPasswordVisible;
     }
     private void ToggleConfirmPasswordVisibility()
     {
-        isConfirmPasswordVisible = !isConfirmPasswordVisible;
+        _isConfirmPasswordVisible = !_isConfirmPasswordVisible;
     }
 
     private void OnInvalidSubmit()
