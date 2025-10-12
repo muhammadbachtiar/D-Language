@@ -1,11 +1,14 @@
 @using System.ComponentModel.DataAnnotations
 @using MudBlazor
 @using MyApp.BlazorUI.Components.Shared
+@using MyApp.BlazorUI.Validators
+@using FluentValidation
 @inherits ComponentBase
+@inject IValidator<EditUserModel> EditUserValidator
 
 <MudDialog ActionsClass="justify-end">
     <DialogContent>
-        <MudForm @ref="_form" Model="@Model" Class="gap-4 d-flex flex-column">
+        <MudForm @ref="_form" Model="@Model" Validation="@(new Func<object, string, Task<IEnumerable<string>>>(ValidateValue))" Class="gap-4 d-flex flex-column" ValidationDelay="0">
 
             @if (Model.Role == "Admin")
             {
@@ -13,13 +16,15 @@
                               For="@(() => Model.Name)"
                               Label="Name"
                               Variant="Variant.Outlined"
-                              Immediate="true" />
+                              Immediate="true"
+                              OnBlur="TriggerValidation" />
 
                 <MudTextField @bind-Value="Model.Email"
                               For="@(() => Model.Email)"
                               Label="Email"
                               Variant="Variant.Outlined"
-                              Immediate="true" />
+                              Immediate="true"
+                              OnBlur="TriggerValidation" />
                 
                 <MudTextField @bind-Value="Model.Password"
                               For="@(() => Model.Password)"
@@ -27,7 +32,8 @@
                               Variant="Variant.Outlined"
                               InputType="InputType.Password"
                               Immediate="true"
-                              HelperText="Kosongkan jika tidak ingin mengubah password" />
+                              HelperText="Kosongkan jika tidak ingin mengubah password"
+                              OnBlur="TriggerValidation" />
             }
             else
             {
@@ -35,7 +41,8 @@
                               For="@(() => Model.Name)"
                               Label="Name"
                               Variant="Variant.Outlined"
-                              Immediate="true" />
+                              Immediate="true"
+                              OnBlur="TriggerValidation" />
 
                 <MudTextField Value="Model.Email"
                               Label="Email"
@@ -53,7 +60,8 @@
             <MudSwitch T="bool"
                        @bind-Value="Model.IsActive"
                        Color="Color.Success"
-                       Label="@(Model.IsActive ? "Active" : "Inactive")" />
+                       Label="@(Model.IsActive ? "Active" : "Inactive")"
+                       CheckedChanged="OnIsActiveChanged" />
 
         </MudForm>
     </DialogContent>
@@ -75,10 +83,10 @@
 
     private MudForm? _form;
     private EditUserModel _initialModel = new();
+    private bool _canSave = false;
 
     protected override void OnInitialized()
     {
-        // Simpan state awal dari model untuk perbandingan
         _initialModel = new EditUserModel
         {
             Id = Model.Id,
@@ -89,23 +97,73 @@
         };
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && _form != null)
+        {
+            await UpdateCanSaveState();
+        }
+    }
+
     private bool HasChanges =>
         _initialModel.Name != Model.Name ||
         _initialModel.IsActive != Model.IsActive ||
         (Model.Role == "Admin" && _initialModel.Email != Model.Email) ||
         !string.IsNullOrEmpty(Model.Password);
 
-    private bool _canSave => HasChanges && (_form?.IsValid ?? false);
+    private async Task<IEnumerable<string>> ValidateValue(object model, string propertyName)
+    {
+        var validationResult = await EditUserValidator.ValidateAsync(Model);
+        
+        await UpdateCanSaveState();
+        
+        if (validationResult.IsValid)
+            return Array.Empty<string>();
+
+        if (!string.IsNullOrEmpty(propertyName))
+        {
+            return validationResult.Errors
+                .Where(e => e.PropertyName.Equals(propertyName, StringComparison.OrdinalIgnoreCase))
+                .Select(e => e.ErrorMessage);
+        }
+
+        return validationResult.Errors.Select(e => e.ErrorMessage);
+    }
+
+    private async Task TriggerValidation()
+    {
+        if (_form != null)
+        {
+            await _form.Validate();
+            await UpdateCanSaveState();
+        }
+    }
+
+    private async Task OnIsActiveChanged(bool value)
+    {
+        Model.IsActive = value;
+        await UpdateCanSaveState();
+    }
+
+    private async Task UpdateCanSaveState()
+    {
+        await InvokeAsync(() =>
+        {
+            var isFormValid = _form?.IsValid ?? false;
+            _canSave = HasChanges && isFormValid;
+            StateHasChanged();
+        });
+    }
 
     private async Task Save()
     {
-        if (_form is not null)
+        if (_form == null) return;
+
+        await _form.Validate();
+
+        if (_form.IsValid)
         {
-            await _form.Validate();
-            if (_form.IsValid)
-            {
-                MudDialog.Close(DialogResult.Ok(Model));
-            }
+            MudDialog.Close(DialogResult.Ok(Model));
         }
     }
 
@@ -114,20 +172,10 @@
     public class EditUserModel
     {
         public int Id { get; set; }
-
-        [Required(ErrorMessage = "Nama wajib diisi")]
-        [StringLength(100, MinimumLength = 3, ErrorMessage = "Nama harus antara 3 dan 100 karakter")]
         public string Name { get; set; } = "";
-
-        [Required(ErrorMessage = "Email wajib diisi")]
-        [EmailAddress(ErrorMessage = "Format email tidak valid")]
         public string Email { get; set; } = "";
-
         public string Role { get; set; } = "";
-        
         public bool IsActive { get; set; }
-
-        [StringLength(100, MinimumLength = 8, ErrorMessage = "Password minimal harus 8 karakter")]
         public string? Password { get; set; }
     }
 }

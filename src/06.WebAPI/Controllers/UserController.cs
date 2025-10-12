@@ -26,12 +26,19 @@ namespace MyApp.WebAPI.Controllers
 
         [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpGet]
-        [ProducesResponseType(typeof(ApiResponse<IEnumerable<UserDto>>), StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetAll()
+        [ProducesResponseType(typeof(PagedResponse<IEnumerable<UserDto>>), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetAll([FromQuery] PaginationParameters parameters, [FromQuery] string? role = null, [FromQuery] string? searchTerm = null)
         {
-            _logger.LogInformation("Fetching all users");
-            var users = await _userService.GetAllUsersAsync();
-            return Ok(ApiResponse<IEnumerable<UserDto>>.SuccessResult(users));
+            try
+            {
+                var result = await _userService.GetAllUsersAsync(parameters, role, searchTerm);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving users");
+                return StatusCode(500, ApiResponse<string>.ErrorResult("An error occurred while retrieving users"));
+            }
         }
 
         [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
@@ -50,35 +57,16 @@ namespace MyApp.WebAPI.Controllers
             return Ok(ApiResponse<UserDto>.SuccessResult(user));
         }
 
-        [HttpPost("register")]
-        [ProducesResponseType(typeof(ApiResponse<UserDto>), StatusCodes.Status201Created)]
-        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
-        public async Task<IActionResult> CreateUser(CreateUserDto createUserDto)
-        {
-            try
-            {
-                _logger.LogInformation("Creating new user with email: {Email}", createUserDto.Email);
-                var user = await _userService.CreateUserAsync(createUserDto);
-                var response = ApiResponse<UserDto>.SuccessResult(user, "User created successfully");
-                return CreatedAtAction(nameof(GetUserById), new { id = user.Id }, response);
-            }
-            catch (InvalidOperationException ex)
-            {
-                _logger.LogWarning("Failed to create user: {Error}", ex.Message);
-                return BadRequest(ApiResponse<object>.ErrorResult(ex.Message));
-            }
-        }
-
         [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
-        [HttpPost("admin")]
+        [HttpPost("create-admin")]
         [ProducesResponseType(typeof(ApiResponse<UserDto>), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> CreateUserAdmin(CreateUserAdminDto createUserAdminDto)
         {
             try
             {
-                _logger.LogInformation("Creating new user by admin with email: {Email} and role: {Role}", 
-                    createUserAdminDto.Email, createUserAdminDto.Role);
+                _logger.LogInformation("Creating new user by admin with email: {Email} and role Admin", 
+                    createUserAdminDto.Email);
                 var user = await _userService.CreateUserAdminAsync(createUserAdminDto);
                 var response = ApiResponse<UserDto>.SuccessResult(user, "User created successfully by admin");
                 return CreatedAtAction(nameof(GetUserById), new { id = user.Id }, response);
@@ -92,25 +80,35 @@ namespace MyApp.WebAPI.Controllers
         [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpPut("{id}")]
         [ProducesResponseType(typeof(ApiResponse<UserDto>), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
-        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
-        public async Task<IActionResult> UpdateUser(int id, UpdateUserDto updateUserDto)
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> UpdateUser(int id, [FromBody] UpdateUserDto updateUserDto)
         {
             try
             {
-                _logger.LogInformation("Updating user with ID: {UserId}", id);
-                var user = await _userService.UpdateUserAsync(id, updateUserDto);
-                if (user == null)
+                if (!ModelState.IsValid)
                 {
-                    _logger.LogWarning("User with ID {UserId} not found for update", id);
-                    return NotFound(ApiResponse<object>.ErrorResult($"User with ID {id} not found"));
+                    return BadRequest(ApiResponse<string>.ErrorResult("Invalid input data", ModelState));
                 }
-                return Ok(ApiResponse<UserDto>.SuccessResult(user, "User updated successfully"));
+
+                var result = await _userService.UpdateUserAsync(id, updateUserDto);
+                
+                if (result == null)
+                {
+                    return NotFound(ApiResponse<string>.ErrorResult($"User with ID {id} not found"));
+                }
+
+                return Ok(ApiResponse<UserDto>.SuccessResult(result, "User updated successfully"));
             }
             catch (InvalidOperationException ex)
             {
-                _logger.LogWarning("Failed to update user: {Error}", ex.Message);
-                return BadRequest(ApiResponse<object>.ErrorResult(ex.Message));
+                _logger.LogWarning(ex, "Invalid operation while updating user {UserId}", id);
+                return BadRequest(ApiResponse<string>.ErrorResult(ex.Message));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error updating user with ID: {UserId}", id);
+                return StatusCode(500, ApiResponse<string>.ErrorResult("An error occurred while updating the user"));
             }
         }
         [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]

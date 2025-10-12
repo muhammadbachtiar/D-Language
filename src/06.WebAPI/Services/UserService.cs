@@ -27,12 +27,44 @@ namespace MyApp.WebAPI.Services
             _logger = logger;
         }
 
-        public async Task<IEnumerable<UserDto>> GetAllUsersAsync()
+        public async Task<PagedResponse<IEnumerable<UserDto>>> GetAllUsersAsync(PaginationParameters parameters, string? role = null, string? searchTerm = null)
         {
-            var users = await _context.Users
+            var query = _context.Users.AsQueryable();
+            
+            // Filter by role if provided
+            if (!string.IsNullOrEmpty(role))
+            {
+                if (Enum.TryParse<UserRole>(role, true, out var userRole))
+                {
+                    query = query.Where(u => u.Role == userRole);
+                }
+            }
+            
+            // Search by name or email
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                query = query.Where(u => 
+                    u.Name.Contains(searchTerm) || 
+                    u.Email.Contains(searchTerm)
+                );
+            }
+            
+            var totalRecords = await query.CountAsync();
+            
+            var users = await query
                 .OrderBy(u => u.Id)
+                .Skip((parameters.PageNumber - 1) * parameters.PageSize)
+                .Take(parameters.PageSize)
                 .ToListAsync();
-            return _mapper.Map<IEnumerable<UserDto>>(users);
+            
+            var userDtos = _mapper.Map<IEnumerable<UserDto>>(users);
+            
+            return PagedResponse<IEnumerable<UserDto>>.Create(
+                userDtos, 
+                parameters.PageNumber, 
+                parameters.PageSize, 
+                totalRecords
+            );
         }
 
         public async Task<UserDto?> GetUserByIdAsync(int id)
@@ -104,61 +136,45 @@ namespace MyApp.WebAPI.Services
 
         public async Task<UserDto> CreateUserAdminAsync(CreateUserAdminDto createUserAdminDto)
         {
-            if (await EmailExistsAsync(createUserAdminDto.Email))
+            _logger.LogInformation("Admin creating user with email: {Email}", createUserAdminDto.Email);
+
+            var existingUser = await _userManager.FindByEmailAsync(createUserAdminDto.Email);
+            if (existingUser != null)
             {
                 _logger.LogWarning("Attempt to create user with existing email: {Email}", createUserAdminDto.Email);
                 throw new InvalidOperationException("Email is already in use.");
             }
 
-            if (createUserAdminDto.Role != "User" && createUserAdminDto.Role != "Admin")
-            {
-                _logger.LogWarning("Invalid role specified: {Role}", createUserAdminDto.Role);
-                throw new InvalidOperationException("Role must be 'User' or 'Admin'.");
-            }
-
-            using var transaction = await _context.Database.BeginTransactionAsync();
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            
             try
             {
-                var userRole = Enum.Parse<UserRole>(createUserAdminDto.Role);
-                
                 var user = new User
                 {
                     UserName = createUserAdminDto.Email,
                     Email = createUserAdminDto.Email,
                     Name = createUserAdminDto.Name,
-                    Role = userRole,
-                    IsActive = true,
+                    Role = UserRole.Admin,
+                    IsActive = createUserAdminDto.IsActive,
+                    EmailConfirmed = true, 
                     CreatedAt = DateTimeOffset.UtcNow,
                     UpdatedAt = DateTimeOffset.UtcNow
                 };
 
-                // Gunakan UserManager untuk create user dengan password
                 var result = await _userManager.CreateAsync(user, createUserAdminDto.Password);
                 if (!result.Succeeded)
                 {
                     var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                    _logger.LogWarning("User creation by admin failed for {Email}: {Errors}", createUserAdminDto.Email, errors);
+
+                    await transaction.RollbackAsync();
+
                     throw new InvalidOperationException($"Failed to create user: {errors}");
-                }
-
-                // Create cart hanya untuk role User
-                if (user.Role == UserRole.User)
-                {
-                    var cart = new Cart
-                    {
-                        UserId = user.Id,
-                        CreatedAt = DateTimeOffset.UtcNow,
-                        UpdatedAt = DateTimeOffset.UtcNow
-                    };
-                    _context.Carts.Add(cart);
-                    await _context.SaveChangesAsync();
-
-                    _logger.LogInformation("Cart created automatically for user {UserId}", user.Id);
                 }
 
                 await transaction.CommitAsync();
 
-                _logger.LogInformation("User created by admin: {UserName} with ID: {UserId} and Role: {Role}",
-                    user.Name, user.Id, user.Role);
+                _logger.LogInformation("User created by admin: {UserName} with ID: {UserId}", user.Name, user.Id);
 
                 return _mapper.Map<UserDto>(user);
             }
@@ -191,7 +207,17 @@ namespace MyApp.WebAPI.Services
                 throw new InvalidOperationException("Role must be 'User' or 'Admin'.");
             }
 
-            // Update properties
+            // Validasi: Cek apakah ini admin terakhir yang aktif
+            if (user.Role == UserRole.Admin && user.IsActive && updateUserDto.IsActive == false)
+            {
+                var canDeactivate = await CanDeactivateAdminAsync(id);
+                if (!canDeactivate)
+                {
+                    _logger.LogWarning("Attempt to deactivate the last active admin: {UserId}", id);
+                    throw new InvalidOperationException("Tidak dapat menonaktifkan admin terakhir yang aktif. Sistem harus memiliki minimal 1 admin aktif.");
+                }
+            }
+
             user.Name = updateUserDto.Name ?? user.Name;
             user.Email = updateUserDto.Email ?? user.Email;
             user.UserName = updateUserDto.Email ?? user.UserName;
@@ -201,9 +227,14 @@ namespace MyApp.WebAPI.Services
                 user.Role = Enum.Parse<UserRole>(updateUserDto.Role);
             }
 
+            if (updateUserDto.IsActive.HasValue)
+            {
+                user.IsActive = updateUserDto.IsActive.Value;
+                _logger.LogInformation("Updating IsActive to {IsActive} for user {UserId}", updateUserDto.IsActive.Value, id);
+            }
+
             user.UpdatedAt = DateTimeOffset.UtcNow;
 
-            // Update user
             var result = await _userManager.UpdateAsync(user);
             if (!result.Succeeded)
             {
@@ -211,7 +242,6 @@ namespace MyApp.WebAPI.Services
                 throw new InvalidOperationException($"Failed to update user: {errors}");
             }
 
-            // Update password jika ada
             if (!string.IsNullOrEmpty(updateUserDto.Password))
             {
                 var token = await _userManager.GeneratePasswordResetTokenAsync(user);
@@ -269,6 +299,16 @@ namespace MyApp.WebAPI.Services
             return await _context.Users
                 .Where(u => u.Email == email && (excludeUserId == null || u.Id != excludeUserId))
                 .AnyAsync();
+        }
+        public async Task<bool> CanDeactivateAdminAsync(int adminId)
+        {
+            // Hitung jumlah admin aktif selain admin yang akan dinonaktifkan
+            var activeAdminCount = await _context.Users
+                .Where(u => u.Role == UserRole.Admin && u.IsActive && u.Id != adminId)
+                .CountAsync();
+            
+            // Minimal harus ada 1 admin aktif
+            return activeAdminCount > 0;
         }
 
         private string HashPassword(string password)
