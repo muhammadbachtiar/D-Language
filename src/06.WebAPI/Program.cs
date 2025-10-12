@@ -30,6 +30,7 @@ builder.Services.AddDbContext<DlanguageDbContext>(opt =>
 builder.Services.AddAutoMapper(typeof(Program).Assembly);
 
 // ========== CONTROLLERS ==========
+builder.Services.AddRouting(options => options.LowercaseUrls = true);
 builder.Services.AddControllers();
 
 // ========== API DOCUMENTATION ==========
