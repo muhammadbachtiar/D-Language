@@ -4,6 +4,7 @@ using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Models;
 using Microsoft.EntityFrameworkCore;
 using AutoMapper.QueryableExtensions;
+using MyApp.WebAPI.Exceptions;
 
 namespace MyApp.WebAPI.Services
 {
@@ -34,7 +35,7 @@ namespace MyApp.WebAPI.Services
 
         public async Task<MyCourseDto?> GetMyCourseByIdAsync(int id)
         {
-            return await _context.MyCourses
+            var item = await _context.MyCourses
                 .AsNoTracking()
                 .Include(mc => mc.Course)
                     .ThenInclude(c => c!.Category)
@@ -43,6 +44,9 @@ namespace MyApp.WebAPI.Services
                 .ProjectTo<MyCourseDto>(_mapper.ConfigurationProvider)
                 .FirstOrDefaultAsync();
 
+            if (item == null) throw new NotFoundException($"MyCourse dengan ID: {id} tidak ditemukan", new { id });
+
+            return item;
         }
         public async Task<IEnumerable<MyCourseDto>> GetMyCoursesByUserIdAsync(int userId)
         {

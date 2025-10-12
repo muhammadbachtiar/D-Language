@@ -19,7 +19,6 @@ namespace MyApp.WebAPI.Mappings
             CreateMap<CreateUserDto, User>();
             CreateMap<CreateUserAdminDto, User>();
             CreateMap<UpdateUserDto, User>()
-                .ForMember(dest => dest.Password, opt => opt.Ignore())
                 .ForMember(dest => dest.Role, opt => opt.Condition(src => src.Role != null))
                 .ForMember(dest => dest.IsActive, opt => opt.Condition(src => src.IsActive.HasValue));
 
@@ -37,7 +36,7 @@ namespace MyApp.WebAPI.Mappings
             CreateMap<UpdateCartItemDto, CartItem>();
 
             CreateMap<Course, CourseDto>()
-                .ForMember(c => c.Title, opt => opt.MapFrom(src => src.Title));
+                .ForMember(dest => dest.CategoryTitle, opt => opt.MapFrom(src => src.Category != null ? src.Category.Title : null));
             CreateMap<CreateCourseDto, Course>();
             CreateMap<UpdateCourseDto, Course>();
 

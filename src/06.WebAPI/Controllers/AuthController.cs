@@ -1,45 +1,241 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Services;
-using Microsoft.Extensions.Logging;
-using System.Threading.Tasks;
 using MyApp.WebAPI.Models;
-
+using System.Security.Claims;
 namespace MyApp.WebAPI.Controllers
 {
-    [ApiController]
     [Route("api/[controller]")]
-    [Produces("application/json")]
+    [ApiController]
     public class AuthController : ControllerBase
     {
         private readonly IAuthService _authService;
-        private readonly ILogger<AuthController> _logger;
 
-        public AuthController(IAuthService authService, ILogger<AuthController> logger)
+        public AuthController(IAuthService authService)
         {
             _authService = authService;
-            _logger = logger;
+        }
+
+        /// <remarks>
+        /// Register untuk user baru (tidak termasuk admin, admin **hanya bisa** ditambahkan oleh **admin lain**)
+        /// </remarks>
+        [HttpPost("Register")]
+        [ProducesResponseType(typeof(ApiResponse<AuthResponseDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<AuthResponseDto>), StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<ApiResponse<AuthResponseDto>>> Register([FromBody] RegisterRequestDto request)
+        {
+            var result = await _authService.RegisterAsync(request);
+
+            if (result.Success)
+            {
+                return Ok(new ApiResponse<AuthResponseDto>
+                {
+                    Success = true,
+                    Data = result,
+                    Message = "Registration successful"
+                });
+            }
+
+            return BadRequest(new ApiResponse<AuthResponseDto>
+            {
+                Success = false,
+                Data = result,
+                Message = result.Message
+            });
+        }
+
+        /// <summary>
+        /// Confirm email address
+        /// </summary>
+        [AllowAnonymous]
+        [HttpGet("confirm-email")]
+        [ProducesResponseType(typeof(AuthResponseDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(AuthResponseDto), StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> ConfirmEmail([FromQuery] int userId, [FromQuery] string token)
+        {
+            var result = await _authService.ConfirmEmailAsync(userId, token);
+
+            if (!result.Success)
+            {
+                return BadRequest(result);
+            }
+
+            // ✅ Redirect ke frontend success page (optional)
+            // return Redirect($"{_appSettings.ClientUrl}/email-confirmed?success=true");
+
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Resend email confirmation link
+        /// </summary>
+        [AllowAnonymous]
+        [HttpPost("resend-confirmation")]
+        [ProducesResponseType(typeof(AuthResponseDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(AuthResponseDto), StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> ResendConfirmation([FromBody] ResendConfirmationDto request)
+        {
+            var result = await _authService.ResendConfirmationEmailAsync(request.Email);
+
+            if (!result.Success)
+            {
+                return BadRequest(result);
+            }
+
+            return Ok(result);
+        }
+
+        /// <remarks>
+        /// Login untuk **user** atau **admin**
+        /// </remarks>
+        [HttpPost("Login")]
+        [ProducesResponseType(typeof(ApiResponse<AuthResponseDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<AuthResponseDto>), StatusCodes.Status401Unauthorized)]
+        public async Task<ActionResult<ApiResponse<AuthResponseDto>>> Login([FromBody] LoginRequestDto request)
+        {
+            var result = await _authService.LoginAsync(request);
+
+            if (result.Success)
+            {
+                return Ok(new ApiResponse<AuthResponseDto>
+                {
+                    Success = true,
+                    Data = result,
+                    Message = "Login successful"
+                });
+            }
+
+            return Unauthorized(new ApiResponse<AuthResponseDto>
+            {
+                Success = false,
+                Data = result,
+                Message = result.Message
+            });
+        }
+
+        /// <remarks>
+        /// Refresh token untuk **user** atau **admin**
+        /// </remarks>
+        [HttpPost("Refresh-Token")]
+        [ProducesResponseType(typeof(ApiResponse<AuthResponseDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<AuthResponseDto>), StatusCodes.Status401Unauthorized)]
+        public async Task<ActionResult<ApiResponse<AuthResponseDto>>> RefreshToken([FromBody] RefreshTokenRequestDto request)
+        {
+            var result = await _authService.RefreshTokenAsync(request);
+
+            if (result.Success)
+            {
+                return Ok(new ApiResponse<AuthResponseDto>
+                {
+                    Success = true,
+                    Data = result,
+                    Message = "Token refreshed successfully"
+                });
+            }
+
+            return Unauthorized(new ApiResponse<AuthResponseDto>
+            {
+                Success = false,
+                Data = result,
+                Message = result.Message
+            });
+        }
+
+        /// <remarks>
+        /// Get profile untuk **user** atau **admin**
+        /// </remarks>
+        [HttpGet("Profile")]
+        [Authorize]
+        [ProducesResponseType(typeof(ApiResponse<AuthResponseDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<AuthResponseDto>), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ApiResponse<AuthResponseDto>), StatusCodes.Status404NotFound)]
+        public ActionResult<AuthResponseDto> GetProfile()
+        {
+            var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            var name = User.Identity?.Name;
+            var email = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
+            var role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized(new AuthResponseDto
+                {
+                    Success = false,
+                    Message = "Unauthorized"
+                });
+            }
+
+            return Ok(new AuthResponseDto
+            {
+                Success = true,
+                Message = "User info retrieved successfully",
+                User = new UserDto
+                {
+                    Id = int.Parse(userId),
+                    Name = name ?? "",
+                    Email = email ?? "",
+                    Role = role ?? "",
+                    IsActive = true
+                }
+            });
+        }
+        /// <remarks>
+        /// Logout untuk **user** atau **admin**
+        /// </remarks>
+        [HttpPost("Logout")]
+        [Authorize]
+        [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<ApiResponse<bool>>> Logout()
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
+            {
+                return BadRequest(new ApiResponse<bool>
+                {
+                    Success = false,
+                    Message = "Invalid user ID"
+                });
+            }
+
+            var result = await _authService.LogoutAsync(userId);
+
+            return Ok(new ApiResponse<bool>
+            {
+                Success = result,
+                Data = result,
+                Message = result ? "Logout successful" : "Logout failed"
+            });
         }
 
         [HttpPost("request-password-reset")]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
-        public async Task<IActionResult> RequestPasswordReset([FromBody] RequestPasswordResetDto requestDto)
+        public async Task<ActionResult<ApiResponse<AuthResponseDto>>> RequestPasswordReset([FromBody] RequestPasswordResetDto requestDto)
         {
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<object>.ErrorResult("Invalid request data."));
+                return BadRequest(new ApiResponse<AuthResponseDto>
+                {
+                    Success = false,
+                    Data = { },
+                    Message = "Invalid request data."
+                });
 
             try
             {
-                _logger.LogInformation("Password reset requested for email: {Email}", requestDto.Email);
                 await _authService.RequestPasswordResetAsync(requestDto);
-                return Ok(ApiResponse<object>.SuccessResult(null, 
+                return Ok(ApiResponse<object>.SuccessResult(null,
                     "A reset link has been sent. Check your email"));
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                _logger.LogError(ex, "Error requesting password reset for email: {Email}", requestDto.Email);
-                return BadRequest(ApiResponse<object>.ErrorResult("Failed to request password reset."));
+                return BadRequest(new ApiResponse<AuthResponseDto>
+                {
+                    Success = false,
+                    Data = { },
+                    Message = "Failed to request password reset."
+                });
             }
         }
 
@@ -49,24 +245,35 @@ namespace MyApp.WebAPI.Controllers
         public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDto resetDto)
         {
             if (!ModelState.IsValid)
-                return BadRequest(ApiResponse<object>.ErrorResult("Invalid request data."));
+            {
+                return BadRequest(new ApiResponse<AuthResponseDto>
+                {
+                    Success = false,
+                    Data = null,
+                    Message = "Invalid request data."
+                });
+            }
 
             try
             {
-                _logger.LogInformation("Attempting password reset using token: {Token}", resetDto.Token);
                 await _authService.ResetPasswordAsync(resetDto);
-                return Ok(ApiResponse<object>.SuccessResult(null, "Password reset successfully."));
+
+
+                return Ok(new ApiResponse<AuthResponseDto>
+                {
+                    Success = true,
+                    Message = "Password reset successfully."
+                });
             }
             catch (InvalidOperationException ex)
             {
-                _logger.LogWarning("Invalid operation during password reset: {Error}", ex.Message);
-                return BadRequest(ApiResponse<object>.ErrorResult(ex.Message));
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error resetting password with token: {Token}", resetDto.Token);
-                return BadRequest(ApiResponse<object>.ErrorResult("Failed to reset password."));
+                return BadRequest(new ApiResponse<AuthResponseDto>
+                {
+                    Success = false,
+                    Message = ex.Message
+                });
             }
         }
+
     }
 }

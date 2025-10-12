@@ -2,6 +2,7 @@ using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using MyApp.WebAPI.Data;
 using MyApp.WebAPI.DTOs;
+using MyApp.WebAPI.Exceptions;
 using MyApp.WebAPI.Models;
 using System;
 using System.Collections.Generic;
@@ -30,6 +31,9 @@ namespace MyApp.WebAPI.Services
                 .Include(ci => ci.Schedule)
                 .OrderBy(ci => ci.Id)
                 .ToListAsync();
+
+            if (cartItems == null || !cartItems.Any()) throw new NotFoundException($"Keranjang masih kosong");
+
             return _mapper.Map<IEnumerable<CartItemDto>>(cartItems);
         }
 
@@ -40,6 +44,9 @@ namespace MyApp.WebAPI.Services
                 .Include(ci => ci.Schedule)
                 .Where(ci => ci.Id == id)
                 .FirstOrDefaultAsync();
+
+            if (cartItem == null) throw new NotFoundException($"Keranjang item dengan ID:{id} tidak ditemukan", new { CartItemId = id });
+
             return cartItem != null ? _mapper.Map<CartItemDto>(cartItem) : null;
         }
 

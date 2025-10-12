@@ -1,4 +1,6 @@
 
+using System.ComponentModel.DataAnnotations;
+
 namespace MyApp.WebAPI.DTOs
 {
     public sealed class UserDto
@@ -12,6 +14,7 @@ namespace MyApp.WebAPI.DTOs
         public string Role { get; set; } = default!;
 
         public bool IsActive { get; set; }
+        public List<ClaimDto> Claims { get; set; } = new List<ClaimDto>();
     }
 
     public sealed class CreateUserDto
@@ -38,10 +41,17 @@ namespace MyApp.WebAPI.DTOs
 
         public string Email { get; set; } = default!;
 
-        public string? Password { get; set; } 
+        public string? Password { get; set; }
 
-        public string? Role { get; set; } 
+        public string? Role { get; set; }
 
-        public bool? IsActive { get; set; } 
+        public bool? IsActive { get; set; }
     }
+
+    public class ClaimDto
+    {
+        public string Type { get; set; } = string.Empty;
+        public string Value { get; set; } = string.Empty;
+    }
+
 }

@@ -4,6 +4,10 @@ using MyApp.WebAPI.Data;
 using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Models;
 using MyApp.WebAPI.Services;
+using MyApp.WebAPI.Configuration;
+using System.Security.Claims;
+
+using Microsoft.AspNetCore.Authorization;
 
 
 namespace MyApp.WebAPI.Controllers
@@ -23,11 +27,47 @@ namespace MyApp.WebAPI.Controllers
             _cartService = cartService;
             _logger = logger;
         }
-
+        /// <remarks>
+        /// Memerlukan role **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpGet]
         [ProducesResponseType(typeof(PagedResponse<IEnumerable<CartDto>>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetAll() => Ok(await _cartService.GetAllCartsAsync());
 
+        /// <remarks>
+        /// Memerlukan role **user** atau **admin**
+        /// 
+        /// Otomatis mengambil cart berdasarkan user yang sedang login
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
+        [HttpGet("My-Cart")]
+        [ProducesResponseType(typeof(ApiResponse<CartDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<IActionResult> GetMyCart()
+        {
+            // Ambil User ID dari JWT token
+            var currentUserIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            
+            if (currentUserIdClaim == null || !int.TryParse(currentUserIdClaim.Value, out int currentUserId))
+            {
+                return Unauthorized(ApiResponse<object>.ErrorResult("Invalid token"));
+            }
+
+            var cart = await _cartService.GetCartByUserIdAsync(currentUserId);
+
+            if (cart == null)
+            {
+                return NotFound(ApiResponse<object>.ErrorResult("Cart not found for current user"));
+            }
+
+            return Ok(ApiResponse<CartDto>.SuccessResult(cart));
+        }
+        /// <remarks>
+        /// Memerlukan role **user** atau **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
         [HttpGet("{id}")]
         [ProducesResponseType(typeof(ApiResponse<CartDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
@@ -42,6 +82,11 @@ namespace MyApp.WebAPI.Controllers
             return Ok(ApiResponse<CartDto>.SuccessResult(cart));
         }
 
+        
+        /// <remarks>
+        /// Memerlukan role **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpPost]
         [ProducesResponseType(typeof(ApiResponse<CartDto>), StatusCodes.Status201Created)] 
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)] 
@@ -51,7 +96,10 @@ namespace MyApp.WebAPI.Controllers
             var response = ApiResponse<CartDto>.SuccessResult(cart, "Cart created successfully");
             return CreatedAtAction(nameof(GetCartById), new { id = cart.Id }, response);
         }
-
+        /// <remarks>
+        /// Memerlukan role **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpPut("{id}")]
         [ProducesResponseType(typeof(ApiResponse<CartDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
@@ -65,7 +113,10 @@ namespace MyApp.WebAPI.Controllers
             }
             return Ok(ApiResponse<CartDto>.SuccessResult(cart, "Cart updated successfully"));
         }
-        
+        /// <remarks>
+        /// Memerlukan role **admin**
+        /// </remarks>
+        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpDelete("{id}")] 
         [ProducesResponseType(StatusCodes.Status204NoContent)] 
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
