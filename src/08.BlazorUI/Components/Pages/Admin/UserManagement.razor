@@ -266,18 +266,26 @@
         };
 
         var parameters = new DialogParameters { ["Model"] = model };
-        var options = new DialogOptions { CloseButton = true, CloseOnEscapeKey = true, FullWidth = true, MaxWidth = MaxWidth.Small };
+        var options = new DialogOptions 
+        { 
+            CloseButton = true, 
+            CloseOnEscapeKey = true, 
+            FullWidth = true, 
+            MaxWidth = MaxWidth.Small,
+            BackdropClick = false 
+        };
         var dialogTitle = userToEdit.Role == "Admin" ? "Edit Admin" : "Edit User";
 
         var dialog = await DialogService.ShowAsync<EditUserDialog>(dialogTitle, parameters, options);
         var result = await dialog.Result;
 
+        await Task.Delay(150);
+
         if (!result.Canceled && result.Data is EditUserDialog.EditUserModel updatedModel)
         {
-            // Validasi client-side: Cek apakah sedang mencoba menonaktifkan admin yang sedang aktif
+            // Validasi client-side
             if (userToEdit.Role == "Admin" && userToEdit.IsActive && !updatedModel.IsActive)
             {
-                // Hitung jumlah admin aktif selain yang akan dinonaktifkan
                 var allAdminsResponse = await UserApiService.GetAllUsersAsync(1, 1000, "Admin");
                 if (allAdminsResponse?.Success == true && allAdminsResponse.Data != null)
                 {
@@ -303,24 +311,40 @@
                 Password = string.IsNullOrWhiteSpace(updatedModel.Password) ? null : updatedModel.Password
             };
 
-            var response = await UserApiService.UpdateUserAsync(userToEdit.Id, updateDto);
-            
-            if (response?.Success == true)
+            try
             {
-                await _userTable.ReloadServerData();
-                await _adminTable.ReloadServerData();
+                var response = await UserApiService.UpdateUserAsync(userToEdit.Id, updateDto);
                 
-                var statusMessage = updatedModel.IsActive ? "diaktifkan" : "dinonaktifkan";
-                Snackbar.Add($"Data '{updatedModel.Name}' berhasil diperbarui dan {statusMessage}.", 
-                    Severity.Success, options => 
+                if (response?.Success == true)
                 {
-                    options.SnackbarVariant = Variant.Filled;
-                });
+                    await InvokeAsync(async () =>
+                    {
+                        if (_userTable != null)
+                            await _userTable.ReloadServerData();
+                        if (_adminTable != null)
+                            await _adminTable.ReloadServerData();
+                        StateHasChanged();
+                    });
+                    
+                    var statusMessage = updatedModel.IsActive ? "diaktifkan" : "dinonaktifkan";
+                    Snackbar.Add($"Data '{updatedModel.Name}' berhasil diperbarui dan {statusMessage}.", 
+                        Severity.Success, options => 
+                    {
+                        options.SnackbarVariant = Variant.Filled;
+                    });
+                }
+                else
+                {
+                    var errorMessage = response?.Message ?? "Gagal memperbarui data";
+                    Snackbar.Add(errorMessage, Severity.Error, options =>
+                    {
+                        options.SnackbarVariant = Variant.Filled;
+                    });
+                }
             }
-            else
+            catch (Exception ex)
             {
-                var errorMessage = response?.Message ?? "Gagal memperbarui data";
-                Snackbar.Add(errorMessage, Severity.Error, options =>
+                Snackbar.Add($"Error: {ex.Message}", Severity.Error, options =>
                 {
                     options.SnackbarVariant = Variant.Filled;
                 });

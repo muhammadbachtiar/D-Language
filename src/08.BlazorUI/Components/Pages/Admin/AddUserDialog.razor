@@ -5,6 +5,7 @@
 @using FluentValidation
 @inherits ComponentBase
 @inject IValidator<AddUserModel> AddUserValidator
+@implements IDisposable
 
 <MudDialog>
     <TitleContent>
@@ -12,31 +13,32 @@
     </TitleContent>
     <DialogContent>
         <MudForm @ref="_form" Model="@Model" Validation="@(new Func<object, string, Task<IEnumerable<string>>>(ValidateValue))" Class="gap-4 d-flex flex-column" ValidationDelay="0">
-            <MudTextField @bind-Value="Model.Name"
+            <MudTextField Value="@Model.Name"
+                          ValueChanged="@((string value) => OnNameChanged(value))"
                           For="@(() => Model.Name)"
                           Label="Name"
                           Variant="Variant.Outlined"
-                          Immediate="true"
-                          OnBlur="TriggerValidation" />
+                          Immediate="true" />
 
-            <MudTextField @bind-Value="Model.Email"
+            <MudTextField Value="@Model.Email"
+                          ValueChanged="@((string value) => OnEmailChanged(value))"
                           For="@(() => Model.Email)"
                           Label="Email"
                           Variant="Variant.Outlined"
                           Immediate="true"
-                          Validation="@(new Func<string, Task<IEnumerable<string>>>(ValidateEmailDuplicate))"
-                          OnBlur="TriggerValidation" />
+                          Validation="@(new Func<string, Task<IEnumerable<string>>>(ValidateEmailDuplicate))" />
 
-            <MudTextField @bind-Value="Model.Password"
+            <MudTextField Value="@Model.Password"
+                          ValueChanged="@((string value) => OnPasswordChanged(value))"
                           For="@(() => Model.Password)"
                           Label="Password"
                           Variant="Variant.Outlined"
                           InputType="InputType.Password"
-                          Immediate="true"
-                          OnBlur="TriggerValidation" />
+                          Immediate="true" />
 
             <MudSwitch T="bool"
-                       @bind-Value="Model.IsActive"
+                       Value="Model.IsActive"
+                       ValueChanged="@OnIsActiveChanged"
                        Color="Color.Success"
                        Label="@(Model.IsActive ? "Active" : "Inactive")" />
         </MudForm>
@@ -59,12 +61,22 @@
     private MudForm? _form;
     private AddUserModel Model { get; set; } = new();
     private bool _canSave = false;
+    private bool _disposed = false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && !_disposed)
+        {
+            await Task.Delay(50);
+            await UpdateCanSaveState();
+        }
+    }
 
     private async Task<IEnumerable<string>> ValidateValue(object model, string propertyName)
     {
+        if (_disposed) return Array.Empty<string>();
+
         var validationResult = await AddUserValidator.ValidateAsync(Model);
-        
-        await UpdateCanSaveState();
         
         if (validationResult.IsValid)
             return Array.Empty<string>();
@@ -81,6 +93,8 @@
 
     private async Task<IEnumerable<string>> ValidateEmailDuplicate(string email)
     {
+        if (_disposed) return Array.Empty<string>();
+
         var fluentErrors = await ValidateValue(Model, nameof(Model.Email));
         var errorList = fluentErrors.ToList();
 
@@ -89,42 +103,82 @@
             errorList.Add("Email ini sudah terdaftar.");
         }
 
-        await UpdateCanSaveState();
-
         return errorList;
     }
 
-    private async Task TriggerValidation()
+    private async Task OnNameChanged(string value)
     {
-        if (_form != null)
-        {
-            await _form.Validate();
-            await UpdateCanSaveState();
-        }
+        if (_disposed) return;
+        Model.Name = value;
+        await UpdateCanSaveState();
+    }
+
+    private async Task OnEmailChanged(string value)
+    {
+        if (_disposed) return;
+        Model.Email = value;
+        await UpdateCanSaveState();
+    }
+
+    private async Task OnPasswordChanged(string value)
+    {
+        if (_disposed) return;
+        Model.Password = value;
+        await UpdateCanSaveState();
+    }
+
+    private async Task OnIsActiveChanged(bool value)
+    {
+        if (_disposed) return;
+        Model.IsActive = value;
+        await UpdateCanSaveState();
     }
 
     private async Task UpdateCanSaveState()
     {
-        await InvokeAsync(() =>
+        if (_disposed) return;
+
+        try
         {
-            _canSave = _form?.IsValid ?? false;
-            StateHasChanged();
-        });
+            await InvokeAsync(async () =>
+            {
+                if (_disposed || _form == null) return;
+
+                await _form.Validate();
+                
+                _canSave = _form?.IsValid ?? false;
+                StateHasChanged();
+            });
+        }
+        catch (Exception)
+        {
+            
+        }
     }
 
     private async Task Save()
     {
-        if (_form == null) return;
+        if (_form == null || _disposed) return;
 
         await _form.Validate();
 
         if (_form.IsValid)
         {
+            _disposed = true; 
             MudDialog.Close(DialogResult.Ok(Model));
         }
     }
 
-    private void Cancel() => MudDialog.Cancel();
+    private void Cancel()
+    {
+        _disposed = true; 
+        MudDialog.Cancel();
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+    }
 
     public class AddUserModel
     {

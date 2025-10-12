@@ -5,6 +5,7 @@
 @using FluentValidation
 @inherits ComponentBase
 @inject IValidator<EditUserModel> EditUserValidator
+@implements IDisposable
 
 <MudDialog ActionsClass="justify-end">
     <DialogContent>
@@ -12,37 +13,37 @@
 
             @if (Model.Role == "Admin")
             {
-                <MudTextField @bind-Value="Model.Name"
+                <MudTextField Value="@Model.Name"
+                              ValueChanged="@((string value) => OnNameChanged(value))"
                               For="@(() => Model.Name)"
                               Label="Name"
                               Variant="Variant.Outlined"
-                              Immediate="true"
-                              OnBlur="TriggerValidation" />
+                              Immediate="true" />
 
-                <MudTextField @bind-Value="Model.Email"
+                <MudTextField Value="@Model.Email"
+                              ValueChanged="@((string value) => OnEmailChanged(value))"
                               For="@(() => Model.Email)"
                               Label="Email"
                               Variant="Variant.Outlined"
-                              Immediate="true"
-                              OnBlur="TriggerValidation" />
+                              Immediate="true" />
                 
-                <MudTextField @bind-Value="Model.Password"
+                <MudTextField Value="@Model.Password"
+                              ValueChanged="@((string value) => OnPasswordChanged(value))"
                               For="@(() => Model.Password)"
                               Label="New Password"
                               Variant="Variant.Outlined"
                               InputType="InputType.Password"
                               Immediate="true"
-                              HelperText="Kosongkan jika tidak ingin mengubah password"
-                              OnBlur="TriggerValidation" />
+                              HelperText="Kosongkan jika tidak ingin mengubah password" />
             }
             else
             {
-                <MudTextField @bind-Value="Model.Name"
+                <MudTextField Value="@Model.Name"
+                              ValueChanged="@((string value) => OnNameChanged(value))"
                               For="@(() => Model.Name)"
                               Label="Name"
                               Variant="Variant.Outlined"
-                              Immediate="true"
-                              OnBlur="TriggerValidation" />
+                              Immediate="true" />
 
                 <MudTextField Value="Model.Email"
                               Label="Email"
@@ -58,10 +59,10 @@
             }
 
             <MudSwitch T="bool"
-                       @bind-Value="Model.IsActive"
+                       Value="Model.IsActive"
+                       ValueChanged="@OnIsActiveChanged"
                        Color="Color.Success"
-                       Label="@(Model.IsActive ? "Active" : "Inactive")"
-                       CheckedChanged="OnIsActiveChanged" />
+                       Label="@(Model.IsActive ? "Active" : "Inactive")" />
 
         </MudForm>
     </DialogContent>
@@ -84,9 +85,12 @@
     private MudForm? _form;
     private EditUserModel _initialModel = new();
     private bool _canSave = false;
+    private bool _disposed = false;
+    private CancellationTokenSource? _cts;
 
     protected override void OnInitialized()
     {
+        _cts = new CancellationTokenSource();
         _initialModel = new EditUserModel
         {
             Id = Model.Id,
@@ -99,9 +103,20 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender && _form != null)
+        if (firstRender && !_disposed)
         {
-            await UpdateCanSaveState();
+            try
+            {
+                await Task.Delay(50, _cts?.Token ?? CancellationToken.None);
+                if (!_disposed)
+                {
+                    await UpdateCanSaveState();
+                }
+            }
+            catch (TaskCanceledException)
+            {
+                
+            }
         }
     }
 
@@ -113,61 +128,126 @@
 
     private async Task<IEnumerable<string>> ValidateValue(object model, string propertyName)
     {
-        var validationResult = await EditUserValidator.ValidateAsync(Model);
-        
-        await UpdateCanSaveState();
-        
-        if (validationResult.IsValid)
-            return Array.Empty<string>();
+        if (_disposed) return Array.Empty<string>();
 
-        if (!string.IsNullOrEmpty(propertyName))
+        try
         {
-            return validationResult.Errors
-                .Where(e => e.PropertyName.Equals(propertyName, StringComparison.OrdinalIgnoreCase))
-                .Select(e => e.ErrorMessage);
-        }
+            var validationResult = await EditUserValidator.ValidateAsync(Model);
+            
+            if (validationResult.IsValid)
+                return Array.Empty<string>();
 
-        return validationResult.Errors.Select(e => e.ErrorMessage);
+            if (!string.IsNullOrEmpty(propertyName))
+            {
+                return validationResult.Errors
+                    .Where(e => e.PropertyName.Equals(propertyName, StringComparison.OrdinalIgnoreCase))
+                    .Select(e => e.ErrorMessage);
+            }
+
+            return validationResult.Errors.Select(e => e.ErrorMessage);
+        }
+        catch
+        {
+            return Array.Empty<string>();
+        }
     }
 
-    private async Task TriggerValidation()
+    private async Task OnNameChanged(string value)
     {
-        if (_form != null)
-        {
-            await _form.Validate();
-            await UpdateCanSaveState();
-        }
+        if (_disposed) return;
+        Model.Name = value;
+        await UpdateCanSaveState();
+    }
+
+    private async Task OnEmailChanged(string value)
+    {
+        if (_disposed) return;
+        Model.Email = value;
+        await UpdateCanSaveState();
+    }
+
+    private async Task OnPasswordChanged(string value)
+    {
+        if (_disposed) return;
+        Model.Password = value;
+        await UpdateCanSaveState();
     }
 
     private async Task OnIsActiveChanged(bool value)
     {
+        if (_disposed) return;
         Model.IsActive = value;
         await UpdateCanSaveState();
     }
 
     private async Task UpdateCanSaveState()
     {
-        await InvokeAsync(() =>
+        if (_disposed || _form == null) return;
+
+        try
         {
-            var isFormValid = _form?.IsValid ?? false;
-            _canSave = HasChanges && isFormValid;
-            StateHasChanged();
-        });
+            await InvokeAsync(async () =>
+            {
+                if (_disposed || _form == null) return;
+
+                await _form.Validate();
+                
+                if (_disposed) return; 
+                
+                var isFormValid = _form.IsValid;
+                _canSave = HasChanges && isFormValid;
+                
+                if (!_disposed)
+                {
+                    StateHasChanged();
+                }
+            });
+        }
+        catch (ObjectDisposedException)
+        {
+            
+        }
+        catch (Exception)
+        {
+            
+        }
     }
 
     private async Task Save()
     {
-        if (_form == null) return;
+        if (_form == null || _disposed) return;
 
-        await _form.Validate();
-
-        if (_form.IsValid)
+        try
         {
-            MudDialog.Close(DialogResult.Ok(Model));
+            await _form.Validate();
+
+            if (_form.IsValid && !_disposed)
+            {
+                _disposed = true;
+                _cts?.Cancel(); 
+                MudDialog.Close(DialogResult.Ok(Model));
+            }
+        }
+        catch (Exception)
+        {
+            
         }
     }
 
-    private void Cancel() => MudDialog.Cancel();
+    private void Cancel()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        _cts?.Cancel(); 
+        MudDialog.Cancel();
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+        _cts?.Cancel();
+        _cts?.Dispose();
+    }
 
     public class EditUserModel
     {
