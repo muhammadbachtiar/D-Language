@@ -399,7 +399,7 @@ namespace MyApp.WebAPI.Services
             }
         }
 
-        public async Task<AuthResponseDto> RequestPasswordResetAsync(RequestPasswordResetDto request)
+         public async Task<AuthResponseDto> RequestPasswordResetAsync(RequestPasswordResetDto request)
         {
             var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == request.Email);
 
@@ -444,8 +444,8 @@ namespace MyApp.WebAPI.Services
                 _logger.LogInformation("Password reset attempted for non-existing email: {Email}", resetDto.Email);
                 return new AuthResponseDto
                 {
-                    Success = true,
-                    Message = "Password reset successful." 
+                    Success = false,
+                    Message = "Make sure you access the right link." 
                 };
             }
 
@@ -470,16 +470,6 @@ namespace MyApp.WebAPI.Services
                 Success = true,
                 Message = "Password reset successful."
             };
-        }
-
-        Task IAuthService.RequestPasswordResetAsync(RequestPasswordResetDto request)
-        {
-            return RequestPasswordResetAsync(request);
-        }
-
-        Task IAuthService.ResetPasswordAsync(ResetPasswordDto request)
-        {
-            return ResetPasswordAsync(request);
         }
     }
 }

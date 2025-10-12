@@ -224,9 +224,14 @@ namespace MyApp.WebAPI.Controllers
 
             try
             {
-                await _authService.RequestPasswordResetAsync(requestDto);
-                return Ok(ApiResponse<object>.SuccessResult(null,
+                var result = await _authService.RequestPasswordResetAsync(requestDto);
+                
+                if (result.Success)
+                {
+                    return Ok(ApiResponse<object>.SuccessResult(null,
                     "A reset link has been sent. Check your email"));
+                }
+                return BadRequest(result);
             }
             catch (Exception)
             {
@@ -256,14 +261,17 @@ namespace MyApp.WebAPI.Controllers
 
             try
             {
-                await _authService.ResetPasswordAsync(resetDto);
+                var result = await _authService.ResetPasswordAsync(resetDto);
 
-
-                return Ok(new ApiResponse<AuthResponseDto>
+                if (result.Success)
                 {
-                    Success = true,
-                    Message = "Password reset successfully."
-                });
+                    return Ok(new ApiResponse<AuthResponseDto>
+                    {
+                        Success = true,
+                        Message = "Password reset successfully."
+                    });
+                }
+                return BadRequest(result);
             }
             catch (InvalidOperationException ex)
             {
