@@ -16,6 +16,9 @@ builder.Services.AddRazorComponents()
 
 // Register FluentValidation
 builder.Services.AddValidatorsFromAssemblyContaining<RegisterRequestValidator>();
+builder.Services.AddValidatorsFromAssemblyContaining<LoginRequestValidator>();
+builder.Services.AddValidatorsFromAssemblyContaining<EditUserDialogValidator>();
+builder.Services.AddValidatorsFromAssemblyContaining<AddUserDialogValidator>();
 builder.Services.AddValidatorsFromAssemblyContaining<ResetPasswordModelValidator>();
 builder.Services.AddValidatorsFromAssemblyContaining<NewPasswordModelValidator>();
 
@@ -59,6 +62,7 @@ builder.Services.AddScoped(sp => new HttpClient
 builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<CustomAuthStateProvider>();
+builder.Services.AddScoped<IUserApiService, UserApiService>();
 // Customize MudBlazor
 builder.Services.AddSingleton(new MudTheme      
 {
