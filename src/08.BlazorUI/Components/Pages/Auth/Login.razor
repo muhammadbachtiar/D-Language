@@ -21,7 +21,7 @@
         <MudText Typo="Typo.h5" Color="Color.Primary" Style="font-weight: 500;">Welcome Back!</MudText>
         <MudText Typo="Typo.subtitle1" Class="mb-10 mt-4">Please login first</MudText>
 
-        <MudForm Model="_loginModel" Validation="@(new Func<object, string, Task<IEnumerable<string>>>(ValidateValue))">            
+        <MudForm @ref="_form" Model="_loginModel" Validation="@(new Func<object, string, Task<IEnumerable<string>>>(ValidateValue))">            
             <MudTextField @bind-Value="_loginModel.Email" 
                             Placeholder="Email"
                             Variant="Variant.Outlined" 
