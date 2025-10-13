@@ -112,7 +112,7 @@
 </style>
 
 @code {
-    record Course (string imgUrl, string subject, string title, double price);
+    record Course (string imgUrl, string subject, string title, decimal price);
     private readonly List<Course> courses = new() {
         new("images/Class/English-Basic.svg", "English", "Basic English for Junior", 400000),
         new("images/Class/English-Expert.svg", "English", "Complit Package - Expert English, TOEFL and IELT", 2000000),
