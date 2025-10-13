@@ -11,7 +11,7 @@
     <MudStack Class="ml-6 info" Spacing="1">
         <MudText Class="text-course-type">@Item.Category?.Title</MudText>
         <MudText Class="text-course-title">@Item.Title</MudText>
-        <MudText Class="text-course-schedule">Schedule : @Item.Schedule</MudText>
+        <MudText Class="text-course-schedule">Schedule : @GetScheduleText()</MudText>
         <MudText Class="text-course-price" Color="Color.Secondary">IDR @Item.Price.ToString("N0")</MudText>
     </MudStack>
     <MudSpacer/>
@@ -32,6 +32,15 @@
     {
         Item.IsSelected = value;          
         await SelectedChanged.InvokeAsync(value); 
+    }
+    private string GetScheduleText()
+    {
+        if (Item.Schedule == null || !Item.Schedule.Any())
+        {
+            return "No schedule";
+        }
+        
+        return string.Join(", ", Item.Schedule);
     }
 }
 

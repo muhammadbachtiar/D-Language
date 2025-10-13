@@ -1,12 +1,25 @@
 @page "/checkout"
 @using MudBlazor
 @using System.Diagnostics
+@using MyApp.WebAPI.DTOs
+@using MyApp.BlazorUI.Services
 @rendermode InteractiveServer
 @inject IDialogService DialogService
+@inject ICheckoutService CheckoutService
+@inject ISnackbar Snackbar
+@inject NavigationManager Navigation
 @using MyApp.BlazorUI.Components.Shared
 @using Microsoft.AspNetCore.Authorization
 @attribute [Authorize]
-@if (CartItems.Any()){
+
+@if (_isLoading)
+{
+    <MudContainer MaxWidth="MaxWidth.Large" Class="mt-16">
+        <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+    </MudContainer>
+}
+else if (CartItems.Any())
+{
     <MudContainer MaxWidth="MaxWidth.Large" Class="mt-6 container">
         <MudStack Class="pa-0 mb-20" Spacing="1">
             <MudCheckBox @bind-Value="IsCheckedAll" Class="checkbox" Size="Size.Medium" Label="Pilih Semua" Color="Color.Primary"/>
@@ -33,16 +46,18 @@
             </MudStack>
         </MudContainer>
     </MudPaper>
-}else{
+}
+else
+{
     <MudContainer MaxWidth="MaxWidth.Large" Class="mt-16">
         <MudText Typo="Typo.h6" Align="Align.Center">Keranjang Kosong</MudText>
     </MudContainer>
 }
 
-
-
 @code{
+    private bool _isLoading = true;
     private bool IsPayButtonDisabled => !CartItems.Any(item => item.IsSelected);
+    
     public bool IsCheckedAll{
         get => CartItems.All(item => item.IsSelected);
         set
@@ -54,70 +69,85 @@
             StateHasChanged();
         }
     }
+    
     private void OnItemSelectedChanged(CartItemModel item, bool value)
     {
         item.IsSelected = value;
         StateHasChanged();
     }
+    
     private decimal SelectedTotal => CartItems.Where(ci => ci.IsSelected).Sum(ci => ci.Price);
 
+    private List<CartItemModel> CartItems = new();
 
-    private List<CartItemModel> CartItems = new List<CartItemModel>
+    protected override async Task OnInitializedAsync()
     {
-        new CartItemModel
-        {
-            Id = 1,
-            Category = new CategoryModel { Id = 1, Title = "English" },
-            Title = "Basic English for Junior",
-            Schedule = new List<string> { "2025-10-03" },
-            Price = 400000,
-            Thumbnail = "images/Class/English-Basic.svg"
-        },
-        new CartItemModel
-        {
-            Id = 2,
-            Category = new CategoryModel { Id = 2, Title = "Arabic" },
-            Title = "Basic Arabic for Senior",
-            Schedule = new List<string> { "2025-10-03" },
-            Price = 4000000,
-            Thumbnail = "images/Class/Arabic-Beginner.svg"
-        },
-        new CartItemModel
-        {
-            Id = 3,
-            Category = new CategoryModel { Id = 3, Title = "Bahasa Indonesia" },
-            Title = "Basic Bahasa Indonesia for Senior",
-            Schedule = new List<string> { "2025-10-03" },
-            Price = 5000000,
-            Thumbnail = "images/Class/Indonesian.svg"
-        },
-        new CartItemModel
-        {
-            Id = 4,
-            Category = new CategoryModel { Id = 4, Title = "German" },
-            Title = "Basic German for Senior",
-            Schedule = new List<string> { "2025-10-03" },
-            Price = 4000000,
-            Thumbnail = "images/Class/Germany-Junior.svg"
-        },
-        new CartItemModel
-        {
-            Id = 5,
-            Category = new CategoryModel { Id = 5, Title = "Mandarin" },
-            Title = "Basic Mandarin for Senior",
-            Schedule = new List<string> { "2025-10-03" },
-            Price = 4000000,
-            Thumbnail = "images/Class/Mandarin-Level1.svg"
-        },
-    };
-
-    private void DeleteItem(CartItemModel item){
-        CartItems.Remove(item);
-        StateHasChanged();
+        await LoadCartData();
     }
+
+    private async Task LoadCartData()
+    {
+        _isLoading = true;
+        
+        try
+        {
+            var response = await CheckoutService.GetMyCartAsync();
+            
+            if (response?.Data != null)
+            {
+                CartItems = response.Data.CartItems.Select(ci => new CartItemModel
+                {
+                    Id = ci.Id,
+                    Category = new CategoryModel 
+                    { 
+                        Id = ci.Course?.CategoryId ?? 0, 
+                        Title = ci.Course?.CategoryTitle ?? "" 
+                    },
+                    Title = ci.Course?.Title ?? "",
+                    Schedule = ci.Schedule?.ScheduleAt != null 
+                        ? new List<string> { ci.Schedule.ScheduleAt.ToString("dddd, dd MMMM yyyy") } 
+                        : new List<string> { "No schedule" },
+                    Price = ci.Course?.Price ?? 0,
+                    Thumbnail = ci.Course?.ImageUrl ?? "images/Class/default.svg",
+                    CourseId = ci.CourseId,
+                    ScheduleId = ci.ScheduleId,
+                    IsSelected = false
+                }).ToList();
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error loading cart: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task DeleteItem(CartItemModel item)
+    {
+        var success = await CheckoutService.DeleteCartItemAsync(item.Id);
+        
+        if (success)
+        {
+            CartItems.Remove(item);
+            Snackbar.Add("Item removed from cart", Severity.Success);
+            StateHasChanged();
+        }
+        else
+        {
+            Snackbar.Add("Failed to remove item", Severity.Error);
+        }
+    }
+    
     private async Task OpenPaymentDialog()
     {
-        Console.WriteLine("Opening Payment Dialog...");
+        if (!CartItems.Any(ci => ci.IsSelected))
+        {
+            Snackbar.Add("Please select at least one item to checkout", Severity.Warning);
+            return;
+        }
 
         var options = new DialogOptions
         {
@@ -127,23 +157,60 @@
             Position = DialogPosition.Center
         };
 
-        var parameters = new DialogParameters
-        {
-            // ["Total"] = TotalHarga
-        };
-
-        var dlg = DialogService.Show<PaymentDialog>("Select Payment", parameters, options);
+        var dlg = DialogService.Show<PaymentDialog>("Select Payment", options);
         var result = await dlg.Result;
 
-        if (!result.Canceled)
+        if (!result.Canceled && result.Data != null)
         {
-            var metode = (string?)result.Data;
-            Console.WriteLine($"Selected: {metode}");
+            var paymentData = (PaymentDialogResult)result.Data;
+            Console.WriteLine($"Selected: {paymentData.PaymentMethodName}");
+            
+            await ProcessCheckout(paymentData.PaymentMethodId);
         }
     }
 
-}
+    private async Task ProcessCheckout(int paymentMethodId)
+    {
+        try
+        {
+            var selectedCartItemIds = CartItems
+                .Where(ci => ci.IsSelected)
+                .Select(ci => ci.Id)
+                .ToList();
 
+            if (!selectedCartItemIds.Any())
+            {
+                Snackbar.Add("Please select at least one item", Severity.Warning);
+                return;
+            }
+            var response = await CheckoutService.CheckoutAsync(paymentMethodId, selectedCartItemIds);
+            
+            if (response?.Data != null)
+            {
+                Snackbar.Add($"Checkout successful! Invoice: {response.Data.NumberInvoice}", Severity.Success);
+                
+                await LoadCartData();
+                
+                await Task.Delay(1000);
+                Navigation.NavigateTo(AppRoutes.SuccessPurchase);
+            }
+            else
+            {
+                Snackbar.Add("Checkout failed. Please try again.", Severity.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error: {ex.Message}", Severity.Error);
+        }
+    }
+
+    public class PaymentDialogResult
+    {
+        public int PaymentMethodId { get; set; }
+        public string PaymentMethodName { get; set; } = string.Empty;
+    }
+}
 
 <style>
     .button-pay{
@@ -190,6 +257,5 @@
         .checkbox .mud-typography {
             font-size: 14px !important; 
         }
-
     }
 </style>

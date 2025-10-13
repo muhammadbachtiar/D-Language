@@ -1,4 +1,8 @@
 @using MudBlazor
+@using MyApp.BlazorUI.Services
+@using MyApp.WebAPI.DTOs
+@inject ICheckoutService CheckoutService
+@inject ISnackbar Snackbar
 @inherits ComponentBase
 
 <MudDialog ActionsClass="justify-center">
@@ -6,54 +10,36 @@
         <MudText Typo="Typo.h6" Class="title">Select Payment Method</MudText>
     </TitleContent>
     <DialogContent>
-        <MudList T="string" Dense="true"
-                 Class="payment-list"
-                 @bind-SelectedValue="_selected">
-            
-            <MudListItem T="string" Value="@("Gopay")" Class="payment-item">
-                <MudStack Row="true" AlignItems="AlignItems.Center">
-                    <MudImage Class="mr-2" Src="images/payment-gopay.svg" />
-                    <MudText>Gopay</MudText>
-                </MudStack>
-            </MudListItem>
-
-            <MudListItem T="string" Value="@("OVO")" Class="payment-item">
-                <MudStack Row="true" AlignItems="AlignItems.Center">
-                    <MudImage Class="mr-2" Src="images/payment-ovo.svg" />
-                    <MudText>OVO</MudText>
-                </MudStack>
-            </MudListItem>
-
-            <MudListItem T="string" Value="@("DANA")" Class="payment-item">
-                <MudStack Row="true" AlignItems="AlignItems.Center">
-                    <MudImage Class="mr-2" Src="images/payment-dana.svg" />
-                    <MudText>DANA</MudText>
-                </MudStack>
-            </MudListItem>
-
-            <MudListItem T="string" Value="@("Mandiri")" Class="payment-item">
-                <MudStack Row="true" AlignItems="AlignItems.Center">
-                    <MudImage Class="mr-2" Src="images/payment-mandiri.svg" />
-                    <MudText>Mandiri</MudText>
-                </MudStack>
-            </MudListItem>
-
-            <MudListItem T="string" Value="@("BCA")" Class="payment-item">
-                <MudStack Row="true" AlignItems="AlignItems.Center">
-                    <MudImage Class="mr-2" Src="images/payment-bca.svg" />
-                    <MudText>BCA</MudText>
-                </MudStack>
-            </MudListItem>
-
-            <MudListItem T="string" Value="@("BNI")" Class="payment-item">
-                <MudStack Row="true" AlignItems="AlignItems.Center">
-                    <MudImage Class="mr-2" Src="images/payment-bni.svg" />
-                    <MudText>BNI</MudText>
-                </MudStack>
-            </MudListItem>
-        </MudList>
+        @if (_isLoadingMethods)
+        {
+            <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Small" />
+        }
+        else if (_paymentMethods.Any())
+        {
+            <MudList T="int" Dense="true"
+                     Class="payment-list"
+                     @bind-SelectedValue="_selectedMethodId">
+                
+                @foreach (var method in _paymentMethods)
+                {
+                    <MudListItem T="int" Value="@method.Id" Class="payment-item">
+                        <MudStack Row="true" AlignItems="AlignItems.Center">
+                            @if (!string.IsNullOrEmpty(method.ImageUrl))
+                            {
+                                <MudImage Class="mr-2" Src="@method.ImageUrl" Style="width: 32px; height: 32px; object-fit: contain;" />
+                            }
+                            <MudText>@method.Title</MudText>
+                        </MudStack>
+                    </MudListItem>
+                }
+            </MudList>
+        }
+        else
+        {
+            <MudText Color="Color.Error">No payment methods available</MudText>
+        }
     </DialogContent>
-    <DialogActions >
+    <DialogActions>
         <MudStack Row="true" Spacing="1" Class="actions">
             <MudButton Variant="Variant.Filled" Color="Color.Warning" Class="btn-cancel"
                        OnClick="@(() => MudDialog.Cancel())">
@@ -61,7 +47,7 @@
             </MudButton>
 
             <MudButton Variant="Variant.Filled" Color="Color.Success" Class="btn-pay"
-                       Disabled="@(string.IsNullOrEmpty(_selected) || _isProcessing)"
+                       Disabled="@(_selectedMethodId == 0 || _isProcessing)"
                        Loading="@_isProcessing"
                        OnClick="ProcessPayment">
                 Pay Now
@@ -70,33 +56,75 @@
     </DialogActions>
 </MudDialog>
 
-
 @code {
     [CascadingParameter] 
     public IMudDialogInstance MudDialog { get; set; } = default!;
-    private string? _selected;
-    private bool _isProcessing = false;
     
-    private void Submit() => MudDialog.Close(DialogResult.Ok(true));
-    private void Cancel() => MudDialog.Cancel();
-    private void Confirm() => MudDialog.Close(DialogResult.Ok(_selected));
+    private int _selectedMethodId = 0;
+    private bool _isProcessing = false;
+    private bool _isLoadingMethods = true;
+    private List<PaymentMethodDto> _paymentMethods = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPaymentMethods();
+    }
+
+    private async Task LoadPaymentMethods()
+    {
+        _isLoadingMethods = true;
+        
+        try
+        {
+            var response = await CheckoutService.GetPaymentMethodsAsync();
+            
+            if (response?.Data != null)
+            {
+                _paymentMethods = response.Data.Where(pm => pm.IsActive).ToList();
+            }
+            else
+            {
+                Snackbar.Add("Failed to load payment methods", Severity.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _isLoadingMethods = false;
+        }
+    }
 
     private async Task ProcessPayment()
     {
-        if (string.IsNullOrEmpty(_selected)){
+        if (_selectedMethodId == 0)
+        {
             return;
         }
             
         _isProcessing = true;
         StateHasChanged();
 
-        Console.WriteLine($"Memulai proses pembayaran dengan {_selected}...");
+        Console.WriteLine($"Memulai proses pembayaran dengan Payment Method ID: {_selectedMethodId}...");
 
-        await Task.Delay(2000); 
+        await Task.Delay(1000); 
 
-        Console.WriteLine("Pembayaran berhasil!");
-
-        MudDialog.Close(DialogResult.Ok(_selected));
+        var selectedMethod = _paymentMethods.FirstOrDefault(m => m.Id == _selectedMethodId);
+        
+        if (selectedMethod != null)
+        {
+            Console.WriteLine($"Pembayaran dengan {selectedMethod.Title} berhasil!");
+            
+            var result = new MyApp.BlazorUI.Components.Pages.Checkout.PaymentDialogResult
+            {
+                PaymentMethodId = selectedMethod.Id,
+                PaymentMethodName = selectedMethod.Title
+            };
+            
+            MudDialog.Close(DialogResult.Ok(result));
+        }
     }
 }
 

@@ -21,7 +21,8 @@ namespace MyApp.WebAPI.DTOs
     }
     public sealed class CheckoutDto
     {
-        public int UserId { get; set; }
+        //public int UserId { get; set; }
         public int PaymentMethodId { get; set; }
+        public List<int> CartItemIds { get; set; } = new List<int>();
     }
 }

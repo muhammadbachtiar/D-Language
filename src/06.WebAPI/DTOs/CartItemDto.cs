@@ -11,7 +11,8 @@ namespace MyApp.WebAPI.DTOs
         public string CourseTitle { get; set; } = default!;
 
         public int ScheduleId { get; set; }
-
+        public CourseDto? Course { get; set; }
+        public ScheduleDto? Schedule { get; set; }
         public DateTimeOffset ScheduleAt { get; set; }
     }
 
