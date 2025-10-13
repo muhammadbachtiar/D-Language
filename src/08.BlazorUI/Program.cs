@@ -64,6 +64,7 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<CustomAuthStateProvider>();
 builder.Services.AddScoped<IUserApiService, UserApiService>();
 builder.Services.AddScoped<IPaymentMethodApiService, PaymentMethodApiService>();
+builder.Services.AddScoped<ICategoryApiService, CategoryApiService>();
 builder.Services.AddScoped<ICheckoutService, CheckoutService>();
 builder.Services.AddScoped<IMyCourseService, MyCourseService>();
 // Customize MudBlazor
