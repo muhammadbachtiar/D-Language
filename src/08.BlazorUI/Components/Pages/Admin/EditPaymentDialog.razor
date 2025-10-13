@@ -4,20 +4,22 @@
 @inject IWebHostEnvironment WebHostEnvironment
 @inject ISnackbar Snackbar
 @using MyApp.BlazorUI.Components.Shared
+@using System.Text.RegularExpressions
+
 <MudDialog>
     <TitleContent>
         <MudText Typo="Typo.h6">Edit Payment Method</MudText>
     </TitleContent>
     <DialogContent>
         <MudForm @ref="_form" Model="@Model" Class="gap-4 d-flex flex-column">
-            <MudTextField @bind-Value="Model.Name"
-                          For="@(() => Model.Name)"
+            <MudTextField @bind-Value="Model.Title"
+                          For="@(() => Model.Title)"
                           Label="Payment Name"
                           Variant="Variant.Outlined"
                           Immediate="true" 
-                          Validation="@(ValidateName)"/>
+                          Validation="@(ValidateTitle)"/>
 
-             <ImageUpload ExistingImageUrl="@Model.LogoUrl" FileChanged="OnFileSelectedInDialog" />
+             <ImageUpload ExistingImageUrl="@Model.ImageUrl" FileChanged="OnFileSelectedInDialog" />
 
             <MudSwitch T="bool"
                        @bind-Value="Model.IsActive"
@@ -39,14 +41,16 @@
 @code {
     [CascadingParameter] public IMudDialogInstance MudDialog { get; set; } = default!;
     [Parameter] public EditPaymentModel Model { get; set; } = new();
-    [Parameter] public List<string> ExistingNames { get; set; } = new();
+    [Parameter] public List<string> ExistingTitles { get; set; } = new();
 
     private MudForm? _form;
     private EditPaymentModel _initialModel = new();
     private IBrowserFile? _selectedFile;
+    
     private void OnFileSelectedInDialog(IBrowserFile? file)
     {
         _selectedFile = file;
+        StateHasChanged();
     }
 
     protected override void OnInitialized()
@@ -54,20 +58,21 @@
         _initialModel = new EditPaymentModel
         {
             Id = Model.Id,
-            Name = Model.Name,
-            LogoUrl = Model.LogoUrl,
+            Title = Model.Title,
+            ImageUrl = Model.ImageUrl,
             IsActive = Model.IsActive
         };
     }
 
     private bool HasChanges =>
-        _initialModel.Name != Model.Name ||
-        _initialModel.LogoUrl != Model.LogoUrl ||
-        _initialModel.IsActive != Model.IsActive;
+        _initialModel.Title != Model.Title ||
+        _initialModel.ImageUrl != Model.ImageUrl ||
+        _initialModel.IsActive != Model.IsActive ||
+        _selectedFile != null;
 
     private bool CanSave => HasChanges && (_form?.IsValid ?? false);
 
-private async Task Save()
+    private async Task Save()
     {
         await _form.Validate();
         if (!_form.IsValid) return;
@@ -77,18 +82,36 @@ private async Task Save()
             try
             {
                 var extension = Path.GetExtension(_selectedFile.Name);
-                var uniqueFileName = $"{Guid.NewGuid()}{extension}";
-                var savePath = Path.Combine(WebHostEnvironment.WebRootPath, "images", uniqueFileName);
+                var sanitizedTitle = SanitizeFileName(Model.Title);
+                var fileName = $"{sanitizedTitle}{extension}";
+                
+                var paymentsFolder = Path.Combine(WebHostEnvironment.WebRootPath, "images", "Payments");
+                if (!Directory.Exists(paymentsFolder))
+                {
+                    Directory.CreateDirectory(paymentsFolder);
+                }
+                
+                var savePath = Path.Combine(paymentsFolder, fileName);
+                
+                // Hapus file lama jika ada dan berbeda
+                if (!string.IsNullOrEmpty(_initialModel.ImageUrl))
+                {
+                    var oldFilePath = Path.Combine(WebHostEnvironment.WebRootPath, _initialModel.ImageUrl.TrimStart('/'));
+                    if (File.Exists(oldFilePath) && oldFilePath != savePath)
+                    {
+                        File.Delete(oldFilePath);
+                    }
+                }
                 
                 await using var stream = _selectedFile.OpenReadStream(maxAllowedSize: 5_242_880);
                 await using var fs = new FileStream(savePath, FileMode.Create);
                 await stream.CopyToAsync(fs);
                 
-                Model.LogoUrl = $"images/{uniqueFileName}";
+                Model.ImageUrl = $"images/Payments/{fileName}";
             }
             catch (Exception ex)
             {
-                Snackbar.Add($"Error saat mengunggah file baru: {ex.Message}", Severity.Error);
+                Snackbar.Add($"Error saat mengunggah file baru: {ex.Message}", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
                 return;
             }
         }
@@ -98,19 +121,27 @@ private async Task Save()
 
     private void Cancel() => MudDialog.Cancel();
     
-    private IEnumerable<string> ValidateName(string currentName)
+    private IEnumerable<string> ValidateTitle(string currentTitle)
     {
-        if (string.IsNullOrWhiteSpace(currentName)) yield break;
+        if (string.IsNullOrWhiteSpace(currentTitle)) yield break;
 
-        if (currentName.Equals(_initialModel.Name, StringComparison.OrdinalIgnoreCase))
+        if (currentTitle.Equals(_initialModel.Title, StringComparison.OrdinalIgnoreCase))
         {
             yield break;
         }
 
-        if (ExistingNames.Any(x => x.Equals(currentName, StringComparison.OrdinalIgnoreCase)))
+        if (ExistingTitles.Any(x => x.Equals(currentTitle, StringComparison.OrdinalIgnoreCase)))
         {
             yield return "Nama metode pembayaran ini sudah digunakan.";
         }
+    }
+    
+    private string SanitizeFileName(string fileName)
+    {
+        var invalidChars = Path.GetInvalidFileNameChars();
+        var sanitized = string.Join("_", fileName.Split(invalidChars, StringSplitOptions.RemoveEmptyEntries));
+        sanitized = Regex.Replace(sanitized, @"\s+", "_");
+        return sanitized;
     }
     
     public class EditPaymentModel
@@ -118,12 +149,10 @@ private async Task Save()
         public int Id { get; set; }
 
         [Required(ErrorMessage = "Nama metode pembayaran wajib diisi")]
-        [StringLength(50, MinimumLength = 2, ErrorMessage = "Nama harus antara 2 dan 50 karakter")]
-        public string Name { get; set; } = "";
+        [StringLength(100, MinimumLength = 2, ErrorMessage = "Nama harus antara 2 dan 100 karakter")]
+        public string Title { get; set; } = "";
 
-        [Required(ErrorMessage = "URL Logo wajib diisi")]
-        [Url(ErrorMessage = "Format URL tidak valid")]
-        public string LogoUrl { get; set; } = "";
+        public string ImageUrl { get; set; } = "";
 
         public bool IsActive { get; set; }
     }

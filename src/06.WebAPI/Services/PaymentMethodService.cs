@@ -28,8 +28,6 @@ namespace MyApp.WebAPI.Services
                 .ProjectTo<PaymentMethodDto>(_mapper.ConfigurationProvider)
                 .ToListAsync();
 
-            if (items == null || !items.Any()) throw new NotFoundException($"Belum ada payment method yang ditambahkan");
-
             return items;
         }
         public async Task<PaymentMethodDto?> GetPaymentMethodByIdAsync(int id)
@@ -44,8 +42,18 @@ namespace MyApp.WebAPI.Services
 
             return item;
         }
-        public async Task<PaymentMethodDto> CreatePaymentMethodAsync(CreatePaymentMethodDto createPaymentMethodDto)
+                public async Task<PaymentMethodDto> CreatePaymentMethodAsync(CreatePaymentMethodDto createPaymentMethodDto)
         {
+            // Validasi duplikasi nama (case-insensitive)
+            var existingMethod = await _context.PaymentMethods
+                .FirstOrDefaultAsync(pm => pm.Title.ToLower() == createPaymentMethodDto.Title.ToLower());
+                
+            if (existingMethod != null)
+            {
+                _logger.LogWarning("Attempt to create payment method with existing name: {Title}", createPaymentMethodDto.Title);
+                throw new InvalidOperationException($"Metode pembayaran dengan nama '{createPaymentMethodDto.Title}' sudah ada.");
+            }
+
             var paymentMethod = _mapper.Map<PaymentMethod>(createPaymentMethodDto);
             _context.PaymentMethods.Add(paymentMethod);
 
@@ -59,7 +67,6 @@ namespace MyApp.WebAPI.Services
             {
                 _logger.LogError(ex, "Gagal menambahkan PaymentMethod: {PaymentMethodName}", paymentMethod.Title);
                 throw new ApplicationException("Gagal menyimpan data PaymentMethod ke database.", ex);
-
             }
 
             return _mapper.Map<PaymentMethodDto>(paymentMethod);
@@ -71,6 +78,16 @@ namespace MyApp.WebAPI.Services
             if (paymentMethod == null)
             {
                 return null;
+            }
+
+            // Validasi duplikasi nama (kecuali untuk record yang sama)
+            var existingMethod = await _context.PaymentMethods
+                .FirstOrDefaultAsync(pm => pm.Title.ToLower() == updatePaymentMethodDto.Title.ToLower() && pm.Id != id);
+                
+            if (existingMethod != null)
+            {
+                _logger.LogWarning("Attempt to update payment method with existing name: {Title}", updatePaymentMethodDto.Title);
+                throw new InvalidOperationException($"Metode pembayaran dengan nama '{updatePaymentMethodDto.Title}' sudah ada.");
             }
 
             _mapper.Map(updatePaymentMethodDto, paymentMethod);
