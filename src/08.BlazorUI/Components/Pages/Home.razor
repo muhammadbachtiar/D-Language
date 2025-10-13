@@ -1,8 +1,10 @@
 ﻿@page "/"
+@using MyApp.WebAPI.DTOs;
 @using System.Runtime.CompilerServices
+@inject IJSRuntime JS
+@inject HttpClient Http
 @rendermode InteractiveServer
 @inject NavigationManager NavigationManager
-@inject IJSRuntime JS
 @namespace MyApp.BlazorUI.Components.Shared
 
 <PageTitle>Landing Page</PageTitle>
@@ -58,15 +60,28 @@
         <MudItem xs="12" Class="mt-0 mb-6">
             <MudText Align="Align.Center" Color="Color.Primary" Style="font-weight: 600; font-size: 24px">Recommended Class</MudText>
         </MudItem>
-        @foreach (var course in courses) {
-            <MudItem xs="12" sm="6" md="4" Class="d-flex justify-center">
-                <CardClass
-                    subject="@course.subject"
-                    title="@course.title"
-                    imgUrl="@course.imgUrl"
-                    price="@course.price">
-                </CardClass>
-            </MudItem>
+        @if (courses is null)
+        {
+            <MudText>Loading courses...</MudText>
+        }
+        else if (!courses.Any())
+        {
+            <MudText>No courses found.</MudText>
+        }
+        else
+        {
+            @foreach (var course in courses)
+            {
+                <MudItem xs="12" sm="6" md="4" Class="d-flex justify-center">
+                    <CardClass
+                        CourseId="@(course.Id)"
+                        Subject="@(course?.CategoryTitle ?? "Unknown")"
+                        Title="@(course?.Title ?? "Untitled")"
+                        ImgUrl="@(course?.ImageUrl ?? "/images/placeholder.png")"
+                        Price="@(course?.Price ?? 0m)">
+                    </CardClass>
+                </MudItem>
+            }
         }
     </MudGrid>
 </MudContainer>
@@ -92,13 +107,24 @@
         <MudItem xs="12" Class="mt-0 mb-12">
             <MudText Align="Align.Center" Color="Color.Primary" Style="font-weight: 600; font-size: 24px;">Available Language Course</MudText>
         </MudItem>
-        @foreach (var flag in flags) {
-            <MudItem xs="12" sm="4" md="3" Class="d-flex justify-center">
-                <CardLanguage
-                    imgUrl="@flag.imgUrl"
-                    name="@flag.name">
-                </CardLanguage>
-            </MudItem>
+        @if (categories is null)
+        {
+            <MudText>Loading categories...</MudText>
+        }
+        else if (!categories.Any())
+        {
+            <MudText>No categories found.</MudText>
+        }
+        else
+        {
+            @foreach (var category in categories) {
+                <MudItem xs="12" sm="4" md="3" Class="d-flex justify-center">
+                    <CardLanguage
+                        imgUrl="@category.ImageUrl"
+                        name="@category.Title">
+                    </CardLanguage>
+                </MudItem>
+            }
         }
     </MudGrid>
 </MudContainer>
@@ -106,6 +132,26 @@
 @* Footer *@
 <Footer></Footer>
 
+@code {
+    private List<CourseDto>? courses;
+    private List<CategoryDto>? categories;
+
+    protected override async Task OnInitializedAsync()
+    {
+        courses = await Http.GetFromJsonAsync<List<CourseDto>>("api/courses");
+        categories = await Http.GetFromJsonAsync<List<CategoryDto>>("api/categories");
+    }
+
+    private async Task NavToClass () {
+        NavigationManager.NavigateTo(AppRoutes.MenuClass);
+        await JS.InvokeVoidAsync("scrollToTop");
+    }
+
+    private async Task NavToDetail () {
+        NavigationManager.NavigateTo(AppRoutes.ClassDetails);
+        await JS.InvokeVoidAsync("scrollToTop");
+    }
+}
 
 <style>
     .rounded-20 {border-radius: 20px !important;}
@@ -120,38 +166,3 @@
         box-shadow: 0 4px 20px rgba(234, 158, 31, 0.2);
     }
 </style>
-
-@code {
-    record Course (string imgUrl, string subject, string title, double price);
-    private readonly List<Course> courses = new() {
-        new("images/Class/English-Basic.svg", "English", "Basic English for Junior", 400000),
-        new("images/Class/English-Expert.svg", "English", "Complit Package - Expert English, TOEFL and IELT", 2000000),
-        new("images/Class/Mandarin-Level1.svg", "Mandarin", "Level 1 Mandarin", 200000),
-        new("images/Class/Arabic-Beginner.svg", "Arabic", "Arabic Course - Beginner to Middle", 550000),
-        new("images/Class/Indonesian.svg", "Indonesian", "Kursus Bahasa Indonesia", 650000),
-        new("images/Class/Germany-Junior.svg", "Deutsch", "Germany Language for Junior", 450000),
-    };
-
-    record Flags (string imgUrl, string name);
-
-    private readonly List<Flags> flags = new() {
-        new("images/Flags/Arab.svg", "Arabic"),
-        new("images/Flags/Deutsch.svg", "Deutsch"),
-        new("images/Flags/English.svg", "English"),
-        new("images/Flags/French.svg", "French"),
-        new("images/Flags/Indonesia.svg", "Indonesian"),
-        new("images/Flags/Japan.svg", "Japanesee"),
-        new("images/Flags/China.svg", "Mandarin"),
-        new("images/Flags/Malasyia.svg", "Melayu"),
-    };
-
-    private async Task NavToClass () {
-        NavigationManager.NavigateTo(AppRoutes.MenuClass);
-        await JS.InvokeVoidAsync("scrollToTop");
-    }
-
-    private async Task NavToDetail () {
-        NavigationManager.NavigateTo(AppRoutes.ClassDetails);
-        await JS.InvokeVoidAsync("scrollToTop");
-    }
-}
