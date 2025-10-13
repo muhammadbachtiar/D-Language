@@ -22,150 +22,6 @@ namespace MyApp.WebAPI.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<int>", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("ConcurrencyStamp")
-                        .IsConcurrencyToken()
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
-
-                    b.Property<string>("Name")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.Property<string>("NormalizedName")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("NormalizedName")
-                        .IsUnique()
-                        .HasDatabaseName("RoleNameIndex")
-                        .HasFilter("[NormalizedName] IS NOT NULL");
-
-                    b.ToTable("AspNetRoles", (string)null);
-                });
-
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("ClaimType")
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
-
-                    b.Property<string>("ClaimValue")
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
-
-                    b.Property<int>("RoleId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("RoleId");
-
-                    b.ToTable("AspNetRoleClaims", (string)null);
-                });
-
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("ClaimType")
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
-
-                    b.Property<string>("ClaimValue")
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("AspNetUserClaims", (string)null);
-                });
-
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
-                {
-                    b.Property<string>("LoginProvider")
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
-
-                    b.Property<string>("ProviderKey")
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
-
-                    b.Property<string>("ProviderDisplayName")
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
-
-                    b.HasKey("LoginProvider", "ProviderKey");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("AspNetUserLogins", (string)null);
-                });
-
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
-                {
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("RoleId")
-                        .HasColumnType("int");
-
-                    b.HasKey("UserId", "RoleId");
-
-                    b.HasIndex("RoleId");
-
-                    b.ToTable("AspNetUserRoles", (string)null);
-                });
-
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
-                {
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("LoginProvider")
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
-
-                    b.Property<string>("Name")
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
-
-                    b.Property<string>("Value")
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
-
-                    b.HasKey("UserId", "LoginProvider", "Name");
-
-                    b.ToTable("AspNetUserTokens", (string)null);
-                });
-
             modelBuilder.Entity("MyApp.WebAPI.Models.Cart", b =>
                 {
                     b.Property<int>("Id")
@@ -286,82 +142,82 @@ namespace MyApp.WebAPI.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 313, DateTimeKind.Unspecified).AddTicks(3677), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 500, DateTimeKind.Unspecified).AddTicks(9486), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Bahasa utama di Timur Tengah dan Afrika Utara, dikenal dengan huruf Arab dan sejarah sastra yang kaya.",
                             ImageUrl = "images/Flags/Arab.svg",
                             IsActive = true,
                             Title = "Arabic",
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 313, DateTimeKind.Unspecified).AddTicks(3681), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 500, DateTimeKind.Unspecified).AddTicks(9489), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 313, DateTimeKind.Unspecified).AddTicks(7190), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 501, DateTimeKind.Unspecified).AddTicks(1102), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Bahasa Jerman yang digunakan di Jerman, Austria, dan Swiss, terkenal dengan struktur gramatikal yang kompleks.",
                             ImageUrl = "images/Flags/deutsch.svg",
                             IsActive = true,
                             Title = "Deutsch",
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 313, DateTimeKind.Unspecified).AddTicks(7192), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 501, DateTimeKind.Unspecified).AddTicks(1102), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 3,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 313, DateTimeKind.Unspecified).AddTicks(7199), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 501, DateTimeKind.Unspecified).AddTicks(1106), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Bahasa global yang digunakan secara luas dalam bisnis, teknologi, dan pendidikan.",
                             ImageUrl = "images/Flags/english.svg",
                             IsActive = true,
                             Title = "English",
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 313, DateTimeKind.Unspecified).AddTicks(7199), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 501, DateTimeKind.Unspecified).AddTicks(1107), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 4,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 313, DateTimeKind.Unspecified).AddTicks(7202), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 501, DateTimeKind.Unspecified).AddTicks(1133), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Bahasa romantis yang digunakan di Prancis dan banyak negara Afrika, terkenal dengan budaya dan kulinernya.",
                             ImageUrl = "images/Flags/french.svg",
                             IsActive = true,
                             Title = "French",
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 313, DateTimeKind.Unspecified).AddTicks(7202), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 501, DateTimeKind.Unspecified).AddTicks(1133), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 5,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 313, DateTimeKind.Unspecified).AddTicks(7205), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 501, DateTimeKind.Unspecified).AddTicks(1134), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Bahasa resmi Indonesia, mudah dipelajari dan digunakan secara luas di Asia Tenggara.",
                             ImageUrl = "images/Flags/Indonesia.svg",
                             IsActive = true,
                             Title = "Indonesian",
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 313, DateTimeKind.Unspecified).AddTicks(7206), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 501, DateTimeKind.Unspecified).AddTicks(1135), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 6,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 313, DateTimeKind.Unspecified).AddTicks(7208), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 501, DateTimeKind.Unspecified).AddTicks(1136), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Bahasa Jepang dengan tiga sistem penulisan: Hiragana, Katakana, dan Kanji, digunakan di Jepang.",
                             ImageUrl = "images/Flags/Japan.svg",
                             IsActive = true,
                             Title = "Japanesee",
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 313, DateTimeKind.Unspecified).AddTicks(7208), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 501, DateTimeKind.Unspecified).AddTicks(1136), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 7,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 313, DateTimeKind.Unspecified).AddTicks(7210), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 501, DateTimeKind.Unspecified).AddTicks(1137), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Bahasa resmi Tiongkok, memiliki karakter Han dan merupakan bahasa dengan penutur terbanyak di dunia.",
                             ImageUrl = "images/Flags/China.svg",
                             IsActive = true,
                             Title = "Mandarin",
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 313, DateTimeKind.Unspecified).AddTicks(7211), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 501, DateTimeKind.Unspecified).AddTicks(1138), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 8,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 313, DateTimeKind.Unspecified).AddTicks(7213), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 501, DateTimeKind.Unspecified).AddTicks(1139), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Bahasa Melayu digunakan di Malaysia, Brunei, dan sebagian Indonesia, mirip dengan Bahasa Indonesia.",
                             ImageUrl = "images/Flags/Malasyia.svg",
                             IsActive = true,
                             Title = "Melayu",
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 313, DateTimeKind.Unspecified).AddTicks(7213), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 501, DateTimeKind.Unspecified).AddTicks(1139), new TimeSpan(0, 0, 0, 0, 0))
                         });
                 });
 
@@ -420,67 +276,67 @@ namespace MyApp.WebAPI.Migrations
                         {
                             Id = 1,
                             CategoryId = 3,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 315, DateTimeKind.Unspecified).AddTicks(1880), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 501, DateTimeKind.Unspecified).AddTicks(8307), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.",
                             ImageUrl = "images/Class/English-Basic.svg",
                             Price = 400000m,
                             Title = "Basic English for Junior",
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 315, DateTimeKind.Unspecified).AddTicks(1888), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 501, DateTimeKind.Unspecified).AddTicks(8307), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 2,
                             CategoryId = 3,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 315, DateTimeKind.Unspecified).AddTicks(5879), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(217), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.",
                             ImageUrl = "images/Class/English-Expert.svg",
                             Price = 2000000m,
                             Title = "Complit Package - Expert English, TOEFL and IELT",
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 315, DateTimeKind.Unspecified).AddTicks(5881), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(218), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 3,
                             CategoryId = 7,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 315, DateTimeKind.Unspecified).AddTicks(5892), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(224), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.",
                             ImageUrl = "images/Class/Mandarin-Level1.svg",
                             Price = 200000m,
                             Title = "Level 1 Mandarin",
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 315, DateTimeKind.Unspecified).AddTicks(5893), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(225), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 4,
                             CategoryId = 1,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 315, DateTimeKind.Unspecified).AddTicks(5896), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(227), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.",
                             ImageUrl = "images/Class/Arabic-Beginner.svg",
                             Price = 550000m,
                             Title = "Arabic Course s- Beginner to Middle",
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 315, DateTimeKind.Unspecified).AddTicks(5897), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(227), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 5,
                             CategoryId = 5,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 315, DateTimeKind.Unspecified).AddTicks(5900), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(229), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.",
                             ImageUrl = "images/Class/Indonesian.svg",
                             Price = 650000m,
                             Title = "Kursus Bahasa Indonesia",
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 315, DateTimeKind.Unspecified).AddTicks(5901), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(230), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 6,
                             CategoryId = 2,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 315, DateTimeKind.Unspecified).AddTicks(5904), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(231), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.",
                             ImageUrl = "images/Class/Germany-Junior.svg",
                             Price = 450000m,
                             Title = "Germany Language for Junior",
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 315, DateTimeKind.Unspecified).AddTicks(5904), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(232), new TimeSpan(0, 0, 0, 0, 0))
                         });
                 });
 
@@ -540,6 +396,10 @@ namespace MyApp.WebAPI.Migrations
 
                     b.Property<int>("InvoiceId")
                         .HasColumnType("int");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("decimal(18,2)")
+                        .HasComment("Price at the time of purchase");
 
                     b.Property<int>("ScheduleId")
                         .HasColumnType("int");
@@ -636,56 +496,56 @@ namespace MyApp.WebAPI.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(4659), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(4386), new TimeSpan(0, 0, 0, 0, 0)),
                             ImageUrl = "images/Payments/Gopay.svg",
                             IsActive = true,
                             Title = "Gopay",
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(4660), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(4387), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(7207), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(5519), new TimeSpan(0, 0, 0, 0, 0)),
                             ImageUrl = "images/Payments/OVO.svg",
                             IsActive = true,
                             Title = "OVO",
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(7208), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(5519), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 3,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(7214), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(5523), new TimeSpan(0, 0, 0, 0, 0)),
                             ImageUrl = "images/Payments/DANA.svg",
                             IsActive = true,
                             Title = "DANA",
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(7215), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(5523), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 4,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(7217), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(5524), new TimeSpan(0, 0, 0, 0, 0)),
                             ImageUrl = "images/Payments/Mandiri.svg",
                             IsActive = true,
                             Title = "Mandiri",
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(7217), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(5524), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 5,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(7219), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(5525), new TimeSpan(0, 0, 0, 0, 0)),
                             ImageUrl = "images/Payments/BCA.svg",
                             IsActive = true,
                             Title = "BCA",
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(7219), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(5525), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 6,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(7221), new TimeSpan(0, 0, 0, 0, 0)),
-                            ImageUrl = "images/Payments/BNI.svgI",
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(5526), new TimeSpan(0, 0, 0, 0, 0)),
+                            ImageUrl = "images/Payments/BNI.svg",
                             IsActive = true,
                             Title = "BNI",
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(7221), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(5527), new TimeSpan(0, 0, 0, 0, 0))
                         });
                 });
 
@@ -724,337 +584,337 @@ namespace MyApp.WebAPI.Migrations
                         {
                             Id = 1,
                             CourseId = 1,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 315, DateTimeKind.Unspecified).AddTicks(8637), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(1353), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 10, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 315, DateTimeKind.Unspecified).AddTicks(8639), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(1353), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 2,
                             CourseId = 1,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1334), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2749), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 11, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1336), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2749), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 3,
                             CourseId = 1,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1367), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2760), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 12, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1367), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2760), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 4,
                             CourseId = 1,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1371), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2762), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 13, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1372), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2763), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 5,
                             CourseId = 1,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1440), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2764), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 14, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1441), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2764), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 6,
                             CourseId = 1,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1444), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2766), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 15, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1444), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2766), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 7,
                             CourseId = 1,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1448), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2792), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 16, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1448), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2792), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 8,
                             CourseId = 2,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1451), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2794), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 10, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1451), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2794), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 9,
                             CourseId = 2,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1454), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2796), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 11, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1455), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2796), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 10,
                             CourseId = 2,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1457), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2797), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 12, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1457), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2798), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 11,
                             CourseId = 2,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1460), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2799), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 13, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1461), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2800), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 12,
                             CourseId = 2,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1463), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2801), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 14, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1464), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2801), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 13,
                             CourseId = 2,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1467), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2803), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 15, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1467), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2803), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 14,
                             CourseId = 2,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1470), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2804), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 16, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1471), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2805), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 15,
                             CourseId = 3,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1474), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2806), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 10, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1474), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2806), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 16,
                             CourseId = 3,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1477), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2808), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 11, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1477), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2808), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 17,
                             CourseId = 3,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1480), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2810), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 12, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1481), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2810), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 18,
                             CourseId = 3,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1484), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2811), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 13, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1484), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2812), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 19,
                             CourseId = 3,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1487), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2852), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 14, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1487), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2852), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 20,
                             CourseId = 3,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1490), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2854), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 15, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1491), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2855), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 21,
                             CourseId = 3,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1521), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2856), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 16, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1521), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2856), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 22,
                             CourseId = 4,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1525), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2858), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 10, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1525), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2858), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 23,
                             CourseId = 4,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1528), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2859), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 11, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1529), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2860), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 24,
                             CourseId = 4,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1656), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2874), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 12, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1657), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2875), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 25,
                             CourseId = 4,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1660), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2876), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 13, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1661), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2877), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 26,
                             CourseId = 4,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1663), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2878), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 14, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1664), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2878), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 27,
                             CourseId = 4,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1667), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2880), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 15, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1668), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2880), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 28,
                             CourseId = 4,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1672), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2881), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 16, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1673), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2882), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 29,
                             CourseId = 5,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1675), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2883), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 10, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1675), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2884), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 30,
                             CourseId = 5,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1679), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2885), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 11, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1679), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2885), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 31,
                             CourseId = 5,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1682), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2886), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 12, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1682), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2887), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 32,
                             CourseId = 5,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1685), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2888), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 13, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1685), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2888), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 33,
                             CourseId = 5,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1693), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2890), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 14, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1693), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2890), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 34,
                             CourseId = 5,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1696), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2892), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 15, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1696), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2892), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 35,
                             CourseId = 5,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1701), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2893), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 16, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1701), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2894), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 36,
                             CourseId = 6,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1704), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2895), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 10, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1705), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2895), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 37,
                             CourseId = 6,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1708), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2897), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 11, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1709), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2897), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 38,
                             CourseId = 6,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1713), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2898), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 12, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1713), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2899), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 39,
                             CourseId = 6,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1717), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2900), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 13, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1717), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2900), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 40,
                             CourseId = 6,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1721), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2902), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 14, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1721), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2902), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 41,
                             CourseId = 6,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1724), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2904), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 15, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1725), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2904), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 42,
                             CourseId = 6,
-                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1728), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             ScheduleAt = new DateTimeOffset(new DateTime(2025, 11, 16, 4, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 9, 8, 16, 45, 316, DateTimeKind.Unspecified).AddTicks(1728), new TimeSpan(0, 0, 0, 0, 0))
+                            UpdatedAt = new DateTimeOffset(new DateTime(2025, 10, 13, 10, 34, 25, 502, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0))
                         });
                 });
 
@@ -1129,7 +989,6 @@ namespace MyApp.WebAPI.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<int>("Role")
-                        .HasMaxLength(50)
                         .HasColumnType("int")
                         .HasComment("0=User, 1=Admin");
 
@@ -1162,57 +1021,6 @@ namespace MyApp.WebAPI.Migrations
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                     b.ToTable("Users", (string)null);
-                });
-
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
-                {
-                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
-                        .WithMany()
-                        .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
-                {
-                    b.HasOne("MyApp.WebAPI.Models.User", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
-                {
-                    b.HasOne("MyApp.WebAPI.Models.User", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
-                {
-                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
-                        .WithMany()
-                        .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("MyApp.WebAPI.Models.User", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
-                {
-                    b.HasOne("MyApp.WebAPI.Models.User", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("MyApp.WebAPI.Models.Cart", b =>
