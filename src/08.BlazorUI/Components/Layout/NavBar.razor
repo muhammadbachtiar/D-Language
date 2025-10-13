@@ -47,7 +47,7 @@ else
         <MudSpacer />
         @if (IsLogin) {
             <MudHidden Breakpoint="Breakpoint.MdAndUp" Invert="true">
-                <MudIconButton Icon="@Icons.Material.Filled.ShoppingCart" Color="Color.Primary" aria-label="Cart" Class="flex-shrink-0 button" />
+                <MudIconButton Href="@AppRoutes.Checkout" Icon="@Icons.Material.Filled.ShoppingCart" Color="Color.Primary" aria-label="Cart" Class="flex-shrink-0 button" />
                 <MudButton Href="@AppRoutes.MyClass"  Variant="Variant.Text" Color="Color.Primary" Class="flex-shrink-0 button">
                     <span class="mud-button-label" style="text-transform: capitalize;">My Class</span>
                 </MudButton>

@@ -7,7 +7,7 @@ namespace MyApp.WebAPI.DTOs
         public string? CourseTitle { get; set; }
         public string? CategoryTitle { get; set; }
         public DateTimeOffset ScheduleAt { get; set; }
-        public decimal CoursePrice { get; set; }
+        public decimal Price { get; set; }
     }
 
     public sealed class CreateInvoiceItemDto

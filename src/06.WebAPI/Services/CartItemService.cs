@@ -52,49 +52,83 @@ namespace MyApp.WebAPI.Services
 
         public async Task<CartItemDto> CreateCartItemAsync(CreateCartItemDto createCartItemDto)
         {
-            // Validate CartId, CourseId, and ScheduleId
-            if (!await _context.Carts.AnyAsync(c => c.Id == createCartItemDto.CartId))
+            // 1. Validate CartId exists
+            var cart = await _context.Carts
+                .Include(c => c.User)
+                .FirstOrDefaultAsync(c => c.Id == createCartItemDto.CartId);
+            
+            if (cart == null)
             {
-                _logger.LogWarning("Attempt to create cart item with non-existent CartId: {CartId}", createCartItemDto.CartId);
+                _logger.LogWarning("Cart not found: {CartId}", createCartItemDto.CartId);
                 throw new InvalidOperationException("Cart does not exist.");
             }
 
+            // 2. Validate CourseId exists
             if (!await _context.Courses.AnyAsync(c => c.Id == createCartItemDto.CourseId))
             {
-                _logger.LogWarning("Attempt to create cart item with non-existent CourseId: {CourseId}", createCartItemDto.CourseId);
+                _logger.LogWarning("Course not found: {CourseId}", createCartItemDto.CourseId);
                 throw new InvalidOperationException("Course does not exist.");
             }
 
+            // 3. Validate ScheduleId exists
             if (!await _context.Schedules.AnyAsync(s => s.Id == createCartItemDto.ScheduleId))
             {
-                _logger.LogWarning("Attempt to create cart item with non-existent ScheduleId: {ScheduleId}", createCartItemDto.ScheduleId);
+                _logger.LogWarning("Schedule not found: {ScheduleId}", createCartItemDto.ScheduleId);
                 throw new InvalidOperationException("Schedule does not exist.");
             }
 
-            // Optional: Check for duplicate cart item (same CourseId and ScheduleId in the same Cart)
-            if (await _context.CartItems.AnyAsync(ci => ci.CartId == createCartItemDto.CartId &&
-                                                       ci.CourseId == createCartItemDto.CourseId &&
-                                                       ci.ScheduleId == createCartItemDto.ScheduleId))
+            // 4. Apakah kombinasi course+schedule sudah ada di cart?
+            var existingInCart = await _context.CartItems
+                .AnyAsync(ci => ci.CartId == createCartItemDto.CartId 
+                    && ci.CourseId == createCartItemDto.CourseId 
+                    && ci.ScheduleId == createCartItemDto.ScheduleId);
+            
+            if (existingInCart)
             {
-                _logger.LogWarning("Attempt to create duplicate cart item for CartId: {CartId}, CourseId: {CourseId}, ScheduleId: {ScheduleId}",
+                _logger.LogWarning("Course+Schedule already in cart: CartId {CartId}, CourseId {CourseId}, ScheduleId {ScheduleId}",
                     createCartItemDto.CartId, createCartItemDto.CourseId, createCartItemDto.ScheduleId);
-                throw new InvalidOperationException("Cart already contains this course and schedule.");
+                throw new InvalidOperationException("This course with selected schedule is already in your cart.");
             }
 
+            // 5. CEK: Apakah kombinasi course+schedule ada di MyCourse?
+            var alreadyPurchased = await _context.MyCourses
+                .AnyAsync(mc => mc.UserId == cart.UserId 
+                    && mc.CourseId == createCartItemDto.CourseId 
+                    && mc.ScheduleId == createCartItemDto.ScheduleId);
+            
+            if (alreadyPurchased)
+            {
+                _logger.LogWarning("Course+Schedule already purchased: UserId {UserId}, CourseId {CourseId}, ScheduleId {ScheduleId}",
+                    cart.UserId, createCartItemDto.CourseId, createCartItemDto.ScheduleId);
+                throw new InvalidOperationException("You have already purchased this course with this schedule.");
+            }
+
+            // 6. Jika lolos semua validasi, buat CartItem baru
             var cartItem = _mapper.Map<CartItem>(createCartItemDto);
-            cartItem.CreatedAt = DateTime.UtcNow; // Convert to DateTime for database
-            cartItem.UpdatedAt = DateTime.UtcNow;
+            cartItem.CreatedAt = DateTimeOffset.UtcNow;
+            cartItem.UpdatedAt = DateTimeOffset.UtcNow;
 
             _context.CartItems.Add(cartItem);
-            await _context.SaveChangesAsync();
+            
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex) when (ex.InnerException?.Message.Contains("IX_CartItem_Cart_Course_Schedule") == true)
+            {
+                _logger.LogError(ex, "Duplicate cart item detected");
+                throw new InvalidOperationException("This course with selected schedule is already in your cart.");
+            }
 
+            // 7. Load relasi untuk response
             var createdCartItem = await _context.CartItems
                 .Include(ci => ci.Course)
                 .Include(ci => ci.Schedule)
                 .FirstAsync(ci => ci.Id == cartItem.Id);
 
-            _logger.LogInformation("Cart item created for Cart: {CartId}, Course: {CourseTitle}, Schedule: {ScheduleAt}, ID: {CartItemId}",
+            _logger.LogInformation("Cart item created: Cart {CartId}, Course {CourseTitle}, Schedule {ScheduleAt}, ID {CartItemId}",
                 createdCartItem.CartId, createdCartItem.Course?.Title, createdCartItem.Schedule?.ScheduleAt, createdCartItem.Id);
+            
             return _mapper.Map<CartItemDto>(createdCartItem);
         }
 
@@ -129,7 +163,6 @@ namespace MyApp.WebAPI.Services
                 throw new InvalidOperationException("Schedule does not exist.");
             }
 
-            // Optional: Check for duplicate cart item (same CourseId and ScheduleId in the same Cart)
             if (await _context.CartItems.AnyAsync(ci => ci.CartId == updateCartItemDto.CartId &&
                                                        ci.CourseId == updateCartItemDto.CourseId &&
                                                        ci.ScheduleId == updateCartItemDto.ScheduleId &&

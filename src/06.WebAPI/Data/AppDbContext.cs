@@ -232,6 +232,10 @@ namespace MyApp.WebAPI.Data
                     .WithMany()
                     .HasForeignKey(ci => ci.ScheduleId)
                     .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasIndex(e => new { e.CartId, e.CourseId, e.ScheduleId })
+                    .IsUnique()
+                    .HasDatabaseName("UX_CartItem_Cart_Course_Schedule");
             });
         }
 
@@ -261,9 +265,9 @@ namespace MyApp.WebAPI.Data
                       .OnDelete(DeleteBehavior.Cascade) 
                       .HasConstraintName("FK_MyCourse_Users_UserId");
 
-                entity.HasIndex(e => new { e.UserId, e.CourseId })
+                entity.HasIndex(e => new { e.UserId, e.CourseId, e.ScheduleId })
                       .IsUnique()
-                      .HasDatabaseName("UX_MyCourses_UserId_CourseId");
+                      .HasDatabaseName("UX_MyCourse_User_Course_Schedule");
             });
         }
         private void ConfigurePaymentMethod(ModelBuilder modelBuilder)
@@ -339,6 +343,10 @@ namespace MyApp.WebAPI.Data
                       .WithMany(s => s.InvoiceItems)
                       .HasForeignKey(ii => ii.ScheduleId)
                       .OnDelete(DeleteBehavior.Restrict);
+                entity.Property(e => e.Price)
+                      .IsRequired()
+                      .HasColumnType("decimal(18,2)")
+                      .HasComment("Price at the time of purchase");
             });
         }
 
