@@ -14,8 +14,8 @@
 
 @if (_isLoading)
 {
-    <MudContainer MaxWidth="MaxWidth.Large" Class="mt-16">
-        <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+    <MudContainer MaxWidth="MaxWidth.Large" Class="d-flex justify-center align-center" Style="min-height: calc(100vh - 240px);">
+        <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Large" />
     </MudContainer>
 }
 else if (CartItems.Any())

@@ -6,7 +6,7 @@ using MyApp.WebAPI.Models;
 using MyApp.WebAPI.Services;
 using MyApp.WebAPI.Configuration;
 using Microsoft.AspNetCore.Authorization;
-
+using System.Security.Claims;
 namespace MyApp.WebAPI.Controllers
 {
 
@@ -30,6 +30,32 @@ namespace MyApp.WebAPI.Controllers
         [HttpGet]
         [ProducesResponseType(typeof(PagedResponse<IEnumerable<MyCourseDto>>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetAll() => Ok(await _myCourseService.GetAllMyCoursesAsync());
+        
+        [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
+        [HttpGet("my-courses")]
+        [ProducesResponseType(typeof(ApiResponse<IEnumerable<MyCourseDto>>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<IActionResult> GetMyCourses()
+        {
+            // Ambil User ID dari JWT token
+            var currentUserIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            
+            if (currentUserIdClaim == null || !int.TryParse(currentUserIdClaim.Value, out int currentUserId))
+            {
+                return Unauthorized(ApiResponse<object>.ErrorResult("Invalid token"));
+            }
+
+            _logger.LogInformation("Fetching courses for User: {UserId}", currentUserId);
+            
+            var myCourses = await _myCourseService.GetMyCoursesByUserIdAsync(currentUserId);
+            var response = ApiResponse<IEnumerable<MyCourseDto>>.SuccessResult(
+                myCourses, 
+                $"Retrieved {myCourses.Count()} courses for current user"
+            );
+            
+            return Ok(response);
+        }
         /// <remarks>
         /// Memerlukan role **user** atau **admin**
         /// </remarks>
