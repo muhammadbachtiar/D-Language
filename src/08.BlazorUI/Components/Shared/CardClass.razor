@@ -4,7 +4,12 @@
 @rendermode InteractiveServer
 @namespace MyApp.BlazorUI.Components.Shared
 
-<MudLink Href="@AppRoutes.ClassDetails">
+@{
+    var href = $"{AppRoutes.ClassDetails}/{courseId}";
+}
+
+@* <MudLink Href="@AppRoutes.ClassDetails"> *@
+<MudLink Href="@href">
     <MudCard Class="card-link" Elevation="@Elevation" Outlined="@Outlined">
         <MudCardMedia Image="@imgUrl" alt="@title" Style="width: 350px; height: 230px;" />
         <MudCardContent Class="d-flex flex-column justify-space-between" Style="height: 150px;">
@@ -22,10 +27,11 @@
 @code {
     [Parameter] public int Elevation {get; set;} = 0;
     [Parameter] public bool Outlined {get; set;} = true;
+    [Parameter] public int courseId {get; set;}
     [Parameter] public string imgUrl {get; set;} = "images/Class/English-Basic.svg";
     [Parameter] public string subject {get; set;} = "Bahasa";
     [Parameter] public string title {get; set;} = "Nama Kelas";
-    [Parameter] public double price {get; set;} = 0;
+    [Parameter] public decimal price {get; set;} = 0;
 }
 
 <style>
