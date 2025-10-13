@@ -458,7 +458,7 @@ namespace MyApp.WebAPI.Data
                 new PaymentMethod { Id = 3, Title = "DANA", ImageUrl = "images/Payments/DANA.svg", IsActive = true },
                 new PaymentMethod { Id = 4, Title = "Mandiri", ImageUrl = "images/Payments/Mandiri.svg", IsActive = true },
                 new PaymentMethod { Id = 5, Title = "BCA", ImageUrl = "images/Payments/BCA.svg", IsActive = true },
-                new PaymentMethod { Id = 6, Title = "BNI", ImageUrl = "images/Payments/BNI.svgI", IsActive = true }
+                new PaymentMethod { Id = 6, Title = "BNI", ImageUrl = "images/Payments/BNI.svg", IsActive = true }
             );
 
             // mb.Entity<Cart>().HasData(

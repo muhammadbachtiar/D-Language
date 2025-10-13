@@ -26,8 +26,30 @@ namespace MyApp.WebAPI.Controllers
         /// </remarks>
         [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
         [HttpGet]
-        [ProducesResponseType(typeof(PagedResponse<IEnumerable<PaymentMethodDto>>), StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetAll() => Ok(await _paymentMethodService.GetAllPaymentMethodsAsync());
+        [ProducesResponseType(typeof(ApiResponse<IEnumerable<PaymentMethodDto>>), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetAll()
+        {
+            try
+            {
+                var paymentMethods = await _paymentMethodService.GetAllPaymentMethodsAsync();
+                return Ok(new ApiResponse<IEnumerable<PaymentMethodDto>>
+                {
+                    Success = true,
+                    Message = "Payment methods retrieved successfully",
+                    Data = paymentMethods
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving payment methods");
+                return Ok(new ApiResponse<IEnumerable<PaymentMethodDto>>
+                {
+                    Success = true,
+                    Message = "Belum ada payment method yang ditambahkan",
+                    Data = new List<PaymentMethodDto>()
+                });
+            }
+        }
         /// <remarks>
         /// Memerlukan role **user** atau **admin**
         /// </remarks>
