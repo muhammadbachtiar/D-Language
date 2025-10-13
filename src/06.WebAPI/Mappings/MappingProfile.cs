@@ -53,11 +53,15 @@ namespace MyApp.WebAPI.Mappings
             CreateMap<UpdatePaymentMethodDto, PaymentMethod>();
 
             CreateMap<MyCourse, MyCourseDto>()
-                .ForMember(dest => dest.UserId, opt => opt.MapFrom(src => src.UserId))
-                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User != null ? src.User.Name : null))
-                .ForMember(dest => dest.CategoryTitle, opt => opt.MapFrom(src => src.Course != null && src.Course.Category != null ? src.Course.Category.Title : null))
-                .ForMember(dest => dest.CourseTitle, opt => opt.MapFrom(src => src.Course != null ? src.Course.Title : null))
-                .ForMember(dest => dest.ScheduleAt, opt => opt.MapFrom(src => src.Schedule != null ? src.Schedule.ScheduleAt : DateTimeOffset.MinValue));
+                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User!.Name))
+                .ForMember(dest => dest.CategoryId, opt => opt.MapFrom(src => src.Course!.CategoryId))
+                .ForMember(dest => dest.CategoryTitle, opt => opt.MapFrom(src => src.Course!.Category!.Title))
+                .ForMember(dest => dest.CourseId, opt => opt.MapFrom(src => src.CourseId))
+                .ForMember(dest => dest.CourseTitle, opt => opt.MapFrom(src => src.Course!.Title))
+                .ForMember(dest => dest.CourseImageUrl, opt => opt.MapFrom(src => src.Course!.ImageUrl))
+                .ForMember(dest => dest.CoursePrice, opt => opt.MapFrom(src => src.Course!.Price))
+                .ForMember(dest => dest.ScheduleId, opt => opt.MapFrom(src => src.ScheduleId))
+                .ForMember(dest => dest.ScheduleAt, opt => opt.MapFrom(src => src.Schedule!.ScheduleAt));
             CreateMap<CreateMyCourseDto, MyCourse>();
             CreateMap<UpdateMyCourseDto, MyCourse>();
 

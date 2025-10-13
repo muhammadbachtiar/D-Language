@@ -1,47 +1,92 @@
 @page "/my-class"
 @using MudBlazor
+@using MyApp.WebAPI.DTOs
+@using MyApp.BlazorUI.Services
+@using System.Globalization
 @rendermode InteractiveServer
 @using Microsoft.AspNetCore.Authorization
 @attribute [Authorize]
-<MudContainer MaxWidth="MaxWidth.Large" Class="mt-6 container" Style="min-height: calc(100vh - 240px);">
-    <MudStack Class="pa-0 mb-4" Spacing="1">
-        @foreach(var course in MyClasses)
-        {
-            <MyClassItemList Item="course" />
-            <MudDivider Class="line"/>
-        }
-    </MudStack>
-</MudContainer>
+@inject IMyCourseService MyCourseService
+@inject ISnackbar Snackbar
+
+@if (_isLoading)
+{
+    <MudContainer MaxWidth="MaxWidth.Large" Class="d-flex justify-center align-center" Style="min-height: calc(100vh - 240px);">
+        <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Large" />
+    </MudContainer>
+}
+else if (MyClasses.Any())
+{
+    <MudContainer MaxWidth="MaxWidth.Large" Class="mt-6 container" Style="min-height: calc(100vh - 240px);">
+        <MudStack Class="pa-0 mb-4" Spacing="1">
+            @foreach(var course in MyClasses)
+            {
+                <MyClassItemList Item="course" />
+                <MudDivider Class="line"/>
+            }
+        </MudStack>
+    </MudContainer>
+}
+else
+{
+    <MudContainer MaxWidth="MaxWidth.Large" Class="mt-16">
+        <MudText Typo="Typo.h6" Align="Align.Center">Tidak ada kelas yang terdaftar</MudText>
+    </MudContainer>
+}
 <Footer/>
 
 @code{
+    private bool _isLoading = true;
+    private List<CourseModel> MyClasses = new();
 
-    private List<CourseModel> MyClasses = new List<CourseModel>
+    protected override async Task OnInitializedAsync()
     {
-        new CourseModel
+        await LoadMyClasses();
+    }
+
+    private async Task LoadMyClasses()
+    {
+        _isLoading = true;
+        
+        try
         {
-            Id = 1,
-            Category = new CategoryModel { Id = 5, Title = "Mandarin" },
-            Title = "Basic Mandarin for Senior",
-            Schedule = new List<string> { "2025-10-03" },
-            Price = 4000000,
-            Thumbnail = "images/Class/Mandarin-Level1.svg"
-        },
-        new CourseModel
-        {
-            Id = 2,
-            Category = new CategoryModel { Id = 2, Title = "Arabic" },
-            Title = "Basic Arabic for Senior",
-            Schedule = new List<string> { "2025-10-03" },
-            Price = 4000000,
-            Thumbnail = "images/Class/Arabic-Beginner.svg"
+            var response = await MyCourseService.GetMyCoursesAsync();
+            
+            if (response?.Data != null)
+            {
+                // Set culture to Indonesian for day/month names
+                var culture = new CultureInfo("id-ID");
+                
+                MyClasses = response.Data.Select(mc => new CourseModel
+                {
+                    Id = mc.CourseId,
+                    Category = new CategoryModel 
+                    { 
+                        Id = mc.CategoryId, 
+                        Title = mc.CategoryTitle ?? "" 
+                    },
+                    Title = mc.CourseTitle ?? "",
+                    Schedule = new List<string> 
+                    { 
+                        mc.ScheduleAt.ToString("dddd, dd MMMM yyyy", culture) 
+                    },
+                    Price = mc.CoursePrice,
+                    Thumbnail = mc.CourseImageUrl ?? "images/Class/default.svg"
+                }).ToList();
+            }
         }
-    };
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error loading courses: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
 }
 
-
 <style>
-
     .line{
         border-width:1px;  
         border-color:#BDBDBD; 

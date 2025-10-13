@@ -6,7 +6,7 @@
     <MudStack Class="ml-6 info" Spacing="1" AlignItems="AlignItems.Start">
         <MudText Class="text-course-type">@Item.Category?.Title</MudText>
         <MudText Class="text-course-title">@Item.Title</MudText>
-        <MudText Class="text-course-schedule" Color="Color.Secondary">Schedule : @Item.Schedule</MudText>
+        <MudText Class="text-course-schedule" Color="Color.Secondary">Schedule : @GetScheduleText()</MudText>
     </MudStack>
     <MudSpacer/>
 </MudStack>
@@ -21,6 +21,15 @@
         Console.WriteLine($"Item diklik! Judul: {Item.Title}, ID: {Item.Id}");
         
         // NavigationManager.NavigateTo($"/course/{Item.Id}");
+    }
+    private string GetScheduleText()
+    {
+        if (Item.Schedule == null || !Item.Schedule.Any())
+        {
+            return "No schedule";
+        }
+        
+        return string.Join(", ", Item.Schedule);
     }
     
 }
