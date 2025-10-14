@@ -28,10 +28,10 @@ namespace MyApp.WebAPI.Controllers
         /// </remarks>
         [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<InvoiceDto>>> GetInvoices()
+        public async Task<ActionResult<ApiResponse<IEnumerable<InvoiceDto>>>> GetInvoices()
         {
             var invoices = await _invoiceService.GetAllInvoicesAsync();
-            return Ok(invoices);
+            return Ok(ApiResponse<IEnumerable<InvoiceDto>>.SuccessResult(invoices));
         }
 
         /// <remarks>
@@ -39,16 +39,33 @@ namespace MyApp.WebAPI.Controllers
         /// </remarks>
         [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
         [HttpGet("{id}")]
-        public async Task<ActionResult<InvoiceDto>> GetInvoice(int id)
+        public async Task<ActionResult<ApiResponse<InvoiceDto>>> GetInvoice(int id)
         {
             var invoice = await _invoiceService.GetInvoiceByIdAsync(id);
 
             if (invoice == null)
             {
-                return NotFound(new { message = "Invoice not found" });
+                return NotFound(ApiResponse<InvoiceDto>.ErrorResult("Invoice not found"));
             }
 
-            return Ok(invoice);
+            return Ok(ApiResponse<InvoiceDto>.SuccessResult(invoice));
+        }
+
+        [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
+        [HttpGet("my-invoices")]
+        [ProducesResponseType(typeof(ApiResponse<IEnumerable<InvoiceDto>>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status401Unauthorized)]
+        public async Task<ActionResult<ApiResponse<IEnumerable<InvoiceDto>>>> GetMyInvoices()
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userIdClaim) || !int.TryParse(userIdClaim, out int userId))
+            {
+                _logger.LogWarning("Invalid or missing user ID in token");
+                return Unauthorized(ApiResponse<object>.ErrorResult("Invalid user authentication"));
+            }
+
+            var invoices = await _invoiceService.GetMyInvoicesAsync(userId);
+            return Ok(ApiResponse<IEnumerable<InvoiceDto>>.SuccessResult(invoices));
         }
 
         /// <remarks>
@@ -56,10 +73,10 @@ namespace MyApp.WebAPI.Controllers
         /// </remarks>
         [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
         [HttpGet("user/{userId}")]
-        public async Task<ActionResult<IEnumerable<InvoiceDto>>> GetInvoicesByUserId(int userId)
+        public async Task<ActionResult<ApiResponse<IEnumerable<InvoiceDto>>>> GetInvoicesByUserId(int userId)
         {
             var invoices = await _invoiceService.GetInvoicesByUserIdAsync(userId);
-            return Ok(invoices);
+            return Ok(ApiResponse<IEnumerable<InvoiceDto>>.SuccessResult(invoices));
         }
 
         /// <remarks>

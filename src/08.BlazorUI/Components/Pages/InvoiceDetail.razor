@@ -1,28 +1,34 @@
-@page "/invoice-details/{InvoiceNumber}"
+@page "/invoice-details/{InvoiceId:int}"
 @using System.Runtime.CompilerServices
 @rendermode InteractiveServer
+@inject IInvoiceService InvoiceService
+@inject NavigationManager NavigationManager
 @using Microsoft.AspNetCore.Authorization
 @attribute [Authorize]
 <PageTitle>Invoice Detail</PageTitle>
 
  <MudContainer MaxWidth="MaxWidth.Large" Style="min-height: calc(100vh - 240px); padding: 24px;" Gutters="false">
     <MudBreadcrumbs Items="_breadcrumbs" Style="margin-bottom: 20px;" />
-    @if (SelectedInvoice == null)
+    @if (isLoading)
+    {
+        <MudProgressCircular Color="Color.Primary" Indeterminate="true" />
+    }
+    else if (SelectedInvoice == null)
     {
         <MudText>No invoice details found.</MudText>
     }
     else
     {
-         <MudText Typo="Typo.h6" Style="color: #4F4F4F">
+        <MudText Typo="Typo.h6" Style="color: #4F4F4F">
             Details Invoice
         </MudText>
         <MudGrid Class="my-4">
             <MudItem xs="12" sm="6">
-                <MudText>No. Invoice: @SelectedInvoice?.InvoiceNumber</MudText>
-                <MudText>Date: @SelectedInvoice?.Date.ToString("dd MMMM yyyy")</MudText>
+                <MudText><strong>No. Invoice: </strong> @SelectedInvoice.InvoiceNumber</MudText>
+                <MudText><strong>Date:        </strong> @SelectedInvoice.Date.ToString("dd MMMM yyyy")</MudText>
             </MudItem>
             <MudItem xs="12" sm="6" Class="d-flex flex-column align-items-end">
-                <MudText Class="text-end mt-auto fw-bold">Total Price: IDR @SelectedInvoice?.TotalPrice.ToString("N0")</MudText>
+                <MudText Class="text-end mt-auto fw-bold">Total Price: IDR @SelectedInvoice.TotalPrice.ToString("N0")</MudText>
             </MudItem>
         </MudGrid>
 
@@ -30,18 +36,25 @@
             <HeaderContent>
                 <MudTh Style="padding: 20px; background-color: #226957; color: white;">No</MudTh>
                 <MudTh Style="background-color: #226957; color: white;">Course Name</MudTh>
-                <MudTh Style="background-color: #226957; color: white;">Language</MudTh>
+                <MudTh Style="background-color: #226957; color: white;">Category</MudTh>
                 <MudTh Style="background-color: #226957; color: white;">Schedule</MudTh>
                 <MudTh Style="background-color: #226957; color: white;">Price</MudTh>
             </HeaderContent>
             <RowTemplate>
                 <MudTd Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>@context.No</MudTd>
                 <MudTd Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>@context.CourseName</MudTd>
-                <MudTd Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>@context.Language</MudTd>
-                <MudTd Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>@context.Schedule.ToString("dddd, dd MMMM yyyy")</MudTd>
+                <MudTd Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>@context.Category</MudTd>
+                <MudTd Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>@context.Schedule.ToString("dddd, dd MMMM yyyy HH:mm")</MudTd>
                 <MudTd Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>IDR @context.Price.ToString("N0")</MudTd>
             </RowTemplate>
         </MudTable>
+
+        <MudButton Variant="Variant.Outlined" 
+                   Color="Color.Primary" 
+                   Class="mt-4"
+                   OnClick="BackToInvoiceList">
+            Back to Invoice List
+        </MudButton>
     }
 </MudContainer>
 <Footer /> 
@@ -80,73 +93,67 @@
 
 @code {
     [Parameter]
-    public string? InvoiceNumber { get; set; }
+    public int InvoiceId { get; set; }
     private List<BreadcrumbItem> _breadcrumbs = new()
     {
-        new BreadcrumbItem("Home", href: "/"),
-        new BreadcrumbItem("Invoice", href: "/invoice"),
+        new BreadcrumbItem("Home", href: AppRoutes.Home),
+        new BreadcrumbItem("Invoice", href: AppRoutes.Invoice),
         new BreadcrumbItem("Details Invoice", href: null, disabled: true)
     };
 
     private InvoiceModel? SelectedInvoice { get; set; }
 
     private List<InvoiceDetailModel> InvoiceDetails { get; set; } = new();
-
-    protected override void OnParametersSet()
+    private bool isLoading = true;
+    protected override async Task OnParametersSetAsync()
     {
-        LoadInvoiceData();
+        await LoadInvoiceData();
     }
 
-    private void LoadInvoiceData()
-    {
-        var allInvoices = new Dictionary<string, InvoiceModel>
-        {
-            {"DLA000003", new InvoiceModel 
-                { 
-                    InvoiceNumber = "DLA000003", 
-                    Date = new DateTime(2022, 7, 12), 
-                    TotalPrice = 700000,
-                    Details = new List<InvoiceDetailModel>
-                    {
-                        new InvoiceDetailModel { No = 1, CourseName = "Basic English for Junior", Language = "English", Schedule = new DateTime(2022, 7, 29), Price = 400000 },
-                        new InvoiceDetailModel { No = 2, CourseName = "Japanese Course : Kanji", Language = "Japanese", Schedule = new DateTime(2022, 7, 30), Price = 300000 }
-                    }
-                }
-            },
-            {"DLA000002", new InvoiceModel 
-                { 
-                    InvoiceNumber = "DLA000002", 
-                    Date = new DateTime(2022, 2, 5), 
-                    TotalPrice = 400000,
-                    Details = new List<InvoiceDetailModel>
-                    {
-                        new InvoiceDetailModel { No = 1, CourseName = "Basic English for Junior", Language = "English", Schedule = new DateTime(2022, 2, 10), Price = 400000 }
-                    }
-                }
-            },
-            {"DLA000001", new InvoiceModel 
-                { 
-                    InvoiceNumber = "DLA000001", 
-                    Date = new DateTime(2021, 8, 30), 
-                    TotalPrice = 800000,
-                    Details = new List<InvoiceDetailModel>
-                    {
-                        new InvoiceDetailModel { No = 1, CourseName = "Advanced Mandarin", Language = "Mandarin", Schedule = new DateTime(2021, 9, 5), Price = 800000 }
-                    }
-                }
-            }
-        };
 
-        if (!string.IsNullOrEmpty(InvoiceNumber) && allInvoices.TryGetValue(InvoiceNumber, out var invoice))
+    private async Task LoadInvoiceData()
+    {
+        isLoading = true;
+        try
         {
-            SelectedInvoice = invoice;
-            InvoiceDetails = invoice.Details;
+            var response = await InvoiceService.GetInvoiceByIdAsync(InvoiceId);
+            
+            if (response?.Success == true && response.Data != null)
+            {
+                var invoice = response.Data;
+                
+                SelectedInvoice = new InvoiceModel
+                {
+                    InvoiceNumber = invoice.NumberInvoice,
+                    Date = invoice.PaidAt.DateTime,
+                    TotalPrice = invoice.TotalAmount,
+                    UserName = invoice.UserName,
+                    UserEmail = invoice.UserEmail
+                };
+
+                InvoiceDetails = invoice.InvoiceItem.Select((item, index) => new InvoiceDetailModel
+                {
+                    No = index + 1,
+                    CourseName = item.CourseTitle,
+                    Category = item.CategoryTitle,
+                    Schedule = item.ScheduleAt.DateTime,
+                    Price = item.Price
+                }).ToList();
+            }
         }
-        else
+        catch (Exception ex)
         {
-            SelectedInvoice = null;
-            InvoiceDetails = new();
+            Console.WriteLine($"Error loading invoice detail: {ex.Message}");
         }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void BackToInvoiceList()
+    {
+        NavigationManager.NavigateTo(AppRoutes.Invoice);
     }
 
     public class InvoiceModel
@@ -154,14 +161,15 @@
         public string? InvoiceNumber { get; set; }
         public DateTime Date { get; set; }
         public decimal TotalPrice { get; set; }
-        public List<InvoiceDetailModel> Details { get; set; } = new();
+        public string? UserName { get; set; }
+        public string? UserEmail { get; set; }
     }
 
     public class InvoiceDetailModel
     {
         public int No { get; set; }
         public string? CourseName { get; set; }
-        public string? Language { get; set; }
+        public string? Category { get; set; }
         public DateTime Schedule { get; set; }
         public decimal Price { get; set; }
     }

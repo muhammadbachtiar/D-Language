@@ -3,6 +3,7 @@
 @rendermode InteractiveServer
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JS
+@inject IInvoiceService InvoiceService
 @using Microsoft.AspNetCore.Authorization
 @attribute [Authorize]
 <PageTitle>Invoice</PageTitle>
@@ -10,35 +11,46 @@
 <MudContainer MaxWidth="MaxWidth.Large" Style="min-height: calc(100vh - 240px); padding: 24px;" Gutters="false">
     <MudBreadcrumbs Items="_breadcrumbs" Style="margin-bottom: 20px;" />
     
-     <MudText Typo="Typo.h6" Style="color: #4F4F4F; margin-bottom: 24px; ">
-           Menu Invoice
-        </MudText>
+    <MudText Typo="Typo.h6" Style="color: #4F4F4F; margin-bottom: 24px; ">
+        Menu Invoice
+    </MudText>
     
-    <MudTable Items="@Invoices" Hover="true" Striped="true" Dense="true" Breakpoint="Breakpoint.Sm" Elevation="0" Style="background-color: white; border: 1px solid">
-        <HeaderContent>
-            <MudTh Style="padding:20px; background-color: #226957; color: white;">No</MudTh>
-            <MudTh Style="background-color: #226957; color: white;">No. Invoice</MudTh>
-            <MudTh Style="background-color: #226957; color: white;">Date</MudTh>
-            <MudTh Style="background-color: #226957; color: white;">Total Course</MudTh>
-            <MudTh Style="background-color: #226957; color: white;">Total Price</MudTh>
-            <MudTh Style="background-color: #226957; color: white;">Action</MudTh>
-        </HeaderContent>
-        <RowTemplate>
-            <MudTd DataLabel="No" Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>@context.No</MudTd>
-            <MudTd DataLabel="No. Invoice" Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>@context.InvoiceNumber</MudTd>
-            <MudTd DataLabel="Date" Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>@context.Date.ToString("dd MMMM yyyy")</MudTd>
-            <MudTd DataLabel="Total Course" Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>@context.TotalCourses</MudTd>
-            <MudTd DataLabel="Total Price" Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>@context.TotalPrice.ToString("N0")</MudTd>
-           <MudTd DataLabel="Action" Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>
-                <MudButton Variant="Variant.Filled"
-                        Color="Color.Secondary"
-                        Class="w-100"
-                        OnClick="() => ViewDetails(context.InvoiceNumber!)">
-                    Details
-                </MudButton>
-            </MudTd>
-        </RowTemplate>
-    </MudTable>
+    @if (isLoading)
+    {
+        <MudProgressCircular Color="Color.Primary" Indeterminate="true" />
+    }
+    else if (!Invoices.Any())
+    {
+        <MudText Typo="Typo.body1" Class="my-4">No invoices found.</MudText>
+    }
+    else
+    {
+        <MudTable Items="@Invoices" Hover="true" Striped="true" Dense="true" Breakpoint="Breakpoint.Sm" Elevation="1" Style="background-color: white;">
+            <HeaderContent>
+                <MudTh Style="padding:20px; background-color: #226957; color: white;">No</MudTh>
+                <MudTh Style="background-color: #226957; color: white;">No. Invoice</MudTh>
+                <MudTh Style="background-color: #226957; color: white;">Date</MudTh>
+                <MudTh Style="background-color: #226957; color: white;">Total Course</MudTh>
+                <MudTh Style="background-color: #226957; color: white;">Total Price</MudTh>
+                <MudTh Style="background-color: #226957; color: white;">Action</MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="No" Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>@context.No</MudTd>
+                <MudTd DataLabel="No. Invoice" Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>@context.InvoiceNumber</MudTd>
+                <MudTd DataLabel="Date" Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>@context.Date.ToString("dd MMMM yyyy")</MudTd>
+                <MudTd DataLabel="Total Course" Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>@context.TotalCourses</MudTd>
+                <MudTd DataLabel="Total Price" Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>IDR @context.TotalPrice.ToString("N0")</MudTd>
+                <MudTd DataLabel="Action" Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>
+                    <MudButton Variant="Variant.Filled"
+                            Color="Color.Secondary"
+                            Class="w-100"
+                            OnClick="() => ViewDetails(context.InvoiceId)">
+                        Details
+                    </MudButton>
+                </MudTd>
+            </RowTemplate>
+        </MudTable>
+    }
 </MudContainer>
 <Footer/>
 
@@ -81,26 +93,52 @@
     };
 
     private List<InvoiceModel> Invoices { get; set; } = new List<InvoiceModel>();
+    private bool isLoading = true;
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
-        Invoices = new List<InvoiceModel>
+        await LoadInvoices();
+    }
+
+    private async Task LoadInvoices()
+    {
+        isLoading = true;
+        try
         {
-            new InvoiceModel { No = 1, InvoiceNumber = "DLA000003", Date = new DateTime(2022, 7, 12), TotalCourses = 2, TotalPrice = 700000 },
-            new InvoiceModel { No = 2, InvoiceNumber = "DLA000002", Date = new DateTime(2022, 2, 5), TotalCourses = 1, TotalPrice = 400000 },
-            new InvoiceModel { No = 3, InvoiceNumber = "DLA000001", Date = new DateTime(2021, 8, 30), TotalCourses = 1, TotalPrice = 800000 }
-        };
+            var response = await InvoiceService.GetMyInvoicesAsync();
+            
+            if (response?.Success == true && response.Data != null)
+            {
+                Invoices = response.Data.Select((invoice, index) => new InvoiceModel
+                {
+                    No = index + 1,
+                    InvoiceId = invoice.Id,
+                    InvoiceNumber = invoice.NumberInvoice ?? "",
+                    Date = invoice.PaidAt.DateTime,
+                    TotalCourses = invoice.TotalCourse,
+                    TotalPrice = invoice.TotalAmount
+                }).ToList();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading invoices: {ex.Message}");
+        }
+        finally
+        {
+            isLoading = false;
+        }
     }
 
-   private void ViewDetails(string invoiceNumber)
+    private void ViewDetails(int invoiceId)
     {
-        NavigationManager.NavigateTo($"{AppRoutes.InvoiceDetails}/{Uri.EscapeDataString(invoiceNumber)}");
+        NavigationManager.NavigateTo($"{AppRoutes.InvoiceDetails}/{invoiceId}");
     }
-
 
     public class InvoiceModel
     {
         public int No { get; set; }
+        public int InvoiceId { get; set; }
         public string? InvoiceNumber { get; set; }
         public DateTime Date { get; set; }
         public int TotalCourses { get; set; }

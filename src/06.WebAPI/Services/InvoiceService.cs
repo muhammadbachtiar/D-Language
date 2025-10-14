@@ -75,6 +75,25 @@ namespace MyApp.WebAPI.Services
             return item;
         }
 
+        public async Task<IEnumerable<InvoiceDto>> GetMyInvoicesAsync(int userId)
+        {
+            var invoices = await _context.Invoices
+                .AsNoTracking()
+                .Include(i => i.User)
+                .Include(i => i.Items)
+                    .ThenInclude(ii => ii.Course)
+                        .ThenInclude(c => c!.Category)
+                .Include(i => i.Items)
+                    .ThenInclude(ii => ii.Schedule)
+                .Where(i => i.UserId == userId)
+                .OrderByDescending(i => i.CreatedAt)
+                .ToListAsync();
+
+            _logger.LogInformation("Retrieved {Count} invoices for User: {UserId}", invoices.Count, userId);
+
+            return _mapper.Map<IEnumerable<InvoiceDto>>(invoices);
+        }
+
         public async Task<InvoiceDto> CreateInvoiceAsync(CreateInvoiceDto createInvoiceDto)
         {
             var invoice = new Invoice
