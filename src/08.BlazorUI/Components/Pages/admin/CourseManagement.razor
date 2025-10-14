@@ -1,10 +1,12 @@
 @page "/admin/course-management"
 @rendermode InteractiveServer
-@inject IJSRuntime JS
+@inject ISnackbar Snackbar
+@inject ICourseApiService CourseApiService
 @inject NavigationManager NavigationManager
+@inject IWebHostEnvironment WebHostEnvironment
 @inject IDialogService DialogService
-@using System.ComponentModel.DataAnnotations
 @using Microsoft.AspNetCore.Authorization
+@using MyApp.WebAPI.DTOs
 @attribute [Authorize(Roles = "Admin")]
 
 <PageTitle>Course Management</PageTitle>
@@ -12,48 +14,44 @@
 <MudContainer MaxWidth="MaxWidth.ExtraLarge">
     <MudStack AlignItems="AlignItems.Start" Class="my-4">
         <MudText Style="font-size: 2rem; font-weight: 400;">Course Management</MudText>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenAddCourseDialogAsync" Class="px-6 py-2">Add Course</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
+            OnClick="OpenAddCourseDialogAsync" Class="px-6 py-2">Add Course</MudButton>
     </MudStack>
-    <MudTable Items="@Courses" Class="themed-table" Hover="true" Bordered="true" Loading="@(Courses == null)" LoadingProgressColor="Color.Info">
+    <MudTable Items="@_courses" Class="themed-table" Hover="true" Bordered="true" Loading="@(_courses == null)"
+        LoadingProgressColor="Color.Info">
         <HeaderContent>
             <MudTh>ID</MudTh>
             <MudTh>Title</MudTh>
-            <MudTh>Category ID</MudTh>
+            <MudTh>course ID</MudTh>
             <MudTh>Description</MudTh>
             <MudTh>Thumbnail</MudTh>
             <MudTh>Price</MudTh>
-            <MudTh>Schedule</MudTh>
             <MudTh>Actions</MudTh>
         </HeaderContent>
         <RowTemplate>
             <MudTd DataLabel="ID">@context.Id</MudTd>
             <MudTd DataLabel="Title">@context.Title</MudTd>
-            <MudTd DataLabel="Category ID">@context.CategoryId</MudTd>
+            <MudTd DataLabel="course ID">@context.CategoryId</MudTd>
             <MudTd DataLabel="Description">@context.Description</MudTd>
             <MudTd DataLabel="Thumbnail">
-                <MudImage Src="@context.Thumbnail" Alt="@context.Title" Height="50" ObjectFit="ObjectFit.Cover" Class="rounded" />
+                <MudImage Src="@context.ImageUrl" Alt="@context.Title" Height="50" ObjectFit="ObjectFit.Cover"
+                    Class="rounded" />
             </MudTd>
             <MudTd DataLabel="Price">IDR @context.Price.ToString("N0")</MudTd>
-            <MudTd DataLabel="Schedule">@string.Join(", ", context.Schedule)</MudTd>
             <MudTd DataLabel="Actions">
+                <MudButton Variant="Variant.Filled" Color="Color.Info" Size="Size.Small" StartIcon="@Icons.Material.Filled.Edit" Class="chip" OnClick="@(async () => await OpenScheduleDialogAsync(context))">Shedule</MudButton>
                 <MudButton Variant="Variant.Filled" Color="Color.Warning" Size="Size.Small" StartIcon="@Icons.Material.Filled.Edit" Class="chip" OnClick="@(async () => await OpenEditCourseDialogAsync(context))">Edit</MudButton>
-                <MudButton Variant="Variant.Filled" Color="Color.Error" Size="Size.Small" StartIcon="@Icons.Material.Filled.Delete" Class="chip" OnClick="@(async () => await OpenDeleteDialogAsync(context))">Delete</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Error" Size="Size.Small"
+                    StartIcon="@Icons.Material.Filled.Delete" Class="chip"
+                    OnClick="@(async () => await OpenDeleteDialogAsync(context))">Delete</MudButton>
             </MudTd>
         </RowTemplate>
     </MudTable>
 </MudContainer>
 
 @code {
-    private bool _drawerOpen = true;
-    private CourseModel _course = new();
-    private CourseModel _originalCourse = new();
-    private List<CourseModel> Courses { get; set; } = new();
-    private readonly DialogOptions _dialogOptions = new() {
-        CloseButton = true,
-        MaxWidth = MaxWidth.Small,
-        FullWidth = true,
-        Position = DialogPosition.Center
-    };
+    private bool _loading = false;
+    private List<CourseDto> _courses { get; set; } = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -61,156 +59,220 @@
         StateHasChanged();
     }
 
-    private async Task OpenAddCourseDialogAsync()
+   private async Task OpenScheduleDialogAsync(CourseDto course)
     {
-        var options = new DialogOptions { CloseOnEscapeKey = true,  MaxWidth = MaxWidth.Medium, FullWidth = true };
-        var dialog = await DialogService.ShowAsync<AddCourseDialog>("Add New Course", options);
-        var result = await dialog.Result;
-        if (result != null && !result.Canceled && result.Data is CourseModel newCourse)
-        {
-            var course = new CourseModel
-            {
-                Id = Courses.Max(c => c.Id) + 1,
-                Title = newCourse.Title,
-                CategoryId = 1,
-                Description = "Default description",
-                Thumbnail = newCourse.Thumbnail,
-                Price = 0,
-                Schedule = new List<string> { DateTime.Now.ToString("yyyy-MM-dd") }
-            };
-            Courses.Add(course);
-        }
+        var options = new DialogOptions { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
+        var parameters = new DialogParameters { ["Course"] = course };
+        var dialog = await DialogService.ShowAsync<ScheduleDialog>("Manage Schedules", parameters, options);
+        await dialog.Result;
     }
 
-    private async Task OpenDeleteDialogAsync(CourseModel course)
+    private async Task OpenDeleteDialogAsync(CourseDto course)
     {
-        var parameters = new DialogParameters { ["Course"] = course };
-        var options = new DialogOptions { CloseOnEscapeKey = true,  MaxWidth = MaxWidth.Medium, FullWidth = true  };
-        var dialog = await DialogService.ShowAsync<DeleteCourseDialog>("Delete Course", parameters, options);
-        var result = await dialog.Result;
-        if (result != null && !result.Canceled && result.Data is CourseModel deletedCourse)
-        {
-            Courses.RemoveAll(c => c.Id == deletedCourse.Id);
-        }
-    }
+        var confirmDialog = await DialogService.ShowMessageBox(
+        "Konfirmasi",
+        $"Apakah Anda yakin ingin menghapus Course '{course.Title}'?",
+        yesText: "Ya", cancelText: "Batal");
 
-    private async Task OpenEditCourseDialogAsync(CourseModel course)
-    {
-        var options = new DialogOptions { CloseOnEscapeKey = true,  MaxWidth = MaxWidth.Medium, FullWidth = true  };
-        var parameters = new DialogParameters { ["Course"] = course };
-        var dialog = await DialogService.ShowAsync<EditCourseDialog>("Edit Course", parameters, options);
-        var result = await dialog.Result;
-        if (result != null && !result.Canceled && result.Data is CourseModel updatedCourse)
+        if (confirmDialog == true)
         {
-            var index = Courses.FindIndex(c => c.Id == updatedCourse.Id);
-            if (index != -1)
+            try
             {
-                Courses[index] = new CourseModel
+                var success = await CourseApiService.DeleteCourseAsync(course.Id);
+
+                if (success)
                 {
-                    Id = updatedCourse.Id,
-                    Title = updatedCourse.Title,
-                    CategoryId = Courses[index].CategoryId,
-                    Description = Courses[index].Description,
-                    Thumbnail = updatedCourse.Thumbnail,
-                    Price = Courses[index].Price,
-                    Schedule = Courses[index].Schedule
-                };
+                    if (!string.IsNullOrEmpty(course.ImageUrl))
+                    {
+                        try
+                        {
+                            var imagePath = Path.Combine(WebHostEnvironment.WebRootPath, course.ImageUrl.TrimStart('/'));
+                            if (File.Exists(imagePath))
+                            {
+                                File.Delete(imagePath);
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"Failed to delete image file: {ex.Message}");
+                        }
+                    }
+
+                    await LoadCourses();
+                    Snackbar.Add($"Course '{course.Title}' berhasil dihapus.", Severity.Success, opt =>
+                    {
+                        opt.SnackbarVariant =
+                    Variant.Filled;
+                    });
+                }
+                else
+                {
+                    Snackbar.Add("Gagal menghapus course.", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+                }
+            }
+            catch (Exception ex)
+            {
+                Snackbar.Add($"Error: {ex.Message}", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
             }
         }
     }
+
+    private async Task OpenAddCourseDialogAsync()
+    {
+        var existingTitles = _courses.Select(p => p.Title).ToList();
+        var parameters = new DialogParameters { ["ExistingTitles"] = existingTitles };
+        var options = new DialogOptions { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
+
+        var dialog = await DialogService.ShowAsync<AddCourseDialog>("Add New Course", parameters, options);
+        var result = await dialog.Result;
+
+        if (result != null && !result.Canceled && result.Data is AddCourseDialog.AddCourseModel newCourse)
+        {
+            var createDto = new CreateCourseDto
+            {
+                Title = newCourse.Title,
+                Description = newCourse.Description,
+                ImageUrl = newCourse.ImageUrl,
+                Price = newCourse.Price,
+                CategoryId = newCourse.CategoryId
+            };
+
+            try
+            {
+                var response = await CourseApiService.CreateCourseAsync(createDto);
+
+                if (response?.Success == true)
+                {
+                    await LoadCourses();
+                    Snackbar.Add($"Course '{newCourse.Title}' berhasil ditambahkan.", Severity.Success, opt =>
+                    {
+                        opt.SnackbarVariant = Variant.Filled;
+                    });
+                }
+                else
+                {
+                    var errorMessage = response?.Message ?? "Gagal menambahkan course";
+                    Snackbar.Add(errorMessage, Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+                }
+            }
+            catch (Exception ex)
+            {
+                Snackbar.Add($"Error: {ex.Message}", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+            }
+        }
+    }
+
+    private async Task OpenEditCourseDialogAsync(CourseDto course)
+    {
+        var model = new EditCourseDialog.EditCourseModel
+        {
+            Title = course.Title,
+            ImageUrl = course.ImageUrl,
+            Description = course.Description,
+            Price = course.Price,
+            CategoryId = course.CategoryId
+        };
+        var existingTitles = _courses
+        .Where(p => p.Id != course.Id)
+        .Select(p => p.Title)
+        .ToList();
+
+        var options = new DialogOptions { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
+        var parameters = new DialogParameters { ["Course"] = model, ["ExistingTitles"] = existingTitles };
+        var dialog = await DialogService.ShowAsync<EditCourseDialog>("Edit Course", parameters, options);
+        var result = await dialog.Result;
+        if (result != null && !result.Canceled && result.Data is EditCourseDialog.EditCourseModel updatedCourse)
+        {
+            var updateDto = new UpdateCourseDto
+            {
+                Title = updatedCourse.Title,
+                ImageUrl = updatedCourse.ImageUrl,
+                Description = updatedCourse.Description,
+                Price = updatedCourse.Price,
+                CategoryId = updatedCourse.CategoryId
+            };
+
+            try
+            {
+                var response = await CourseApiService.UpdateCourseAsync(course.Id, updateDto);
+
+                if (response?.Success == true)
+                {
+                    await LoadCourses();
+                    Snackbar.Add($"Course '{updateDto.Title}' berhasil diperbarui.", Severity.Success, opt =>
+                    {
+                        opt.SnackbarVariant = Variant.Filled;
+                    });
+                }
+                else
+                {
+                    var errorMessage = response?.Message ?? "Gagal memperbarui course";
+                    Snackbar.Add(errorMessage, Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+                }
+            }
+            catch (Exception ex)
+            {
+                Snackbar.Add($"Error: {ex.Message}", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+            }
+        }
+    }
+
 
     private async Task LoadCourses()
     {
-        await Task.Delay(500);
-        Courses = new List<CourseModel>
+        _loading = true;
+        try
         {
-            new CourseModel
-            {
-                Id = 1,
-                Title = "Basic English for Junior",
-                CategoryId = 3,
-                Description = "Introduction to English language",
-                Thumbnail = "images/Class/English-Basic.svg",
-                Price = 400000,
-                Schedule = new List<string> { "2025-10-03", "2025-10-10" }
-            },
-            new CourseModel
-            {
-                Id = 2,
-                Title = "Complit Package - Expert English, TOEFL and IELT",
-                CategoryId = 3,
-                Description = "",
-                Thumbnail = "images/Class/English-Expert.svg",
-                Price = 2000000,
-                Schedule = new List<string> { "2025-10-03", "2025-10-10" }
-            },
-            new CourseModel
-            {
-                Id = 3,
-                Title = "Level 1 Mandarin",
-                CategoryId = 7,
-                Description = "",
-                Thumbnail = "images/Class/Mandarin-Level1.svg",
-                Price = 200000,
-                Schedule = new List<string> { "2025-10-03", "2025-10-10" }
-            },
-            new CourseModel
-            {
-                Id = 4,
-                Title = "Arabic Course - Beginner to Middle",
-                CategoryId = 1,
-                Description = "",
-                Thumbnail = "images/Class/Arabic-Beginner.svg",
-                Price = 550000,
-                Schedule = new List<string> { "2025-10-03", "2025-10-10" }
-            },
-            new CourseModel
-            {
-                Id = 5,
-                Title = "Kursus Bahasa Indonesia",
-                CategoryId = 5,
-                Description = "",
-                Thumbnail = "images/Class/Indonesian.svg",
-                Price = 650000,
-                Schedule = new List<string> { "2025-10-03", "2025-10-10" }
-            },
-            new CourseModel
-            {
-                Id = 6,
-                Title = "Germany Language for Junior",
-                CategoryId = 2,
-                Description = "",
-                Thumbnail = "images/Class/Germany-Junior.svg",
-                Price = 450000,
-                Schedule = new List<string> { "2025-10-03", "2025-10-10" }
-            }
-        };
-    }
+            var response = await CourseApiService.GetAllCoursesAsync();
 
-    record Course (string imgUrl, string subject, string title, double price);
-    private readonly List<Course> courses = new() {
-        new("images/Class/English-Basic.svg", "English", "Basic English for Junior", 400000),
-        new("images/Class/English-Expert.svg", "English", "Complit Package - Expert English, TOEFL and IELT", 2000000),
-        new("images/Class/Mandarin-Level1.svg", "Mandarin", "Level 1 Mandarin", 200000),
-        new("images/Class/Arabic-Beginner.svg", "Arabic", "Arabic Course - Beginner to Middle", 550000),
-        new("images/Class/Indonesian.svg", "Indonesian", "Kursus Bahasa Indonesia", 650000),
-        new("images/Class/Germany-Junior.svg", "Deutsch", "Germany Language for Junior", 450000),
-    };
+            if (response?.Success == true && response.Data != null)
+            {
+                _courses = response.Data.ToList();
+
+                Console.WriteLine(_courses);
+
+                if (!_courses.Any())
+                {
+                    Snackbar.Add("Belum ada course yang ditambahkan", Severity.Info, opt => { opt.SnackbarVariant = Variant.Filled; });
+                }
+            }
+            else
+            {
+                _courses = new List<CourseDto>();
+                var errorMsg = response?.Message ?? "Gagal memuat course";
+                Snackbar.Add(errorMsg, Severity.Warning, opt => { opt.SnackbarVariant = Variant.Filled; });
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error: {ex.Message}", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+            _courses = new List<CourseDto>();
+        }
+        finally
+        {
+            _loading = false;
+            StateHasChanged();
+        }
+
+    }
 }
 
 <style>
     .chip {
         border-radius: 16px !important;
     }
+
     .themed-table thead tr th {
         background-color: var(--mud-palette-primary) !important;
         color: var(--mud-palette-primary-text) !important;
     }
+
     .mud-table-container {
         border-radius: 8px;
         overflow: hidden;
-        border: 2px solid var(--mud-palette-primary); 
+        border: 2px solid var(--mud-palette-primary);
     }
+
     .themed-table.mud-table-bordered td {
         border-bottom: 1px solid var(--mud-palette-primary);
     }

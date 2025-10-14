@@ -82,7 +82,7 @@ namespace MyApp.BlazorUI.Services
                 
                 if (!response.IsSuccessStatusCode)
                 {
-                    _logger.LogError("Failed to get payment method {Id}: {StatusCode}", id, response.StatusCode);
+                    _logger.LogError("Failed to get category {Id}: {StatusCode}", id, response.StatusCode);
                     return null;
                 }
                 
@@ -90,7 +90,7 @@ namespace MyApp.BlazorUI.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error fetching payment method with ID: {Id}", id);
+                _logger.LogError(ex, "Error fetching category with ID: {Id}", id);
                 return null;
             }
         }
@@ -106,7 +106,7 @@ namespace MyApp.BlazorUI.Services
                 if (!response.IsSuccessStatusCode)
                 {
                     var errorContent = await response.Content.ReadAsStringAsync();
-                    _logger.LogError("Failed to create payment method: {StatusCode} - {Content}", 
+                    _logger.LogError("Failed to create category: {StatusCode} - {Content}", 
                         response.StatusCode, errorContent);
                     return null;
                 }
@@ -115,7 +115,7 @@ namespace MyApp.BlazorUI.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error creating payment method");
+                _logger.LogError(ex, "Error creating category");
                 return null;
             }
         }
@@ -131,7 +131,7 @@ namespace MyApp.BlazorUI.Services
                 if (!response.IsSuccessStatusCode)
                 {
                     var errorContent = await response.Content.ReadAsStringAsync();
-                    _logger.LogError("Failed to update payment method {Id}: {StatusCode} - {Content}", 
+                    _logger.LogError("Failed to update category {Id}: {StatusCode} - {Content}", 
                         id, response.StatusCode, errorContent);
                     return null;
                 }
@@ -140,7 +140,7 @@ namespace MyApp.BlazorUI.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error updating payment method with ID: {Id}", id);
+                _logger.LogError(ex, "Error updating category with ID: {Id}", id);
                 return null;
             }
         }
@@ -155,14 +155,14 @@ namespace MyApp.BlazorUI.Services
                 
                 if (!response.IsSuccessStatusCode)
                 {
-                    _logger.LogError("Failed to delete payment method {Id}: {StatusCode}", id, response.StatusCode);
+                    _logger.LogError("Failed to delete category {Id}: {StatusCode}", id, response.StatusCode);
                 }
                 
                 return response.IsSuccessStatusCode;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error deleting payment method with ID: {Id}", id);
+                _logger.LogError(ex, "Error deleting category with ID: {Id}", id);
                 return false;
             }
         }
