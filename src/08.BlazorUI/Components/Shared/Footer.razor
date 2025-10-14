@@ -1,6 +1,7 @@
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JS
 @using MyApp.WebAPI.DTOs;
+@using MyApp.WebAPI.Models
 @inject HttpClient Http
 
 @* Footer *@
@@ -57,6 +58,10 @@
 
     protected override async Task OnInitializedAsync()
     {
-        categories = await Http.GetFromJsonAsync<List<CategoryDto>>("api/categories");
+        var categoriesResponse = await Http.GetFromJsonAsync<ApiResponse<IEnumerable<CategoryDto>>>("api/categories");
+        if (categoriesResponse?.Success == true && categoriesResponse.Data != null)
+        {
+            categories = categoriesResponse.Data.ToList();
+        }
     }
 }

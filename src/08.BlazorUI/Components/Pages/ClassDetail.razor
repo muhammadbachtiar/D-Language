@@ -139,7 +139,11 @@
 
     protected override async Task OnInitializedAsync()
     {
-        courses = await Http.GetFromJsonAsync<List<CourseDto>>("api/courses");
+        var coursesResponse = await Http.GetFromJsonAsync<ApiResponse<IEnumerable<CourseDto>>>("api/courses");
+        if (coursesResponse?.Success == true && coursesResponse.Data != null)
+        {
+            courses = coursesResponse.Data.ToList();
+        }
     }
 
     private readonly string[] _schedule =
