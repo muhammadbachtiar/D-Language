@@ -7,7 +7,8 @@ using MyApp.BlazorUI.Services;
 using FluentValidation;
 using MyApp.BlazorUI.Validators;
 using FluentValidation.AspNetCore;
-
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization.Policy; 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -32,21 +33,22 @@ builder.Services.AddMudServices(options =>
 builder.Services.AddBlazoredLocalStorage();
 
 // Add minimal authentication for Blazor Server (required by authorization middleware)
-builder.Services.AddAuthentication("Cookies")
-    .AddCookie("Cookies", options =>
-    {
-        options.LoginPath = "/login";
-        options.LogoutPath = "/logout";
-        options.AccessDeniedPath = "/access-denied";
-    });
+// builder.Services.AddAuthentication("Cookies")
+//     .AddCookie("Cookies", options =>
+//     {
+//         options.LoginPath = "/login";
+//         options.LogoutPath = "/logout";
+//         options.AccessDeniedPath = "/access-denied";
+//     });
 
 // Add Authorization
+builder.Services.AddAuthenticationCore();
 builder.Services.AddAuthorizationCore(options =>
 {
     // Set fallback policy to not require authentication for HTTP pipeline
     options.FallbackPolicy = null;
 });
-
+builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, BlazorAuthorizationMiddlewareResultHandler>();
 // Add Cascade auth state
 builder.Services.AddCascadingAuthenticationState();
 
@@ -102,7 +104,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.UseAuthentication();
+// app.UseAuthentication();
 app.UseAuthorization();
 
 app.UseAntiforgery();

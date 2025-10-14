@@ -321,7 +321,7 @@ namespace MyApp.WebAPI.Services
                 };
             }
 
-            // ✅ SEND WELCOME EMAIL
+            // SEND WELCOME EMAIL
             try
             {
                 await _emailService.SendWelcomeEmailAsync(user.Email!, user.Name);
@@ -333,7 +333,6 @@ namespace MyApp.WebAPI.Services
 
             _logger.LogInformation("Email confirmed for user: {UserId}", userId);
 
-            // ✅ Generate tokens after confirmation
             var accessToken = await _tokenService.GenerateAccessTokenAsync(user);
             var refreshToken = _tokenService.GenerateRefreshToken();
 
@@ -352,7 +351,6 @@ namespace MyApp.WebAPI.Services
             };
         }
 
-        // ✅ TAMBAHKAN METHOD RESEND CONFIRMATION EMAIL
         public async Task<AuthResponseDto> ResendConfirmationEmailAsync(string email)
         {
             var user = await _userManager.FindByEmailAsync(email);
@@ -374,10 +372,8 @@ namespace MyApp.WebAPI.Services
                 };
             }
 
-           var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-            var encodedToken = Uri.EscapeDataString(token).Replace("+", "%2B");
-            var confirmationLink = $"{_appSettings.ApplicationUrl}/create-password?email={user.Email}&token={encodedToken}";
-
+            var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            var confirmationLink = $"{_appSettings.ApplicationUrl}/api/auth/confirm-email?userId={user.Id}&token={Uri.EscapeDataString(token)}";
 
             try
             {

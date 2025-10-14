@@ -36,29 +36,35 @@ public class AuthService : IAuthService
         {
             var response = await _httpClient.PostAsJsonAsync("api/auth/login", request);
             
-            if (response.IsSuccessStatusCode)
+            var apiResponse = await response.Content.ReadFromJsonAsync<ApiResponse<AuthResponseDto>>();
+            
+            if (response.IsSuccessStatusCode && apiResponse?.Success == true && apiResponse.Data != null)
             {
-                var apiResponse = await response.Content.ReadFromJsonAsync<ApiResponse<AuthResponseDto>>();
+                await _localStorage.SetAsync("authToken", apiResponse.Data.AccessToken);
+                await _localStorage.SetAsync("refreshToken", apiResponse.Data.RefreshToken);
                 
-                if (apiResponse?.Success == true && apiResponse.Data != null)
-                {
-                    await _localStorage.SetAsync("authToken", apiResponse.Data.AccessToken);
-                    await _localStorage.SetAsync("refreshToken", apiResponse.Data.RefreshToken);
-                    
-                    _httpClient.DefaultRequestHeaders.Authorization = 
-                        new AuthenticationHeaderValue("Bearer", apiResponse.Data.AccessToken);
+                _httpClient.DefaultRequestHeaders.Authorization = 
+                    new AuthenticationHeaderValue("Bearer", apiResponse.Data.AccessToken);
 
-                    await ((CustomAuthStateProvider)_authStateProvider).NotifyUserAuthenticationAsync(apiResponse.Data.AccessToken);
+                await ((CustomAuthStateProvider)_authStateProvider).NotifyUserAuthenticationAsync(apiResponse.Data.AccessToken);
 
-                    return apiResponse.Data;
-                }
+                return apiResponse.Data;
             }
             
-            return null;
+            return apiResponse?.Data ?? new AuthResponseDto 
+            { 
+                Success = false, 
+                Message = apiResponse?.Message ?? "Login failed" 
+            };
         }
-        catch
+        catch (Exception ex)
         {
-            return null;
+            Console.WriteLine($"Exception in LoginAsync: {ex.Message}");
+            return new AuthResponseDto 
+            { 
+                Success = false, 
+                Message = "Network error. Please try again." 
+            };
         }
     }
 
@@ -130,32 +136,32 @@ public class AuthService : IAuthService
     
     public async Task<AuthResponseDto?> ResendConfirmationEmailAsync(string email)
     {
-        try
-        {
-            var response = await _httpClient.PostAsJsonAsync("/api/auth/resend-confirmation", new { Email = email });
-            
-            if (response.IsSuccessStatusCode)
+            try
             {
+                var response = await _httpClient.PostAsJsonAsync("/api/auth/resend-confirmation", new { Email = email });
+                
                 var apiResponse = await response.Content.ReadFromJsonAsync<ApiResponse<AuthResponseDto>>();
-                return apiResponse?.Data;
+                
+                if (apiResponse?.Data != null)
+                {
+                    return apiResponse.Data;
+                }
+                
+                return new AuthResponseDto 
+                { 
+                    Success = apiResponse?.Success ?? false, 
+                    Message = apiResponse?.Message ?? "Failed to resend confirmation email" 
+                };
             }
-            
-            var errorResponse = await response.Content.ReadFromJsonAsync<ApiResponse<AuthResponseDto>>();
-            return errorResponse?.Data ?? new AuthResponseDto 
-            { 
-                Success = false, 
-                Message = errorResponse?.Message ?? "Failed to resend confirmation email" 
-            };
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error resending confirmation: {ex.Message}");
-            return new AuthResponseDto 
-            { 
-                Success = false, 
-                Message = "Network error. Please try again." 
-            };
-        }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error resending confirmation: {ex.Message}");
+                return new AuthResponseDto 
+                { 
+                    Success = false, 
+                    Message = "Network error. Please try again." 
+                };
+            }
     }
 
     public async Task<bool> CheckEmailConfirmedAsync(string email)

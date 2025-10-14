@@ -1,0 +1,9 @@
+@inject NavigationManager NavigationManager
+
+@code {
+    protected override void OnInitialized()
+    {
+        // Redirect anonim user ke login
+        NavigationManager.NavigateTo(AppRoutes.Login);
+    }
+}

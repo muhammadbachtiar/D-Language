@@ -125,7 +125,7 @@
             var result = await AuthService.RegisterAsync(_registerModel);
             if(result != null && result.Success)
             {
-                Snackbar.Add(result.Message ?? "Registration successful! Please check your email.", MudSeverity.Success);
+                //Snackbar.Add(result.Message ?? "Registration successful! Please check your email.", MudSeverity.Success);
                 await Task.Delay(1000);
                 NavigationManager.NavigateTo(AppRoutes.EmailConfirmation+$"/{Uri.EscapeDataString(_registerModel.Email)}");
             }
