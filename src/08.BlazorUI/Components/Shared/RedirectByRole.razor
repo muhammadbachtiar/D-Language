@@ -1,0 +1,29 @@
+@inject NavigationManager Navigation
+@using Microsoft.AspNetCore.Components.Authorization
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState> AuthenticationStateTask { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateTask;
+        var user = authState.User;
+
+        if (user.Identity?.IsAuthenticated == true)
+        {
+            if (user.IsInRole("Admin"))
+            {
+                Navigation.NavigateTo(AppRoutes.AdminDashboard, true);
+            }
+            else
+            {
+                Navigation.NavigateTo(AppRoutes.Home, true);
+            }
+        }
+        else
+        {
+            Navigation.NavigateTo(AppRoutes.Login, true);
+        }
+    }
+}

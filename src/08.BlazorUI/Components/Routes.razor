@@ -1,5 +1,5 @@
 ﻿@inject MudTheme AppTheme
-@rendermode InteractiveServer
+@rendermode interactiveServerWithoutPrerendering
 @using Microsoft.AspNetCore.Components.Authorization
 
 @* MudBlazor Providers - Must be at this level to work with InteractiveServer pages *@
@@ -15,7 +15,7 @@
                 <MudProgressCircular Color="Color.Primary" Indeterminate="true" />
             </Authorizing>
             <NotAuthorized>
-                <RedirectToHome />
+                <RedirectByRole />
             </NotAuthorized>
         </AuthorizeRouteView>
         <FocusOnNavigate RouteData="routeData" Selector="h1" />
@@ -30,4 +30,7 @@
 
 @code {
     private bool _isDark = false; 
+
+    private static IComponentRenderMode interactiveServerWithoutPrerendering = 
+        new InteractiveServerRenderMode(prerender: false);
 }

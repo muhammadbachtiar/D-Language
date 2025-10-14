@@ -12,7 +12,6 @@ namespace MyApp.WebAPI.Services
         Task<bool> LogoutAsync(int userId);
 
         Task<AuthResponseDto> ConfirmEmailAsync(int userId, string token);
-        Task<AuthResponseDto> ResendConfirmationEmailAsync(string email);
-       
+        Task<AuthResponseDto> ResendConfirmationEmailAsync(string email);       
     }
 }

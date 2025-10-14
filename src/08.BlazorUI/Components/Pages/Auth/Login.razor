@@ -135,6 +135,13 @@
             else
             {
                 var errorMessage = result?.Message ?? "Invalid email or password";
+
+                if (errorMessage.Contains("confirm your email", StringComparison.OrdinalIgnoreCase))
+                {
+                    Snackbar.Add("Please confirm your email first", MudSeverity.Warning);
+                    NavigationManager.NavigateTo($"{AppRoutes.EmailConfirmation}/{Uri.EscapeDataString(_loginModel.Email)}");
+                    return;
+                }
                 Snackbar.Add(errorMessage, MudSeverity.Error);
             }
         }

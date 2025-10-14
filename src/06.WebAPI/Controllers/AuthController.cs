@@ -5,6 +5,7 @@ using MyApp.WebAPI.Services;
 using MyApp.WebAPI.Models;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
+using MyApp.WebAPI.Configuration;
 
 namespace MyApp.WebAPI.Controllers
 {
@@ -14,11 +15,13 @@ namespace MyApp.WebAPI.Controllers
     {
         private readonly IAuthService _authService;
         private readonly UserManager<User> _userManager;
+        private readonly AppSettings _appSettings;
 
-        public AuthController(IAuthService authService, UserManager<User> userManager)
+        public AuthController(IAuthService authService, UserManager<User> userManager, AppSettings appSettings)
         {
             _authService = authService;
             _userManager = userManager;
+            _appSettings = appSettings;
         }
 
         /// <remarks>
@@ -64,9 +67,7 @@ namespace MyApp.WebAPI.Controllers
             {
                 return BadRequest(result);
             }
-
-            // ✅ Redirect ke frontend success page (optional)
-            // return Redirect($"{_appSettings.ClientUrl}/email-confirmed?success=true");
+            return Redirect($"{_appSettings.ClientUrl}/login?emailConfirmed=true&message={Uri.EscapeDataString("Email confirmed successfully! Please login to continue.")}");
 
             return Ok(result);
         }
@@ -133,6 +134,16 @@ namespace MyApp.WebAPI.Controllers
                     Success = true,
                     Data = result,
                     Message = "Login successful"
+                });
+            }
+
+            if (result.Message.Contains("confirm your email", StringComparison.OrdinalIgnoreCase))
+            {
+                return BadRequest(new ApiResponse<AuthResponseDto>
+                {
+                    Success = false,
+                    Data = result,
+                    Message = result.Message
                 });
             }
 

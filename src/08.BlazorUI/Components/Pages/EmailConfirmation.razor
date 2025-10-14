@@ -44,6 +44,9 @@
             NavigationManager.NavigateTo(AppRoutes.Register);
             return;
         }
+        
+        Snackbar.Add($"Please check your email ({Email}) to confirm your account", Severity.Info);
+
         StartPolling();
     }
 
