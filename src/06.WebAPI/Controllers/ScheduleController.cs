@@ -20,12 +20,31 @@ public class SchedulesController : ControllerBase
 
     [HttpGet]
     [ProducesResponseType(typeof(ApiResponse<IEnumerable<ScheduleDto>>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetAll()
+    public async Task<IActionResult> GetAll([FromQuery] int? courseId)
     {
-        _logger.LogInformation("Fetching all schedules");
-        var schedules = await _scheduleService.GetAllSchedulesAsync();
-        return Ok(ApiResponse<IEnumerable<ScheduleDto>>.SuccessResult(schedules));
+        _logger.LogInformation("Fetching schedules{0}", courseId.HasValue ? $" for CourseId = {courseId}" : "");
+         try
+            {
+                var schedules = await _scheduleService.GetAllSchedulesAsync(courseId);
+                return Ok(new ApiResponse<IEnumerable<ScheduleDto>>
+                {
+                    Success = true,
+                    Message = "Schedules retrieved successfully",
+                    Data = schedules
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving schedules");
+                return Ok(new ApiResponse<IEnumerable<ScheduleDto>>
+                {
+                    Success = true,
+                    Message = "Belum ada schedules yang ditambahkan",
+                    Data = new List<ScheduleDto>()
+                });
+            }
     }
+    
 
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(ApiResponse<ScheduleDto>), StatusCodes.Status200OK)]

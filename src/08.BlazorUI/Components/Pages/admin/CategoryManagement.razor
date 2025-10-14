@@ -1,10 +1,15 @@
 @page "/admin/category-management"
 @rendermode InteractiveServer
-@inject IJSRuntime JS
-@inject NavigationManager NavigationManager
+
+@using MudBlazor
 @inject IDialogService DialogService
-@using System.ComponentModel.DataAnnotations
+@inject ISnackbar Snackbar
+@inject IWebHostEnvironment WebHostEnvironment
+@inject ICategoryApiService CategoryApiService
+@using MyApp.BlazorUI.Components.Shared
 @using Microsoft.AspNetCore.Authorization
+@using MyApp.WebAPI.DTOs
+
 @attribute [Authorize(Roles = "Admin")]
 
 <PageTitle>Category Management</PageTitle>
@@ -12,20 +17,19 @@
 <MudContainer MaxWidth="MaxWidth.ExtraLarge">
     <MudStack AlignItems="AlignItems.Start" Class="my-4">
         <MudText Style="font-size: 2rem; font-weight: 400;">Category Management</MudText>
-        <MudButton Variant="Variant.Filled" 
-                Color="Color.Primary"
-                StartIcon="@Icons.Material.Filled.Add"
-                OnClick="OpenAddCategoryDialogAsync"
-                Class="px-6 py-2">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
+            OnClick="OpenAddCategoryDialogAsync" Class="px-6 py-2">
             Add Category
         </MudButton>
     </MudStack>
-    
-    <MudTable Items="@Categories" Class="themed-table" Hover="true" Bordered="true" Loading="@(Categories == null)" LoadingProgressColor="Color.Info">
+
+    <MudTable Items="@_categories" Class="themed-table" Hover="true" Bordered="true" Loading="@(_categories == null)"
+        LoadingProgressColor="Color.Info">
         <HeaderContent>
             <MudTh>ID</MudTh>
             <MudTh>Title</MudTh>
             <MudTh>Description</MudTh>
+            <MudTh>Status</MudTh>
             <MudTh>Thumbnail</MudTh>
             <MudTh>Actions</MudTh>
         </HeaderContent>
@@ -33,80 +37,180 @@
             <MudTd DataLabel="ID">@context.Id</MudTd>
             <MudTd DataLabel="Title">@context.Title</MudTd>
             <MudTd DataLabel="Description">@context.Description</MudTd>
+               <MudTd DataLabel="Status">
+                @if (context.IsActive)
+                {
+                    <MudChip T="string" Class="chip" Label="true" Color="Color.Success" Size="Size.Small">Active</MudChip>
+                }
+                else
+                {
+                    <MudChip T="string" Class="chip" Label="true" Color="Color.Error" Size="Size.Small">Inactive</MudChip>
+                }
+            </MudTd>
             <MudTd DataLabel="Thumbnail">
-                <MudImage Src="@context.Thumbnail" Alt="@context.Title" Height="50" ObjectFit="ObjectFit.Cover" Class="ml-1 logo-payment rounded" />
+                <MudImage Src="@context.ImageUrl" Alt="@context.Title" Height="50" ObjectFit="ObjectFit.Cover"
+                    Class="ml-1 logo-payment rounded" />
             </MudTd>
             <MudTd DataLabel="Actions">
-                <MudButton Variant="Variant.Filled" Color="Color.Warning" Size="Size.Small" StartIcon="@Icons.Material.Filled.Edit" Class="chip"  OnClick="@(async () => await OpenEditCategoryDialogAsync(context))">Edit</MudButton>
-                <MudButton Variant="Variant.Filled" Color="Color.Error" Size="Size.Small" StartIcon="@Icons.Material.Filled.Delete" Class="chip" OnClick="@(async () => await OpenDeleteDialogAsync(context))">Delete</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Warning" Size="Size.Small"
+                    StartIcon="@Icons.Material.Filled.Edit" Class="chip"
+                    OnClick="@(async () => await OpenEditCategoryDialogAsync(context))">Edit</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Error" Size="Size.Small"
+                    StartIcon="@Icons.Material.Filled.Delete" Class="chip"
+                    OnClick="@(async () => await OpenDeleteDialogAsync(context))">Delete</MudButton>
             </MudTd>
         </RowTemplate>
     </MudTable>
 </MudContainer>
 
 @code {
-    private bool _drawerOpen = true;
+    private bool _loading = false;
 
-    private CategoryModel _category = new();
-    private CategoryModel _originalCategory = new();
-    private List<CategoryModel> Categories { get; set; } = new();
-    private readonly DialogOptions _dialogOptions = new() { 
-        CloseButton = true, 
-        MaxWidth = MaxWidth.Small, 
-        FullWidth = true,
-        Position = DialogPosition.Center
-    };
+    private List<CategoryDto> _categories { get; set; } = new();
 
     protected override async Task OnInitializedAsync()
     {
         await LoadCategories();
-        StateHasChanged();
     }
 
     private async Task OpenAddCategoryDialogAsync()
     {
-        var options = new DialogOptions { CloseOnEscapeKey = true,  MaxWidth = MaxWidth.Medium, FullWidth = true };
+        var existingTitles = _categories.Select(p => p.Title).ToList();
+        var parameters = new DialogParameters { ["ExistingTitles"] = existingTitles };
+        var options = new DialogOptions { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
+
         var dialog = await DialogService.ShowAsync<AddCategoryDialog>("Add New Category", options);
         var result = await dialog.Result;
-        if (result != null && !result.Canceled && result.Data is CategoryModel newCategory)
+        if (result != null && !result.Canceled && result.Data is AddCategoryDialog.AddCategoryModel newCategory)
         {
-            newCategory.Id = Categories.Max(c => c.Id) + 1;
-            Categories.Add(new CategoryModel
+            var createDto = new CreateCategoryDto
             {
-                Id = newCategory.Id,
                 Title = newCategory.Title,
-                Thumbnail = newCategory.Thumbnail
-            });
+                Description = newCategory.Description,
+                ImageUrl = newCategory.ImageUrl
+            };
+
+            try
+            {
+                var response = await CategoryApiService.CreateCategoryAsync(createDto);
+
+                if (response?.Success == true)
+                {
+                    await LoadCategories();
+                    Snackbar.Add($"Category '{newCategory.Title}' berhasil ditambahkan.", Severity.Success, opt =>
+                    {
+                        opt.SnackbarVariant =
+    Variant.Filled;
+                    });
+                }
+                else
+                {
+                    var errorMessage = response?.Message ?? "Gagal menambahkan category";
+                    Snackbar.Add(errorMessage, Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+                }
+            }
+            catch (Exception ex)
+            {
+                Snackbar.Add($"Error: {ex.Message}", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+            }
         }
     }
 
-    private async Task OpenDeleteDialogAsync(CategoryModel category)
+    private async Task OpenDeleteDialogAsync(CategoryDto category)
     {
-        var parameters = new DialogParameters { ["Category"] = category };
 
-        var options = new DialogOptions { CloseOnEscapeKey = true };
+        var confirmDialog = await DialogService.ShowMessageBox(
+            "Konfirmasi",
+            $"Apakah Anda yakin ingin menghapus Category '{category.Title}'?",
+            yesText: "Ya", cancelText: "Batal");
 
-        var dialog = await DialogService.ShowAsync<DeleteCategoryDialog>("Delete Category", parameters, options);
-        var result = await dialog.Result;
-
-        if (result != null && !result.Canceled && result.Data is CategoryModel deletedCategory)
+        if (confirmDialog == true)
         {
-            Categories.RemoveAll(c => c.Id == deletedCategory.Id);
+            try
+            {
+                var success = await CategoryApiService.DeleteCategoryAsync(category.Id);
+                
+                if (success)
+                {
+                    if (!string.IsNullOrEmpty(category.ImageUrl))
+                    {
+                        try
+                        {
+                            var imagePath = Path.Combine(WebHostEnvironment.WebRootPath, category.ImageUrl.TrimStart('/'));
+                            if (File.Exists(imagePath))
+                            {
+                                File.Delete(imagePath);
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"Failed to delete image file: {ex.Message}");
+                        }
+                    }
+                    
+                    await LoadCategories();
+                    Snackbar.Add($"Category '{category.Title}' berhasil dihapus.", Severity.Success, opt => { opt.SnackbarVariant = Variant.Filled; });
+                }
+                else
+                {
+                    Snackbar.Add("Gagal menghapus category.", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+                }
+            }
+            catch (Exception ex)
+            {
+                Snackbar.Add($"Error: {ex.Message}", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+            }
         }
     }
 
-    private async Task OpenEditCategoryDialogAsync(CategoryModel category)
+    private async Task OpenEditCategoryDialogAsync(CategoryDto category)
     {
-        var options = new DialogOptions { CloseOnEscapeKey = true,  MaxWidth = MaxWidth.Medium, FullWidth = true };
-        var parameters = new DialogParameters { ["Category"] = category };
+        var model = new EditCategoryDialog.EditCategoryModel
+        {
+            Title = category.Title,
+            ImageUrl = category.ImageUrl,
+            Description = category.Description
+        };
+        var existingTitles = _categories
+        .Where(p => p.Id != category.Id)
+        .Select(p => p.Title)
+        .ToList();
+
+        var options = new DialogOptions { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
+        var parameters = new DialogParameters { ["Category"] = model, ["ExistingTitles"] = existingTitles };
         var dialog = await DialogService.ShowAsync<EditCategoryDialog>("Edit Category", parameters, options);
         var result = await dialog.Result;
-        if (result != null && !result.Canceled && result.Data is CategoryModel updatedCategory)
+        if (result != null && !result.Canceled && result.Data is EditCategoryDialog.EditCategoryModel updatedCategory)
         {
-            var index = Categories.FindIndex(c => c.Id == updatedCategory.Id);
-            if (index != -1)
+            var updateDto = new UpdateCategoryDto
             {
-                Categories[index] = updatedCategory;
+                Title = updatedCategory.Title,
+                ImageUrl = updatedCategory.ImageUrl,
+                Description = updatedCategory.Description
+            };
+
+            try
+            {
+                var response = await CategoryApiService.UpdateCategoryAsync(category.Id, updateDto);
+
+
+                if (response?.Success == true)
+                {
+                    await LoadCategories();
+                    Snackbar.Add($"Category '{updateDto.Title}' berhasil diperbarui.", Severity.Success, opt =>
+                    {
+                        opt.SnackbarVariant = Variant.Filled;
+                    });
+                }
+                else
+                {
+                    var errorMessage = response?.Message ?? "Gagal memperbarui category";
+                    Snackbar.Add(errorMessage, Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+                }
+            }
+            catch (Exception ex)
+            {
+                Snackbar.Add($"Error: {ex.Message}", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
             }
         }
     }
@@ -114,19 +218,39 @@
 
     private async Task LoadCategories()
     {
-        // Simulate API call
-        await Task.Delay(500);
-        Categories = new List<CategoryModel>
-    {
-        new CategoryModel { Id = 1, Title = "Arabic", Thumbnail = "images/Flags/Arab.svg", Description = "Bahasa utama di Timur Tengah dan Afrika Utara, dikenal dengan huruf Arab dan sejarah sastra yang kaya." },
-        new CategoryModel { Id = 2, Title = "Deutsch", Thumbnail = "images/Flags/Deutsch.svg", Description = "Bahasa Jerman yang digunakan di Jerman, Austria, dan Swiss, terkenal dengan struktur gramatikal yang kompleks." },
-        new CategoryModel { Id = 3, Title = "English", Thumbnail = "images/Flags/English.svg", Description = "Bahasa global yang digunakan secara luas dalam bisnis, teknologi, dan pendidikan." },
-        new CategoryModel { Id = 4, Title = "French", Thumbnail = "images/Flags/French.svg", Description = "Bahasa romantis yang digunakan di Prancis dan banyak negara Afrika, terkenal dengan budaya dan kulinernya." },
-        new CategoryModel { Id = 5, Title = "Indonesian", Thumbnail = "images/Flags/Indonesia.svg", Description = "Bahasa resmi Indonesia, mudah dipelajari dan digunakan secara luas di Asia Tenggara." },
-        new CategoryModel { Id = 6, Title = "Japanesee", Thumbnail = "images/Flags/Japan.svg", Description = "Bahasa Jepang dengan tiga sistem penulisan: Hiragana, Katakana, dan Kanji, digunakan di Jepang." },
-        new CategoryModel { Id = 7, Title = "Mandarin", Thumbnail = "images/Flags/China.svg", Description = "Bahasa resmi Tiongkok, memiliki karakter Han dan merupakan bahasa dengan penutur terbanyak di dunia." },
-        new CategoryModel { Id = 8, Title = "Melayu", Thumbnail = "images/Flags/Malasyia.svg", Description = "Bahasa Melayu digunakan di Malaysia, Brunei, dan sebagian Indonesia, mirip dengan Bahasa Indonesia." }
-    };    
+        _loading = true;
+
+        try
+        {
+            var response = await CategoryApiService.GetAllCategorysAsync();
+
+            if (response?.Success == true && response.Data != null)
+            {
+                _categories = response.Data.ToList();
+
+                if (!_categories.Any())
+                {
+                    Snackbar.Add("Belum ada category yang ditambahkan", Severity.Info, opt => { opt.SnackbarVariant = Variant.Filled; });
+                }
+            }
+            else
+            {
+                _categories = new List<CategoryDto>();
+                var errorMsg = response?.Message ?? "Gagal memuat category";
+                Snackbar.Add(errorMsg, Severity.Warning, opt => { opt.SnackbarVariant = Variant.Filled; });
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error: {ex.Message}", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+            _categories = new List<CategoryDto>();
+        }
+        finally
+        {
+            _loading = false;
+            StateHasChanged();
+        }
+
     }
 }
 
@@ -134,18 +258,22 @@
     .chip {
         border-radius: 16px !important;
     }
+
     .themed-table thead tr th {
         background-color: var(--mud-palette-primary) !important;
         color: var(--mud-palette-primary-text) !important;
     }
+
     .mud-table-container {
         border-radius: 8px;
         overflow: hidden;
-        border: 2px solid var(--mud-palette-primary); 
+        border: 2px solid var(--mud-palette-primary);
     }
+
     .themed-table.mud-table-bordered td {
         border-bottom: 1px solid var(--mud-palette-primary);
     }
+
     .logo-payment {
         margin: -1rem;
     }
