@@ -47,13 +47,11 @@
                     <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">@(course?.CategoryTitle ?? "Unknown")</MudText>
                     <MudText Style="font-weight: 600; font-size: 24px; color: #333333;">@(course?.Title ?? "Untitled")</MudText>
                     <MudText Style="font-weight: 600; font-size: 24px; color: #EA9E1F;">IDR @course.Price.ToString("N0")</MudText>
-                    <MudSelect T="int"
+                    <MudSelect T="int" 
                         Variant="Variant.Outlined"
                         Label="Schedule"
                         @bind-Value="value"
-                        Margin="Margin.Normal"
-                        Placeholder="Pilih jadwal">
-                        <MudSelectItem T="int" Value="0">— Pilih jadwal —</MudSelectItem>
+                        Margin="Margin.Normal">
                         @foreach (var schedule in schedules)
                         {
                             <MudSelectItem T="int" Value="@schedule.Id">@schedule.ScheduleAt</MudSelectItem>
