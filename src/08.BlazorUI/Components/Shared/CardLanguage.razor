@@ -2,9 +2,14 @@
 @inject IJSRuntime JS
 @inject NavigationManager NavigationManager
 @rendermode InteractiveServer
+@namespace MyApp.BlazorUI.Components.Shared
 
-<MudLink Href="@AppRoutes.MenuClass">
-    <MudCard @onclick="NavToClass" Class="rounded-lg card-language" Elevation="0" Outlined="true">
+@{
+    var href = $"{AppRoutes.MenuClass}/{categoryId}";
+}
+
+<MudLink Href="@href">
+    <MudCard Class="rounded-lg card-language" Elevation="0" Outlined="true">
         <MudCardContent Class="pa-3 d-flex flex-column justify-space-around align-center" Style="height: 220px;">
             <MudStack>
                 <MudCardMedia Image="@imgUrl" alt="@name" Class="rounded-lg" Style="width: 200px; height: 130px;" />
@@ -19,13 +24,9 @@
 @code {
     [Parameter] public int Elevation {get; set;} = 0;
     [Parameter] public bool Outlined {get; set;} = true;
+    [Parameter] public int categoryId {get; set;}
     [Parameter] public string imgUrl {get; set;} = "images/flags/english.svg";
     [Parameter] public string name {get; set;} = "Language";
-
-    private async Task NavToClass () {
-        NavigationManager.NavigateTo(AppRoutes.MenuClass);
-        await JS.InvokeVoidAsync("scrollToTop");
-    }
 }
 
 <style>

@@ -120,6 +120,7 @@
             @foreach (var category in categories) {
                 <MudItem xs="12" sm="4" md="3" Class="d-flex justify-center">
                     <CardLanguage
+                        categoryId="@category.Id"
                         imgUrl="@category.ImageUrl"
                         name="@category.Title">
                     </CardLanguage>
