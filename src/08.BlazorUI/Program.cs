@@ -23,6 +23,7 @@ builder.Services.AddValidatorsFromAssemblyContaining<AddUserDialogValidator>();
 builder.Services.AddValidatorsFromAssemblyContaining<ResetPasswordModelValidator>();
 builder.Services.AddValidatorsFromAssemblyContaining<NewPasswordModelValidator>();
 
+
 // MudBlazor Service
 builder.Services.AddMudServices(options =>
     {
@@ -68,6 +69,7 @@ builder.Services.AddScoped<IUserApiService, UserApiService>();
 builder.Services.AddScoped<IPaymentMethodApiService, PaymentMethodApiService>();
 builder.Services.AddScoped<ICheckoutService, CheckoutService>();
 builder.Services.AddScoped<IMyCourseService, MyCourseService>();
+builder.Services.AddScoped<IInvoiceService, InvoiceService>();
 // Customize MudBlazor
 builder.Services.AddSingleton(new MudTheme      
 {
