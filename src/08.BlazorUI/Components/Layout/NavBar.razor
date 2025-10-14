@@ -1,8 +1,11 @@
 @using MudBlazor
+@using MyApp.WebAPI.DTOs;
+@using System.Text.Json;
 @rendermode InteractiveServer
 @inject IAuthService AuthService
 @inject NavigationManager NavigationManager
 @inject ISnackbar Snackbar
+@inject HttpClient Http
 
 @if (IsAdmin)
 {
@@ -47,7 +50,11 @@ else
         <MudSpacer />
         @if (IsLogin) {
             <MudHidden Breakpoint="Breakpoint.MdAndUp" Invert="true">
-                <MudIconButton Href="@AppRoutes.Checkout" Icon="@Icons.Material.Filled.ShoppingCart" Color="Color.Primary" aria-label="Cart" Class="flex-shrink-0 button" />
+                <MudLink Href="@AppRoutes.Checkout">
+                    <MudBadge Content="@cartCount" Overlap="true" Class="mx-6">
+                        <MudIcon Icon="@Icons.Material.Filled.ShoppingCart" Color="Color.Primary" />
+                    </MudBadge>
+                </MudLink>               
                 <MudButton Href="@AppRoutes.MyClass"  Variant="Variant.Text" Color="Color.Primary" Class="flex-shrink-0 button">
                     <span class="mud-button-label" style="text-transform: capitalize;">My Class</span>
                 </MudButton>
@@ -56,38 +63,12 @@ else
                 </MudButton>
                 <MudText Color="Color.Primary" Class="d-flex justify-center button" Style="margin: 0 -1.5rem;">|</MudText>
                 <MudIconButton Href="@AppRoutes.UserProfile" Icon="@Icons.Material.Filled.Person" Color="Color.Primary" aria-label="Cart" Class="flex-shrink-0 button" />
-@* 
-                <MudTooltip Style="padding: 2rem; background-color: #226957;">
-                    <ChildContent>
-                        <MudIconButton Icon="@Icons.Material.Filled.Person" Color="Color.Primary" />
-                    </ChildContent>
-                    <TooltipContent>
-                        <MudAvatar Color="Color.Secondary">M</MudAvatar>
-                        <MudText Typo="Typo.h6">Username</MudText>
-                        <MudText Typo="Typo.body2">user@email.com</MudText>
-                        <MudLink>Edit Profile</MudLink>
-                    </TooltipContent>
-                </MudTooltip>
-
-                <MudMenu Dense
-                        Variant="Variant.Text"
-                        Size="Size.Medium"
-                        Color="Color.Primary"
-                        Icon="@Icons.Material.Filled.Person">
-                    <MudMenuItem Style="padding: 2rem;">
-                        <MudAvatar Color="Color.Secondary">M</MudAvatar>
-                        <MudText Typo="Typo.h6">Username</MudText>
-                        <MudText Typo="Typo.body2">user@email.com</MudText>
-                        <MudLink>Edit Profile</MudLink>
-                        </MudMenuItem>
-                </MudMenu> *@
-
                 <MudIconButton OnClick="HandleLogout" Icon="@Icons.Material.Filled.Logout" Style="color: #EB5757;" aria-label="Log Out" Class="flex-shrink-0 button" />
             </MudHidden>
 
             @* Hamburger Button *@
             <MudHidden Breakpoint="Breakpoint.SmAndDown" Invert="true">
-                <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" OnClick="@(() => OpenDrawer(Anchor.Top))" />
+                <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Primary" OnClick="@(() => OpenDrawer(Anchor.Top))" />
                 <MudDrawer @key="_anchor" @bind-Open="@_open" Anchor="@_anchor" Elevation="1" Variant="@DrawerVariant.Temporary" OverlayAutoClose="true">
                     <MudNavMenu>
                         <MudNavLink Match="NavLinkMatch.All">
@@ -131,6 +112,29 @@ else
     private bool _open;
     private Anchor _anchor;
     private bool _drawerOpen = true;
+    private int cartCount = 0;
+    
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCartCount();
+    }
+    
+    private async Task LoadCartCount()
+    {
+        try
+        {
+            var json = await Http.GetFromJsonAsync<JsonElement>("api/cart/my-cart");
+            var data = json.GetProperty("data");
+            var cartItems = data.GetProperty("cartItems");
+            cartCount = cartItems.GetArrayLength();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading cart: {ex.Message}");
+            cartCount = 0;
+        }
+    }
+
 
     private void OpenDrawer(Anchor anchor)
     {
