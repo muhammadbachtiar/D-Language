@@ -1,0 +1,205 @@
+@using System.ComponentModel.DataAnnotations
+@using MudBlazor
+@using MyApp.WebAPI.DTOs
+@inject IDialogService DialogService
+
+@inject ISnackbar Snackbar
+@inject IScheduleApiService ScheduleApiService
+
+<MudDialog>
+    <TitleContent>
+        Manage Schedules for Course: @(Course?.Title ?? "Course")
+    </TitleContent>
+    <DialogContent>
+            <MudForm @ref="_form" Model="@_schedule" Validation="@(new Func<object, string?>(Validate))">
+            <MudDatePicker @bind-Date="_schedule.ScheduleAt" Label="Schedule Date" Variant="Variant.Outlined" Required="true" DateFormat="dd/MM/yyyy" />
+            <MudTimePicker @bind-Time="_schedule.ScheduleTime" Label="Schedule Time" Variant="Variant.Outlined" Required="true" />
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="AddOrUpdateSchedule" Class="mt-4">
+                @(_editingScheduleId.HasValue ? "Update Schedule" : "Add Schedule")
+            </MudButton>
+        </MudForm>
+
+        <MudTable Items="_schedules" Dense="true" Hover="true" Striped="true" Class="mt-4">
+            <HeaderContent>
+                <MudTh>Schedule Date</MudTh>
+                <MudTh>Actions</MudTh>
+            </HeaderContent>
+            <RowTemplate>
+               @{
+                var utcPlus7 = TimeZoneInfo.FindSystemTimeZoneById("SE Asia Standard Time");
+                var localTime = TimeZoneInfo.ConvertTimeFromUtc(context.ScheduleAt.UtcDateTime, utcPlus7);
+            }
+            <MudTd>@localTime.ToString("dd/MM/yyyy HH:mm")</MudTd>
+                <MudTd>
+                    <MudButton Color="Color.Primary" OnClick="@(() => EditSchedule(context))">Edit</MudButton>
+                    <MudButton Color="Color.Error" OnClick="@(() => DeleteSchedule(context.Id))">Delete</MudButton>
+                </MudTd>
+            </RowTemplate>
+        </MudTable>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Close</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance? MudDialog { get; set; }
+
+    [Parameter] public CourseDto Course { get; set; } = new();
+
+    private MudForm? _form;
+    private ScheduleModel _schedule = new();
+    private List<ScheduleDto> _schedules = new();
+    private int? _editingScheduleId = null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadSchedules();
+    }
+
+    private async Task LoadSchedules()
+    {
+        try
+        {
+            var response = await ScheduleApiService.GetAllSchedulesAsync(Course.Id);
+            if (response?.Success == true)
+            {
+                _schedules = response.Data?.ToList() ?? new List<ScheduleDto>();
+                StateHasChanged();
+            }
+            else
+            {
+                Snackbar.Add("Failed to load schedules.", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error loading schedules: {ex.Message}", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+        }
+    }
+
+    private string? Validate(object value)
+    {
+        if (value == null)
+        {
+            return "Field is required";
+        }
+        return null;
+    }
+
+    private async Task AddOrUpdateSchedule()
+    {
+        await _form.Validate();
+        if (!_form.IsValid) return;
+
+        try
+        {
+            // Combine Date and Time
+            var combinedDateTime = _schedule.ScheduleAt!.Value.Date.Add(_schedule.ScheduleTime ?? TimeSpan.Zero);
+            var scheduleAt = new DateTimeOffset(combinedDateTime, TimeSpan.FromHours(7)); 
+
+            if (_editingScheduleId.HasValue)
+            {
+                // Update existing schedule
+                var updateDto = new UpdateScheduleDto
+                {
+                    ScheduleAt = scheduleAt
+                };
+                var response = await ScheduleApiService.UpdateScheduleAsync(_editingScheduleId.Value, updateDto);
+                if (response?.Success == true)
+                {
+                    Snackbar.Add("Schedule updated successfully.", Severity.Success, opt => { opt.SnackbarVariant = Variant.Filled; });
+                    _editingScheduleId = null;
+                    _schedule = new ScheduleModel();
+                    await LoadSchedules();
+                }
+                else
+                {
+                    Snackbar.Add("Failed to update schedule.", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+                }
+            }
+            else
+            {
+                // Create new schedule
+                var createDto = new CreateScheduleDto
+                {
+                    CourseId = Course.Id,
+                    ScheduleAt = scheduleAt
+                };
+                var response = await ScheduleApiService.CreateScheduleAsync(createDto);
+                if (response?.Success == true)
+                {
+                    Snackbar.Add("Schedule added successfully.", Severity.Success, opt => { opt.SnackbarVariant = Variant.Filled; });
+                    _schedule = new ScheduleModel();
+                    await LoadSchedules();
+                }
+                else
+                {
+                    Snackbar.Add("Failed to add schedule.", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error: {ex.Message}", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+        }
+    }
+    private void EditSchedule(ScheduleDto schedule)
+    {
+        _editingScheduleId = schedule.Id;
+
+        var utcPlus7 = TimeZoneInfo.FindSystemTimeZoneById("SE Asia Standard Time");
+        var localTime = TimeZoneInfo.ConvertTime(schedule.ScheduleAt.UtcDateTime, utcPlus7);
+
+        _schedule = new ScheduleModel
+        {
+            ScheduleAt = localTime,
+            ScheduleTime = localTime.TimeOfDay
+        };
+
+        StateHasChanged();
+    }
+
+
+    private async Task DeleteSchedule(int scheduleId)
+    {
+         var confirmDialog = await DialogService.ShowMessageBox(
+            "Confirm",
+            "Are you sure you want to delete this schedule?",
+            yesText: "Yes", cancelText: "Cancel");
+
+        if (confirmDialog == true)
+        {
+            try
+            {
+                var success = await ScheduleApiService.DeleteScheduleAsync(scheduleId);
+                if (success)
+                {
+                    Snackbar.Add("Schedule deleted successfully.", Severity.Success, opt => { opt.SnackbarVariant = Variant.Filled; });
+                    await LoadSchedules();
+                }
+                else
+                {
+                    Snackbar.Add("Failed to delete schedule.", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+                }
+            }
+            catch (Exception ex)
+            {
+                Snackbar.Add($"Error: {ex.Message}", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+            }
+        } 
+    }
+
+    private void Cancel() => MudDialog?.Cancel();
+
+     public class ScheduleModel
+    {
+        [Required(ErrorMessage = "Schedule date is required")]
+        public DateTime? ScheduleAt { get; set; } 
+
+        [Required(ErrorMessage = "Schedule time is required")]
+        public TimeSpan? ScheduleTime { get; set; }
+    }
+
+}

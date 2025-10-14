@@ -61,6 +61,15 @@ namespace MyApp.WebAPI.Services
                 return null;
             }
 
+            var existingMethod = await _context.PaymentMethods
+                .FirstOrDefaultAsync(pm => pm.Title.ToLower() == updateCategoryDto.Title.ToLower() && pm.Id != id);
+                
+            if (existingMethod != null)
+            {
+                _logger.LogWarning("Attempt to update Category with existing name: {Title}", updateCategoryDto.Title);
+                throw new InvalidOperationException($"Kategori dengan nama '{updateCategoryDto.Title}' sudah ada.");
+            }
+
             _mapper.Map(updateCategoryDto, category);
             category.UpdatedAt = DateTimeOffset.UtcNow;
 

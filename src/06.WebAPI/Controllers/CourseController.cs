@@ -30,7 +30,29 @@ namespace MyApp.WebAPI.Controllers
         [AllowAnonymous]
         [HttpGet]
         [ProducesResponseType(typeof(PagedResponse<IEnumerable<CourseDto>>), StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetAll() => Ok(await _courseService.GetAllCoursesAsync());
+        public async Task<IActionResult> GetAll()  {
+            try
+            {
+
+                var courses = await _courseService.GetAllCoursesAsync();
+                return Ok(new ApiResponse<IEnumerable<CourseDto>>
+                {
+                    Success = true,
+                    Message = "Courses retrieved successfully",
+                    Data = courses
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving categories");
+                return Ok(new ApiResponse<IEnumerable<CourseDto>>
+                {
+                    Success = true,
+                    Message = "Belum ada category yang ditambahkan",
+                    Data = new List<CourseDto>()
+                });
+            }
+        }
         /// <remarks>
         /// Anonimus dapat mengakses endpoint ini
         /// </remarks>

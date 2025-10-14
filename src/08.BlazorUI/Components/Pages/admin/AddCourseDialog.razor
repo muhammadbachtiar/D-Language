@@ -1,5 +1,10 @@
 @using MyApp.BlazorUI.Components.Shared
-
+@using System.ComponentModel.DataAnnotations
+@inject ISnackbar Snackbar
+@using System.Text.RegularExpressions
+@using MyApp.WebAPI.DTOs
+@inject IWebHostEnvironment WebHostEnvironment
+@inject ICategoryApiService CategoryApiService
 
 <MudDialog>
     <TitleContent>
@@ -7,24 +12,28 @@
     </TitleContent>
     <DialogContent>
         <MudForm @ref="_form" Model="@_course" Validation="@(new Func<object, string?>(Validate))">
-            <ImageUpload FileChanged="OnFileSelectedInDialog" />
-            <MudText>@_course.Thumbnail</MudText>
-            <MudTextField @bind-Value="_course.Title" Label="Title" Variant="Variant.Outlined" Required="true" />
-            <MudSelect T="int" @bind-Value="_course.CategoryId" Label="Category ID" Variant="Variant.Outlined" Required="true">
-                <MudSelectItem Value="1" />
-                <MudSelectItem Value="2" />
-                <MudSelectItem Value="3" />
-            </MudSelect>
+            <MudTextField @bind-Value="_course.Title" Label="Title" Variant="Variant.Outlined" Required="true" Validation="@(ValidateTitle)" />
             <MudTextField @bind-Value="_course.Description" Label="Description" Variant="Variant.Outlined" Required="true" Lines="3" />
-            <MudNumericField @bind-Value="_course.Price" Label="Price" Variant="Variant.Outlined" Required="true" Format="N0" Adornment="Adornment.End" AdornmentText="IDR" />
-            <MudDatePicker @bind-Date="_selectedDate" Label="Add Schedule Date" Variant="Variant.Outlined" />
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="AddScheduleDate" Class="mt-2">Add to Schedule</MudButton>
-            <MudText Typo="Typo.body1" Class="mt-2">Schedule: @string.Join(", ", _course.Schedule)</MudText>
+            <MudNumericField @bind-Value="_course.Price" Label="Price" Variant="Variant.Outlined" Required="true" Min="0" Format="C" Culture="@(new System.Globalization.CultureInfo("id-ID"))" />
+            <MudSelect @bind-Value="_course.CategoryId" Label="Category" Variant="Variant.Outlined" Required="true">
+                @foreach (var category in _categories)
+                {
+                    <MudSelectItem Value="@category.Id">@category.Title</MudSelectItem>
+                }
+            </MudSelect>
+            <ImageUpload FileChanged="OnFileSelectedInDialog" />
+            @if (_selectedFile is not null)
+            {
+                <MudText Typo="Typo.body2">File dipilih: <strong>@_selectedFile.Name</strong></MudText>
+            }
         </MudForm>
     </DialogContent>
     <DialogActions>
         <MudButton OnClick="Cancel">Cancel</MudButton>
-        <MudButton Color="Color.Primary" OnClick="Submit">Save</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary"
+            Disabled="@(!(_form?.IsValid ?? false) || _selectedFile == null)" OnClick="@Save">
+            Create
+        </MudButton>
     </DialogActions>
 </MudDialog>
 
@@ -32,16 +41,39 @@
     [CascadingParameter]
     private IMudDialogInstance? MudDialog { get; set; }
 
+    [Parameter] public List<string> ExistingTitles { get; set; } = new();
     private MudForm? _form;
-    private CourseModel _course = new();
-    private DateTime? _selectedDate;
+    private AddCourseModel _course = new();
+    private IBrowserFile? _selectedFile;
+    private List<CategoryDto> _categories = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var response = await CategoryApiService.GetAllCategorysAsync();
+            if (response?.Success == true && response.Data != null)
+            {
+                _categories = response.Data.ToList();
+
+
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error loading categories: {ex.Message}", Severity.Error, opt => 
+            {
+                opt.SnackbarVariant = Variant.Filled;
+            });
+        }
+    }
 
     private async void OnFileSelectedInDialog(IBrowserFile? file)
     {
         if (file != null)
         {
-            var imageUrl = await ConvertFileToUrl(file);
-            _course.Thumbnail = imageUrl;
+            _selectedFile = file;
+            StateHasChanged();
         }
     }
 
@@ -53,33 +85,96 @@
         return $"data:image/jpeg;base64,{Convert.ToBase64String(buffer)}";
     }
 
-    private void AddScheduleDate()
-    {
-        if (_selectedDate.HasValue)
-        {
-            _course.Schedule.Add(_selectedDate.Value.ToString("yyyy-MM-dd"));
-            _selectedDate = null; 
-            StateHasChanged();
-        }
-    }
-
     private string? Validate(object value)
     {
         if (value == null || string.IsNullOrWhiteSpace(value.ToString()))
         {
             return "Field is required";
         }
+        if (value is decimal price && price < 0)
+        {
+            return "Price cannot be negative";
+        }
         return null;
     }
 
-    private void Submit()
+    private IEnumerable<string> ValidateTitle(string title)
     {
-        if (_form!.IsValid)
+        if (string.IsNullOrWhiteSpace(title)) yield break;
+
+        if (ExistingTitles.Any(x => x.Equals(title, StringComparison.OrdinalIgnoreCase)))
         {
-            _course.Id = 0; 
-            MudDialog?.Close(DialogResult.Ok(_course));
+            yield return "Course title already exists.";
         }
     }
 
+    private async Task Save()
+    {
+        await _form.Validate();
+        if (!_form.IsValid) return;
+
+        if (_selectedFile is null)
+        {
+            Snackbar.Add("Harap pilih file gambar.", Severity.Warning, opt => { opt.SnackbarVariant = Variant.Filled; });
+            return;
+        }
+
+        try
+        {
+            var extension = Path.GetExtension(_selectedFile.Name);
+            var sanitizedTitle = SanitizeFileName(_course.Title);
+            var fileName = $"{sanitizedTitle}{extension}";
+            var coursesFolder = Path.Combine(WebHostEnvironment.WebRootPath, "images", "Class");
+            if (!Directory.Exists(coursesFolder))
+            {
+                Directory.CreateDirectory(coursesFolder);
+            }
+
+            var savePath = Path.Combine(coursesFolder, fileName);
+            if (File.Exists(savePath))
+            {
+                fileName = $"{sanitizedTitle}_{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}{extension}";
+                savePath = Path.Combine(coursesFolder, fileName);
+            }
+
+            await using var stream = _selectedFile.OpenReadStream(maxAllowedSize: 5_242_880);
+            await using var fs = new FileStream(savePath, FileMode.Create);
+            await stream.CopyToAsync(fs);
+
+            _course.ImageUrl = $"images/Class/{fileName}";
+            MudDialog?.Close(DialogResult.Ok(_course));
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error saat mengunggah file: {ex.Message}", Severity.Error, opt =>
+            {
+                opt.SnackbarVariant = Variant.Filled;
+            });
+        }
+    }
+
+    private string SanitizeFileName(string fileName)
+    {
+        var invalidChars = Path.GetInvalidFileNameChars();
+        var sanitized = string.Join("_", fileName.Split(invalidChars, StringSplitOptions.RemoveEmptyEntries));
+        sanitized = Regex.Replace(sanitized, @"\s+", "_");
+        return sanitized;
+    }
+
     private void Cancel() => MudDialog?.Cancel();
+
+    public class AddCourseModel
+    {
+        [Required(ErrorMessage = "Judul kursus wajib diisi")]
+        [StringLength(100, MinimumLength = 2, ErrorMessage = "Judul harus antara 2 dan 100 karakter")]
+        public string Title { get; set; } = "";
+        public string ImageUrl { get; set; } = default!;
+        public string Description { get; set; } = default!;
+        [Required(ErrorMessage = "Harga wajib diisi")]
+        [Range(0, double.MaxValue, ErrorMessage = "Harga tidak boleh negatif")]
+        public decimal Price { get; set; }
+        [Required(ErrorMessage = "Kategori wajib dipilih")]
+        public int CategoryId { get; set; }
+    }
+
 }

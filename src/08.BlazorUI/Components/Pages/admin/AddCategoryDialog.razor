@@ -1,20 +1,31 @@
 @using MyApp.BlazorUI.Components.Shared
+@using System.ComponentModel.DataAnnotations
+@inject ISnackbar Snackbar
+@using System.Text.RegularExpressions
+@inject IWebHostEnvironment WebHostEnvironment
 
 <MudDialog>
     <TitleContent>
         Add New Category
     </TitleContent>
     <DialogContent>
-         <MudForm @ref="_form" Model="@_category" Validation="@(new Func<object, string?>(Validate))">
-            <MudTextField @bind-Value="_category.Title" Label="Title" Variant="Variant.Outlined" Required="true" />
-            <MudTextField @bind-Value="_category.Description" Label="Description" Variant="Variant.Outlined" Required="true" Lines="3" />
-             <ImageUpload FileChanged="OnFileSelectedInDialog" />
-            <MudText>@_category.Thumbnail</MudText>
+        <MudForm @ref="_form" Model="@_category" Validation="@(new Func<object, string?>(Validate))">
+            <MudTextField @bind-Value="_category.Title" Label="Title" Variant="Variant.Outlined" Required="true" Validation="@(ValidateTitle)" />
+            <MudTextField @bind-Value="_category.Description" Label="Description" Variant="Variant.Outlined"
+                Required="true" Lines="3" />
+            <ImageUpload FileChanged="OnFileSelectedInDialog" />
+            @if (_selectedFile is not null)
+            {
+                <MudText Typo="Typo.body2">File dipilih: <strong>@_selectedFile.Name</strong></MudText>
+            }
         </MudForm>
     </DialogContent>
     <DialogActions>
         <MudButton OnClick="Cancel">Cancel</MudButton>
-        <MudButton Color="Color.Primary" OnClick="Submit">Save</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary"
+            Disabled="@(!(_form?.IsValid ?? false) || _selectedFile == null)" OnClick="@Save">
+            Create
+        </MudButton>
     </DialogActions>
 </MudDialog>
 
@@ -22,16 +33,20 @@
     [CascadingParameter]
     private IMudDialogInstance? MudDialog { get; set; }
 
+    [Parameter] public List<string> ExistingTitles { get; set; } = new();
+
     private MudForm? _form;
-    private CategoryModel _category = new();
+    private AddCategoryModel _category = new();
+
+    private IBrowserFile? _selectedFile;
 
 
-       private async void OnFileSelectedInDialog(IBrowserFile? file)
+    private async void OnFileSelectedInDialog(IBrowserFile? file)
     {
-         if (file != null)
+        if (file != null)
         {
-            var imageUrl = await ConvertFileToUrl(file);
-            _category.Thumbnail = imageUrl;
+            _selectedFile = file;
+            StateHasChanged();
         }
     }
 
@@ -49,17 +64,92 @@
         {
             return "Field is required";
         }
+
         return null;
     }
-    private void Submit()
+
+    private async Task Save()
     {
-        if (_form!.IsValid)
+        await _form.Validate();
+        if (!_form.IsValid) return;
+
+        if (_selectedFile is null)
         {
-            _category.Id = 0; // Will be set by parent on creation
+            Snackbar.Add("Harap pilih file logo.", Severity.Warning, opt => { opt.SnackbarVariant = Variant.Filled; });
+            return;
+        }
+
+        try
+        {
+            var extension = Path.GetExtension(_selectedFile.Name);
+            // Sanitize title untuk nama file
+            var sanitizedTitle = SanitizeFileName(_category.Title);
+            var fileName = $"{sanitizedTitle}{extension}";
+
+            // Pastikan folder ada
+            var categoriesFolder = Path.Combine(WebHostEnvironment.WebRootPath, "images", "flags");
+            if (!Directory.Exists(categoriesFolder))
+            {
+                Directory.CreateDirectory(categoriesFolder);
+            }
+
+            var savePath = Path.Combine(categoriesFolder, fileName);
+
+            // Jika file sudah ada, tambahkan timestamp
+            if (File.Exists(savePath))
+            {
+                fileName = $"{sanitizedTitle}_{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}{extension}";
+                savePath = Path.Combine(categoriesFolder, fileName);
+            }
+
+            await using var stream = _selectedFile.OpenReadStream(maxAllowedSize: 5_242_880);
+            await using var fs = new FileStream(savePath, FileMode.Create);
+            await stream.CopyToAsync(fs);
+
+            _category.ImageUrl = $"images/flags/{fileName}";
             MudDialog?.Close(DialogResult.Ok(_category));
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error saat mengunggah file: {ex.Message}", Severity.Error, opt =>
+            {
+                opt.SnackbarVariant = Variant.Filled;
+            });
+        }
+
+    }
+
+    private IEnumerable<string> ValidateTitle(string title)
+    {
+        if (string.IsNullOrWhiteSpace(title)) yield break;
+
+        if (ExistingTitles.Any(x => x.Equals(title, StringComparison.OrdinalIgnoreCase)))
+        {
+            yield return "Category sudah ada.";
         }
     }
 
+
+    private string SanitizeFileName(string fileName)
+    {
+        // Hapus karakter yang tidak valid untuk nama file
+        var invalidChars = Path.GetInvalidFileNameChars();
+        var sanitized = string.Join("_", fileName.Split(invalidChars, StringSplitOptions.RemoveEmptyEntries));
+        // Hapus spasi dan replace dengan underscore
+        sanitized = Regex.Replace(sanitized, @"\s+", "_");
+        return sanitized;
+    }
+
     private void Cancel() => MudDialog?.Cancel();
+
+    public class AddCategoryModel
+    {
+        [Required(ErrorMessage = "Nama metode pembayaran wajib diisi")]
+        [StringLength(100, MinimumLength = 2, ErrorMessage = "Nama harus antara 2 dan 100 karakter")]
+        public string Title { get; set; } = "";
+        public string ImageUrl { get; set; } = default!;
+        public string Description { get; set; } = default!;
+    }
+}
 
 }

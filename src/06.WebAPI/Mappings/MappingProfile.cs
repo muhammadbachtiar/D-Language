@@ -25,6 +25,7 @@ namespace MyApp.WebAPI.Mappings
             CreateMap<Schedule, ScheduleDto>()
                 .ForMember(dest => dest.CourseTitle, opt => opt.MapFrom(src => src.Course != null ? src.Course.Title : null));
             CreateMap<CreateScheduleDto, Schedule>();
+            CreateMap<UpdateScheduleDto, Schedule>();
 
 
             CreateMap<CartItem, CartItemDto>()
