@@ -40,15 +40,14 @@
                     <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">@(course?.CategoryTitle ?? "Unknown")</MudText>
                     <MudText Style="font-weight: 600; font-size: 24px; color: #333333;">@(course?.Title ?? "Untitled")</MudText>
                     <MudText Style="font-weight: 600; font-size: 24px; color: #EA9E1F;">IDR @course.Price.ToString("N0")</MudText>
-                    <MudSelect T="string" 
+                    <MudSelect T="int" 
                         Variant="Variant.Outlined"
                         Label="Schedule"
-                        @bind-Value="_value"
-                        Margin="Margin.Normal"
-                        Class="">
-                        @foreach (var schedule in _schedule)
+                        @bind-Value="value"
+                        Margin="Margin.Normal">
+                        @foreach (var schedule in schedules)
                         {
-                            <MudSelectItem T="string" Value="@schedule">@schedule</MudSelectItem>
+                            <MudSelectItem T="int" Value="@schedule.Id">@schedule.ScheduleAt</MudSelectItem>
                         }
                     </MudSelect>
                 </MudStack>
@@ -107,9 +106,22 @@
     [Parameter] public int courseId { get; set; }
 
     private CourseDto? course;
+    private List<ScheduleDto>? schedules;
+    private List<CourseDto>? courses;
+    private CartDto? cart;
     private bool isLoading = true;
     private string? loadError;
-    public string? _value;
+    private int _value;
+    private int value
+    {
+        get => _value;
+        set
+        {
+            _value = value;
+            Console.WriteLine($"[DEBUG] ScheduleId selected: {_value}");
+        }
+    }
+
 
     public class ApiResponse<T>
     {
@@ -122,35 +134,80 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        var url = $"api/courses/{courseId}";
         var options = new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-        var apiResponse = await Http.GetFromJsonAsync<ApiResponse<CourseDto>>(url, options);
-        course = apiResponse?.Data;
+
+        @* Course *@
+        var url = $"api/courses/{courseId}";
+        var apiResponseCourses = await Http.GetFromJsonAsync<ApiResponse<CourseDto>>(url, options);
+        course = apiResponseCourses?.Data;
         isLoading = false;
 
         @* Debug *@
-        Console.WriteLine($"[DEBUG] Category: {(course?.CategoryTitle ?? "Unknown")}");
+        Console.WriteLine($"[DEBUG] CourseId   : {course?.Id}");
+        @* Console.WriteLine($"[DEBUG] Category: {(course?.CategoryTitle ?? "Unknown")}");
         Console.WriteLine($"[DEBUG] Course  : {(course?.Title ?? "Untitled")}");
         Console.WriteLine($"[DEBUG] ImageUrl: {(course?.ImageUrl ?? "/images/placeholder.png")}");
-        Console.WriteLine($"[DEBUG] Price   : {(course?.Price ?? 0m)}");
+        Console.WriteLine($"[DEBUG] Price   : {(course?.Price ?? 0m)}"); *@
+
+        @* Schedules *@
+        var apiResponseSchedules = await Http.GetFromJsonAsync<ApiResponse<List<ScheduleDto>>>("http://localhost:5099/api/schedules", options);
+        // filtering schedules based on CourseId
+        schedules = apiResponseSchedules?.Data?
+            .Where(s => s.CourseId == courseId)
+            .ToList();
+
+        @* Debug *@
+        @* if (schedules != null)
+        {
+            foreach (var s in schedules)
+            {
+                Console.WriteLine($"[DEBUG] ScheduleId: {s.Id}, Date: {s.ScheduleAt}");
+            }
+        }
+        else
+        {
+            Console.WriteLine("[DEBUG] schedules is null");
+        } *@
     }
 
-    private List<CourseDto>? courses;
+    private void OnScheduleChanged(int? newValue)
+    {
+        Console.WriteLine($"[DEBUG] ScheduleId selected: {newValue}");
+    }
+
 
     protected override async Task OnInitializedAsync()
     {
+        @* Courses *@
         courses = await Http.GetFromJsonAsync<List<CourseDto>>("api/courses");
+
+        @* MyCart *@
+        var options = new System.Text.Json.JsonSerializerOptions
+        {
+            PropertyNameCaseInsensitive = true
+        };
+
+        var response = await Http.GetFromJsonAsync<ApiResponse<CartDto>>("api/cart/my-cart", options);
+        cart = response?.Data;
+
+        @* Debug *@
+        if (cart?.CartItems != null)
+        {
+            Console.WriteLine($"[DEBUG] CartId: {cart.Id}, UserId: {cart.UserId}, UserName: {cart.UserName}");
+
+            foreach (var item in cart.CartItems)
+            {
+                Console.WriteLine($"[DEBUG] CartItemId: {item.Id}, " + $"Course: {item.CourseTitle}, " + $"Price: {item.Course?.Price}, " + $"Schedule: {item.ScheduleAt}");
+            }
+        }
+        else
+        {
+            Console.WriteLine("[DEBUG] Cart kosong atau null");
+        }
+
     }
 
-    private readonly string[] _schedule =
-    {
-        "Monday, 25 July 2025",
-        "Tuesday, 26 July 2025",
-        "Wednesday, 27 July 2025",
-        "Thrusday, 28 July 2025",
-        "Friday, 29 July 2025",
-        "Saturday, 30 July 2025",
-    };
+    @* Handler Add to Cart Buttom *@
 }
 
 <style>
