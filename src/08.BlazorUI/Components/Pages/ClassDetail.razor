@@ -270,13 +270,13 @@
             };
 
             var json = JsonSerializer.Serialize(dto);
-            using var request = new HttpRequestMessage(HttpMethod.Post, "http://localhost:5099/api/cartitems")
+            using var request = new HttpRequestMessage(HttpMethod.Post, "api/cartitems")
             {
                 Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-            Console.WriteLine($"[DEBUG] Sending Authorization: Bearer {token.Substring(0, Math.Min(8, token.Length))}...");
+            Console.WriteLine($"[DEBUG] Sending Authorization: Bearer {token.Substring(0, Math.Min(32, token.Length))}...");
 
             var response = await Http.SendAsync(request);
             var body = await response.Content.ReadAsStringAsync();

@@ -1,12 +1,22 @@
 @page "/user-profile"
+@using System.Text.Json
+@using MyApp.WebAPI.DTOs;
+@using System.Net.Http.Headers
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
+
+@inject HttpClient Http
+@inject ProtectedLocalStorage ProtectedLocalStorage
+
+@attribute [Authorize]
 
 <MudContainer MaxWidth="MaxWidth.Medium" Class="mt-3">
     <MudText Typo="Typo.h4">Hi, User!</MudText>
 
     <MudPaper Elevation="20" Height="" Width="100%" Square="true" Class="mud-theme-primary my-20 px-4 py-8 d-flex justify-space-around align-center gap-4 flex-column rounded-xl">
-        <MudAvatar Color="Color.Secondary" Style="height: 7em; width: 7em; margin-top: -5em"><MudText Style="font-size: 3rem;">U</MudText></MudAvatar>
-        <MudText Typo="Typo.h3">User Name</MudText>
-        <MudText Typo="Typo.h6" Class="mt-n-1" Style="margin-top: -1rem;"><MudIcon Icon="@Icons.Material.Filled.Email" Title="Favorite" />user@email.com</MudText>
+        <MudAvatar Color="Color.Secondary" Style="height: 7em; width: 7em; margin-top: -5em"><MudText Style="font-size: 3rem;">@Name?[0]</MudText></MudAvatar>
+        <MudText Typo="Typo.h3">@Name</MudText>
+        <MudText Typo="Typo.h6" Class="mt-n-1" Style="margin-top: -1rem;"><MudIcon Icon="@Icons.Material.Filled.Email" Title="Favorite" /> @Email</MudText>
 
         <MudText Typo="Typo.subtitle1" Italic="true" Align="Align.Center">
             "To have another language is to possess a second soul."
@@ -16,7 +26,7 @@
         </MudText>
 
 
-        <MudGrid Style="width: 20rem;">
+        @* <MudGrid Style="width: 20rem;">
             <MudItem xs="4" Style="text-align: center;">
                 <MudText Typo="Typo.h6">4</MudText>
                 <MudText Typo="Typo.caption">My Class</MudText>
@@ -29,9 +39,71 @@
                 <MudText Typo="Typo.h6">9</MudText>
                 <MudText Typo="Typo.caption">Cart</MudText>
             </MudItem>
-        </MudGrid>
-
+        </MudGrid> *@
     </MudPaper>
-
-    @* <CardClass></CardClass> *@
 </MudContainer>
+
+@code {
+    private ProfileDto? Profile;
+    private bool IsLoading = true;
+    private bool LoadError = false;
+    private string ErrorMessage = string.Empty;
+    private string? Name;
+    private string? Email;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProfileAsync();
+    }
+
+    private async Task LoadProfileAsync()
+    {
+        IsLoading = true;
+        LoadError = false;
+        ErrorMessage = string.Empty;
+
+        try
+        {
+            // Ambil token dari ProtectedLocalStorage; key diasumsikan "authToken"
+            var storeResult = await ProtectedLocalStorage.GetAsync<string>("authToken");
+            var token = storeResult.Value.StartsWith("Bearer ") ? storeResult.Value.Substring(7) : storeResult.Value;
+
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                LoadError = true;
+                ErrorMessage = "Token tidak ditemukan. Silakan login terlebih dahulu.";
+                return;
+            }
+
+            // Setup request dengan Bearer token
+            using var request = new HttpRequestMessage(HttpMethod.Get, "api/auth/profile");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            Console.WriteLine($"[DEBUG] Token: {token.Substring(0, Math.Min(32, token.Length))}...");
+
+            var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+
+            var doc = JsonDocument.Parse(body);
+            var root = doc.RootElement;
+
+            // ambil property user
+            var user = root.GetProperty("user");
+
+            // ambil field di dalam user
+            Name = user.GetProperty("name").GetString();
+            Email = user.GetProperty("email").GetString();
+
+            Console.WriteLine($"[DEBUG] Name: {Name}, Email: {Email}");
+        }
+        catch (Exception ex)
+        {
+            LoadError = true;
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsLoading = false;
+            StateHasChanged();
+        }
+    }
+}
