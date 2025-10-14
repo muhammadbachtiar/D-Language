@@ -142,16 +142,6 @@
         courses = await Http.GetFromJsonAsync<List<CourseDto>>("api/courses");
         categories = await Http.GetFromJsonAsync<List<CategoryDto>>("api/categories");
     }
-
-    private async Task NavToClass () {
-        NavigationManager.NavigateTo(AppRoutes.MenuClass);
-        await JS.InvokeVoidAsync("scrollToTop");
-    }
-
-    private async Task NavToDetail () {
-        NavigationManager.NavigateTo(AppRoutes.ClassDetails);
-        await JS.InvokeVoidAsync("scrollToTop");
-    }
 }
 
 <style>
@@ -166,4 +156,4 @@
         transform: translateY(-4px);
         box-shadow: 0 4px 20px rgba(234, 158, 31, 0.2);
     }
-</style>
+</style>	

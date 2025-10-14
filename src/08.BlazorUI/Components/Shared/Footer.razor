@@ -1,5 +1,7 @@
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JS
+@using MyApp.WebAPI.DTOs;
+@inject HttpClient Http
 
 @* Footer *@
 <MudPaper Width="100%" Style="background-color: #226957;" Square="true" Class="mt-5">
@@ -13,11 +15,23 @@
                 <MudText Class="mb-3" Style="font-weight: 500; font-size: 16px; color: white;">Product</MudText>
 
                 <MudStack Wrap="Wrap.Wrap" Spacing="0" Row="true" Style="width: 230px;" Class="pa-1">
-                    @foreach (var flag in flags) {
-                        <MudLink Href="@AppRoutes.MenuClass" Style="min-width: 110px; margin: 4px 0;">
-                            <MudText Style="font-weight: 400; font-size: 14px; color: rgb(255, 255, 255); pointer;">• @flag.name</MudText>
+                @if (categories is null)
+                {
+                    <MudText>Loading categories...</MudText>
+                }
+                else if (!categories.Any())
+                {
+                    <MudText>No categories found.</MudText>
+                }
+                else
+                {
+                    @foreach (var category in categories) {
+                        var href = $"{AppRoutes.MenuClass}/{category.Id}";
+                        <MudLink Href="@href" Style="min-width: 110px; margin: 4px 0;">
+                            <MudText Style="font-weight: 400; font-size: 14px; color: rgb(255, 255, 255); pointer;">• @category.Title</MudText>
                         </MudLink>
                     }
+                }
                 </MudStack>
             </MudItem>
             <MudItem xs="12" sm="7" md="4">
@@ -39,17 +53,10 @@
 
 
 @code {
+    private List<CategoryDto>? categories;
 
-    record Flags (string imgUrl, string name);
-
-    private readonly List<Flags> flags = new() {
-        new("images/Flags/Arab.svg", "Arabic"),
-        new("images/Flags/Deutsch.svg", "Deutsch"),
-        new("images/Flags/English.svg", "English"),
-        new("images/Flags/French.svg", "French"),
-        new("images/Flags/Indonesia.svg", "Indonesian"),
-        new("images/Flags/Japan.svg", "Japanesee"),
-        new("images/Flags/China.svg", "Mandarin"),
-        new("images/Flags/Malasyia.svg", "Melayu"),
-    };
+    protected override async Task OnInitializedAsync()
+    {
+        categories = await Http.GetFromJsonAsync<List<CategoryDto>>("api/categories");
+    }
 }
