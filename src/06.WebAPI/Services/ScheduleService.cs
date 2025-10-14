@@ -24,15 +24,24 @@ namespace MyApp.WebAPI.Services
             _logger = logger;
         }
 
-        public async Task<IEnumerable<ScheduleDto>> GetAllSchedulesAsync()
+       public async Task<IEnumerable<ScheduleDto>> GetAllSchedulesAsync(int? courseId = null)
         {
-            var schedules = await _context.Schedules
+            var query = _context.Schedules
                 .Include(s => s.Course)
+                .AsQueryable();
+
+            if (courseId.HasValue)
+            {
+                query = query.Where(s => s.CourseId == courseId.Value);
+            }
+
+            var schedules = await query
                 .OrderBy(s => s.Id)
                 .ToListAsync();
 
-            if (schedules == null || !schedules.Any()) throw new NotFoundException($"Belum ada jadwal yang ditambahkan");
-            
+            if (schedules == null || !schedules.Any())
+                throw new NotFoundException("Belum ada jadwal yang ditambahkan");
+
             return _mapper.Map<IEnumerable<ScheduleDto>>(schedules);
         }
 
@@ -54,6 +63,17 @@ namespace MyApp.WebAPI.Services
             {
                 _logger.LogWarning("Attempt to create schedule with non-existent CourseId: {CourseId}", createScheduleDto.CourseId);
                 throw new InvalidOperationException("Course does not exist.");
+            }
+
+            var isDuplicate = await _context.Schedules.AnyAsync(s =>
+                s.CourseId == createScheduleDto.CourseId &&
+                s.ScheduleAt == createScheduleDto.ScheduleAt.UtcDateTime);
+
+            if (isDuplicate)
+            {
+                _logger.LogWarning("Duplicate schedule detected for CourseId: {CourseId} at {ScheduleAt}",
+                    createScheduleDto.CourseId, createScheduleDto.ScheduleAt);
+                throw new InvalidOperationException("Schedule with the same CourseId and ScheduleAt already exists.");
             }
 
             var schedule = _mapper.Map<Schedule>(createScheduleDto);
