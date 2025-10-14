@@ -6,7 +6,7 @@ namespace MyApp.WebAPI.Services
 {
     public interface IScheduleService
     {
-        Task<IEnumerable<ScheduleDto>> GetAllSchedulesAsync();
+        Task<IEnumerable<ScheduleDto>> GetAllSchedulesAsync(int? courseId);
         Task<ScheduleDto?> GetScheduleByIdAsync(int id);
         Task<ScheduleDto> CreateScheduleAsync(CreateScheduleDto createScheduleDto);
         Task<ScheduleDto?> UpdateScheduleAsync(int id, UpdateScheduleDto updateScheduleDto);
