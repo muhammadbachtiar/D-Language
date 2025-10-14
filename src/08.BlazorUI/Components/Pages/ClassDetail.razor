@@ -1,14 +1,21 @@
 @* @page "/class-details" *@
 @page "/class-details/{courseId:int}"
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
 @using MyApp.WebAPI.DTOs;
 @using System.Net.Http.Json
 @using static MudBlazor.CategoryTypes
 @using System.Runtime.CompilerServices
 @using Microsoft.AspNetCore.Authorization
 
+@using System.Net.Http.Headers
+@using System.Text.Json
+@using System.Text
+@using MudBlazor
+@inject ISnackbar Snackbar
 @inject IJSRuntime JS
 @inject HttpClient Http
 @inject NavigationManager NavigationManager
+@inject ProtectedLocalStorage ProtectedLocalStorage
 
 @attribute [Authorize]
 @rendermode InteractiveServer 
@@ -52,7 +59,15 @@
                     </MudSelect>
                 </MudStack>
                 <MudStack Row="true" Spacing="2">
-                    <MudButton Href="@AppRoutes.ClassDetails" Variant="Variant.Filled" Color="Color.Secondary" Class="button-detail ma-0">Add to Cart</MudButton>
+                    @* <MudButton Href="@AppRoutes.ClassDetails" Variant="Variant.Filled" Color="Color.Secondary" Class="button-detail ma-0">Add to Cart</MudButton> *@
+                    <MudButton OnClick="AddToCartAsync" Disabled="@(value == 0 || isAddingToCart)" Variant="Variant.Filled" Color="Color.Secondary" Class="button-detail ma-0">
+                        @(isAddingToCart ? "Adding..." : "Add to Cart")
+                    </MudButton>
+                    @if (!string.IsNullOrEmpty(actionMessage))
+                    {
+                        <MudText Color="Color.Info">@actionMessage</MudText>
+                    }
+
                     <MudButton Href="@AppRoutes.ClassDetails" Variant="Variant.Filled" Color="Color.Primary" Class="button-detail ma-0">Buy Now</MudButton>
                 </MudStack>
             </MudItem>
@@ -208,6 +223,93 @@
     }
 
     @* Handler Add to Cart Buttom *@
+    private bool isAddingToCart = false;
+    private string? actionMessage; // optional: menampilkan hasil di UI
+
+    private async Task AddToCartAsync()
+    {
+        if (value == 0)
+        {
+            Snackbar.Add("Pilih jadwal terlebih dahulu.", Severity.Warning);
+            Console.WriteLine("[DEBUG] No schedule selected.");
+            return;
+        }
+
+        if (course is null)
+        {
+            Snackbar.Add("Data kelas tidak tersedia.", Severity.Error);
+            Console.WriteLine("[DEBUG] course is null.");
+            return;
+        }
+
+        isAddingToCart = true;
+
+        try
+        {
+            // Ambil token dari localStorage (ganti key jika beda)
+            var protectedResult = await ProtectedLocalStorage.GetAsync<string>("authToken");
+            if (!protectedResult.Success || string.IsNullOrWhiteSpace(protectedResult.Value))
+            {
+                Snackbar.Add("Anda belum masuk. Silakan login terlebih dahulu.", Severity.Error);
+                Console.WriteLine("[DEBUG] token protected null or empty.");
+                return;
+            }
+
+            var token = protectedResult.Value.StartsWith("Bearer ") ? protectedResult.Value.Substring(7) : protectedResult.Value;
+
+            var dto = new CreateCartItemDto
+            {
+                CartId = cart?.Id ?? 0,
+                CourseId = course.Id,
+                ScheduleId = value
+            };
+
+            var json = JsonSerializer.Serialize(dto);
+            using var request = new HttpRequestMessage(HttpMethod.Post, "http://localhost:5099/api/cartitems")
+            {
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
+            };
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+            Console.WriteLine($"[DEBUG] Sending Authorization: Bearer {token.Substring(0, Math.Min(8, token.Length))}...");
+
+            var response = await Http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            Console.WriteLine($"[DEBUG] resp code: {response.StatusCode}, body: {body}");
+
+            if (response.IsSuccessStatusCode)
+            {
+                Snackbar.Add("Berhasil ditambahkan ke keranjang.", Severity.Success);
+                // refresh cart lokal
+                var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+                var cartResp = await Http.GetFromJsonAsync<ApiResponse<CartDto>>("api/cart/my-cart", options);
+                cart = cartResp?.Data;
+                Console.WriteLine("[DEBUG] Item successfully added to cart.");
+            }
+            else if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            {
+                Snackbar.Add("Akses ditolak. Token tidak valid atau sesi telah berakhir. Silakan login ulang.", Severity.Error);
+                Console.WriteLine($"[DEBUG] Unauthorized. body: {body}");
+            }
+            else
+            {
+                // tampilkan pesan server jika ada atau status code
+                var msg = !string.IsNullOrWhiteSpace(body) ? body : $"Server returned {response.StatusCode}";
+                Snackbar.Add($"Gagal menambahkan ke keranjang: {msg}", Severity.Error);
+                Console.WriteLine($"[DEBUG] AddToCart failed: {response.StatusCode} - {body}");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[DEBUG] Exception AddToCartAsync: {ex}");
+            Snackbar.Add("Terjadi kesalahan saat menambahkan ke keranjang.", Severity.Error);
+        }
+        finally
+        {
+            isAddingToCart = false;
+            StateHasChanged();
+        }
+    }
 }
 
 <style>
