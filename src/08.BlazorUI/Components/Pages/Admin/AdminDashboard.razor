@@ -2,57 +2,86 @@
 @attribute [Authorize(Roles = "Admin")]
 @rendermode InteractiveServer
 @inject NavigationManager NavigationManager
+@inject IDashboardApiService DashboardApiService
 @inject IJSRuntime JS
 @using System.Runtime.CompilerServices
 @namespace MyApp.BlazorUI.Components.Shared
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
+@using MyApp.WebAPI.DTOs
 @inject AuthenticationStateProvider AuthStateProvider
-@* <AdminNavBar></AdminNavBar> *@
+@using System.Text.Json;
 
 <MudContainer MaxWidth="MaxWidth.ExtraLarge">
     <MudText Class="my-2" Style="font-size: 2rem; font-weight: 400;">Dashboard</MudText>
 
     <MudGrid>
-        @* Info *@
-        <MudItem xs="12" sm="6" md="3">
+        @* Info Cards *@
+        <MudItem xs="12" sm="6" md="4">
             <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 gap-1" Height="100%">
                 <MudIcon Icon="@Icons.Material.Filled.Person" Color="Color.Primary" Style="font-size: 4em;" />
                 <MudStack Spacing="0">
-                    <MudText Class="info">User</MudText>
-                    <MudText Class="info" Style="font-size: 16px; font-weight: 400;">128</MudText>
+                    <MudText Class="info">Total Users</MudText>
+                    <MudText Class="info" Style="font-size: 16px; font-weight: 400;">@_dashboard.TotalUsers</MudText>
                 </MudStack>
             </MudPaper>
         </MudItem>
-        <MudItem xs="12" sm="6" md="3">
+        <MudItem xs="12" sm="6" md="4">
             <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 gap-1" Height="100%">
+                <MudIcon Icon="@Icons.Material.Filled.Group" Color="Color.Success" Style="font-size: 4em;" />
+                <MudStack Spacing="0">
+                    <MudText Class="info">Active Users</MudText>
+                    <MudText Class="info" Style="font-size: 16px; font-weight: 400;">@_dashboard.TotalActiveUsers</MudText>
+                </MudStack>
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="4">
+            <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 gap-1">
                 <MudIcon Icon="@Icons.Material.Filled.Payment" Color="Color.Secondary" Style="font-size: 4em;" />
                 <MudStack Spacing="0">
-                    <MudText Class="info">Payment</MudText>
-                    <MudText Class="info" Style="font-size: 16px; font-weight: 400;">8</MudText>
+                    <MudText Class="info">Payment Methods</MudText>
+                    <MudText Class="info" Style="font-size: 16px; font-weight: 400;">@_dashboard.TotalPaymentMethods</MudText>
                 </MudStack>
             </MudPaper>
         </MudItem>
-        <MudItem xs="12" sm="6" md="3">
+        <MudItem xs="12" sm="6" md="4">
             <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 gap-1">
-                <MudIcon Icon="@Icons.Material.Filled.Language" Style="font-size: 4em;" />
+                <MudIcon Icon="@Icons.Material.Filled.Category" Style="font-size: 4em;" />
                 <MudStack Spacing="0">
-                    <MudText Class="info">Language</MudText>
-                    <MudText Class="info" Style="font-size: 16px; font-weight: 400;">8</MudText>
+                    <MudText Class="info">Categories</MudText>
+                    <MudText Class="info" Style="font-size: 16px; font-weight: 400;">@_dashboard.TotalCategories</MudText>
                 </MudStack>
             </MudPaper>
         </MudItem>
-        <MudItem xs="12" sm="6" md="3">
+        <MudItem xs="12" sm="6" md="4">
             <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 gap-1">
                 <MudIcon Icon="@Icons.Material.Filled.Class" Color="Color.Info" Style="font-size: 4em;" />
                 <MudStack Spacing="0">
                     <MudText Class="info">Courses</MudText>
-                    <MudText Class="info" Style="font-size: 16px; font-weight: 400;">35</MudText>
+                    <MudText Class="info" Style="font-size: 16px; font-weight: 400;">@_dashboard.TotalCourses</MudText>
+                </MudStack>
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="4">
+            <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 gap-1">
+                <MudIcon Icon="@Icons.Material.Filled.Receipt" Color="Color.Warning" Style="font-size: 4em;" />
+                <MudStack Spacing="0">
+                    <MudText Class="info">Invoices</MudText>
+                    <MudText Class="info" Style="font-size: 16px; font-weight: 400;">@_dashboard.TotalInvoices</MudText>
+                </MudStack>
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="4">
+            <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 gap-1">
+                <MudIcon Icon="@Icons.Material.Filled.MonetizationOn" Color="Color.Success" Style="font-size: 4em;" />
+                <MudStack Spacing="0">
+                    <MudText Class="info">Total Revenue</MudText>
+                    <MudText Class="info" Style="font-size: 16px; font-weight: 400;">@_dashboard.TotalRevenue.ToString("C", new System.Globalization.CultureInfo("id-ID"))</MudText>
                 </MudStack>
             </MudPaper>
         </MudItem>
 
-        @* Chart *@
+        @* Donut Chart *@
         <MudItem xs="12" md="5">
             <MudPaper Class="d-flex align-center justify-center mud-width-full py-8">
                 <MudChart ChartType="ChartType.Donut" Width="80%" Height="80%" InputData="@data" InputLabels="@labels">
@@ -63,42 +92,70 @@
                 </MudChart>
             </MudPaper>
         </MudItem>
-        <MudItem xs="12" md="7">
-            <MudPaper Class="d-flex align-center justify-center mud-width-full py-8">
-                <MudChart ChartType="ChartType.Bar" ChartSeries="@_series" @bind-SelectedIndex="_index" XAxisLabels="@_xAxisLabels" Width="100%" Height="100%" AxisChartOptions="_axisChartOptions"></MudChart>
-            </MudPaper>
-        </MudItem>
     </MudGrid>
 </MudContainer>
 
-
-
-@code
-{ 
+@code {
     private bool _open = false;
+    private bool _loading = false;
+    private DashboardDto _dashboard = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDashboard();
+    }
+
+    private async Task LoadDashboard()
+    { 
+        var response = await DashboardApiService.GetDashboardSummaryAsync();
+
+        if (response != null)
+        {
+            _dashboard = response; 
+            var json = JsonSerializer.Serialize(response, new JsonSerializerOptions
+            {
+                WriteIndented = true // agar rapi
+            });
+
+            Console.WriteLine("Success:");
+            Console.WriteLine(json);
+
+            // Update chart data
+            UpdateChartData();
+        }
+        else
+        {
+            Console.WriteLine("Response is null.");
+        }
+    }
+
+    private void UpdateChartData()
+    {
+        // Update Donut Chart data
+        data = new double[] 
+        { 
+            _dashboard.TotalUsers, 
+            _dashboard.TotalPaymentMethods, 
+            _dashboard.TotalCategories, 
+            _dashboard.TotalCourses 
+        };
+        labels = new string[] 
+        { 
+            "Users", 
+            "Payment Methods", 
+            "Categories", 
+            "Courses" 
+        };
+    }
 
     private void ToggleDrawer()
     {
         _open = !_open;
-    } 
+    }
 
-    @* Donut Chart *@
-    public double[] data = { 25, 77, 28, 5 };
-    public string[] labels = { "English", "Japanesee", "Deustch", "Indonesian" };
-
-    @* Bar Chart *@
-    private int _index = -1; //default value cannot be 0 -> first selectedindex is 0.
-    private AxisChartOptions _axisChartOptions = new AxisChartOptions();
-
-    private List<ChartSeries> _series = new List<ChartSeries>()
-    {
-        new ChartSeries() { Name = "United States", Data = new double[] { 40, 20, 25, 27, 46, 60, 48, 80, 15 } },
-        new ChartSeries() { Name = "Germany", Data = new double[] { 19, 24, 35, 13, 28, 15, 13, 16, 31 } },
-        new ChartSeries() { Name = "Sweden", Data = new double[] { 8, 6, 11, 13, 4, 16, 10, 16, 18 } },
-    };
-    private string[] _xAxisLabels = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep" };
-
-    private CourseModel _course = new();
+    // Donut Chart
+    private double[] data = { 0, 0, 0, 0 };
+    private string[] labels = { "Users", "Payment Methods", "Categories", "Courses" };
 }
 
 <style>

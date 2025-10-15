@@ -67,6 +67,7 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<CustomAuthStateProvider>();
 builder.Services.AddScoped<IUserApiService, UserApiService>();
 builder.Services.AddScoped<IPaymentMethodApiService, PaymentMethodApiService>();
+builder.Services.AddScoped<IDashboardApiService, DashboardApiService>();
 builder.Services.AddScoped<ICourseApiService, CourseApiService>();
 builder.Services.AddScoped<IScheduleApiService, ScheduleApiService>();
 builder.Services.AddScoped<ICategoryApiService, CategoryApiService>();
