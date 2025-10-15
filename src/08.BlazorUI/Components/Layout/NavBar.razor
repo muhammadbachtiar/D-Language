@@ -71,7 +71,7 @@ else
                 <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Primary" OnClick="@(() => OpenDrawer(Anchor.Top))" />
                 <MudDrawer @key="_anchor" @bind-Open="@_open" Anchor="@_anchor" Elevation="1" Variant="@DrawerVariant.Temporary" OverlayAutoClose="true">
                     <MudNavMenu>
-                        <MudNavLink Match="NavLinkMatch.All">
+                        <MudNavLink Href="@AppRoutes.Checkout" Match="NavLinkMatch.All">
                             Cart
                             <MudIcon Icon="@Icons.Material.Filled.ShoppingCart" Title="Cart" />
                         </MudNavLink>
@@ -79,7 +79,7 @@ else
                             My Class
                             <MudIcon Icon="@Icons.Material.Filled.MenuBook" Title="Cart" />
                         </MudNavLink>
-                        <MudNavLink Match="NavLinkMatch.All">
+                        <MudNavLink Href="@AppRoutes.Invoice" Match="NavLinkMatch.All">
                             Invoice
                             <MudIcon Icon="@Icons.Material.Filled.Article" Title="Cart" />
                         </MudNavLink>
