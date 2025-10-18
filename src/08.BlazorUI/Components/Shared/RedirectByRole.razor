@@ -1,12 +1,25 @@
 @inject NavigationManager Navigation
 @using Microsoft.AspNetCore.Components.Authorization
-
+@inject CustomAuthStateProvider AuthStateProvider
 @code {
     [CascadingParameter]
     private Task<AuthenticationState> AuthenticationStateTask { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
+
+        var isTokenValid = await AuthStateProvider.ValidateCurrentTokenAsync();
+        
+        if (!isTokenValid)
+        {
+            Console.WriteLine("⚠️ Token not valid - forcing logout");
+            await AuthStateProvider.NotifyUserLogoutAsync();
+            Navigation.NavigateTo(AppRoutes.Login, true);
+            return;
+        }
+
+        if (AuthenticationStateTask == null) return;
+        
         var authState = await AuthenticationStateTask;
         var user = authState.User;
 

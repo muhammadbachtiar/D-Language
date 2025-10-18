@@ -18,42 +18,19 @@ namespace MyApp.BlazorUI.Services
     {
         private readonly HttpClient _httpClient;
         private readonly ILogger<CheckoutService> _logger;
-        private readonly ProtectedLocalStorage _localStorage;
 
         public CheckoutService(
             HttpClient httpClient,
-            ILogger<CheckoutService> logger,
-            ProtectedLocalStorage localStorage)
+            ILogger<CheckoutService> logger)
         {
             _httpClient = httpClient;
             _logger = logger;
-            _localStorage = localStorage;
-        }
-
-        private async Task SetAuthorizationHeaderAsync()
-        {
-            try
-            {
-                var tokenResult = await _localStorage.GetAsync<string>("authToken");
-                
-                if (tokenResult.Success && !string.IsNullOrEmpty(tokenResult.Value))
-                {
-                    _httpClient.DefaultRequestHeaders.Authorization = 
-                        new AuthenticationHeaderValue("Bearer", tokenResult.Value);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error setting authorization header");
-            }
         }
 
         public async Task<ApiResponse<CartDto>?> GetMyCartAsync()
         {
             try
             {
-                await SetAuthorizationHeaderAsync();
-                
                 var response = await _httpClient.GetAsync("api/cart/my-cart");
                 
                 if (!response.IsSuccessStatusCode)
@@ -75,8 +52,6 @@ namespace MyApp.BlazorUI.Services
         {
             try
             {
-                await SetAuthorizationHeaderAsync();
-                
                 var response = await _httpClient.DeleteAsync($"api/cartitems/{cartItemId}");
                 
                 if (!response.IsSuccessStatusCode)
@@ -97,8 +72,6 @@ namespace MyApp.BlazorUI.Services
         {
             try
             {
-                await SetAuthorizationHeaderAsync();
-                
                 var response = await _httpClient.GetAsync("api/paymentmethods");
                 
                 if (!response.IsSuccessStatusCode)
@@ -120,8 +93,6 @@ namespace MyApp.BlazorUI.Services
         {
             try
             {
-                await SetAuthorizationHeaderAsync();
-
                 var checkoutDto = new
                 {
                     PaymentMethodId = paymentMethodId,

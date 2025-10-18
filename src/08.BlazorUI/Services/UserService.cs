@@ -19,43 +19,17 @@ namespace MyApp.BlazorUI.Services
     {
         private readonly HttpClient _httpClient;
         private readonly ILogger<UserApiService> _logger;
-        private readonly ProtectedLocalStorage _localStorage;
 
-        public UserApiService(HttpClient httpClient, ILogger<UserApiService> logger, ProtectedLocalStorage localStorage)
+        public UserApiService(HttpClient httpClient, ILogger<UserApiService> logger )
         {
             _httpClient = httpClient;
             _logger = logger;
-            _localStorage = localStorage;
-        }
-
-        private async Task SetAuthorizationHeaderAsync()
-        {
-            try
-            {
-                var tokenResult = await _localStorage.GetAsync<string>("authToken");
-                
-                if (tokenResult.Success && !string.IsNullOrEmpty(tokenResult.Value))
-                {
-                    _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokenResult.Value);
-                    _logger.LogInformation("Authorization header set successfully");
-                }
-                else
-                {
-                    _logger.LogWarning("No token found in protected storage");
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error setting authorization header");
-            }
         }
 
         public async Task<PagedResponse<IEnumerable<UserDto>>?> GetAllUsersAsync(int pageNumber = 1, int pageSize = 10, string? role = null, string? searchTerm = null)
         {
             try
             {
-                await SetAuthorizationHeaderAsync();
-                
                 var url = $"api/users?pageNumber={pageNumber}&pageSize={pageSize}";
                 
                 if (!string.IsNullOrEmpty(role))
@@ -92,8 +66,6 @@ namespace MyApp.BlazorUI.Services
         {
             try
             {
-                await SetAuthorizationHeaderAsync();
-                
                 var response = await _httpClient.GetAsync($"api/users/{id}");
                 
                 if (!response.IsSuccessStatusCode)
@@ -115,8 +87,6 @@ namespace MyApp.BlazorUI.Services
         {
             try
             {
-                await SetAuthorizationHeaderAsync();
-                
                 var response = await _httpClient.PostAsJsonAsync("api/users/create-admin", createUserAdminDto);
                 
                 if (!response.IsSuccessStatusCode)
@@ -139,8 +109,6 @@ namespace MyApp.BlazorUI.Services
         {
             try
             {
-                await SetAuthorizationHeaderAsync();
-                
                 var response = await _httpClient.PutAsJsonAsync($"api/users/{id}", updateUserDto);
                 
                 if (!response.IsSuccessStatusCode)
@@ -163,8 +131,6 @@ namespace MyApp.BlazorUI.Services
         {
             try
             {
-                await SetAuthorizationHeaderAsync();
-                
                 var response = await _httpClient.DeleteAsync($"api/users/{id}");
                 
                 if (!response.IsSuccessStatusCode)

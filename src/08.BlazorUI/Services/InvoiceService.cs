@@ -16,42 +16,19 @@ namespace MyApp.BlazorUI.Services
     {
         private readonly HttpClient _httpClient;
         private readonly ILogger<InvoiceService> _logger;
-        private readonly ProtectedLocalStorage _localStorage;
 
         public InvoiceService(
             HttpClient httpClient, 
-            ILogger<InvoiceService> logger,
-            ProtectedLocalStorage localStorage)
+            ILogger<InvoiceService> logger)
         {
             _httpClient = httpClient;
             _logger = logger;
-            _localStorage = localStorage;
-        }
-
-        private async Task SetAuthorizationHeaderAsync()
-        {
-            try
-            {
-                var tokenResult = await _localStorage.GetAsync<string>("authToken");
-                
-                if (tokenResult.Success && !string.IsNullOrEmpty(tokenResult.Value))
-                {
-                    _httpClient.DefaultRequestHeaders.Authorization = 
-                        new AuthenticationHeaderValue("Bearer", tokenResult.Value);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error setting authorization header");
-            }
         }
 
         public async Task<ApiResponse<IEnumerable<InvoiceDto>>?> GetMyInvoicesAsync()
         {
             try
             {
-                await SetAuthorizationHeaderAsync();
-                
                 var response = await _httpClient.GetAsync("api/Invoices/my-invoices");
                 
                 if (!response.IsSuccessStatusCode)
@@ -73,8 +50,6 @@ namespace MyApp.BlazorUI.Services
         {
             try
             {
-                await SetAuthorizationHeaderAsync();
-                
                 var response = await _httpClient.GetAsync($"api/Invoices/{id}");
                 
                 if (!response.IsSuccessStatusCode)

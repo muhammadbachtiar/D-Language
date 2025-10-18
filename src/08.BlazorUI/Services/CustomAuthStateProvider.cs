@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using MyApp.WebAPI.Models;
+using MyApp.WebAPI.DTOs;
 
 namespace MyApp.BlazorUI.Services;
 
@@ -9,6 +11,8 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
 {
     private readonly ProtectedLocalStorage _protectedLocalStorage;
     private readonly HttpClient _httpClient;
+    private CancellationTokenSource? _refreshTimer;
+    private string? _lastKnownToken;
 
     public CustomAuthStateProvider(ProtectedLocalStorage protectedLocalStorage, HttpClient httpClient)
     {
@@ -24,51 +28,24 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
 
             if (!tokenResult.Success || string.IsNullOrEmpty(tokenResult.Value))
             {
-                Console.WriteLine("No token found");
                 return new AuthenticationState(new ClaimsPrincipal(new ClaimsIdentity()));
             }
 
             var token = tokenResult.Value;
 
-            // Parse JWT token
-            var handler = new JwtSecurityTokenHandler();
-            var jwtToken = handler.ReadJwtToken(token);
-
-            Console.WriteLine("=== All JWT Claims ===");
-            foreach (var claim in jwtToken.Claims)
+            if (!IsTokenValid(token))
             {
-                Console.WriteLine($"{claim.Type} = {claim.Value}");
+                await NotifyUserLogoutAsync();
+                return new AuthenticationState(new ClaimsPrincipal(new ClaimsIdentity()));
             }
 
-            // ✅ Convert claims and normalize role claim
-            var claims = new List<Claim>();
-            
-            foreach (var claim in jwtToken.Claims)
-            {
-                // ✅ Normalize role claim type
-                if (claim.Type == "http://schemas.microsoft.com/ws/2008/06/identity/claims/role" ||
-                    claim.Type == "role")
-                {
-                    // Add both original and normalized ClaimTypes.Role
-                    claims.Add(new Claim(ClaimTypes.Role, claim.Value));
-                    Console.WriteLine($"✅ Added normalized role claim: {ClaimTypes.Role} = {claim.Value}");
-                }
-                
-                // Add original claim
-                claims.Add(claim);
-            }
-            
-            // Create identity with claims
-            var identity = new ClaimsIdentity(claims, "jwt");
-            var user = new ClaimsPrincipal(identity);
-
-            Console.WriteLine($"User IsAuthenticated: {user.Identity?.IsAuthenticated}");
-            Console.WriteLine($"User IsInRole(Admin): {user.IsInRole("Admin")}");
-            Console.WriteLine($"User IsInRole(User): {user.IsInRole("User")}");
-
-            // Set authorization header
+            _lastKnownToken = token;
+            var user = BuildClaimsPrincipal(token);
             _httpClient.DefaultRequestHeaders.Authorization = 
                 new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+
+            // Start silent refresh background task
+            StartSilentRefresh(token);
 
             return new AuthenticationState(user);
         }
@@ -84,40 +61,10 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
         try
         {
             await _protectedLocalStorage.SetAsync("authToken", token);
-            
-            var handler = new JwtSecurityTokenHandler();
-            var jwtToken = handler.ReadJwtToken(token);
-            
-            Console.WriteLine("=== Notifying Authentication - All Claims ===");
-            foreach (var claim in jwtToken.Claims)
-            {
-                Console.WriteLine($"{claim.Type} = {claim.Value}");
-            }
-            
-            // ✅ Convert claims and normalize role claim
-            var claims = new List<Claim>();
-            
-            foreach (var claim in jwtToken.Claims)
-            {
-                // ✅ Normalize role claim type
-                if (claim.Type == "http://schemas.microsoft.com/ws/2008/06/identity/claims/role" ||
-                    claim.Type == "role")
-                {
-                    // Add both original and normalized ClaimTypes.Role
-                    claims.Add(new Claim(ClaimTypes.Role, claim.Value));
-                    Console.WriteLine($"✅ Added normalized role claim: {ClaimTypes.Role} = {claim.Value}");
-                }
-                
-                // Add original claim
-                claims.Add(claim);
-            }
-            
-            var identity = new ClaimsIdentity(claims, "jwt");
-            var user = new ClaimsPrincipal(identity);
-
-            Console.WriteLine($"After notification - IsInRole(Admin): {user.IsInRole("Admin")}");
-
+            _lastKnownToken = token;
+            var user = BuildClaimsPrincipal(token);
             NotifyAuthenticationStateChanged(Task.FromResult(new AuthenticationState(user)));
+            StartSilentRefresh(token);
         }
         catch (Exception ex)
         {
@@ -127,12 +74,136 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
 
     public async Task NotifyUserLogoutAsync()
     {
+        StopSilentRefresh();
+        _lastKnownToken = null;
         await _protectedLocalStorage.DeleteAsync("authToken");
         await _protectedLocalStorage.DeleteAsync("refreshToken");
-        
+
         var identity = new ClaimsIdentity();
         var user = new ClaimsPrincipal(identity);
 
         NotifyAuthenticationStateChanged(Task.FromResult(new AuthenticationState(user)));
+    }
+    
+    private ClaimsPrincipal BuildClaimsPrincipal(string token)
+    {
+        var handler = new JwtSecurityTokenHandler();
+        var jwtToken = handler.ReadJwtToken(token);
+        var claims = new List<Claim>();
+
+        foreach (var claim in jwtToken.Claims)
+        {
+            if (claim.Type == "http://schemas.microsoft.com/ws/2008/06/identity/claims/role" ||
+                claim.Type == "role")
+            {
+                claims.Add(new Claim(ClaimTypes.Role, claim.Value));
+            }
+            claims.Add(claim);
+        }
+
+        var identity = new ClaimsIdentity(claims, "jwt");
+        return new ClaimsPrincipal(identity);
+    }
+
+    private bool IsTokenValid(string token)
+    {
+        try
+        {
+            var handler = new JwtSecurityTokenHandler();
+            if (!handler.CanReadToken(token))
+                return false;
+
+            var jwtToken = handler.ReadJwtToken(token);
+            return jwtToken.ValidTo > DateTime.UtcNow;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private void StartSilentRefresh(string token)
+    {
+        StopSilentRefresh();
+
+        var handler = new JwtSecurityTokenHandler();
+        var jwtToken = handler.ReadJwtToken(token);
+        
+        // Refresh 1 menit sebelum expired
+        var expiresIn = jwtToken.ValidTo - DateTime.UtcNow;
+        var refreshIn = expiresIn.TotalSeconds - 60;
+
+        if (refreshIn > 0)
+        {
+            _refreshTimer = new CancellationTokenSource();
+            _ = RefreshTokenSilentlyAsync(refreshIn, _refreshTimer.Token);
+        }
+    }
+
+    private void StopSilentRefresh()
+    {
+        _refreshTimer?.Cancel();
+        _refreshTimer?.Dispose();
+        _refreshTimer = null;
+    }
+
+    private async Task RefreshTokenSilentlyAsync(double delaySeconds, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(delaySeconds), cancellationToken);
+
+            var refreshTokenResult = await _protectedLocalStorage.GetAsync<string>("refreshToken");
+            
+            if (!refreshTokenResult.Success || string.IsNullOrEmpty(refreshTokenResult.Value))
+            {
+                await NotifyUserLogoutAsync();
+                return;
+            }
+
+            var refreshResponse = await _httpClient.PostAsJsonAsync("api/auth/refresh-token", 
+                new { AccessToken = _lastKnownToken, RefreshToken = refreshTokenResult.Value }, cancellationToken);
+
+            if (refreshResponse.IsSuccessStatusCode)
+            {
+                var result = await refreshResponse.Content.ReadFromJsonAsync<ApiResponse<AuthResponseDto>>(cancellationToken: cancellationToken);
+                
+                if (result?.Data?.AccessToken != null)
+                {
+                    await NotifyUserAuthenticationAsync(result.Data.AccessToken);
+                    Console.WriteLine("✅ Token refreshed silently");
+                    return;
+                }
+            }
+
+            // Refresh failed = logout
+            Console.WriteLine("⚠️ Silent refresh failed - logging out");
+            await NotifyUserLogoutAsync();
+        }
+        catch (OperationCanceledException)
+        {
+            // Normal cancellation
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error in silent refresh: {ex.Message}");
+            await NotifyUserLogoutAsync();
+        }
+    }
+
+    public async Task<bool> ValidateCurrentTokenAsync()
+    {
+        try
+        {
+            var tokenResult = await _protectedLocalStorage.GetAsync<string>("authToken");
+            if (!tokenResult.Success || string.IsNullOrEmpty(tokenResult.Value))
+                return false;
+
+            return IsTokenValid(tokenResult.Value);
+        }
+        catch
+        {
+            return false;
+        }
     }
 }

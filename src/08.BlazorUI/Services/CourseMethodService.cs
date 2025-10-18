@@ -19,42 +19,17 @@ namespace MyApp.BlazorUI.Services
     {
         private readonly HttpClient _httpClient;
         private readonly ILogger<CourseApiService> _logger;
-        private readonly ProtectedLocalStorage _localStorage;
-
         public CourseApiService(
             HttpClient httpClient, 
-            ILogger<CourseApiService> logger, 
-            ProtectedLocalStorage localStorage)
+            ILogger<CourseApiService> logger)
         {
             _httpClient = httpClient;
             _logger = logger;
-            _localStorage = localStorage;
         }
-
-        private async Task SetAuthorizationHeaderAsync()
-        {
-            try
-            {
-                var tokenResult = await _localStorage.GetAsync<string>("authToken");
-                
-                if (tokenResult.Success && !string.IsNullOrEmpty(tokenResult.Value))
-                {
-                    _httpClient.DefaultRequestHeaders.Authorization = 
-                        new AuthenticationHeaderValue("Bearer", tokenResult.Value);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error setting authorization header");
-            }
-        }
-
         public async Task<ApiResponse<IEnumerable<CourseDto>>?> GetAllCoursesAsync()
         {
             try
             {
-                await SetAuthorizationHeaderAsync();
-
                 var response = await _httpClient.GetAsync("api/courses");
                 
                 if (!response.IsSuccessStatusCode)
@@ -76,8 +51,6 @@ namespace MyApp.BlazorUI.Services
         {
             try
             {
-                await SetAuthorizationHeaderAsync();
-                
                 var response = await _httpClient.GetAsync($"api/courses/{id}");
                 
                 if (!response.IsSuccessStatusCode)
@@ -99,8 +72,6 @@ namespace MyApp.BlazorUI.Services
         {
             try
             {
-                await SetAuthorizationHeaderAsync();
-                
                 var response = await _httpClient.PostAsJsonAsync("api/courses", createDto);
                 
                 if (!response.IsSuccessStatusCode)
@@ -124,8 +95,6 @@ namespace MyApp.BlazorUI.Services
         {
             try
             {
-                await SetAuthorizationHeaderAsync();
-                
                 var response = await _httpClient.PutAsJsonAsync($"api/courses/{id}", updateDto);
                 
                 if (!response.IsSuccessStatusCode)
@@ -149,8 +118,6 @@ namespace MyApp.BlazorUI.Services
         {
             try
             {
-                await SetAuthorizationHeaderAsync();
-                
                 var response = await _httpClient.DeleteAsync($"api/courses/{id}");
                 
                 if (!response.IsSuccessStatusCode)

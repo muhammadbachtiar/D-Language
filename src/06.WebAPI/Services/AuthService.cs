@@ -141,15 +141,27 @@ namespace MyApp.WebAPI.Services
 
             // Cari user berdasarkan email
             var user = await _userManager.FindByEmailAsync(request.Email);
-            if (user == null || !user.IsActive)
+            if (user == null)
             {
-                _logger.LogWarning("Login failed: User not found or inactive for email: {Email}", request.Email);
+                _logger.LogWarning("Login failed: User not found for email: {Email}", request.Email);
                 return new AuthResponseDto
                 {
                     Success = false,
                     Message = "Invalid email or password"
                 };
             }
+
+            // Check if account is inactive
+            if (!user.IsActive)
+            {
+                _logger.LogWarning("Login failed: Account inactive for email: {Email}", request.Email);
+                return new AuthResponseDto
+                {
+                    Success = false,
+                    Message = "Akun tidak aktif. Silahkan hubungi admin untuk mengaktifkan akun Anda."
+                };
+            }
+            // Check if email is confirmed
             if (!user.EmailConfirmed)
             {
                 return new AuthResponseDto

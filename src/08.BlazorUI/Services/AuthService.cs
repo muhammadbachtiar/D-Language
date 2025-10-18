@@ -73,11 +73,11 @@ public class AuthService : IAuthService
         try
         {
             Console.WriteLine($"Attempting registration for: {request.Email}");
-            
+
             var response = await _httpClient.PostAsJsonAsync("/api/auth/register", request);
-            
+
             Console.WriteLine($"Response Status: {response.StatusCode}");
-            
+
             var responseContent = await response.Content.ReadAsStringAsync();
             Console.WriteLine($"Response Content: {responseContent}");
 
@@ -91,10 +91,10 @@ public class AuthService : IAuthService
             {
                 var errorResponse = await response.Content.ReadFromJsonAsync<ApiResponse<AuthResponseDto>>();
                 Console.WriteLine($"API Error: {errorResponse?.Message}");
-                return errorResponse?.Data ?? new AuthResponseDto 
-                { 
-                    Success = false, 
-                    Message = errorResponse?.Message ?? "Registration failed" 
+                return errorResponse?.Data ?? new AuthResponseDto
+                {
+                    Success = false,
+                    Message = errorResponse?.Message ?? "Registration failed"
                 };
             }
         }
@@ -104,6 +104,7 @@ public class AuthService : IAuthService
             throw;
         }
     }
+    
     public async Task<UserDto?> GetCurrentUserAsync()
     {
         try
@@ -116,10 +117,19 @@ public class AuthService : IAuthService
                 return apiResponse?.Data;
             }
 
+            // If unauthorized, logout
+            if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            {
+                Console.WriteLine("Received 401, logging out...");
+                await LogoutAsync();
+            }
+
             return null;
         }
-        catch
+        catch (Exception ex)
         {
+            Console.WriteLine($"Error getting current user: {ex.Message}");
+            await LogoutAsync();
             return null;
         }
     }
