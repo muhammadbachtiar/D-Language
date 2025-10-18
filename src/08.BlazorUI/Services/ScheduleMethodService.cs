@@ -19,42 +19,20 @@ namespace MyApp.BlazorUI.Services
     {
         private readonly HttpClient _httpClient;
         private readonly ILogger<ScheduleApiService> _logger;
-        private readonly ProtectedLocalStorage _localStorage;
 
         public ScheduleApiService(
             HttpClient httpClient, 
-            ILogger<ScheduleApiService> logger, 
-            ProtectedLocalStorage localStorage)
+            ILogger<ScheduleApiService> logger)
         {
             _httpClient = httpClient;
             _logger = logger;
-            _localStorage = localStorage;
         }
 
-        private async Task SetAuthorizationHeaderAsync()
-        {
-            try
-            {
-                var tokenResult = await _localStorage.GetAsync<string>("authToken");
-                
-                if (tokenResult.Success && !string.IsNullOrEmpty(tokenResult.Value))
-                {
-                    _httpClient.DefaultRequestHeaders.Authorization = 
-                        new AuthenticationHeaderValue("Bearer", tokenResult.Value);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error setting authorization header");
-            }
-        }
 
         public async Task<ApiResponse<IEnumerable<ScheduleDto>>?> GetAllSchedulesAsync(int? courseId)
         {
             try
             {
-                await SetAuthorizationHeaderAsync();
-                
                 string url = "api/schedules";
                 if (courseId.HasValue)
                 {
@@ -82,8 +60,6 @@ namespace MyApp.BlazorUI.Services
         {
             try
             {
-                await SetAuthorizationHeaderAsync();
-                
                 var response = await _httpClient.GetAsync($"api/schedules/{id}");
                 
                 if (!response.IsSuccessStatusCode)
@@ -105,8 +81,6 @@ namespace MyApp.BlazorUI.Services
         {
             try
             {
-                await SetAuthorizationHeaderAsync();
-                
                 var response = await _httpClient.PostAsJsonAsync("api/schedules", createDto);
                 
                 if (!response.IsSuccessStatusCode)
@@ -130,8 +104,6 @@ namespace MyApp.BlazorUI.Services
         {
             try
             {
-                await SetAuthorizationHeaderAsync();
-                
                 var response = await _httpClient.PutAsJsonAsync($"api/schedules/{id}", updateDto);
                 
                 if (!response.IsSuccessStatusCode)
@@ -155,8 +127,6 @@ namespace MyApp.BlazorUI.Services
         {
             try
             {
-                await SetAuthorizationHeaderAsync();
-                
                 var response = await _httpClient.DeleteAsync($"api/schedules/{id}");
                 
                 if (!response.IsSuccessStatusCode)

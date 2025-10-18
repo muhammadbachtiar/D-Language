@@ -19,42 +19,19 @@ namespace MyApp.BlazorUI.Services
     {
         private readonly HttpClient _httpClient;
         private readonly ILogger<CategoryApiService> _logger;
-        private readonly ProtectedLocalStorage _localStorage;
 
         public CategoryApiService(
             HttpClient httpClient, 
-            ILogger<CategoryApiService> logger, 
-            ProtectedLocalStorage localStorage)
+            ILogger<CategoryApiService> logger)
         {
             _httpClient = httpClient;
             _logger = logger;
-            _localStorage = localStorage;
-        }
-
-        private async Task SetAuthorizationHeaderAsync()
-        {
-            try
-            {
-                var tokenResult = await _localStorage.GetAsync<string>("authToken");
-                
-                if (tokenResult.Success && !string.IsNullOrEmpty(tokenResult.Value))
-                {
-                    _httpClient.DefaultRequestHeaders.Authorization = 
-                        new AuthenticationHeaderValue("Bearer", tokenResult.Value);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error setting authorization header");
-            }
         }
 
         public async Task<ApiResponse<IEnumerable<CategoryDto>>?> GetAllCategorysAsync()
         {
             try
             {
-                await SetAuthorizationHeaderAsync();
-
                 var response = await _httpClient.GetAsync("api/categories");
                 
                 if (!response.IsSuccessStatusCode)
@@ -76,8 +53,6 @@ namespace MyApp.BlazorUI.Services
         {
             try
             {
-                await SetAuthorizationHeaderAsync();
-                
                 var response = await _httpClient.GetAsync($"api/categories/{id}");
                 
                 if (!response.IsSuccessStatusCode)
@@ -99,8 +74,6 @@ namespace MyApp.BlazorUI.Services
         {
             try
             {
-                await SetAuthorizationHeaderAsync();
-                
                 var response = await _httpClient.PostAsJsonAsync("api/categories", createDto);
                 
                 if (!response.IsSuccessStatusCode)
@@ -124,8 +97,6 @@ namespace MyApp.BlazorUI.Services
         {
             try
             {
-                await SetAuthorizationHeaderAsync();
-                
                 var response = await _httpClient.PutAsJsonAsync($"api/categories/{id}", updateDto);
                 
                 if (!response.IsSuccessStatusCode)
@@ -149,8 +120,6 @@ namespace MyApp.BlazorUI.Services
         {
             try
             {
-                await SetAuthorizationHeaderAsync();
-                
                 var response = await _httpClient.DeleteAsync($"api/categories/{id}");
                 
                 if (!response.IsSuccessStatusCode)

@@ -11,7 +11,7 @@ public class BlazorAuthorizationMiddlewareResultHandler : IAuthorizationMiddlewa
         AuthorizationPolicy policy,
         PolicyAuthorizationResult authorizeResult)
     {
-        // Teruskan request ke Blazor agar komponen AppRouteView kita yang menangani redirect.
+        // Teruskan request ke Blazor agar komponen AppRouteView yang menangani redirect.
         return next(context);
     }
 }

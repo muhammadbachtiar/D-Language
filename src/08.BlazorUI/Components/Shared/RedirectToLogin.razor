@@ -4,6 +4,6 @@
     protected override void OnInitialized()
     {
         // Redirect anonim user ke login
-        NavigationManager.NavigateTo(AppRoutes.Login);
+        NavigationManager.NavigateTo(AppRoutes.Login, forceLoad: true);
     }
 }
