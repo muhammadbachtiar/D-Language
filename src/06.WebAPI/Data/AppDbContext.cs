@@ -407,12 +407,12 @@ namespace MyApp.WebAPI.Data
             );
 
             mb.Entity<Course>().HasData(
-                new Course { Id = 1, Title = "Basic English for Junior", Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.", ImageUrl = "images/Class/English-Basic.svg", Price = 400000m, CategoryId = 3 },
-                new Course { Id = 2, Title = "Complit Package - Expert English, TOEFL and IELT", Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.", ImageUrl = "images/Class/English-Expert.svg", Price = 2000000m, CategoryId = 3 },
-                new Course { Id = 3, Title = "Level 1 Mandarin", Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.", ImageUrl = "images/Class/Mandarin-Level1.svg", Price = 200000, CategoryId = 7 },
-                new Course { Id = 4, Title = "Arabic Course s- Beginner to Middle", Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.", ImageUrl = "images/Class/Arabic-Beginner.svg", Price = 550000, CategoryId = 1 },
-                new Course { Id = 5, Title = "Kursus Bahasa Indonesia", Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.", ImageUrl = "images/Class/Indonesian.svg", Price = 650000, CategoryId = 5 },
-                new Course { Id = 6, Title = "Germany Language for Junior", Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.", ImageUrl = "images/Class/Germany-Junior.svg", Price = 450000, CategoryId = 2 }
+                new Course { Id = 1, Title = "Basic English for Junior", Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.", ImageUrl = "images/Class/English-Basic.svg", Price = 400000m, IsActive = true, CategoryId = 3 },
+                new Course { Id = 2, Title = "Complit Package - Expert English, TOEFL and IELT", Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.", ImageUrl = "images/Class/English-Expert.svg", Price = 2000000m, IsActive = true, CategoryId = 3 },
+                new Course { Id = 3, Title = "Level 1 Mandarin", Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.", ImageUrl = "images/Class/Mandarin-Level1.svg", Price = 200000, IsActive = true, CategoryId = 7 },
+                new Course { Id = 4, Title = "Arabic Course s- Beginner to Middle", Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.", ImageUrl = "images/Class/Arabic-Beginner.svg", Price = 550000, IsActive = true, CategoryId = 1 },
+                new Course { Id = 5, Title = "Kursus Bahasa Indonesia", Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.", ImageUrl = "images/Class/Indonesian.svg", Price = 650000, IsActive = true, CategoryId = 5 },
+                new Course { Id = 6, Title = "Germany Language for Junior", Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.", ImageUrl = "images/Class/Germany-Junior.svg", Price = 450000, IsActive = true, CategoryId = 2 }
             );
 
             mb.Entity<Schedule>().HasData(

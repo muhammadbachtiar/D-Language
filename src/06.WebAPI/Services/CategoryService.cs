@@ -21,13 +21,33 @@ namespace MyApp.WebAPI.Services
             _logger = logger;
         }
 
-        public async Task<IEnumerable<CategoryDto>> GetAllCategoriesAsync()
+        public async Task<IEnumerable<CategoryDto>> GetAllCategoriesAsync(CategoryFilterParameters? filter = null)
         {
-            var categories = await _context.Categories
-                .OrderBy(c => c.Id)
-                .ToListAsync();
+            var query = _context.Categories.AsQueryable();
 
-            if (categories == null || !categories.Any()) throw new NotFoundException($"Belum ada kategori yang ditambahkan");
+            if (filter?.IsActive.HasValue == true)
+            {
+                query = query.Where(c => c.IsActive == filter.IsActive.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter?.SearchTerm))
+            {
+                var searchTerm = filter.SearchTerm.ToLower();
+
+                query = query.Where(c =>
+                    (!string.IsNullOrEmpty(c.Title) && c.Title.ToLower().Contains(searchTerm)) ||
+                    (!string.IsNullOrEmpty(c.Description) && c.Description.ToLower().Contains(searchTerm))
+                );
+            }
+
+            query = query.OrderBy(c => c.Id);
+
+            var categories = await query.ToListAsync();
+
+            if (categories == null || !categories.Any())
+            {
+                throw new NotFoundException("Belum ada kategori yang ditambahkan");
+            }
 
             return _mapper.Map<IEnumerable<CategoryDto>>(categories);
         }
@@ -63,7 +83,7 @@ namespace MyApp.WebAPI.Services
 
             var existingMethod = await _context.PaymentMethods
                 .FirstOrDefaultAsync(pm => pm.Title.ToLower() == updateCategoryDto.Title.ToLower() && pm.Id != id);
-                
+
             if (existingMethod != null)
             {
                 _logger.LogWarning("Attempt to update Category with existing name: {Title}", updateCategoryDto.Title);
@@ -80,6 +100,30 @@ namespace MyApp.WebAPI.Services
 
             return _mapper.Map<CategoryDto>(category);
         }
+
+        public async Task<bool> RestoreCategoryAsync(int id)
+        {
+            var category = await _context.Categories.FindAsync(id);
+
+            if (category == null)
+            {
+                return false;
+            }
+
+            if (category.IsActive)
+            {
+                throw new InvalidOperationException("Cannot restore an already active category");
+            }
+
+            category.IsActive = true;
+            category.UpdatedAt = DateTimeOffset.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Category restored: {Id} - {Title}", category.Id, category.Title);
+
+            return true;
+        }
         //SOFT DELETE: Set IsActive = false
         public async Task<bool> DeleteCategoryAsync(int id)
         {
@@ -88,6 +132,12 @@ namespace MyApp.WebAPI.Services
             {
                 return false;
             }
+
+            if (category.IsActive == false)
+            {
+                throw new InvalidOperationException("Cannot delete an already inactive category");
+            }
+
 
             //check if category has courses
             var hasActiveCourses = await _context.Courses
@@ -104,10 +154,10 @@ namespace MyApp.WebAPI.Services
             await _context.SaveChangesAsync();
 
             _logger.LogInformation("Category soft deleted: {Id} - {Title}", category.Id, category.Title);
-            
+
             return true;
         }
-        
+
         public async Task<bool> CategoryExistsAsync(int id)
         {
             return await _context.Categories.AnyAsync(c => c.Id == id);

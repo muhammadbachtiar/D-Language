@@ -157,20 +157,35 @@ namespace MyApp.WebAPI.Models
     /// Category query parameters
     /// </summary>
     public class CategoryQueryParameters : PaginationParameters
-    {        
+    {
         /// <summary>
         /// Filter by category ID
         /// </summary>
         public int? CategoryId { get; set; }
-        
+
         /// <summary>
         /// Sort field
         /// </summary>
         public string SortBy { get; set; } = "title";
-        
+
         /// <summary>
         /// Sort direction
         /// </summary>
         public string SortDirection { get; set; } = "asc";
+    }
+
+     public class BasicFilterParameters
+    {
+        public string? SearchTerm { get; set; } 
+    }
+
+    public class CategoryFilterParameters : BasicFilterParameters
+    {
+        public bool? IsActive { get; set; }
+    }
+    
+     public class CourseFilterParameters : BasicFilterParameters
+    {
+        public bool? IsActive { get; set; } 
     }
 }

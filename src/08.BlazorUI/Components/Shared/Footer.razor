@@ -58,7 +58,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var categoriesResponse = await Http.GetFromJsonAsync<ApiResponse<IEnumerable<CategoryDto>>>("api/categories");
+        var categoriesResponse = await Http.GetFromJsonAsync<ApiResponse<IEnumerable<CategoryDto>>>("api/categories?isActive=true");
         if (categoriesResponse?.Success == true && categoriesResponse.Data != null)
         {
             categories = categoriesResponse.Data.ToList();

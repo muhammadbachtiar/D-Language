@@ -197,7 +197,7 @@
     protected override async Task OnInitializedAsync()
     {
         @* Courses *@
-        var coursesResponse = await Http.GetFromJsonAsync<ApiResponse<IEnumerable<CourseDto>>>("api/courses");
+        var coursesResponse = await Http.GetFromJsonAsync<ApiResponse<IEnumerable<CourseDto>>>("api/courses?isActive=true");
         if (coursesResponse?.Success == true && coursesResponse.Data != null)
         {
             courses = coursesResponse.Data.ToList();

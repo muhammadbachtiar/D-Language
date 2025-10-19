@@ -9,21 +9,33 @@
 @using MyApp.BlazorUI.Components.Shared
 @using Microsoft.AspNetCore.Authorization
 @using MyApp.WebAPI.DTOs
+@using MyApp.WebAPI.Models
 
 @attribute [Authorize(Roles = "Admin")]
 
 <PageTitle>Category Management</PageTitle>
 
 <MudContainer MaxWidth="MaxWidth.ExtraLarge">
-    <MudStack AlignItems="AlignItems.Start" Class="my-4">
-        <MudText Style="font-size: 2rem; font-weight: 400;">Category Management</MudText>
+    <MudText Class="my-4" Style="font-size: 2rem; font-weight: 400;">Category Management</MudText>
+    <MudStack AlignItems="AlignItems.Stretch" Justify="Justify.SpaceBetween" Row=true Class="my-4">
         <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
             OnClick="OpenAddCategoryDialogAsync" Class="px-6 py-2">
             Add Category
         </MudButton>
+        <MudStack Row="true" Spacing="4" AlignItems="AlignItems.Center">
+            <MudSelect T="bool?" Label="Status" Value="@_isActiveFilter"
+                ValueChanged="@(value => OnIsActiveFilterChanged(value))" Style="width: 150px;">
+                <MudSelectItem T="bool?" Value="@((bool?)null)">All</MudSelectItem>
+                <MudSelectItem T="bool?" Value="@true">Active</MudSelectItem>
+                <MudSelectItem T="bool?" Value="@false">Inactive</MudSelectItem>
+            </MudSelect>
+
+            <MudTextField T="string" Label="Search by Title" Value="@_searchTerm"
+                ValueChanged="@(value => OnSearchTermChanged(value))" DebounceInterval="500" />
+        </MudStack>
     </MudStack>
 
-    <MudTable Items="@_categories" Class="themed-table" Hover="true" Bordered="true" Loading="@(_categories == null)"
+    <MudTable Items="@_categories" Class="themed-table" Hover="true" Bordered="true" Loading="@(_loading)"
         LoadingProgressColor="Color.Info">
         <HeaderContent>
             <MudTh>ID</MudTh>
@@ -37,7 +49,7 @@
             <MudTd DataLabel="ID">@context.Id</MudTd>
             <MudTd DataLabel="Title">@context.Title</MudTd>
             <MudTd DataLabel="Description">@context.Description</MudTd>
-               <MudTd DataLabel="Status">
+            <MudTd DataLabel="Status">
                 @if (context.IsActive)
                 {
                     <MudChip T="string" Class="chip" Label="true" Color="Color.Success" Size="Size.Small">Active</MudChip>
@@ -55,9 +67,18 @@
                 <MudButton Variant="Variant.Filled" Color="Color.Warning" Size="Size.Small"
                     StartIcon="@Icons.Material.Filled.Edit" Class="chip"
                     OnClick="@(async () => await OpenEditCategoryDialogAsync(context))">Edit</MudButton>
-                <MudButton Variant="Variant.Filled" Color="Color.Error" Size="Size.Small"
-                    StartIcon="@Icons.Material.Filled.Delete" Class="chip"
-                    OnClick="@(async () => await OpenDeleteDialogAsync(context))">Delete</MudButton>
+                @if (context.IsActive)
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Error" Size="Size.Small"
+                        StartIcon="@Icons.Material.Filled.Delete" Class="chip"
+                        OnClick="@(async () => await OpenDeleteDialogAsync(context))">Delete</MudButton>
+                }
+                else
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Success" Size="Size.Small"
+                        StartIcon="@Icons.Material.Filled.Restore" Class="chip"
+                        OnClick="@(async () => await OpenRestoreDialogAsync(context))">Restore</MudButton>
+                }
             </MudTd>
         </RowTemplate>
     </MudTable>
@@ -65,6 +86,8 @@
 
 @code {
     private bool _loading = false;
+    private bool? _isActiveFilter = null; 
+    private string? _searchTerm = null;
 
     private List<CategoryDto> _categories { get; set; } = new();
 
@@ -116,40 +139,63 @@
         }
     }
 
+    private async Task OpenRestoreDialogAsync(CategoryDto category)
+    {
+        var confirmDialog = await DialogService.ShowMessageBox(
+        "Konfirmasi",
+        $"Apakah Anda yakin ingin mengembalikan Category '{category.Title}'?",
+        yesText: "Ya", cancelText: "Batal");
+
+        if (confirmDialog == true)
+        {
+            try
+            {
+                var success = await CategoryApiService.RestoreCategoryAsync(category.Id);
+
+                if (success)
+                {
+                    await LoadCategories();
+                    Snackbar.Add($"Category '{category.Title}' berhasil dikembalikan.", Severity.Success, opt =>
+                    {
+                        opt.SnackbarVariant =
+    Variant.Filled;
+                    });
+                }
+                else
+                {
+                    Snackbar.Add("Gagal mengembalikan category.", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+                }
+            }
+            catch (Exception ex)
+            {
+                Snackbar.Add($"Error: {ex.Message}", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+            }
+        }
+    }
+
     private async Task OpenDeleteDialogAsync(CategoryDto category)
     {
 
         var confirmDialog = await DialogService.ShowMessageBox(
-            "Konfirmasi",
-            $"Apakah Anda yakin ingin menghapus Category '{category.Title}'?",
-            yesText: "Ya", cancelText: "Batal");
+        "Konfirmasi",
+        $"Apakah Anda yakin ingin menghapus Category '{category.Title}'?",
+        yesText: "Ya", cancelText: "Batal");
 
         if (confirmDialog == true)
         {
             try
             {
                 var success = await CategoryApiService.DeleteCategoryAsync(category.Id);
-                
+
                 if (success)
                 {
-                    if (!string.IsNullOrEmpty(category.ImageUrl))
-                    {
-                        try
-                        {
-                            var imagePath = Path.Combine(WebHostEnvironment.WebRootPath, category.ImageUrl.TrimStart('/'));
-                            if (File.Exists(imagePath))
-                            {
-                                File.Delete(imagePath);
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            Console.WriteLine($"Failed to delete image file: {ex.Message}");
-                        }
-                    }
-                    
+
                     await LoadCategories();
-                    Snackbar.Add($"Category '{category.Title}' berhasil dihapus.", Severity.Success, opt => { opt.SnackbarVariant = Variant.Filled; });
+                    Snackbar.Add($"Category '{category.Title}' berhasil dihapus.", Severity.Success, opt =>
+                    {
+                        opt.SnackbarVariant =
+    Variant.Filled;
+                    });
                 }
                 else
                 {
@@ -219,10 +265,15 @@
     private async Task LoadCategories()
     {
         _loading = true;
-
         try
         {
-            var response = await CategoryApiService.GetAllCategorysAsync();
+            var filter = new CategoryFilterParameters
+            {
+                IsActive = _isActiveFilter,
+                SearchTerm = _searchTerm
+            };
+
+            var response = await CategoryApiService.GetAllCategorysAsync(filter);
 
             if (response?.Success == true && response.Data != null)
             {
@@ -250,8 +301,20 @@
             _loading = false;
             StateHasChanged();
         }
-
     }
+
+    private async Task OnIsActiveFilterChanged(bool? value)
+    {
+        _isActiveFilter = value;
+        await LoadCategories();
+    }
+
+    private async Task OnSearchTermChanged(string value)
+    {
+        _searchTerm = string.IsNullOrWhiteSpace(value) ? null : value;
+        await LoadCategories();
+    }
+
 }
 
 <style>

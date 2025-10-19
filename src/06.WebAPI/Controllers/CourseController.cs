@@ -12,8 +12,8 @@ namespace MyApp.WebAPI.Controllers
 
     [ApiController]
     [Route("api/[controller]")]
-    [Produces("application/json")] 
-    public class CoursesController : ControllerBase 
+    [Produces("application/json")]
+    public class CoursesController : ControllerBase
     {
         private readonly ICourseService _courseService;
         // private readonly IMapper _mapper;
@@ -30,11 +30,12 @@ namespace MyApp.WebAPI.Controllers
         [AllowAnonymous]
         [HttpGet]
         [ProducesResponseType(typeof(PagedResponse<IEnumerable<CourseDto>>), StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetAll()  {
+        public async Task<IActionResult> GetAll([FromQuery] CourseFilterParameters? filter = null)
+        {
             try
             {
 
-                var courses = await _courseService.GetAllCoursesAsync();
+                var courses = await _courseService.GetAllCoursesAsync(filter);
                 return Ok(new ApiResponse<IEnumerable<CourseDto>>
                 {
                     Success = true,
@@ -57,8 +58,8 @@ namespace MyApp.WebAPI.Controllers
         /// Anonimus dapat mengakses endpoint ini
         /// </remarks>
         [AllowAnonymous]
-        [HttpGet("{id}")] 
-        [ProducesResponseType(typeof(ApiResponse<CourseDto>), StatusCodes.Status200OK)] 
+        [HttpGet("{id}")]
+        [ProducesResponseType(typeof(ApiResponse<CourseDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetCourseById(int id)
         {
@@ -75,8 +76,8 @@ namespace MyApp.WebAPI.Controllers
         /// </remarks>
         [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpPost]
-        [ProducesResponseType(typeof(ApiResponse<CourseDto>), StatusCodes.Status201Created)] 
-        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)] 
+        [ProducesResponseType(typeof(ApiResponse<CourseDto>), StatusCodes.Status201Created)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
         public async Task<ActionResult> CreateCourse(CreateCourseDto createCourseDto)
         {
             var course = await _courseService.CreateCourseAsync(createCourseDto);
@@ -100,12 +101,36 @@ namespace MyApp.WebAPI.Controllers
             }
             return Ok(ApiResponse<CourseDto>.SuccessResult(course, "Course updated successfully"));
         }
+
+        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
+        [HttpPut("restore/{id}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> RestoreCourse(int id)
+        {
+            try
+            {
+                var result = await _courseService.RestoreCourseAsync(id);
+
+                if (!result)
+                {
+                    return NotFound(ApiResponse<object>.ErrorResult($"Course with ID {id} not found"));
+                }
+
+                return NoContent();
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(ApiResponse<object>.ErrorResult(ex.Message));
+            }
+        }
         /// <remarks>
         /// Memerlukan role **admin**
         /// </remarks>
         [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
-        [HttpDelete("{id}")] 
-        [ProducesResponseType(StatusCodes.Status204NoContent)] 
+        [HttpDelete("{id}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> DeleteCourse(int id)
         {
@@ -118,4 +143,4 @@ namespace MyApp.WebAPI.Controllers
             return NoContent();
         }
     }
-} 
+}

@@ -16,6 +16,7 @@ namespace MyApp.WebAPI.Models
         public string ImageUrl { get; set; } = default!;
         [Column(TypeName = "decimal(18,2)")]
         public decimal Price { get; set; }
+        public bool IsActive { get; set; } = true;
         public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
         public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
 

@@ -7,6 +7,7 @@
 @inject IDialogService DialogService
 @using Microsoft.AspNetCore.Authorization
 @using MyApp.WebAPI.DTOs
+@using MyApp.WebAPI.Models
 @attribute [Authorize(Roles = "Admin")]
 
 <PageTitle>Course Management</PageTitle>
@@ -14,8 +15,21 @@
 <MudContainer MaxWidth="MaxWidth.ExtraLarge">
     <MudStack AlignItems="AlignItems.Start" Class="my-4">
         <MudText Style="font-size: 2rem; font-weight: 400;">Course Management</MudText>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
-            OnClick="OpenAddCourseDialogAsync" Class="px-6 py-2">Add Course</MudButton>
+        <MudStack AlignItems="AlignItems.Stretch" Justify="Justify.SpaceBetween" Row=true Class="my-4">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
+                OnClick="OpenAddCourseDialogAsync" Class="px-6 py-2">Add Course</MudButton>
+        </MudStack>
+        <MudStack Row="true" Spacing="4" AlignItems="AlignItems.Center">
+            <MudSelect T="bool?" Label="Status" Value="@_isActiveFilter"
+                ValueChanged="@(value => OnIsActiveFilterChanged(value))" Style="width: 150px;">
+                <MudSelectItem T="bool?" Value="@((bool?)null)">All</MudSelectItem>
+                <MudSelectItem T="bool?" Value="@true">Active</MudSelectItem>
+                <MudSelectItem T="bool?" Value="@false">Inactive</MudSelectItem>
+            </MudSelect>
+
+            <MudTextField T="string" Label="Search by Title" Value="@_searchTerm"
+                ValueChanged="@(value => OnSearchTermChanged(value))" DebounceInterval="500" />
+        </MudStack>
     </MudStack>
     <MudTable Items="@_courses" Class="themed-table" Hover="true" Bordered="true" Loading="@(_courses == null)"
         LoadingProgressColor="Color.Info">
@@ -26,24 +40,48 @@
             <MudTh>Description</MudTh>
             <MudTh>Thumbnail</MudTh>
             <MudTh>Price</MudTh>
+            <MudTh>Status</MudTh>
             <MudTh>Actions</MudTh>
         </HeaderContent>
         <RowTemplate>
             <MudTd DataLabel="ID">@context.Id</MudTd>
             <MudTd DataLabel="Title">@context.Title</MudTd>
-            <MudTd DataLabel="course ID">@context.CategoryId</MudTd>
+            <MudTd DataLabel="Category">@context.CategoryTitle</MudTd>
             <MudTd DataLabel="Description">@context.Description</MudTd>
             <MudTd DataLabel="Thumbnail">
                 <MudImage Src="@context.ImageUrl" Alt="@context.Title" Height="50" ObjectFit="ObjectFit.Cover"
                     Class="rounded" />
             </MudTd>
             <MudTd DataLabel="Price">IDR @context.Price.ToString("N0")</MudTd>
+            <MudTd DataLabel="Status">
+                @if (context.IsActive)
+                {
+                    <MudChip T="string" Class="chip" Label="true" Color="Color.Success" Size="Size.Small">Active</MudChip>
+                }
+                else
+                {
+                    <MudChip T="string" Class="chip" Label="true" Color="Color.Error" Size="Size.Small">Inactive</MudChip>
+                }
+            </MudTd>
             <MudTd DataLabel="Actions">
-                <MudButton Variant="Variant.Filled" Color="Color.Info" Size="Size.Small" StartIcon="@Icons.Material.Filled.Edit" Class="chip" OnClick="@(async () => await OpenScheduleDialogAsync(context))">Shedule</MudButton>
-                <MudButton Variant="Variant.Filled" Color="Color.Warning" Size="Size.Small" StartIcon="@Icons.Material.Filled.Edit" Class="chip" OnClick="@(async () => await OpenEditCourseDialogAsync(context))">Edit</MudButton>
-                <MudButton Variant="Variant.Filled" Color="Color.Error" Size="Size.Small"
-                    StartIcon="@Icons.Material.Filled.Delete" Class="chip"
-                    OnClick="@(async () => await OpenDeleteDialogAsync(context))">Delete</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Warning" Size="Size.Small"
+                    StartIcon="@Icons.Material.Filled.Edit" Class="chip"
+                    OnClick="@(async () => await OpenEditCourseDialogAsync(context))">Edit</MudButton>
+                @if (context.IsActive)
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Info" Size="Size.Small"
+                        StartIcon="@Icons.Material.Filled.LockClock" Class="chip"
+                        OnClick="@(async () => await OpenScheduleDialogAsync(context))">Schedule</MudButton>
+                    <MudButton Variant="Variant.Filled" Color="Color.Error" Size="Size.Small"
+                        StartIcon="@Icons.Material.Filled.Delete" Class="chip"
+                        OnClick="@(async () => await OpenDeleteDialogAsync(context))">Delete</MudButton>
+                }
+                else
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Success" Size="Size.Small"
+                        StartIcon="@Icons.Material.Filled.Restore" Class="chip"
+                        OnClick="@(async () => await OpenRestoreDialogAsync(context))">Restore</MudButton>
+                }
             </MudTd>
         </RowTemplate>
     </MudTable>
@@ -51,6 +89,8 @@
 
 @code {
     private bool _loading = false;
+     private bool? _isActiveFilter = null; 
+    private string? _searchTerm = null;
     private List<CourseDto> _courses { get; set; } = new();
 
     protected override async Task OnInitializedAsync()
@@ -59,12 +99,51 @@
         StateHasChanged();
     }
 
-   private async Task OpenScheduleDialogAsync(CourseDto course)
+    private async Task OpenScheduleDialogAsync(CourseDto course)
     {
         var options = new DialogOptions { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
         var parameters = new DialogParameters { ["Course"] = course };
         var dialog = await DialogService.ShowAsync<ScheduleDialog>("Manage Schedules", parameters, options);
         await dialog.Result;
+    }
+
+    private async Task OpenRestoreDialogAsync(CourseDto course)
+    {
+        var confirmDialog = await DialogService.ShowMessageBox(
+        "Konfirmasi",
+        $"Apakah Anda yakin ingin mengembalikan Course '{course.Title}'?",
+        yesText: "Ya", cancelText: "Batal");
+
+        if (confirmDialog == true)
+        {
+            try
+            {
+                var success = await CourseApiService.RestoreCourseAsync(course.Id);
+
+                if (success)
+                {
+                    await LoadCourses();
+                    Snackbar.Add($"Course '{course.Title}' berhasil dikembalikan.", Severity.Success, opt =>
+                    {
+                        opt.SnackbarVariant = Variant.Filled;
+                    });
+                }
+                else
+                {
+                    Snackbar.Add("Gagal mengembalikan course.", Severity.Error, opt =>
+                    {
+                        opt.SnackbarVariant = Variant.Filled;
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                Snackbar.Add($"Error: {ex.Message}", Severity.Error, opt =>
+                {
+                    opt.SnackbarVariant = Variant.Filled;
+                });
+            }
+        }
     }
 
     private async Task OpenDeleteDialogAsync(CourseDto course)
@@ -82,27 +161,12 @@
 
                 if (success)
                 {
-                    if (!string.IsNullOrEmpty(course.ImageUrl))
-                    {
-                        try
-                        {
-                            var imagePath = Path.Combine(WebHostEnvironment.WebRootPath, course.ImageUrl.TrimStart('/'));
-                            if (File.Exists(imagePath))
-                            {
-                                File.Delete(imagePath);
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            Console.WriteLine($"Failed to delete image file: {ex.Message}");
-                        }
-                    }
 
                     await LoadCourses();
                     Snackbar.Add($"Course '{course.Title}' berhasil dihapus.", Severity.Success, opt =>
                     {
                         opt.SnackbarVariant =
-                    Variant.Filled;
+    Variant.Filled;
                     });
                 }
                 else
@@ -223,7 +287,14 @@
         _loading = true;
         try
         {
-            var response = await CourseApiService.GetAllCoursesAsync();
+                 var filter = new CourseFilterParameters
+            {
+                IsActive = _isActiveFilter,
+                SearchTerm = _searchTerm
+            };
+
+
+            var response = await CourseApiService.GetAllCoursesAsync(filter);
 
             if (response?.Success == true && response.Data != null)
             {
@@ -255,6 +326,19 @@
         }
 
     }
+
+        private async Task OnIsActiveFilterChanged(bool? value)
+    {
+        _isActiveFilter = value;
+        await LoadCourses();
+    }
+
+    private async Task OnSearchTermChanged(string value)
+    {
+        _searchTerm = string.IsNullOrWhiteSpace(value) ? null : value;
+        await LoadCourses();
+    }
+
 }
 
 <style>

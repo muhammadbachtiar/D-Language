@@ -51,7 +51,7 @@
     {
         try
         {
-             var response = await CategoryApiService.GetAllCategorysAsync();
+             var response = await CategoryApiService.GetAllCategorysAsync(new WebAPI.Models.CategoryFilterParameters { IsActive = true });
             if (response?.Success == true && response.Data != null)
             {
                 _categories = response.Data.ToList();

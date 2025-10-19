@@ -8,10 +8,12 @@ namespace MyApp.BlazorUI.Services
 {
     public interface ICourseApiService
     {
-        Task<ApiResponse<IEnumerable<CourseDto>>?> GetAllCoursesAsync();
+        Task<ApiResponse<IEnumerable<CourseDto>>?> GetAllCoursesAsync(CourseFilterParameters? filter = null);
         Task<ApiResponse<CourseDto>?> GetCourseByIdAsync(int id);
         Task<ApiResponse<CourseDto>?> CreateCourseAsync(CreateCourseDto createDto);
         Task<ApiResponse<CourseDto>?> UpdateCourseAsync(int id, UpdateCourseDto updateDto);
+
+        Task<bool> RestoreCourseAsync(int id);
         Task<bool> DeleteCourseAsync(int id);
     }
 
@@ -20,30 +22,70 @@ namespace MyApp.BlazorUI.Services
         private readonly HttpClient _httpClient;
         private readonly ILogger<CourseApiService> _logger;
         public CourseApiService(
-            HttpClient httpClient, 
+            HttpClient httpClient,
             ILogger<CourseApiService> logger)
         {
             _httpClient = httpClient;
             _logger = logger;
         }
-        public async Task<ApiResponse<IEnumerable<CourseDto>>?> GetAllCoursesAsync()
+        public async Task<ApiResponse<IEnumerable<CourseDto>>?> GetAllCoursesAsync(CourseFilterParameters? filter = null)
         {
             try
             {
-                var response = await _httpClient.GetAsync("api/courses");
-                
+                // Build query string based on filter parameters
+                var queryParameters = new List<string>();
+
+                // Add isActive filter if provided
+                if (filter?.IsActive.HasValue == true)
+                {
+                    queryParameters.Add($"isActive={filter.IsActive.Value}");
+                }
+
+                // Add searchTerm filter if provided
+                if (!string.IsNullOrWhiteSpace(filter?.SearchTerm))
+                {
+                    queryParameters.Add($"searchTerm={Uri.EscapeDataString(filter.SearchTerm)}");
+                }
+
+                // Construct the request URI
+                var queryString = queryParameters.Any() ? $"?{string.Join("&", queryParameters)}" : string.Empty;
+                var requestUri = $"api/courses{queryString}";
+
+                // Send HTTP request
+                var response = await _httpClient.GetAsync(requestUri);
+
                 if (!response.IsSuccessStatusCode)
                 {
                     _logger.LogError("Failed to get courses: {StatusCode}", response.StatusCode);
-                    return null;
+                    if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+                    {
+                        return new ApiResponse<IEnumerable<CourseDto>>
+                        {
+                            Success = false,
+                            Message = "Belum ada kelas yang ditambahkan",
+                            Data = new List<CourseDto>()
+                        };
+                    }
+                    return new ApiResponse<IEnumerable<CourseDto>>
+                    {
+                        Success = false,
+                        Message = $"Failed to retrieve courses: {response.StatusCode}",
+                        Data = new List<CourseDto>()
+                    };
                 }
-                
-                return await response.Content.ReadFromJsonAsync<ApiResponse<IEnumerable<CourseDto>>>();
+
+                var result = await response.Content.ReadFromJsonAsync<ApiResponse<IEnumerable<CourseDto>>>();
+                return result;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error fetching courses");
-                return null;
+                return new ApiResponse<IEnumerable<CourseDto>>
+                {
+                    Success = false,
+                    Message = "An error occurred while retrieving courses",
+                    Data = new List<CourseDto>()
+                };
             }
         }
 
@@ -52,13 +94,13 @@ namespace MyApp.BlazorUI.Services
             try
             {
                 var response = await _httpClient.GetAsync($"api/courses/{id}");
-                
+
                 if (!response.IsSuccessStatusCode)
                 {
                     _logger.LogError("Failed to get course {Id}: {StatusCode}", id, response.StatusCode);
                     return null;
                 }
-                
+
                 return await response.Content.ReadFromJsonAsync<ApiResponse<CourseDto>>();
             }
             catch (Exception ex)
@@ -73,15 +115,15 @@ namespace MyApp.BlazorUI.Services
             try
             {
                 var response = await _httpClient.PostAsJsonAsync("api/courses", createDto);
-                
+
                 if (!response.IsSuccessStatusCode)
                 {
                     var errorContent = await response.Content.ReadAsStringAsync();
-                    _logger.LogError("Failed to create course: {StatusCode} - {Content}", 
+                    _logger.LogError("Failed to create course: {StatusCode} - {Content}",
                         response.StatusCode, errorContent);
                     return null;
                 }
-                
+
                 return await response.Content.ReadFromJsonAsync<ApiResponse<CourseDto>>();
             }
             catch (Exception ex)
@@ -96,15 +138,15 @@ namespace MyApp.BlazorUI.Services
             try
             {
                 var response = await _httpClient.PutAsJsonAsync($"api/courses/{id}", updateDto);
-                
+
                 if (!response.IsSuccessStatusCode)
                 {
                     var errorContent = await response.Content.ReadAsStringAsync();
-                    _logger.LogError("Failed to update course {Id}: {StatusCode} - {Content}", 
+                    _logger.LogError("Failed to update course {Id}: {StatusCode} - {Content}",
                         id, response.StatusCode, errorContent);
                     return null;
                 }
-                
+
                 return await response.Content.ReadFromJsonAsync<ApiResponse<CourseDto>>();
             }
             catch (Exception ex)
@@ -114,17 +156,37 @@ namespace MyApp.BlazorUI.Services
             }
         }
 
+        public async Task<bool> RestoreCourseAsync(int id)
+        {
+            try
+            {
+                var response = await _httpClient.PutAsync($"api/courses/restore/{id}", null);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogError("Failed to restore course {Id}: {StatusCode}", id, response.StatusCode);
+                }
+
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error restoring course with ID: {Id}", id);
+                return false;
+            }
+        }
+
         public async Task<bool> DeleteCourseAsync(int id)
         {
             try
             {
                 var response = await _httpClient.DeleteAsync($"api/courses/{id}");
-                
+
                 if (!response.IsSuccessStatusCode)
                 {
                     _logger.LogError("Failed to delete course {Id}: {StatusCode}", id, response.StatusCode);
                 }
-                
+
                 return response.IsSuccessStatusCode;
             }
             catch (Exception ex)
