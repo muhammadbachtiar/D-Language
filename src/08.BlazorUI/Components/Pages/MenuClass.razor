@@ -35,11 +35,11 @@
         <MudItem xs="12" Class="mt-0 mb-6">
             <MudText Align="Align.Center" Color="Color.Primary" Style="font-weight: 600; font-size: 24px">Another class for you</MudText>
         </MudItem>
-        @if (courses is null)
+        @if (isLoading)
         {
             <MudText>Loading courses...</MudText>
         }
-        else if (!courses.Any())
+        else if (courses is null || !courses.Any())
         {
             <MudText>No courses found.</MudText>
         }
@@ -66,6 +66,7 @@
 @code {
     [Parameter] public int categoryId { get; set; }
     private CategoryDto? category;
+    private List<CourseDto>? courses;
     private bool isLoading = true;
     
     public class ApiResponse<T>
@@ -83,22 +84,25 @@
         var options = new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true };
         var apiResponse = await Http.GetFromJsonAsync<ApiResponse<CategoryDto>>(url, options);
         category = apiResponse?.Data;
-        isLoading = false;
+
+        var coursesResponse = await Http.GetFromJsonAsync<ApiResponse<IEnumerable<CourseDto>>>("api/courses");
+        if (coursesResponse?.Success == true && coursesResponse.Data != null)
+        {
+            @* courses = coursesResponse.Data.ToList(); *@
+            // filter berdasarkan categoryId
+            courses = coursesResponse.Data
+                .Where(c => c.CategoryId == categoryId)
+                .ToList();
+        }
 
         @* Console.WriteLine($"{category?.ImageUrl}");
         Console.WriteLine($"{category?.Title}");
         Console.WriteLine($"{category?.Description}"); *@
+        
+        isLoading = false;
     }
 
-    private List<CourseDto>? courses;
-    protected override async Task OnInitializedAsync()
-    {
-        var coursesResponse = await Http.GetFromJsonAsync<ApiResponse<IEnumerable<CourseDto>>>("api/courses");
-        if (coursesResponse?.Success == true && coursesResponse.Data != null)
-        {
-            courses = coursesResponse.Data.ToList();
-        }
-    }
+
 
     record Flags (string imgUrl, string name);
 
