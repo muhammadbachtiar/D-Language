@@ -2,6 +2,7 @@
 @page "/class-details/{courseId:int}"
 @using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
 @using MyApp.WebAPI.DTOs;
+@using MyApp.WebAPI.Data;
 @using System.Net.Http.Json
 @using static MudBlazor.CategoryTypes
 @using System.Runtime.CompilerServices
@@ -11,6 +12,7 @@
 @using System.Text.Json
 @using System.Text
 @using MudBlazor
+@using MyApp.WebAPI.Models
 @inject ISnackbar Snackbar
 @inject IJSRuntime JS
 @inject HttpClient Http
@@ -299,9 +301,26 @@
             else
             {
                 // tampilkan pesan server jika ada atau status code
-                var msg = !string.IsNullOrWhiteSpace(body) ? body : $"Server returned {response.StatusCode}";
+                string msg;
+
+                try
+                {
+                    var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+                    var errorResp = JsonSerializer.Deserialize<ErrorResponse>(body, options);
+
+                    msg = !string.IsNullOrWhiteSpace(errorResp?.Message)
+                        ? errorResp.Message
+                        : $"Server returned {response.StatusCode}";
+                }
+                catch
+                {
+                    // fallback kalau parsing gagal
+                    msg = $"Server returned {response.StatusCode}";
+                }
+
                 Snackbar.Add($"Gagal menambahkan ke keranjang: {msg}", Severity.Error);
-                Console.WriteLine($"[DEBUG] AddToCart failed: {response.StatusCode} - {body}");
+                Console.WriteLine($"[DEBUG] AddToCart failed: {response.StatusCode} - {msg}");
+
             }
         }
         catch (Exception ex)
