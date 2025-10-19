@@ -66,6 +66,7 @@
 @code {
     [Parameter] public int categoryId { get; set; }
     private CategoryDto? category;
+    private List<CourseDto>? courses;
     private bool isLoading = true;
     
     public class ApiResponse<T>
@@ -85,20 +86,22 @@
         category = apiResponse?.Data;
         isLoading = false;
 
+        var coursesResponse = await Http.GetFromJsonAsync<ApiResponse<IEnumerable<CourseDto>>>("api/courses");
+        if (coursesResponse?.Success == true && coursesResponse.Data != null)
+        {
+            @* courses = coursesResponse.Data.ToList(); *@
+            // filter berdasarkan categoryId
+            courses = coursesResponse.Data
+                .Where(c => c.CategoryId == categoryId)
+                .ToList();
+        }
+
         @* Console.WriteLine($"{category?.ImageUrl}");
         Console.WriteLine($"{category?.Title}");
         Console.WriteLine($"{category?.Description}"); *@
     }
 
-    private List<CourseDto>? courses;
-    protected override async Task OnInitializedAsync()
-    {
-        var coursesResponse = await Http.GetFromJsonAsync<ApiResponse<IEnumerable<CourseDto>>>("api/courses");
-        if (coursesResponse?.Success == true && coursesResponse.Data != null)
-        {
-            courses = coursesResponse.Data.ToList();
-        }
-    }
+
 
     record Flags (string imgUrl, string name);
 
