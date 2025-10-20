@@ -1,0 +1,46 @@
+2025-10-19 20:41:42.788 +08:00 [INF] User profile is available. Using 'C:\Users\LEGION\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2025-10-19 20:41:42.826 +08:00 [INF] Checking database...
+2025-10-19 20:41:43.318 +08:00 [WRN] The entity type 'IdentityRole' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-19 20:41:43.327 +08:00 [WRN] The entity type 'IdentityUserRole' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-19 20:41:43.329 +08:00 [WRN] The entity type 'IdentityUserClaim' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-19 20:41:43.331 +08:00 [WRN] The entity type 'IdentityUserLogin' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-19 20:41:43.333 +08:00 [WRN] The entity type 'IdentityUserToken' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-19 20:41:43.335 +08:00 [WRN] The entity type 'IdentityRoleClaim' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-19 20:41:43.521 +08:00 [WRN] The foreign key property 'CartItem.CourseId1' was created in shadow state because a conflicting property with the simple name 'CourseId' exists in the entity type, but is either not mapped, is already used for another relationship, or is incompatible with the associated primary key type. See https://aka.ms/efcore-relationships for information on mapping relationships in EF Core.
+2025-10-19 20:41:43.524 +08:00 [WRN] The foreign key property 'CartItem.ScheduleId1' was created in shadow state because a conflicting property with the simple name 'ScheduleId' exists in the entity type, but is either not mapped, is already used for another relationship, or is incompatible with the associated primary key type. See https://aka.ms/efcore-relationships for information on mapping relationships in EF Core.
+2025-10-19 20:41:44.507 +08:00 [INF] Executed DbCommand (25ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT 1
+2025-10-19 20:41:44.574 +08:00 [INF] Executed DbCommand (48ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+
+IF EXISTS
+    (SELECT *
+     FROM [sys].[objects] o
+     WHERE [o].[type] = 'U'
+     AND [o].[is_ms_shipped] = 0
+     AND NOT EXISTS (SELECT *
+         FROM [sys].[extended_properties] AS [ep]
+         WHERE [ep].[major_id] = [o].[object_id]
+             AND [ep].[minor_id] = 0
+             AND [ep].[class] = 1
+             AND [ep].[name] = N'microsoft_database_tools_support'
+    )
+)
+SELECT 1 ELSE SELECT 0
+2025-10-19 20:41:44.579 +08:00 [INF] Database ready.
+2025-10-19 20:41:44.850 +08:00 [INF] Executed DbCommand (4ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [Users] AS [u]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2025-10-19 20:41:44.857 +08:00 [INF] Users already exist. Skipping seed.
+2025-10-19 20:41:45.088 +08:00 [INF] Now listening on: http://localhost:5099
+2025-10-19 20:41:45.090 +08:00 [INF] Application started. Press Ctrl+C to shut down.
+2025-10-19 20:41:45.092 +08:00 [INF] Hosting environment: Development
+2025-10-19 20:41:45.092 +08:00 [INF] Content root path: D:\Taldio\KLP 6\Terbaru\Terbaru\D-Language\src\06.WebAPI
+2025-10-19 20:42:00.818 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/ - null null
+2025-10-19 20:42:00.899 +08:00 [WRN] Failed to determine the https port for redirect.
+2025-10-19 20:42:01.973 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/ - 404 0 null 1156.7264ms
+2025-10-19 20:42:01.986 +08:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET http://localhost:5099/, Response status code: 404
+2025-10-19 20:42:14.840 +08:00 [INF] Application is shutting down...
