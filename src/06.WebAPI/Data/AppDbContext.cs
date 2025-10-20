@@ -457,7 +457,14 @@ namespace MyApp.WebAPI.Data
                 new Schedule { Id = 39, CourseId = 6, ScheduleAt = new DateTime(2025, 11, 13, 04, 00, 00, DateTimeKind.Utc) },
                 new Schedule { Id = 40, CourseId = 6, ScheduleAt = new DateTime(2025, 11, 14, 04, 00, 00, DateTimeKind.Utc) },
                 new Schedule { Id = 41, CourseId = 6, ScheduleAt = new DateTime(2025, 11, 15, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 42, CourseId = 6, ScheduleAt = new DateTime(2025, 11, 16, 04, 00, 00, DateTimeKind.Utc) }
+                new Schedule { Id = 42, CourseId = 6, ScheduleAt = new DateTime(2025, 11, 16, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 43, CourseId = 6, ScheduleAt = new DateTime(2025, 10, 11, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 44, CourseId = 6, ScheduleAt = new DateTime(2025, 10, 12, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 45, CourseId = 6, ScheduleAt = new DateTime(2025, 10, 13, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 46, CourseId = 6, ScheduleAt = new DateTime(2025, 10, 14, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 47, CourseId = 6, ScheduleAt = new DateTime(2025, 10, 15, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 48, CourseId = 6, ScheduleAt = new DateTime(2025, 10, 16, 04, 00, 00, DateTimeKind.Utc) },
+                new Schedule { Id = 49, CourseId = 6, ScheduleAt = new DateTime(2025, 10, 10, 04, 00, 00, DateTimeKind.Utc) }
             );
 
             mb.Entity<PaymentMethod>().HasData(

@@ -171,7 +171,8 @@
         var apiResponseSchedules = await Http.GetFromJsonAsync<ApiResponse<List<ScheduleDto>>>("http://localhost:5099/api/schedules", options);
         // filtering schedules based on CourseId
         schedules = apiResponseSchedules?.Data?
-            .Where(s => s.CourseId == courseId)
+            .Where(s => s.CourseId == courseId
+                    && s.ScheduleAt >= DateTime.Today)
             .ToList();
 
         @* Debug *@
