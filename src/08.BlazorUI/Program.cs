@@ -75,7 +75,7 @@ builder.Services.AddScoped<ICheckoutService, CheckoutService>();
 builder.Services.AddScoped<IMyCourseService, MyCourseService>();
 builder.Services.AddScoped<IInvoiceService, InvoiceService>();
 // Customize MudBlazor
-builder.Services.AddSingleton(new MudTheme      
+builder.Services.AddSingleton(new MudTheme
 {
     PaletteLight = new PaletteLight
     {
@@ -84,7 +84,7 @@ builder.Services.AddSingleton(new MudTheme
     },
     PaletteDark = new PaletteDark
     {
-        Primary   = "#226957",
+        Primary = "#226957",
         Secondary = "#EA9E1F",
     },
     Typography = new Typography
@@ -93,10 +93,12 @@ builder.Services.AddSingleton(new MudTheme
         {
             FontFamily = new[] { "Montserrat", "system-ui", "sans-serif" }
         },
-        
-        
+
+
     }
 });
+
+builder.Services.AddSingleton<CartState>();
 
 var app = builder.Build();
 

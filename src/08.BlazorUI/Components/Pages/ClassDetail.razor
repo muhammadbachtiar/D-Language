@@ -16,6 +16,7 @@
 @inject ISnackbar Snackbar
 @inject IJSRuntime JS
 @inject HttpClient Http
+@inject CartState CartState
 @inject NavigationManager NavigationManager
 @inject ProtectedLocalStorage ProtectedLocalStorage
 
@@ -300,6 +301,21 @@
                 var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
                 var cartResp = await Http.GetFromJsonAsync<ApiResponse<CartDto>>("api/cart/my-cart", options);
                 cart = cartResp?.Data;
+
+                // Ambil jumlah item dari cart DTO jika tersedia, sinkron ke CartState
+                int newCount = 0;
+                if (cart != null && cart.CartItems != null)
+                {
+                    newCount = cart.CartItems.Count;
+                }
+                else
+                {
+                    // fallback: jika server tidak mengembalikan cart detail, increment lokal
+                    newCount = CartState.Count + 1;
+                }
+
+                CartState.SetCount(newCount);
+
                 Console.WriteLine("[DEBUG] Item successfully added to cart.");
             }
             else if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
