@@ -6,6 +6,9 @@
 @inject NavigationManager NavigationManager
 @inject ISnackbar Snackbar
 @inject HttpClient Http
+@inject CartState CartState
+@implements IDisposable
+
 
 @if (IsAdmin)
 {
@@ -116,10 +119,54 @@ else
     
     protected override async Task OnInitializedAsync()
     {
-        await LoadCartCount();
+        @* await LoadCartCount(); *@
+        // 1. Load initial dari API
+        await LoadCartCountFromApi();
+
+        // 2. Set local value dari CartState (jika CartState sudah punya nilai)
+        cartCount = CartState.Count;
+
+        // 3. Subscribe callback async agar navbar menerima update
+        CartState.Subscribe(OnCartChangedAsync);
     }
+
+    private async Task LoadCartCountFromApi()
+    {
+        try
+        {
+            var json = await Http.GetFromJsonAsync<System.Text.Json.JsonElement>("api/cart/my-cart");
+            if (json.ValueKind != System.Text.Json.JsonValueKind.Object) { cartCount = 0; CartState.SetCount(0); return; }
+            if (!json.TryGetProperty("data", out var data)) { cartCount = 0; CartState.SetCount(0); return; }
+            if (!data.TryGetProperty("cartItems", out var cartItems)) { cartCount = 0; CartState.SetCount(0); return; }
+
+            cartCount = cartItems.ValueKind == System.Text.Json.JsonValueKind.Array ? cartItems.GetArrayLength() : 0;
+            // sinkronkan ke CartState sehingga subscribers lain juga tersinkron
+            CartState.SetCount(cartCount);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading cart: {ex.Message}");
+            cartCount = 0;
+            CartState.SetCount(0);
+        }
+    }
+
+    private async Task OnCartChangedAsync()
+    {
+        // Ambil nilai terbaru dari CartState dan render ulang
+        cartCount = CartState.Count;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        CartState.Unsubscribe(OnCartChangedAsync);
+    }
+
+
+
     
-    private async Task LoadCartCount()
+    @* private async Task LoadCartCount()
     {
         try
         {
@@ -133,7 +180,7 @@ else
             Console.WriteLine($"Error loading cart: {ex.Message}");
             cartCount = 0;
         }
-    }
+    } *@
 
 
     private void OpenDrawer(Anchor anchor)
