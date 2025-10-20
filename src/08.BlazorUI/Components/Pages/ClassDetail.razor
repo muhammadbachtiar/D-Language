@@ -63,7 +63,9 @@
                         {
                             @foreach (var schedule in schedules)
                             {
-                                <MudSelectItem T="int" Value="@schedule.Id">@schedule.ScheduleAt</MudSelectItem>
+                                <MudSelectItem T="int" Value="@schedule.Id" Style="font-size: 0.9rem;">
+                                    <MudText Style="font-size: 0.8rem;">@schedule.ScheduleAt.ToString("dddd, dd MMMM yyyy 'at' HH:mm")</MudText>
+                                </MudSelectItem>
                             }
                         }
                     </MudSelect>
