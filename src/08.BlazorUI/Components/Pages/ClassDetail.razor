@@ -55,9 +55,18 @@
                         @bind-Value="value"
                         Margin="Margin.Normal">
                         <MudSelectItem T="int" Value="0">---Pilih Jadwal---</MudSelectItem>
-                        @foreach (var schedule in schedules)
+                        @if (schedules == null || !schedules.Any())
                         {
-                            <MudSelectItem T="int" Value="@schedule.Id">@schedule.ScheduleAt</MudSelectItem>
+                            <MudSelectItem T="int" Value="-1" Disabled="true">No schedule available</MudSelectItem>
+                        }
+                        else
+                        {
+                            @foreach (var schedule in schedules)
+                            {
+                                <MudSelectItem T="int" Value="@schedule.Id" Style="font-size: 0.9rem;">
+                                    <MudText Style="font-size: 0.8rem;">@schedule.ScheduleAt.ToString("dddd, dd MMMM yyyy 'at' HH:mm")</MudText>
+                                </MudSelectItem>
+                            }
                         }
                     </MudSelect>
                 </MudStack>
