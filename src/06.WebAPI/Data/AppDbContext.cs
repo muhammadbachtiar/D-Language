@@ -224,12 +224,12 @@ namespace MyApp.WebAPI.Data
                     .OnDelete(DeleteBehavior.Cascade);
 
                 entity.HasOne(ci => ci.Course)
-                    .WithMany()
+                    .WithMany(c => c.CartItems)
                     .HasForeignKey(ci => ci.CourseId)
                     .OnDelete(DeleteBehavior.Cascade);
 
                 entity.HasOne(ci => ci.Schedule)
-                    .WithMany()
+                    .WithMany(s => s.CartItems)
                     .HasForeignKey(ci => ci.ScheduleId)
                     .OnDelete(DeleteBehavior.Restrict);
 
