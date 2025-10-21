@@ -32,16 +32,16 @@
 @* Recommended Class *@
 <MudContainer Fixed="true" Style="max-width: 1150px;" Class="my-20">
     <MudGrid Class="my-12">
-        <MudItem xs="12" Class="mt-0 mb-6">
-            <MudText Align="Align.Center" Color="Color.Primary" Style="font-weight: 600; font-size: 24px">Another class for you</MudText>
+        <MudItem xs="12" Class="mt-0 mb-6" Style="padding-left: 0px;">
+            <MudText Align="Align.Center" Color="Color.Primary" Style="font-weight: 600; font-size: 24px;">Class for you</MudText>
         </MudItem>
         @if (isLoading)
         {
-            <MudText>Loading courses...</MudText>
+            <MudText Align="Align.Center">Loading courses...</MudText>
         }
         else if (courses is null || !courses.Any())
         {
-            <MudText>No courses found.</MudText>
+            <MudText Typo="Typo.h6" Style="width: 100%; text-align: center;">No courses found.</MudText>
         }
         else
         {
@@ -94,28 +94,9 @@
                 .Where(c => c.CategoryId == categoryId)
                 .ToList();
         }
-
-        @* Console.WriteLine($"{category?.ImageUrl}");
-        Console.WriteLine($"{category?.Title}");
-        Console.WriteLine($"{category?.Description}"); *@
         
         isLoading = false;
     }
-
-
-
-    record Flags (string imgUrl, string name);
-
-    private readonly List<Flags> flags = new() {
-        new("images/Flags/Arab.svg", "Arabic"),
-        new("images/Flags/Deutsch.svg", "Deutsch"),
-        new("images/Flags/English.svg", "English"),
-        new("images/Flags/French.svg", "French"),
-        new("images/Flags/Indonesia.svg", "Indonesian"),
-        new("images/Flags/Japan.svg", "Japanesee"),
-        new("images/Flags/China.svg", "Mandarin"),
-        new("images/Flags/Malasyia.svg", "Melayu"),
-    };
 
     @* private bool _open; *@
     private Anchor _anchor;
@@ -124,15 +105,5 @@
     {
         @* _open = true; *@
         _anchor = anchor;
-    }
-
-    private async Task NavToClass () {
-        NavigationManager.NavigateTo(AppRoutes.MenuClass);
-        await JS.InvokeVoidAsync("scrollToTop");
-    }
-
-    private async Task NavToDetail () {
-        NavigationManager.NavigateTo(AppRoutes.ClassDetails);
-        await JS.InvokeVoidAsync("scrollToTop");
     }
 }
