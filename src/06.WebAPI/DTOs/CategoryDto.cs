@@ -6,6 +6,7 @@ namespace MyApp.WebAPI.DTOs
         public string Title { get; set; } = default!;
         public string Description { get; set; } = default!;
         public string ImageUrl { get; set; } = default!;
+        public string ImageHeroUrl { get; set; } = default!;
         public bool IsActive { get; set; }
     }
 
@@ -14,11 +15,13 @@ namespace MyApp.WebAPI.DTOs
         public string Title { get; set; } = default!;
         public string Description { get; set; } = default!;
         public string ImageUrl { get; set; } = default!;
+        public string ImageHeroUrl { get; set; } = default!;
     }
     public sealed class UpdateCategoryDto
     {
         public string Title { get; set; } = default!;
         public string Description { get; set; } = default!;
         public string ImageUrl { get; set; } = default!;
+        public string ImageHeroUrl { get; set; } = default!;
     }
 }
