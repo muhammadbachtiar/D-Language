@@ -110,7 +110,8 @@
             {
                 Title = newCategory.Title,
                 Description = newCategory.Description,
-                ImageUrl = newCategory.ImageUrl
+                ImageUrl = newCategory.ImageUrl,
+                ImageHeroUrl = newCategory.ImageHeroUrl
             };
 
             try
@@ -215,6 +216,7 @@
         {
             Title = category.Title,
             ImageUrl = category.ImageUrl,
+            ImageHeroUrl = category.ImageHeroUrl,
             Description = category.Description
         };
         var existingTitles = _categories
@@ -232,6 +234,7 @@
             {
                 Title = updatedCategory.Title,
                 ImageUrl = updatedCategory.ImageUrl,
+                ImageHeroUrl = updatedCategory.ImageHeroUrl,
                 Description = updatedCategory.Description
             };
 
