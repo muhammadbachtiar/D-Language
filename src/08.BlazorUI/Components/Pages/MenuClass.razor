@@ -16,7 +16,7 @@
 
 @* Hero *@
 <MudPaper Width="100%" Square="true" Elevation="0">
-    <MudCardMedia Image="/images/HeroClass/Default.png" Height="233" alt="English Hero class" Style="height: 300px;"/>
+    <MudCardMedia Image="@category?.ImageHeroUrl" Height="400" alt="English Hero class" Style="height: 400px;"/>
 </MudPaper>
 
 @* Detail *@
@@ -24,7 +24,7 @@
     <MudCard Elevation="0" Style="">
         <MudCardContent>
                 <MudText Class="mb-6" Typo="Typo.h4" Align="Align.Left" Style="font-weight: 600; color: #000000;">@category?.Title</MudText>
-                <MudText Class="mb-6" Typo="Typo.body1" Align="Align.Left" Style="font-weight: 400; color: #333333;">@category?.Description</MudText>
+                <MudText Class="mb-6" Typo="Typo.body1" Align="Align.Justify" Style="font-weight: 400; color: #333333;">@category?.Description</MudText>
             </MudCardContent>
         </MudCard>
 </MudContainer>
