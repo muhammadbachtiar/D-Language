@@ -15,7 +15,7 @@
 
 <PageTitle>Category Management</PageTitle>
 
-<MudContainer MaxWidth="MaxWidth.ExtraLarge">
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="my-8">
     <MudText Class="my-4" Style="font-size: 2rem; font-weight: 400;">Category Management</MudText>
     <MudStack AlignItems="AlignItems.Stretch" Justify="Justify.SpaceBetween" Row=true Class="my-4">
         <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
@@ -48,7 +48,24 @@
         <RowTemplate>
             <MudTd DataLabel="ID">@context.Id</MudTd>
             <MudTd DataLabel="Title">@context.Title</MudTd>
-            <MudTd DataLabel="Description">@context.Description</MudTd>
+            <MudTd DataLabel="Description">
+                @* Truncate description dan tampilkan "see more..." *@
+                @{
+                    var isLong = ShouldShowSeeMore(context.Description);
+                    var truncated = GetTruncatedDescription(context.Description);
+                }
+                <MudText Typo="Typo.body2" Style="display:inline">@((MarkupString)truncated)</MudText>
+
+                @if (isLong)
+                {
+                    <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small"
+                            Style="display:inline; margin-left:8px; padding:0; text-transform:none;"
+                            OnClick="@(async () => await ShowFullDescriptionDialogAsync(context.Title, context.Description))">
+                        see more...
+                    </MudButton>
+                }
+
+            </MudTd>
             <MudTd DataLabel="Status">
                 @if (context.IsActive)
                 {
@@ -61,7 +78,7 @@
             </MudTd>
             <MudTd DataLabel="Thumbnail">
                 <MudImage Src="@context.ImageUrl" Alt="@context.Title" Height="50" ObjectFit="ObjectFit.Cover"
-                    Class="ml-1 logo-payment rounded" />
+                    Class="rounded" Style="min-width: 4.7rem;" />
             </MudTd>
             <MudTd DataLabel="Actions">
                 <MudButton Variant="Variant.Filled" Color="Color.Warning" Size="Size.Small"
@@ -96,6 +113,45 @@
         await LoadCategories();
     }
 
+    @* Truncate Logic *@
+    private const int DescriptionMaxLength = 100;
+
+    private bool ShouldShowSeeMore(string? description)
+    {
+        return !string.IsNullOrWhiteSpace(description) && description.Length > DescriptionMaxLength;
+    }
+
+    private string GetTruncatedDescription(string? description)
+    {
+        if (string.IsNullOrWhiteSpace(description))
+            return string.Empty;
+
+        if (description.Length <= DescriptionMaxLength)
+            return System.Net.WebUtility.HtmlEncode(description);
+
+        var truncated = description.Substring(0, DescriptionMaxLength).TrimEnd();
+        return System.Net.WebUtility.HtmlEncode(truncated) + "…";
+    }
+
+    private async Task ShowFullDescriptionDialogAsync(string? title, string? description)
+    {
+        var parameters = new DialogParameters
+        {
+            { "Title", title ?? "Description" },
+            { "Description", description ?? string.Empty }
+        };
+
+        var options = new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true };
+
+        // Panggil ShowAsync dan tunggu referensinya
+        var dialogRef = await DialogService.ShowAsync<FullDescriptionDialog>("Full description", parameters, options);
+
+        // Jika perlu, tunggu Result (opsional)
+        await dialogRef.Result;
+    }
+
+
+
     private async Task OpenAddCategoryDialogAsync()
     {
         var existingTitles = _categories.Select(p => p.Title).ToList();
@@ -110,7 +166,8 @@
             {
                 Title = newCategory.Title,
                 Description = newCategory.Description,
-                ImageUrl = newCategory.ImageUrl
+                ImageUrl = newCategory.ImageUrl,
+                ImageHeroUrl = newCategory.ImageHeroUrl
             };
 
             try
@@ -215,6 +272,7 @@
         {
             Title = category.Title,
             ImageUrl = category.ImageUrl,
+            ImageHeroUrl = category.ImageHeroUrl,
             Description = category.Description
         };
         var existingTitles = _categories
@@ -232,6 +290,7 @@
             {
                 Title = updatedCategory.Title,
                 ImageUrl = updatedCategory.ImageUrl,
+                ImageHeroUrl = updatedCategory.ImageHeroUrl,
                 Description = updatedCategory.Description
             };
 
@@ -320,6 +379,8 @@
 <style>
     .chip {
         border-radius: 16px !important;
+        margin: 0.2em 0.2em;
+        min-width: 6rem;
     }
 
     .themed-table thead tr th {
@@ -335,9 +396,5 @@
 
     .themed-table.mud-table-bordered td {
         border-bottom: 1px solid var(--mud-palette-primary);
-    }
-
-    .logo-payment {
-        margin: -1rem;
     }
 </style>

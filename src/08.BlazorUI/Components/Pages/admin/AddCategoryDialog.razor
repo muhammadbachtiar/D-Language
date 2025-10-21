@@ -11,41 +11,60 @@
     <DialogContent>
         <MudForm @ref="_form" Model="@_category" Validation="@(new Func<object, string?>(Validate))">
             <MudTextField @bind-Value="_category.Title" Label="Title" Variant="Variant.Outlined" Required="true" Validation="@(ValidateTitle)" />
-            <MudTextField @bind-Value="_category.Description" Label="Description" Variant="Variant.Outlined"
-                Required="true" Lines="3" />
-            <ImageUpload FileChanged="OnFileSelectedInDialog" />
-            @if (_selectedFile is not null)
+            <MudTextField @bind-Value="_category.Description" Label="Description" Variant="Variant.Outlined" Required="true" Lines="3" />
+            
+            @* Image for logo *@
+            <MudText Typo="Typo.body2">Gambar Logo Kategori:</MudText>
+            <ImageUpload FileChanged="OnLogoSelected" />
+            @if (_selectedLogo is not null)
             {
-                <MudText Typo="Typo.body2">File dipilih: <strong>@_selectedFile.Name</strong></MudText>
+                <MudText Typo="Typo.body2">File dipilih: <strong>@_selectedLogo.Name</strong></MudText>
+            }
+
+            @* Image for hero *@
+            <MudText Typo="Typo.body2">Gambar Hero Kategori:</MudText>
+            <ImageUpload FileChanged="OnHeroSelected" />
+            @if (_selectedHero is not null)
+            {
+                <MudText Typo="Typo.body2">File dipilih: <strong>@_selectedHero.Name</strong></MudText>
             }
         </MudForm>
     </DialogContent>
     <DialogActions>
         <MudButton OnClick="Cancel">Cancel</MudButton>
         <MudButton Variant="Variant.Filled" Color="Color.Primary"
-            Disabled="@(!(_form?.IsValid ?? false) || _selectedFile == null)" OnClick="@Save">
+            Disabled="@(!IsFormReady)" OnClick="@Save">
             Create
         </MudButton>
     </DialogActions>
 </MudDialog>
 
 @code {
-    [CascadingParameter]
-    private IMudDialogInstance? MudDialog { get; set; }
-
+    [CascadingParameter] private IMudDialogInstance? MudDialog { get; set; }
     [Parameter] public List<string> ExistingTitles { get; set; } = new();
 
     private MudForm? _form;
     private AddCategoryModel _category = new();
 
-    private IBrowserFile? _selectedFile;
+    private IBrowserFile? _selectedLogo;
+    private IBrowserFile? _selectedHero;
+    private bool IsFormReady => (_form?.IsValid ?? false) && _selectedLogo != null && _selectedHero != null;
 
 
-    private async void OnFileSelectedInDialog(IBrowserFile? file)
+    private async void OnLogoSelected(IBrowserFile? file)
     {
         if (file != null)
         {
-            _selectedFile = file;
+            _selectedLogo = file;
+            StateHasChanged();
+        }
+    }
+
+    private async void OnHeroSelected(IBrowserFile? file)
+    {
+        if (file != null)
+        {
+            _selectedHero = file;
             StateHasChanged();
         }
     }
@@ -73,40 +92,46 @@
         await _form.Validate();
         if (!_form.IsValid) return;
 
-        if (_selectedFile is null)
+        if (_selectedLogo  is null)
         {
             Snackbar.Add("Harap pilih file logo.", Severity.Warning, opt => { opt.SnackbarVariant = Variant.Filled; });
             return;
         }
 
+        if (_selectedHero is null)
+        {
+            Snackbar.Add("Harap pilih file hero.", Severity.Warning, opt => { opt.SnackbarVariant = Variant.Filled; });
+            return;
+        }
+
         try
         {
-            var extension = Path.GetExtension(_selectedFile.Name);
+            var extension = Path.GetExtension(_selectedLogo.Name);
             // Sanitize title untuk nama file
             var sanitizedTitle = SanitizeFileName(_category.Title);
             var fileName = $"{sanitizedTitle}{extension}";
 
             // Pastikan folder ada
-            var categoriesFolder = Path.Combine(WebHostEnvironment.WebRootPath, "images", "flags");
+            var categoriesFolder = Path.Combine(WebHostEnvironment.WebRootPath ?? "", "images", "flags");
             if (!Directory.Exists(categoriesFolder))
             {
                 Directory.CreateDirectory(categoriesFolder);
             }
 
-            var savePath = Path.Combine(categoriesFolder, fileName);
+            // Simpan logo
+            var logoFileName = GenerateUniqueFileName(_category.Title, _selectedLogo.Name, categoriesFolder, suffix: "logo");
+            var logoPath = Path.Combine(categoriesFolder, logoFileName);
+            await SaveFileAsync(_selectedLogo, logoPath);
 
-            // Jika file sudah ada, tambahkan timestamp
-            if (File.Exists(savePath))
-            {
-                fileName = $"{sanitizedTitle}_{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}{extension}";
-                savePath = Path.Combine(categoriesFolder, fileName);
-            }
+            // Simpan hero
+            var heroFileName = GenerateUniqueFileName(_category.Title, _selectedHero.Name, categoriesFolder, suffix: "hero");
+            var heroPath = Path.Combine(categoriesFolder, heroFileName);
+            await SaveFileAsync(_selectedHero, heroPath);
 
-            await using var stream = _selectedFile.OpenReadStream(maxAllowedSize: 5_242_880);
-            await using var fs = new FileStream(savePath, FileMode.Create);
-            await stream.CopyToAsync(fs);
 
-            _category.ImageUrl = $"images/flags/{fileName}";
+            _category.ImageUrl = Path.Combine("images", "flags", logoFileName).Replace("\\", "/");
+            _category.ImageHeroUrl = Path.Combine("images", "flags", heroFileName).Replace("\\", "/");
+
             MudDialog?.Close(DialogResult.Ok(_category));
         }
         catch (Exception ex)
@@ -116,8 +141,40 @@
                 opt.SnackbarVariant = Variant.Filled;
             });
         }
-
     }
+
+    private static string GenerateUniqueFileName(string title, string originalFileName, string folder, string suffix)
+    {
+        var extension = Path.GetExtension(originalFileName);
+        var sanitizedTitle = SanitizeFileName(title);
+        var baseName = $"{sanitizedTitle}_{suffix}{extension}";
+        var fullPath = Path.Combine(folder, baseName);
+
+        if (!File.Exists(fullPath)) return baseName;
+
+        var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        return $"{sanitizedTitle}_{suffix}_{ts}{extension}";
+    }
+
+    private static string SanitizeFileName(string fileName)
+    {
+        if (string.IsNullOrWhiteSpace(fileName)) return "file";
+        var invalidChars = Path.GetInvalidFileNameChars();
+        var cleaned = string.Join("_", fileName.Split(invalidChars, StringSplitOptions.RemoveEmptyEntries));
+        cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"\s+", "_");
+        // limit length a bit
+        return cleaned.Length > 100 ? cleaned[..100] : cleaned;
+    }
+
+    private static async Task SaveFileAsync(IBrowserFile file, string savePath)
+    {
+        // Batasi ukuran yang diizinkan (contoh 5 MB)
+        const long maxBytes = 5_242_880;
+        await using var readStream = file.OpenReadStream(maxAllowedSize: maxBytes);
+        await using var fs = new FileStream(savePath, FileMode.Create);
+        await readStream.CopyToAsync(fs);
+    }
+
 
     private IEnumerable<string> ValidateTitle(string title)
     {
@@ -129,17 +186,6 @@
         }
     }
 
-
-    private string SanitizeFileName(string fileName)
-    {
-        // Hapus karakter yang tidak valid untuk nama file
-        var invalidChars = Path.GetInvalidFileNameChars();
-        var sanitized = string.Join("_", fileName.Split(invalidChars, StringSplitOptions.RemoveEmptyEntries));
-        // Hapus spasi dan replace dengan underscore
-        sanitized = Regex.Replace(sanitized, @"\s+", "_");
-        return sanitized;
-    }
-
     private void Cancel() => MudDialog?.Cancel();
 
     public class AddCategoryModel
@@ -148,6 +194,7 @@
         [StringLength(100, MinimumLength = 2, ErrorMessage = "Nama harus antara 2 dan 100 karakter")]
         public string Title { get; set; } = "";
         public string ImageUrl { get; set; } = default!;
+        public string ImageHeroUrl { get; set; } = default!;
         public string Description { get; set; } = default!;
     }
 }

@@ -12,11 +12,20 @@
     <DialogContent>
          <MudForm @ref="_form" Model="@_category" Validation="@(new Func<object, string?>(Validate))">
             <MudTextField @bind-Value="_category.Title" Label="Title" Variant="Variant.Outlined" Required="true" Validation="@(ValidateTitle)" />
-            <MudTextField @bind-Value="_category.Description" Label="Description" Variant="Variant.Outlined" Required="true" Lines="3" />
-                 <ImageUpload FileChanged="OnFileSelectedInDialog" />  @if (_selectedFile is not null)
+            <MudText Typo="Typo.body2" Class="mt-2">Gambar Logo Kategori:</MudText>
+            <ImageUpload FileChanged="OnLogoSelected" />
+            @if (_selectedLogo is not null)
             {
-                <MudText Typo="Typo.body2">File dipilih: <strong>@_selectedFile.Name</strong></MudText>
+                <MudText Typo="Typo.body2">File dipilih: <strong>@_selectedLogo.Name</strong></MudText>
             }
+
+            <MudText Typo="Typo.body2" Class="mt-2">Gambar Hero Kategori:</MudText>
+            <ImageUpload FileChanged="OnHeroSelected" />
+            @if (_selectedHero is not null)
+            {
+                <MudText Typo="Typo.body2">File dipilih: <strong>@_selectedHero.Name</strong></MudText>
+            }
+
         </MudForm>
     </DialogContent>
     <DialogActions>
@@ -35,22 +44,34 @@
 
     private MudForm? _form;
     private EditCategoryModel _category = new();
-    private IBrowserFile? _selectedFile;
+    private IBrowserFile? _selectedLogo;
+    private IBrowserFile? _selectedHero;
+
 
     protected override void OnParametersSet()
     {
-        _category = Category != null ? new EditCategoryModel { Title = Category.Title, Description = Category.Description, ImageUrl = Category.ImageUrl } : new EditCategoryModel();
+        _category = Category != null ? new EditCategoryModel { Title = Category.Title, Description = Category.Description, ImageUrl = Category.ImageUrl, ImageHeroUrl = Category.ImageHeroUrl } : new EditCategoryModel();
     }
 
-   private async void OnFileSelectedInDialog(IBrowserFile? file)
+   private void OnLogoSelected(IBrowserFile? file)
     {
-         if (file != null)
+        if (file is not null)
         {
-            _selectedFile = file;
+            _selectedLogo = file;
+            _ = _form?.Validate();
             StateHasChanged();
         }
     }
 
+    private void OnHeroSelected(IBrowserFile? file)
+    {
+        if (file is not null)
+        {
+            _selectedHero = file;
+            _ = _form?.Validate();
+            StateHasChanged();
+        }
+    }
 
     private string? Validate(object value)
     {
@@ -61,7 +82,7 @@
         return null;
     }
 
-     private IEnumerable<string> ValidateTitle(string currentTitle)
+    private IEnumerable<string> ValidateTitle(string currentTitle)
     {
         if (string.IsNullOrWhiteSpace(currentTitle)) yield break;
 
@@ -77,58 +98,84 @@
     }
     
 
-        private string SanitizeFileName(string fileName)
+    private static string SanitizeFileName(string fileName)
     {
-        // Hapus karakter yang tidak valid untuk nama file
+        if (string.IsNullOrWhiteSpace(fileName)) return "file";
         var invalidChars = Path.GetInvalidFileNameChars();
-        var sanitized = string.Join("_", fileName.Split(invalidChars, StringSplitOptions.RemoveEmptyEntries));
-        // Hapus spasi dan replace dengan underscore
-        sanitized = Regex.Replace(sanitized, @"\s+", "_");
-        return sanitized;
+        var cleaned = string.Join("_", fileName.Split(invalidChars, StringSplitOptions.RemoveEmptyEntries));
+        cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"\s+", "_");
+        // limit length a bit
+        return cleaned.Length > 100 ? cleaned[..100] : cleaned;
     }
 
-       private async Task Save()
+    private async Task Save()
     {
         await _form.Validate();
         if (!_form.IsValid) return;
 
-        if (_selectedFile != null)
+        var imagesFolder = Path.Combine(WebHostEnvironment.WebRootPath ?? "", "images", "flags");
+        if (!Directory.Exists(imagesFolder)) Directory.CreateDirectory(imagesFolder);
+
+        try
         {
-            try
+            // Simpan logo jika ada
+            if (_selectedLogo != null)
             {
-                var extension = Path.GetExtension(_selectedFile.Name);
-                var sanitizedTitle = SanitizeFileName(Category.Title);
-                var fileName = $"{sanitizedTitle}{extension}";
-                
-                var paymentsFolder = Path.Combine(WebHostEnvironment.WebRootPath, "images", "flags");
-                if (!Directory.Exists(paymentsFolder))
-                {
-                    Directory.CreateDirectory(paymentsFolder);
-                }
-                
-                var savePath = Path.Combine(paymentsFolder, fileName);
-                
+                var logoExt = Path.GetExtension(_selectedLogo.Name);
+                var logoFileName = $"{SanitizeFileName(Category.Title)}_logo{logoExt}";
+                var logoSavePath = Path.Combine(imagesFolder, logoFileName);
+
                 // Hapus file lama jika ada dan berbeda
                 if (!string.IsNullOrEmpty(_category.ImageUrl))
                 {
-                    var oldFilePath = Path.Combine(WebHostEnvironment.WebRootPath, _category.ImageUrl.TrimStart('/'));
-                    if (File.Exists(oldFilePath) && oldFilePath != savePath)
+                    var oldLogoPath = Path.Combine(WebHostEnvironment.WebRootPath ?? "", _category.ImageUrl.TrimStart('/').Replace("/", Path.DirectorySeparatorChar.ToString()));
+                    if (File.Exists(oldLogoPath) && !string.Equals(oldLogoPath, logoSavePath, StringComparison.OrdinalIgnoreCase))
                     {
-                        File.Delete(oldFilePath);
+                        File.Delete(oldLogoPath);
                     }
                 }
-                
-                await using var stream = _selectedFile.OpenReadStream(maxAllowedSize: 5_242_880);
-                await using var fs = new FileStream(savePath, FileMode.Create);
-                await stream.CopyToAsync(fs);
-                
-                _category.ImageUrl = $"images/flags/{fileName}";
+
+                await using (var read = _selectedLogo.OpenReadStream(maxAllowedSize: 5_242_880))
+                await using (var fs = new FileStream(logoSavePath, FileMode.Create))
+                {
+                    await read.CopyToAsync(fs);
+                }
+
+                _category.ImageUrl = Path.Combine("images", "flags", logoFileName).Replace("\\", "/");
             }
-            catch (Exception ex)
+
+            // Simpan hero jika ada
+            if (_selectedHero != null)
             {
-                Snackbar.Add($"Error saat mengunggah file baru: {ex.Message}", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
-                return;
+                var heroExt = Path.GetExtension(_selectedHero.Name);
+                var heroFileName = $"{SanitizeFileName(Category.Title)}_hero{heroExt}";
+                var heroSavePath = Path.Combine(imagesFolder, heroFileName);
+
+                if (!string.IsNullOrEmpty(_category.ImageHeroUrl))
+                {
+                    var oldHeroPath = Path.Combine(WebHostEnvironment.WebRootPath ?? "", _category.ImageHeroUrl.TrimStart('/').Replace("/", Path.DirectorySeparatorChar.ToString()));
+                    if (File.Exists(oldHeroPath) && !string.Equals(oldHeroPath, heroSavePath, StringComparison.OrdinalIgnoreCase))
+                    {
+                        File.Delete(oldHeroPath);
+                    }
+                }
+
+                await using (var read = _selectedHero.OpenReadStream(maxAllowedSize: 5_242_880))
+                await using (var fs = new FileStream(heroSavePath, FileMode.Create))
+                {
+                    await read.CopyToAsync(fs);
+                }
+
+                _category.ImageHeroUrl = Path.Combine("images", "flags", heroFileName).Replace("\\", "/");
             }
+
+            MudDialog?.Close(DialogResult.Ok(_category));
+        }
+
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error saat mengunggah file baru: {ex.Message}", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+            return;
         }
         
         MudDialog?.Close(DialogResult.Ok(_category));
@@ -143,6 +190,7 @@
         [StringLength(100, MinimumLength = 2, ErrorMessage = "Nama harus antara 2 dan 100 karakter")]
         public string Title { get; set; } = "";
         public string ImageUrl { get; set; } = default!;
+        public string ImageHeroUrl { get; set; } = default!;
         public string Description { get; set; } = default!;
     }
 
