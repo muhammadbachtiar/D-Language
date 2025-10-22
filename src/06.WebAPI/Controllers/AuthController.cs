@@ -1,3 +1,4 @@
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MyApp.WebAPI.DTOs;
@@ -6,6 +7,7 @@ using MyApp.WebAPI.Models;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using MyApp.WebAPI.Configuration;
+using MyApp.WebAPI.Features.Auth.Commands;
 
 namespace MyApp.WebAPI.Controllers
 {
@@ -13,13 +15,13 @@ namespace MyApp.WebAPI.Controllers
     [ApiController]
     public class AuthController : ControllerBase
     {
-        private readonly IAuthService _authService;
+        private readonly IMediator _mediator;
         private readonly UserManager<User> _userManager;
         private readonly AppSettings _appSettings;
 
-        public AuthController(IAuthService authService, UserManager<User> userManager, AppSettings appSettings)
+        public AuthController(IMediator mediator, UserManager<User> userManager, AppSettings appSettings)
         {
-            _authService = authService;
+            _mediator = mediator;
             _userManager = userManager;
             _appSettings = appSettings;
         }
@@ -32,7 +34,8 @@ namespace MyApp.WebAPI.Controllers
         [ProducesResponseType(typeof(ApiResponse<AuthResponseDto>), StatusCodes.Status400BadRequest)]
         public async Task<ActionResult<ApiResponse<AuthResponseDto>>> Register([FromBody] RegisterRequestDto request)
         {
-            var result = await _authService.RegisterAsync(request);
+            var command = new RegisterCommand(request);
+            var result = await _mediator.Send(command);
 
             if (result.Success)
             {
@@ -61,15 +64,14 @@ namespace MyApp.WebAPI.Controllers
         [ProducesResponseType(typeof(AuthResponseDto), StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> ConfirmEmail([FromQuery] int userId, [FromQuery] string token)
         {
-            var result = await _authService.ConfirmEmailAsync(userId, token);
+            var command = new ConfirmEmailCommand(userId, token);
+            var result = await _mediator.Send(command);
 
             if (!result.Success)
             {
                 return BadRequest(result);
             }
             return Redirect($"{_appSettings.ClientUrl}/login?emailConfirmed=true&message={Uri.EscapeDataString("Email confirmed successfully! Please login to continue.")}");
-
-            return Ok(result);
         }
 
         /// <summary>
@@ -81,7 +83,8 @@ namespace MyApp.WebAPI.Controllers
         [ProducesResponseType(typeof(AuthResponseDto), StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> ResendConfirmation([FromBody] ResendConfirmationDto request)
         {
-            var result = await _authService.ResendConfirmationEmailAsync(request.Email);
+            var command = new ResendConfirmationEmailCommand(request.Email);
+            var result = await _mediator.Send(command);
 
             if (!result.Success)
             {
@@ -125,7 +128,8 @@ namespace MyApp.WebAPI.Controllers
         [ProducesResponseType(typeof(ApiResponse<AuthResponseDto>), StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<ApiResponse<AuthResponseDto>>> Login([FromBody] LoginRequestDto request)
         {
-            var result = await _authService.LoginAsync(request);
+            var command = new LoginCommand(request);
+            var result = await _mediator.Send(command);
 
             if (result.Success)
             {
@@ -163,7 +167,8 @@ namespace MyApp.WebAPI.Controllers
         [ProducesResponseType(typeof(ApiResponse<AuthResponseDto>), StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<ApiResponse<AuthResponseDto>>> RefreshToken([FromBody] RefreshTokenRequestDto request)
         {
-            var result = await _authService.RefreshTokenAsync(request);
+            var command = new RefreshTokenCommand(request);
+            var result = await _mediator.Send(command);
 
             if (result.Success)
             {
@@ -239,8 +244,8 @@ namespace MyApp.WebAPI.Controllers
                     Message = "Invalid user ID"
                 });
             }
-
-            var result = await _authService.LogoutAsync(userId);
+            var command = new LogoutCommand(userId);
+            var result = await _mediator.Send(command);
 
             return Ok(new ApiResponse<bool>
             {
@@ -265,8 +270,9 @@ namespace MyApp.WebAPI.Controllers
 
             try
             {
-                var result = await _authService.RequestPasswordResetAsync(requestDto);
-                
+                var command = new RequestPasswordResetCommand(requestDto);
+                var result = await _mediator.Send(command);
+
                 if (result.Success)
                 {
                     return Ok(ApiResponse<object>.SuccessResult(null,
@@ -302,7 +308,8 @@ namespace MyApp.WebAPI.Controllers
 
             try
             {
-                var result = await _authService.ResetPasswordAsync(resetDto);
+                var command = new ResetPasswordCommand(resetDto);
+                var result = await _mediator.Send(command);
 
                 if (result.Success)
                 {

@@ -6,9 +6,10 @@ using MyApp.WebAPI.Models;
 using MyApp.WebAPI.Services;
 using MyApp.WebAPI.Configuration;
 using System.Security.Claims;
-
 using Microsoft.AspNetCore.Authorization;
-
+using MediatR;
+using MyApp.WebAPI.Features.Cart.Commands;
+using MyApp.WebAPI.Features.Cart.Queries;
 
 namespace MyApp.WebAPI.Controllers
 {
@@ -18,13 +19,13 @@ namespace MyApp.WebAPI.Controllers
 
     public class CartController : ControllerBase
     {
-        private readonly ICartService _cartService;
+        private readonly IMediator _mediator;
 
         private readonly ILogger<CartController> _logger;
 
-        public CartController(ICartService cartService, ILogger<CartController> logger)
+        public CartController(IMediator mediator, ILogger<CartController> logger)
         {
-            _cartService = cartService;
+            _mediator = mediator;
             _logger = logger;
         }
         /// <remarks>
@@ -33,7 +34,13 @@ namespace MyApp.WebAPI.Controllers
         [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpGet]
         [ProducesResponseType(typeof(PagedResponse<IEnumerable<CartDto>>), StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetAll() => Ok(await _cartService.GetAllCartsAsync());
+        public async Task<IActionResult> GetAll()
+        {
+            var query = new GetAllCartsQuery();
+            var result = await _mediator.Send(query);
+            // return Ok(PagedResponse<IEnumerable<CartDto>>.SuccessResult(carts));
+            return Ok(result);
+        }
 
         /// <remarks>
         /// Memerlukan role **user** atau **admin**
@@ -54,8 +61,8 @@ namespace MyApp.WebAPI.Controllers
             {
                 return Unauthorized(ApiResponse<object>.ErrorResult("Invalid token"));
             }
-
-            var cart = await _cartService.GetCartByUserIdAsync(currentUserId);
+            var query = new GetCartByUserIdQuery(currentUserId);
+            var cart = await _mediator.Send(query);
 
             if (cart == null)
             {
@@ -73,7 +80,8 @@ namespace MyApp.WebAPI.Controllers
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetCartById(int id)
         {
-            var cart = await _cartService.GetCartByIdAsync(id);
+            var query = new GetCartByIdQuery(id);
+            var cart = await _mediator.Send(query);
 
             if (cart == null)
             {
@@ -92,7 +100,9 @@ namespace MyApp.WebAPI.Controllers
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)] 
         public async Task<ActionResult> CreateCart(CreateCartDto createCartDto)
         {
-            var cart = await _cartService.CreateCartAsync(createCartDto);
+            var command = new CreateCartCommand(createCartDto);
+            var cart = await _mediator.Send(command);
+
             var response = ApiResponse<CartDto>.SuccessResult(cart, "Cart created successfully");
             return CreatedAtAction(nameof(GetCartById), new { id = cart.Id }, response);
         }
@@ -105,7 +115,8 @@ namespace MyApp.WebAPI.Controllers
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<ApiResponse<CartDto>>> UpdateCart(int id, UpdateCartDto updateCartDto)
         {
-            var cart = await _cartService.UpdateCartAsync(id, updateCartDto);
+            var command = new UpdateCartCommand(id, updateCartDto);
+            var cart = await _mediator.Send(command);
 
             if (cart == null)
             {
@@ -122,7 +133,8 @@ namespace MyApp.WebAPI.Controllers
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> DeleteCart(int id)
         {
-            var result = await _cartService.DeleteCartAsync(id);
+            var command = new DeleteCartCommand(id);
+            var result = await _mediator.Send(command);
 
             if (!result)
             {

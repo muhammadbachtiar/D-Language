@@ -46,8 +46,18 @@ namespace MyApp.WebAPI.Mappings
             CreateMap<Cart, CartDto>()
                 .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User != null ? src.User.Name : null))
                 .ForMember(dest => dest.CartItems, opt => opt.MapFrom(src => src.CartItems));
-            CreateMap<CreateCartDto, Cart>();
-            CreateMap<UpdateCartDto, Cart>();
+            CreateMap<CreateCartDto, Cart>()
+                .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))
+                .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow));
+            CreateMap<UpdateCartDto, Cart>()
+                .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow));
+            CreateMap<int, Cart>()
+                .ForMember(dest => dest.UserId, opt => opt.MapFrom(src => src))
+                .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))
+                .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.User, opt => opt.Ignore())
+                .ForMember(dest => dest.CartItems, opt => opt.Ignore());
 
             CreateMap<PaymentMethod, PaymentMethodDto>();
             CreateMap<CreatePaymentMethodDto, PaymentMethod>();

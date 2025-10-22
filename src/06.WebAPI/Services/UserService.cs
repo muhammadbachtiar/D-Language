@@ -310,10 +310,5 @@ namespace MyApp.WebAPI.Services
             // Minimal harus ada 1 admin aktif
             return activeAdminCount > 0;
         }
-
-        private string HashPassword(string password)
-        {
-            return password;
-        }
     }
 }

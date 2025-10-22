@@ -19,6 +19,8 @@ using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Identity;
 using MyApp.WebAPI.Models;
 using MyApp.WebAPI.Configuration;
+using MyApp.WebAPI.Repositories.Interfaces;
+using MyApp.WebAPI.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,6 +30,9 @@ builder.Services.AddDbContext<DlanguageDbContext>(opt =>
 
 // ========== AUTOMAPPER ==========
 builder.Services.AddAutoMapper(typeof(Program).Assembly);
+
+// ========== MediatR ==========
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
 
 // ========== CONTROLLERS ==========
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
@@ -150,20 +155,25 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddAuthorization(AuthorizationPolicies.ConfigurePolicies);
 
 // ========== REGISTER SERVICES ==========
-builder.Services.AddScoped<IAuthService, AuthService>();
+//builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IScheduleService, ScheduleService>();
 builder.Services.AddScoped<ICartItemService, CartItemService>();
 builder.Services.AddScoped<ICourseService, CourseService>();
-builder.Services.AddScoped<ICartService, CartService>();
+//builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<IPaymentMethodService, PaymentMethodService>();
 builder.Services.AddScoped<IMyCourseService, MyCourseService>();
 builder.Services.AddScoped<IInvoiceService, InvoiceService>();
 builder.Services.AddScoped<IInvoiceItemService, InvoiceItemService>();
 builder.Services.AddScoped<IAdminService, AdminService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
+
+
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<ICartRepository, CartRepository>();
 // ========== CORS ==========
 builder.Services.AddCors(options =>
 {
