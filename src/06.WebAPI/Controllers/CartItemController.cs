@@ -4,18 +4,21 @@ using MyApp.WebAPI.Services;
 using Microsoft.AspNetCore.Authorization;
 using MyApp.WebAPI.Models;
 using MyApp.WebAPI.Configuration;
+using MediatR;
+using MyApp.WebAPI.Features.CartItems.Queries;
+using MyApp.WebAPI.Features.CartItems.Commands;
 
 [ApiController]
 [Route("api/[controller]")]
 [Produces("application/json")]
 public class CartItemsController : ControllerBase
 {
-    private readonly ICartItemService _cartItemService;
+    private readonly IMediator _mediator;
     private readonly ILogger<CartItemsController> _logger;
 
-    public CartItemsController(ICartItemService cartItemService, ILogger<CartItemsController> logger)
+    public CartItemsController(IMediator mediator, ILogger<CartItemsController> logger)
     {
-        _cartItemService = cartItemService;
+        _mediator = mediator;
         _logger = logger;
     }
     /// <remarks>
@@ -27,7 +30,8 @@ public class CartItemsController : ControllerBase
     public async Task<IActionResult> GetAll()
     {
         _logger.LogInformation("Fetching all cart items");
-        var cartItems = await _cartItemService.GetAllCartItemsAsync();
+        var query = new GetAllCartItemsQuery();
+        var cartItems = await _mediator.Send(query);
         return Ok(ApiResponse<IEnumerable<CartItemDto>>.SuccessResult(cartItems));
     }
     /// <remarks>
@@ -40,12 +44,16 @@ public class CartItemsController : ControllerBase
     public async Task<IActionResult> GetCartItemById(int id)
     {
         _logger.LogInformation("Fetching cart item with ID: {CartItemId}", id);
-        var cartItem = await _cartItemService.GetCartItemByIdAsync(id);
+
+        var query = new GetCartItemByIdQuery(id);
+        var cartItem = await _mediator.Send(query);
+
         if (cartItem == null)
         {
             _logger.LogWarning("Cart item with ID {CartItemId} not found", id);
             return NotFound(ApiResponse<object>.ErrorResult($"Cart item with ID {id} not found"));
         }
+
         return Ok(ApiResponse<CartItemDto>.SuccessResult(cartItem));
     }
     /// <remarks>
@@ -61,8 +69,12 @@ public class CartItemsController : ControllerBase
         {
             _logger.LogInformation("Creating new cart item for CartId: {CartId}, CourseId: {CourseId}, ScheduleId: {ScheduleId}",
                 createCartItemDto.CartId, createCartItemDto.CourseId, createCartItemDto.ScheduleId);
-            var cartItem = await _cartItemService.CreateCartItemAsync(createCartItemDto);
+            
+            var command = new CreateCartItemCommand(createCartItemDto);
+            var cartItem = await _mediator.Send(command);
+
             var response = ApiResponse<CartItemDto>.SuccessResult(cartItem, "Cart item created successfully");
+            
             return CreatedAtAction(nameof(GetCartItemById), new { id = cartItem.Id }, response);
         }
         catch (InvalidOperationException ex)
@@ -84,7 +96,10 @@ public class CartItemsController : ControllerBase
         try
         {
             _logger.LogInformation("Updating cart item with ID: {CartItemId}", id);
-            var cartItem = await _cartItemService.UpdateCartItemAsync(id, updateCartItemDto);
+
+            var command = new UpdateCartItemCommand(id, updateCartItemDto);
+            var cartItem = await _mediator.Send(command);
+            
             if (cartItem == null)
             {
                 _logger.LogWarning("Cart item with ID {CartItemId} not found for update", id);
@@ -108,12 +123,16 @@ public class CartItemsController : ControllerBase
     public async Task<IActionResult> DeleteCartItem(int id)
     {
         _logger.LogInformation("Deleting cart item with ID: {CartItemId}", id);
-        var result = await _cartItemService.DeleteCartItemAsync(id);
+
+        var command = new DeleteCartItemCommand(id);
+        var result = await _mediator.Send(command);
+
         if (!result)
         {
             _logger.LogWarning("Cart item with ID {CartItemId} not found", id);
             return NotFound(ApiResponse<object>.ErrorResult($"Cart item with ID {id} not found"));
         }
+        
         return NoContent();
     }
 }

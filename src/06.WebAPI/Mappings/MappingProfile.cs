@@ -95,8 +95,11 @@ namespace MyApp.WebAPI.Mappings
                 .ForMember(dest => dest.ScheduleAt, opt => opt.MapFrom(src => src.Schedule != null ? src.Schedule.ScheduleAt : DateTime.MinValue))
                 .ForMember(dest => dest.Course, opt => opt.MapFrom(src => src.Course))
                 .ForMember(dest => dest.Schedule, opt => opt.MapFrom(src => src.Schedule));
-            CreateMap<CreateCartItemDto, CartItem>();
-            CreateMap<UpdateCartItemDto, CartItem>();
+            CreateMap<CreateCartItemDto, CartItem>()
+                .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))
+                .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow));
+            CreateMap<UpdateCartItemDto, CartItem>()
+                .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow));
 
             CreateMap<Course, CourseDto>()
                 .ForMember(dest => dest.CategoryTitle, opt => opt.MapFrom(src => src.Category != null ? src.Category.Title : null));

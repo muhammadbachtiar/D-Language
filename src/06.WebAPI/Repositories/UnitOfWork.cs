@@ -11,6 +11,7 @@ public class UnitOfWork : IUnitOfWork
 
     private IUserRepository? _users;
     private ICartRepository? _carts;
+    private ICartItemRepository? _cartItems;
 
     public UnitOfWork(DlanguageDbContext context)
     {
@@ -19,7 +20,7 @@ public class UnitOfWork : IUnitOfWork
 
     public IUserRepository Users => _users ??= new UserRepository(_context);
     public ICartRepository Carts => _carts ??= new CartRepository(_context);
-
+    public ICartItemRepository CartItems => _cartItems ??= new CartItemRepository(_context);
     public async Task BeginTransactionAsync()
     {
         _transaction = await _context.Database.BeginTransactionAsync();

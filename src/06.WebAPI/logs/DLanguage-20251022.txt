@@ -6319,3 +6319,1000 @@ RolesAuthorizationRequirement:User.IsInRole must be true for one of the followin
 2025-10-22 14:30:30.363 +08:00 [INF] AuthenticationScheme: Bearer was challenged.
 2025-10-22 14:30:30.365 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/cart/my-cart - 401 0 null 6.9287ms
 2025-10-22 14:31:31.398 +08:00 [INF] Application is shutting down...
+2025-10-22 15:19:11.782 +08:00 [INF] User profile is available. Using 'C:\Users\LEGION\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2025-10-22 15:19:11.838 +08:00 [INF] Checking database...
+2025-10-22 15:19:12.382 +08:00 [WRN] The entity type 'IdentityRole' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 15:19:12.394 +08:00 [WRN] The entity type 'IdentityUserRole' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 15:19:12.398 +08:00 [WRN] The entity type 'IdentityUserClaim' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 15:19:12.402 +08:00 [WRN] The entity type 'IdentityUserLogin' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 15:19:12.405 +08:00 [WRN] The entity type 'IdentityUserToken' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 15:19:12.407 +08:00 [WRN] The entity type 'IdentityRoleClaim' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 15:19:12.998 +08:00 [INF] Executed DbCommand (26ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT 1
+2025-10-22 15:19:13.069 +08:00 [INF] Executed DbCommand (49ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+
+IF EXISTS
+    (SELECT *
+     FROM [sys].[objects] o
+     WHERE [o].[type] = 'U'
+     AND [o].[is_ms_shipped] = 0
+     AND NOT EXISTS (SELECT *
+         FROM [sys].[extended_properties] AS [ep]
+         WHERE [ep].[major_id] = [o].[object_id]
+             AND [ep].[minor_id] = 0
+             AND [ep].[class] = 1
+             AND [ep].[name] = N'microsoft_database_tools_support'
+    )
+)
+SELECT 1 ELSE SELECT 0
+2025-10-22 15:19:13.075 +08:00 [INF] Database ready.
+2025-10-22 15:19:13.401 +08:00 [INF] Executed DbCommand (8ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [Users] AS [u]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2025-10-22 15:19:13.410 +08:00 [INF] Users already exist. Skipping seed.
+2025-10-22 15:19:13.643 +08:00 [INF] Now listening on: http://localhost:5099
+2025-10-22 15:19:13.645 +08:00 [INF] Application started. Press Ctrl+C to shut down.
+2025-10-22 15:19:13.648 +08:00 [INF] Hosting environment: Development
+2025-10-22 15:19:13.649 +08:00 [INF] Content root path: D:\Taldio\KLP 6\Terbaru\Terbaru\D-Language\src\06.WebAPI
+2025-10-22 15:20:14.480 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/categories?isActive=true - null null
+2025-10-22 15:20:14.480 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/cart/my-cart - null null
+2025-10-22 15:20:14.480 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/courses?isActive=true - null null
+2025-10-22 15:20:14.601 +08:00 [WRN] Failed to determine the https port for redirect.
+2025-10-22 15:20:14.712 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.CoursesController.GetAll (MyApp.WebAPI)'
+2025-10-22 15:20:14.712 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.CategoriesController.GetAll (MyApp.WebAPI)'
+2025-10-22 15:20:14.714 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI)'
+2025-10-22 15:20:14.746 +08:00 [INF] Route matched with {action = "GetMyCart", controller = "Cart"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetMyCart() on controller MyApp.WebAPI.Controllers.CartController (MyApp.WebAPI).
+2025-10-22 15:20:14.749 +08:00 [INF] Route matched with {action = "GetAll", controller = "Categories"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetAll(MyApp.WebAPI.Models.CategoryFilterParameters) on controller MyApp.WebAPI.Controllers.CategoriesController (MyApp.WebAPI).
+2025-10-22 15:20:14.749 +08:00 [INF] Route matched with {action = "GetAll", controller = "Courses"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetAll(MyApp.WebAPI.Models.CourseFilterParameters) on controller MyApp.WebAPI.Controllers.CoursesController (MyApp.WebAPI).
+2025-10-22 15:20:14.759 +08:00 [WRN] You do not have a valid license key for the Lucky Penny software MediatR. This is allowed for development and testing scenarios. If you are running in production you are required to have a licensed version. Please visit https://luckypennysoftware.com to obtain a valid license.
+2025-10-22 15:20:15.239 +08:00 [INF] Executed DbCommand (37ms) [Parameters=[@__filter_IsActive_Value_0='?' (DbType = Boolean)], CommandType='"Text"', CommandTimeout='30']
+SELECT [c].[Id], [c].[Title], [c].[Description], [c].[ImageUrl], [c].[Price], [c].[CategoryId], [c].[IsActive], [c0].[Title] AS [CategoryTitle]
+FROM [Courses] AS [c]
+INNER JOIN [Categories] AS [c0] ON [c].[CategoryId] = [c0].[Id]
+WHERE [c].[IsActive] = @__filter_IsActive_Value_0
+ORDER BY [c].[Id]
+2025-10-22 15:20:15.239 +08:00 [INF] Executed DbCommand (32ms) [Parameters=[@__filter_IsActive_Value_0='?' (DbType = Boolean)], CommandType='"Text"', CommandTimeout='30']
+SELECT [c].[Id], [c].[CreatedAt], [c].[Description], [c].[ImageHeroUrl], [c].[ImageUrl], [c].[IsActive], [c].[Title], [c].[UpdatedAt]
+FROM [Categories] AS [c]
+WHERE [c].[IsActive] = @__filter_IsActive_Value_0
+ORDER BY [c].[Id]
+2025-10-22 15:20:15.273 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[System.Collections.Generic.IEnumerable`1[[MyApp.WebAPI.DTOs.CourseDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2025-10-22 15:20:15.339 +08:00 [INF] Executed DbCommand (33ms) [Parameters=[@__userId_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT [s0].[Id], [s0].[CreatedAt], [s0].[UpdatedAt], [s0].[UserId], [s0].[Id0], [s0].[AccessFailedCount], [s0].[ConcurrencyStamp], [s0].[CreatedAt0], [s0].[Email], [s0].[EmailConfirmed], [s0].[IsActive], [s0].[LockoutEnabled], [s0].[LockoutEnd], [s0].[Name], [s0].[NormalizedEmail], [s0].[NormalizedUserName], [s0].[PasswordHash], [s0].[PhoneNumber], [s0].[PhoneNumberConfirmed], [s0].[RefreshToken], [s0].[RefreshTokenExpiryTime], [s0].[Role], [s0].[SecurityStamp], [s0].[TwoFactorEnabled], [s0].[UpdatedAt0], [s0].[UserName], [s1].[Id], [s1].[CartId], [s1].[CourseId], [s1].[CreatedAt], [s1].[ScheduleId], [s1].[UpdatedAt], [s1].[Id0], [s1].[CategoryId], [s1].[CreatedAt0], [s1].[Description], [s1].[ImageUrl], [s1].[IsActive], [s1].[Price], [s1].[Title], [s1].[UpdatedAt0], [s1].[Id1], [s1].[CreatedAt1], [s1].[Description0], [s1].[ImageHeroUrl], [s1].[ImageUrl0], [s1].[IsActive0], [s1].[Title0], [s1].[UpdatedAt1], [s1].[Id2], [s1].[CourseId0], [s1].[CreatedAt2], [s1].[ScheduleAt], [s1].[UpdatedAt2]
+FROM (
+    SELECT TOP(1) [c].[Id], [c].[CreatedAt], [c].[UpdatedAt], [c].[UserId], [u].[Id] AS [Id0], [u].[AccessFailedCount], [u].[ConcurrencyStamp], [u].[CreatedAt] AS [CreatedAt0], [u].[Email], [u].[EmailConfirmed], [u].[IsActive], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[Name], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[RefreshToken], [u].[RefreshTokenExpiryTime], [u].[Role], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UpdatedAt] AS [UpdatedAt0], [u].[UserName]
+    FROM [Cart] AS [c]
+    INNER JOIN [Users] AS [u] ON [c].[UserId] = [u].[Id]
+    WHERE [c].[UserId] = @__userId_0
+) AS [s0]
+LEFT JOIN (
+    SELECT [c0].[Id], [c0].[CartId], [c0].[CourseId], [c0].[CreatedAt], [c0].[ScheduleId], [c0].[UpdatedAt], [c1].[Id] AS [Id0], [c1].[CategoryId], [c1].[CreatedAt] AS [CreatedAt0], [c1].[Description], [c1].[ImageUrl], [c1].[IsActive], [c1].[Price], [c1].[Title], [c1].[UpdatedAt] AS [UpdatedAt0], [c2].[Id] AS [Id1], [c2].[CreatedAt] AS [CreatedAt1], [c2].[Description] AS [Description0], [c2].[ImageHeroUrl], [c2].[ImageUrl] AS [ImageUrl0], [c2].[IsActive] AS [IsActive0], [c2].[Title] AS [Title0], [c2].[UpdatedAt] AS [UpdatedAt1], [s].[Id] AS [Id2], [s].[CourseId] AS [CourseId0], [s].[CreatedAt] AS [CreatedAt2], [s].[ScheduleAt], [s].[UpdatedAt] AS [UpdatedAt2]
+    FROM [CartItems] AS [c0]
+    INNER JOIN [Courses] AS [c1] ON [c0].[CourseId] = [c1].[Id]
+    INNER JOIN [Categories] AS [c2] ON [c1].[CategoryId] = [c2].[Id]
+    INNER JOIN [Schedules] AS [s] ON [c0].[ScheduleId] = [s].[Id]
+) AS [s1] ON [s0].[Id] = [s1].[CartId]
+ORDER BY [s0].[Id], [s0].[Id0], [s1].[Id], [s1].[Id0], [s1].[Id1]
+2025-10-22 15:20:15.353 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[System.Collections.Generic.IEnumerable`1[[MyApp.WebAPI.DTOs.CategoryDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2025-10-22 15:20:15.387 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.CoursesController.GetAll (MyApp.WebAPI) in 621.0163ms
+2025-10-22 15:20:15.387 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.CategoriesController.GetAll (MyApp.WebAPI) in 624.7737ms
+2025-10-22 15:20:15.400 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.CoursesController.GetAll (MyApp.WebAPI)'
+2025-10-22 15:20:15.402 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.CategoriesController.GetAll (MyApp.WebAPI)'
+2025-10-22 15:20:15.417 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/categories?isActive=true - 200 null application/json; charset=utf-8 938.8205ms
+2025-10-22 15:20:15.417 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/courses?isActive=true - 200 null application/json; charset=utf-8 939.1885ms
+2025-10-22 15:20:15.434 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/categories?isActive=true - null null
+2025-10-22 15:20:15.450 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.CategoriesController.GetAll (MyApp.WebAPI)'
+2025-10-22 15:20:15.453 +08:00 [INF] Route matched with {action = "GetAll", controller = "Categories"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetAll(MyApp.WebAPI.Models.CategoryFilterParameters) on controller MyApp.WebAPI.Controllers.CategoriesController (MyApp.WebAPI).
+2025-10-22 15:20:15.524 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[MyApp.WebAPI.DTOs.CartDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2025-10-22 15:20:15.539 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI) in 787.2577ms
+2025-10-22 15:20:15.542 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI)'
+2025-10-22 15:20:15.546 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/cart/my-cart - 200 null application/json; charset=utf-8 1069.0094ms
+2025-10-22 15:20:15.546 +08:00 [INF] Executed DbCommand (1ms) [Parameters=[@__filter_IsActive_Value_0='?' (DbType = Boolean)], CommandType='"Text"', CommandTimeout='30']
+SELECT [c].[Id], [c].[CreatedAt], [c].[Description], [c].[ImageHeroUrl], [c].[ImageUrl], [c].[IsActive], [c].[Title], [c].[UpdatedAt]
+FROM [Categories] AS [c]
+WHERE [c].[IsActive] = @__filter_IsActive_Value_0
+ORDER BY [c].[Id]
+2025-10-22 15:20:15.561 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[System.Collections.Generic.IEnumerable`1[[MyApp.WebAPI.DTOs.CategoryDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2025-10-22 15:20:15.564 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.CategoriesController.GetAll (MyApp.WebAPI) in 106.7847ms
+2025-10-22 15:20:15.567 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.CategoriesController.GetAll (MyApp.WebAPI)'
+2025-10-22 15:20:15.570 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/categories?isActive=true - 200 null application/json; charset=utf-8 136.4641ms
+2025-10-22 15:20:18.347 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/cart/my-cart - null null
+2025-10-22 15:20:18.348 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/categories?isActive=true - null null
+2025-10-22 15:20:18.356 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI)'
+2025-10-22 15:20:18.358 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.CategoriesController.GetAll (MyApp.WebAPI)'
+2025-10-22 15:20:18.360 +08:00 [INF] Route matched with {action = "GetMyCart", controller = "Cart"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetMyCart() on controller MyApp.WebAPI.Controllers.CartController (MyApp.WebAPI).
+2025-10-22 15:20:18.363 +08:00 [INF] Route matched with {action = "GetAll", controller = "Categories"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetAll(MyApp.WebAPI.Models.CategoryFilterParameters) on controller MyApp.WebAPI.Controllers.CategoriesController (MyApp.WebAPI).
+2025-10-22 15:20:18.376 +08:00 [INF] Executed DbCommand (1ms) [Parameters=[@__userId_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT [s0].[Id], [s0].[CreatedAt], [s0].[UpdatedAt], [s0].[UserId], [s0].[Id0], [s0].[AccessFailedCount], [s0].[ConcurrencyStamp], [s0].[CreatedAt0], [s0].[Email], [s0].[EmailConfirmed], [s0].[IsActive], [s0].[LockoutEnabled], [s0].[LockoutEnd], [s0].[Name], [s0].[NormalizedEmail], [s0].[NormalizedUserName], [s0].[PasswordHash], [s0].[PhoneNumber], [s0].[PhoneNumberConfirmed], [s0].[RefreshToken], [s0].[RefreshTokenExpiryTime], [s0].[Role], [s0].[SecurityStamp], [s0].[TwoFactorEnabled], [s0].[UpdatedAt0], [s0].[UserName], [s1].[Id], [s1].[CartId], [s1].[CourseId], [s1].[CreatedAt], [s1].[ScheduleId], [s1].[UpdatedAt], [s1].[Id0], [s1].[CategoryId], [s1].[CreatedAt0], [s1].[Description], [s1].[ImageUrl], [s1].[IsActive], [s1].[Price], [s1].[Title], [s1].[UpdatedAt0], [s1].[Id1], [s1].[CreatedAt1], [s1].[Description0], [s1].[ImageHeroUrl], [s1].[ImageUrl0], [s1].[IsActive0], [s1].[Title0], [s1].[UpdatedAt1], [s1].[Id2], [s1].[CourseId0], [s1].[CreatedAt2], [s1].[ScheduleAt], [s1].[UpdatedAt2]
+FROM (
+    SELECT TOP(1) [c].[Id], [c].[CreatedAt], [c].[UpdatedAt], [c].[UserId], [u].[Id] AS [Id0], [u].[AccessFailedCount], [u].[ConcurrencyStamp], [u].[CreatedAt] AS [CreatedAt0], [u].[Email], [u].[EmailConfirmed], [u].[IsActive], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[Name], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[RefreshToken], [u].[RefreshTokenExpiryTime], [u].[Role], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UpdatedAt] AS [UpdatedAt0], [u].[UserName]
+    FROM [Cart] AS [c]
+    INNER JOIN [Users] AS [u] ON [c].[UserId] = [u].[Id]
+    WHERE [c].[UserId] = @__userId_0
+) AS [s0]
+LEFT JOIN (
+    SELECT [c0].[Id], [c0].[CartId], [c0].[CourseId], [c0].[CreatedAt], [c0].[ScheduleId], [c0].[UpdatedAt], [c1].[Id] AS [Id0], [c1].[CategoryId], [c1].[CreatedAt] AS [CreatedAt0], [c1].[Description], [c1].[ImageUrl], [c1].[IsActive], [c1].[Price], [c1].[Title], [c1].[UpdatedAt] AS [UpdatedAt0], [c2].[Id] AS [Id1], [c2].[CreatedAt] AS [CreatedAt1], [c2].[Description] AS [Description0], [c2].[ImageHeroUrl], [c2].[ImageUrl] AS [ImageUrl0], [c2].[IsActive] AS [IsActive0], [c2].[Title] AS [Title0], [c2].[UpdatedAt] AS [UpdatedAt1], [s].[Id] AS [Id2], [s].[CourseId] AS [CourseId0], [s].[CreatedAt] AS [CreatedAt2], [s].[ScheduleAt], [s].[UpdatedAt] AS [UpdatedAt2]
+    FROM [CartItems] AS [c0]
+    INNER JOIN [Courses] AS [c1] ON [c0].[CourseId] = [c1].[Id]
+    INNER JOIN [Categories] AS [c2] ON [c1].[CategoryId] = [c2].[Id]
+    INNER JOIN [Schedules] AS [s] ON [c0].[ScheduleId] = [s].[Id]
+) AS [s1] ON [s0].[Id] = [s1].[CartId]
+ORDER BY [s0].[Id], [s0].[Id0], [s1].[Id], [s1].[Id0], [s1].[Id1]
+2025-10-22 15:20:18.378 +08:00 [INF] Executed DbCommand (1ms) [Parameters=[@__filter_IsActive_Value_0='?' (DbType = Boolean)], CommandType='"Text"', CommandTimeout='30']
+SELECT [c].[Id], [c].[CreatedAt], [c].[Description], [c].[ImageHeroUrl], [c].[ImageUrl], [c].[IsActive], [c].[Title], [c].[UpdatedAt]
+FROM [Categories] AS [c]
+WHERE [c].[IsActive] = @__filter_IsActive_Value_0
+ORDER BY [c].[Id]
+2025-10-22 15:20:18.383 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[MyApp.WebAPI.DTOs.CartDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2025-10-22 15:20:18.387 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[System.Collections.Generic.IEnumerable`1[[MyApp.WebAPI.DTOs.CategoryDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2025-10-22 15:20:18.389 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI) in 21.9139ms
+2025-10-22 15:20:18.391 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.CategoriesController.GetAll (MyApp.WebAPI) in 20.2461ms
+2025-10-22 15:20:18.394 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI)'
+2025-10-22 15:20:18.396 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.CategoriesController.GetAll (MyApp.WebAPI)'
+2025-10-22 15:20:18.398 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/cart/my-cart - 200 null application/json; charset=utf-8 51.292ms
+2025-10-22 15:20:18.399 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/categories?isActive=true - 200 null application/json; charset=utf-8 51.0398ms
+2025-10-22 15:20:18.411 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/courses/4 - null null
+2025-10-22 15:20:18.417 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.CoursesController.GetCourseById (MyApp.WebAPI)'
+2025-10-22 15:20:18.423 +08:00 [INF] Route matched with {action = "GetCourseById", controller = "Courses"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetCourseById(Int32) on controller MyApp.WebAPI.Controllers.CoursesController (MyApp.WebAPI).
+2025-10-22 15:20:18.448 +08:00 [INF] Executed DbCommand (3ms) [Parameters=[@__id_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT TOP(1) [c].[Id], [c].[Title], [c].[Description], [c].[ImageUrl], [c].[Price], [c].[CategoryId], [c0].[Title] AS [CategoryTitle]
+FROM [Courses] AS [c]
+INNER JOIN [Categories] AS [c0] ON [c].[CategoryId] = [c0].[Id]
+WHERE [c].[Id] = @__id_0
+2025-10-22 15:20:18.456 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[MyApp.WebAPI.DTOs.CourseDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2025-10-22 15:20:18.460 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.CoursesController.GetCourseById (MyApp.WebAPI) in 34.9747ms
+2025-10-22 15:20:18.462 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.CoursesController.GetCourseById (MyApp.WebAPI)'
+2025-10-22 15:20:18.464 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/courses/4 - 200 null application/json; charset=utf-8 52.4279ms
+2025-10-22 15:20:18.470 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/courses?isActive=true - null null
+2025-10-22 15:20:18.476 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.CoursesController.GetAll (MyApp.WebAPI)'
+2025-10-22 15:20:18.478 +08:00 [INF] Route matched with {action = "GetAll", controller = "Courses"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetAll(MyApp.WebAPI.Models.CourseFilterParameters) on controller MyApp.WebAPI.Controllers.CoursesController (MyApp.WebAPI).
+2025-10-22 15:20:18.486 +08:00 [INF] Executed DbCommand (1ms) [Parameters=[@__filter_IsActive_Value_0='?' (DbType = Boolean)], CommandType='"Text"', CommandTimeout='30']
+SELECT [c].[Id], [c].[Title], [c].[Description], [c].[ImageUrl], [c].[Price], [c].[CategoryId], [c].[IsActive], [c0].[Title] AS [CategoryTitle]
+FROM [Courses] AS [c]
+INNER JOIN [Categories] AS [c0] ON [c].[CategoryId] = [c0].[Id]
+WHERE [c].[IsActive] = @__filter_IsActive_Value_0
+ORDER BY [c].[Id]
+2025-10-22 15:20:18.490 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[System.Collections.Generic.IEnumerable`1[[MyApp.WebAPI.DTOs.CourseDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2025-10-22 15:20:18.493 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.CoursesController.GetAll (MyApp.WebAPI) in 11.5916ms
+2025-10-22 15:20:18.496 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.CoursesController.GetAll (MyApp.WebAPI)'
+2025-10-22 15:20:18.498 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/courses?isActive=true - 200 null application/json; charset=utf-8 28.3127ms
+2025-10-22 15:20:18.504 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/schedules - null null
+2025-10-22 15:20:18.509 +08:00 [INF] Executing endpoint 'SchedulesController.GetAll (MyApp.WebAPI)'
+2025-10-22 15:20:18.517 +08:00 [INF] Route matched with {action = "GetAll", controller = "Schedules"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetAll(System.Nullable`1[System.Int32]) on controller SchedulesController (MyApp.WebAPI).
+2025-10-22 15:20:18.523 +08:00 [INF] Fetching schedules
+2025-10-22 15:20:18.550 +08:00 [INF] Executed DbCommand (6ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT [s].[Id], [s].[CourseId], [s].[CreatedAt], [s].[ScheduleAt], [s].[UpdatedAt], [c].[Id], [c].[CategoryId], [c].[CreatedAt], [c].[Description], [c].[ImageUrl], [c].[IsActive], [c].[Price], [c].[Title], [c].[UpdatedAt]
+FROM [Schedules] AS [s]
+INNER JOIN [Courses] AS [c] ON [s].[CourseId] = [c].[Id]
+ORDER BY [s].[Id]
+2025-10-22 15:20:18.596 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[System.Collections.Generic.IEnumerable`1[[MyApp.WebAPI.DTOs.ScheduleDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2025-10-22 15:20:18.601 +08:00 [INF] Executed action SchedulesController.GetAll (MyApp.WebAPI) in 81.4349ms
+2025-10-22 15:20:18.604 +08:00 [INF] Executed endpoint 'SchedulesController.GetAll (MyApp.WebAPI)'
+2025-10-22 15:20:18.606 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/schedules - 200 null application/json; charset=utf-8 101.9538ms
+2025-10-22 15:20:24.024 +08:00 [INF] Request starting HTTP/1.1 POST http://localhost:5099/api/cartitems - application/json; charset=utf-8 41
+2025-10-22 15:20:24.031 +08:00 [INF] Executing endpoint 'CartItemsController.CreateCartItem (MyApp.WebAPI)'
+2025-10-22 15:20:24.039 +08:00 [INF] Route matched with {action = "CreateCartItem", controller = "CartItems"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] CreateCartItem(MyApp.WebAPI.DTOs.CreateCartItemDto) on controller CartItemsController (MyApp.WebAPI).
+2025-10-22 15:20:24.073 +08:00 [INF] Creating new cart item for CartId: 1, CourseId: 4, ScheduleId: 23
+2025-10-22 15:20:24.098 +08:00 [INF] Executed DbCommand (3ms) [Parameters=[@__createCartItemDto_CartId_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT TOP(1) [c].[Id], [c].[CreatedAt], [c].[UpdatedAt], [c].[UserId], [u].[Id], [u].[AccessFailedCount], [u].[ConcurrencyStamp], [u].[CreatedAt], [u].[Email], [u].[EmailConfirmed], [u].[IsActive], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[Name], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[RefreshToken], [u].[RefreshTokenExpiryTime], [u].[Role], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UpdatedAt], [u].[UserName]
+FROM [Cart] AS [c]
+INNER JOIN [Users] AS [u] ON [c].[UserId] = [u].[Id]
+WHERE [c].[Id] = @__createCartItemDto_CartId_0
+2025-10-22 15:20:24.117 +08:00 [INF] Executed DbCommand (2ms) [Parameters=[@__createCartItemDto_CourseId_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [Courses] AS [c]
+        WHERE [c].[Id] = @__createCartItemDto_CourseId_0) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2025-10-22 15:20:24.131 +08:00 [INF] Executed DbCommand (2ms) [Parameters=[@__createCartItemDto_ScheduleId_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [Schedules] AS [s]
+        WHERE [s].[Id] = @__createCartItemDto_ScheduleId_0) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2025-10-22 15:20:24.147 +08:00 [INF] Executed DbCommand (2ms) [Parameters=[@__createCartItemDto_CartId_0='?' (DbType = Int32), @__createCartItemDto_CourseId_1='?' (DbType = Int32), @__createCartItemDto_ScheduleId_2='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [CartItems] AS [c]
+        WHERE [c].[CartId] = @__createCartItemDto_CartId_0 AND [c].[CourseId] = @__createCartItemDto_CourseId_1 AND [c].[ScheduleId] = @__createCartItemDto_ScheduleId_2) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2025-10-22 15:20:24.167 +08:00 [INF] Executed DbCommand (9ms) [Parameters=[@__cart_UserId_0='?' (DbType = Int32), @__createCartItemDto_CourseId_1='?' (DbType = Int32), @__createCartItemDto_ScheduleId_2='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [MyCourses] AS [m]
+        WHERE [m].[UserId] = @__cart_UserId_0 AND [m].[CourseId] = @__createCartItemDto_CourseId_1 AND [m].[ScheduleId] = @__createCartItemDto_ScheduleId_2) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2025-10-22 15:20:24.356 +08:00 [INF] Executed DbCommand (5ms) [Parameters=[@p0='?' (DbType = Int32), @p1='?' (DbType = Int32), @p2='?' (DbType = DateTimeOffset), @p3='?' (DbType = Int32), @p4='?' (DbType = DateTimeOffset)], CommandType='"Text"', CommandTimeout='30']
+SET IMPLICIT_TRANSACTIONS OFF;
+SET NOCOUNT ON;
+INSERT INTO [CartItems] ([CartId], [CourseId], [CreatedAt], [ScheduleId], [UpdatedAt])
+OUTPUT INSERTED.[Id]
+VALUES (@p0, @p1, @p2, @p3, @p4);
+2025-10-22 15:20:24.411 +08:00 [INF] Executed DbCommand (4ms) [Parameters=[@__cartItem_Id_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT TOP(1) [c].[Id], [c].[CartId], [c].[CourseId], [c].[CreatedAt], [c].[ScheduleId], [c].[UpdatedAt], [c0].[Id], [c0].[CategoryId], [c0].[CreatedAt], [c0].[Description], [c0].[ImageUrl], [c0].[IsActive], [c0].[Price], [c0].[Title], [c0].[UpdatedAt], [s].[Id], [s].[CourseId], [s].[CreatedAt], [s].[ScheduleAt], [s].[UpdatedAt]
+FROM [CartItems] AS [c]
+INNER JOIN [Courses] AS [c0] ON [c].[CourseId] = [c0].[Id]
+INNER JOIN [Schedules] AS [s] ON [c].[ScheduleId] = [s].[Id]
+WHERE [c].[Id] = @__cartItem_Id_0
+2025-10-22 15:20:24.418 +08:00 [INF] Cart item created: Cart 1, Course Arabic Course s- Beginner to Middle, Schedule "2025-11-11T04:00:00.0000000+00:00", ID 6
+2025-10-22 15:20:24.427 +08:00 [INF] Executing CreatedAtActionResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[MyApp.WebAPI.DTOs.CartItemDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2025-10-22 15:20:24.452 +08:00 [INF] Executed action CartItemsController.CreateCartItem (MyApp.WebAPI) in 408.9257ms
+2025-10-22 15:20:24.455 +08:00 [INF] Executed endpoint 'CartItemsController.CreateCartItem (MyApp.WebAPI)'
+2025-10-22 15:20:24.457 +08:00 [INF] Request finished HTTP/1.1 POST http://localhost:5099/api/cartitems - 201 null application/json; charset=utf-8 432.9538ms
+2025-10-22 15:20:24.463 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/cart/my-cart - null null
+2025-10-22 15:20:24.467 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI)'
+2025-10-22 15:20:24.469 +08:00 [INF] Route matched with {action = "GetMyCart", controller = "Cart"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetMyCart() on controller MyApp.WebAPI.Controllers.CartController (MyApp.WebAPI).
+2025-10-22 15:20:24.497 +08:00 [INF] Executed DbCommand (22ms) [Parameters=[@__userId_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT [s0].[Id], [s0].[CreatedAt], [s0].[UpdatedAt], [s0].[UserId], [s0].[Id0], [s0].[AccessFailedCount], [s0].[ConcurrencyStamp], [s0].[CreatedAt0], [s0].[Email], [s0].[EmailConfirmed], [s0].[IsActive], [s0].[LockoutEnabled], [s0].[LockoutEnd], [s0].[Name], [s0].[NormalizedEmail], [s0].[NormalizedUserName], [s0].[PasswordHash], [s0].[PhoneNumber], [s0].[PhoneNumberConfirmed], [s0].[RefreshToken], [s0].[RefreshTokenExpiryTime], [s0].[Role], [s0].[SecurityStamp], [s0].[TwoFactorEnabled], [s0].[UpdatedAt0], [s0].[UserName], [s1].[Id], [s1].[CartId], [s1].[CourseId], [s1].[CreatedAt], [s1].[ScheduleId], [s1].[UpdatedAt], [s1].[Id0], [s1].[CategoryId], [s1].[CreatedAt0], [s1].[Description], [s1].[ImageUrl], [s1].[IsActive], [s1].[Price], [s1].[Title], [s1].[UpdatedAt0], [s1].[Id1], [s1].[CreatedAt1], [s1].[Description0], [s1].[ImageHeroUrl], [s1].[ImageUrl0], [s1].[IsActive0], [s1].[Title0], [s1].[UpdatedAt1], [s1].[Id2], [s1].[CourseId0], [s1].[CreatedAt2], [s1].[ScheduleAt], [s1].[UpdatedAt2]
+FROM (
+    SELECT TOP(1) [c].[Id], [c].[CreatedAt], [c].[UpdatedAt], [c].[UserId], [u].[Id] AS [Id0], [u].[AccessFailedCount], [u].[ConcurrencyStamp], [u].[CreatedAt] AS [CreatedAt0], [u].[Email], [u].[EmailConfirmed], [u].[IsActive], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[Name], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[RefreshToken], [u].[RefreshTokenExpiryTime], [u].[Role], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UpdatedAt] AS [UpdatedAt0], [u].[UserName]
+    FROM [Cart] AS [c]
+    INNER JOIN [Users] AS [u] ON [c].[UserId] = [u].[Id]
+    WHERE [c].[UserId] = @__userId_0
+) AS [s0]
+LEFT JOIN (
+    SELECT [c0].[Id], [c0].[CartId], [c0].[CourseId], [c0].[CreatedAt], [c0].[ScheduleId], [c0].[UpdatedAt], [c1].[Id] AS [Id0], [c1].[CategoryId], [c1].[CreatedAt] AS [CreatedAt0], [c1].[Description], [c1].[ImageUrl], [c1].[IsActive], [c1].[Price], [c1].[Title], [c1].[UpdatedAt] AS [UpdatedAt0], [c2].[Id] AS [Id1], [c2].[CreatedAt] AS [CreatedAt1], [c2].[Description] AS [Description0], [c2].[ImageHeroUrl], [c2].[ImageUrl] AS [ImageUrl0], [c2].[IsActive] AS [IsActive0], [c2].[Title] AS [Title0], [c2].[UpdatedAt] AS [UpdatedAt1], [s].[Id] AS [Id2], [s].[CourseId] AS [CourseId0], [s].[CreatedAt] AS [CreatedAt2], [s].[ScheduleAt], [s].[UpdatedAt] AS [UpdatedAt2]
+    FROM [CartItems] AS [c0]
+    INNER JOIN [Courses] AS [c1] ON [c0].[CourseId] = [c1].[Id]
+    INNER JOIN [Categories] AS [c2] ON [c1].[CategoryId] = [c2].[Id]
+    INNER JOIN [Schedules] AS [s] ON [c0].[ScheduleId] = [s].[Id]
+) AS [s1] ON [s0].[Id] = [s1].[CartId]
+ORDER BY [s0].[Id], [s0].[Id0], [s1].[Id], [s1].[Id0], [s1].[Id1]
+2025-10-22 15:20:24.508 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[MyApp.WebAPI.DTOs.CartDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2025-10-22 15:20:24.511 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI) in 38.3504ms
+2025-10-22 15:20:24.513 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI)'
+2025-10-22 15:20:24.515 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/cart/my-cart - 200 null application/json; charset=utf-8 52.1836ms
+2025-10-22 15:20:24.543 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/cart/my-cart - null null
+2025-10-22 15:20:24.548 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI)'
+2025-10-22 15:20:24.550 +08:00 [INF] Route matched with {action = "GetMyCart", controller = "Cart"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetMyCart() on controller MyApp.WebAPI.Controllers.CartController (MyApp.WebAPI).
+2025-10-22 15:20:24.557 +08:00 [INF] Executed DbCommand (1ms) [Parameters=[@__userId_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT [s0].[Id], [s0].[CreatedAt], [s0].[UpdatedAt], [s0].[UserId], [s0].[Id0], [s0].[AccessFailedCount], [s0].[ConcurrencyStamp], [s0].[CreatedAt0], [s0].[Email], [s0].[EmailConfirmed], [s0].[IsActive], [s0].[LockoutEnabled], [s0].[LockoutEnd], [s0].[Name], [s0].[NormalizedEmail], [s0].[NormalizedUserName], [s0].[PasswordHash], [s0].[PhoneNumber], [s0].[PhoneNumberConfirmed], [s0].[RefreshToken], [s0].[RefreshTokenExpiryTime], [s0].[Role], [s0].[SecurityStamp], [s0].[TwoFactorEnabled], [s0].[UpdatedAt0], [s0].[UserName], [s1].[Id], [s1].[CartId], [s1].[CourseId], [s1].[CreatedAt], [s1].[ScheduleId], [s1].[UpdatedAt], [s1].[Id0], [s1].[CategoryId], [s1].[CreatedAt0], [s1].[Description], [s1].[ImageUrl], [s1].[IsActive], [s1].[Price], [s1].[Title], [s1].[UpdatedAt0], [s1].[Id1], [s1].[CreatedAt1], [s1].[Description0], [s1].[ImageHeroUrl], [s1].[ImageUrl0], [s1].[IsActive0], [s1].[Title0], [s1].[UpdatedAt1], [s1].[Id2], [s1].[CourseId0], [s1].[CreatedAt2], [s1].[ScheduleAt], [s1].[UpdatedAt2]
+FROM (
+    SELECT TOP(1) [c].[Id], [c].[CreatedAt], [c].[UpdatedAt], [c].[UserId], [u].[Id] AS [Id0], [u].[AccessFailedCount], [u].[ConcurrencyStamp], [u].[CreatedAt] AS [CreatedAt0], [u].[Email], [u].[EmailConfirmed], [u].[IsActive], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[Name], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[RefreshToken], [u].[RefreshTokenExpiryTime], [u].[Role], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UpdatedAt] AS [UpdatedAt0], [u].[UserName]
+    FROM [Cart] AS [c]
+    INNER JOIN [Users] AS [u] ON [c].[UserId] = [u].[Id]
+    WHERE [c].[UserId] = @__userId_0
+) AS [s0]
+LEFT JOIN (
+    SELECT [c0].[Id], [c0].[CartId], [c0].[CourseId], [c0].[CreatedAt], [c0].[ScheduleId], [c0].[UpdatedAt], [c1].[Id] AS [Id0], [c1].[CategoryId], [c1].[CreatedAt] AS [CreatedAt0], [c1].[Description], [c1].[ImageUrl], [c1].[IsActive], [c1].[Price], [c1].[Title], [c1].[UpdatedAt] AS [UpdatedAt0], [c2].[Id] AS [Id1], [c2].[CreatedAt] AS [CreatedAt1], [c2].[Description] AS [Description0], [c2].[ImageHeroUrl], [c2].[ImageUrl] AS [ImageUrl0], [c2].[IsActive] AS [IsActive0], [c2].[Title] AS [Title0], [c2].[UpdatedAt] AS [UpdatedAt1], [s].[Id] AS [Id2], [s].[CourseId] AS [CourseId0], [s].[CreatedAt] AS [CreatedAt2], [s].[ScheduleAt], [s].[UpdatedAt] AS [UpdatedAt2]
+    FROM [CartItems] AS [c0]
+    INNER JOIN [Courses] AS [c1] ON [c0].[CourseId] = [c1].[Id]
+    INNER JOIN [Categories] AS [c2] ON [c1].[CategoryId] = [c2].[Id]
+    INNER JOIN [Schedules] AS [s] ON [c0].[ScheduleId] = [s].[Id]
+) AS [s1] ON [s0].[Id] = [s1].[CartId]
+ORDER BY [s0].[Id], [s0].[Id0], [s1].[Id], [s1].[Id0], [s1].[Id1]
+2025-10-22 15:20:24.563 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[MyApp.WebAPI.DTOs.CartDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2025-10-22 15:20:24.566 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI) in 12.3174ms
+2025-10-22 15:20:24.568 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI)'
+2025-10-22 15:20:24.570 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/cart/my-cart - 200 null application/json; charset=utf-8 27.7066ms
+2025-10-22 15:25:51.389 +08:00 [INF] Application is shutting down...
+2025-10-22 15:52:20.720 +08:00 [INF] User profile is available. Using 'C:\Users\LEGION\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2025-10-22 15:52:20.779 +08:00 [INF] Checking database...
+2025-10-22 15:52:21.230 +08:00 [WRN] The entity type 'IdentityRole' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 15:52:21.239 +08:00 [WRN] The entity type 'IdentityUserRole' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 15:52:21.242 +08:00 [WRN] The entity type 'IdentityUserClaim' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 15:52:21.244 +08:00 [WRN] The entity type 'IdentityUserLogin' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 15:52:21.246 +08:00 [WRN] The entity type 'IdentityUserToken' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 15:52:21.248 +08:00 [WRN] The entity type 'IdentityRoleClaim' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 15:52:21.944 +08:00 [INF] Executed DbCommand (28ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT 1
+2025-10-22 15:52:22.011 +08:00 [INF] Executed DbCommand (43ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+
+IF EXISTS
+    (SELECT *
+     FROM [sys].[objects] o
+     WHERE [o].[type] = 'U'
+     AND [o].[is_ms_shipped] = 0
+     AND NOT EXISTS (SELECT *
+         FROM [sys].[extended_properties] AS [ep]
+         WHERE [ep].[major_id] = [o].[object_id]
+             AND [ep].[minor_id] = 0
+             AND [ep].[class] = 1
+             AND [ep].[name] = N'microsoft_database_tools_support'
+    )
+)
+SELECT 1 ELSE SELECT 0
+2025-10-22 15:52:22.017 +08:00 [INF] Database ready.
+2025-10-22 15:52:22.313 +08:00 [INF] Executed DbCommand (4ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [Users] AS [u]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2025-10-22 15:52:22.322 +08:00 [INF] Users already exist. Skipping seed.
+2025-10-22 15:52:22.587 +08:00 [INF] Now listening on: http://localhost:5099
+2025-10-22 15:52:22.589 +08:00 [INF] Application started. Press Ctrl+C to shut down.
+2025-10-22 15:52:22.591 +08:00 [INF] Hosting environment: Development
+2025-10-22 15:52:22.592 +08:00 [INF] Content root path: D:\Taldio\KLP 6\Terbaru\Terbaru\D-Language\src\06.WebAPI
+2025-10-22 15:52:26.683 +08:00 [INF] Application is shutting down...
+2025-10-22 15:58:32.682 +08:00 [INF] User profile is available. Using 'C:\Users\LEGION\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2025-10-22 15:58:32.736 +08:00 [INF] Checking database...
+2025-10-22 15:58:33.198 +08:00 [WRN] The entity type 'IdentityRole' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 15:58:33.207 +08:00 [WRN] The entity type 'IdentityUserRole' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 15:58:33.209 +08:00 [WRN] The entity type 'IdentityUserClaim' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 15:58:33.211 +08:00 [WRN] The entity type 'IdentityUserLogin' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 15:58:33.213 +08:00 [WRN] The entity type 'IdentityUserToken' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 15:58:33.214 +08:00 [WRN] The entity type 'IdentityRoleClaim' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 15:58:33.767 +08:00 [INF] Executed DbCommand (25ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT 1
+2025-10-22 15:58:33.827 +08:00 [INF] Executed DbCommand (39ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+
+IF EXISTS
+    (SELECT *
+     FROM [sys].[objects] o
+     WHERE [o].[type] = 'U'
+     AND [o].[is_ms_shipped] = 0
+     AND NOT EXISTS (SELECT *
+         FROM [sys].[extended_properties] AS [ep]
+         WHERE [ep].[major_id] = [o].[object_id]
+             AND [ep].[minor_id] = 0
+             AND [ep].[class] = 1
+             AND [ep].[name] = N'microsoft_database_tools_support'
+    )
+)
+SELECT 1 ELSE SELECT 0
+2025-10-22 15:58:33.832 +08:00 [INF] Database ready.
+2025-10-22 15:58:34.100 +08:00 [INF] Executed DbCommand (4ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [Users] AS [u]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2025-10-22 15:58:34.108 +08:00 [INF] Users already exist. Skipping seed.
+2025-10-22 15:58:34.312 +08:00 [INF] Now listening on: http://localhost:5099
+2025-10-22 15:58:34.313 +08:00 [INF] Application started. Press Ctrl+C to shut down.
+2025-10-22 15:58:34.315 +08:00 [INF] Hosting environment: Development
+2025-10-22 15:58:34.316 +08:00 [INF] Content root path: D:\Taldio\KLP 6\Terbaru\Terbaru\D-Language\src\06.WebAPI
+2025-10-22 15:58:35.302 +08:00 [INF] Application is shutting down...
+2025-10-22 15:59:24.992 +08:00 [INF] User profile is available. Using 'C:\Users\LEGION\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2025-10-22 15:59:25.055 +08:00 [INF] Checking database...
+2025-10-22 15:59:25.564 +08:00 [WRN] The entity type 'IdentityRole' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 15:59:25.577 +08:00 [WRN] The entity type 'IdentityUserRole' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 15:59:25.579 +08:00 [WRN] The entity type 'IdentityUserClaim' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 15:59:25.580 +08:00 [WRN] The entity type 'IdentityUserLogin' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 15:59:25.583 +08:00 [WRN] The entity type 'IdentityUserToken' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 15:59:25.587 +08:00 [WRN] The entity type 'IdentityRoleClaim' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 15:59:26.262 +08:00 [INF] Executed DbCommand (27ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT 1
+2025-10-22 15:59:26.334 +08:00 [INF] Executed DbCommand (49ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+
+IF EXISTS
+    (SELECT *
+     FROM [sys].[objects] o
+     WHERE [o].[type] = 'U'
+     AND [o].[is_ms_shipped] = 0
+     AND NOT EXISTS (SELECT *
+         FROM [sys].[extended_properties] AS [ep]
+         WHERE [ep].[major_id] = [o].[object_id]
+             AND [ep].[minor_id] = 0
+             AND [ep].[class] = 1
+             AND [ep].[name] = N'microsoft_database_tools_support'
+    )
+)
+SELECT 1 ELSE SELECT 0
+2025-10-22 15:59:26.341 +08:00 [INF] Database ready.
+2025-10-22 15:59:26.716 +08:00 [INF] Executed DbCommand (5ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [Users] AS [u]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2025-10-22 15:59:26.725 +08:00 [INF] Users already exist. Skipping seed.
+2025-10-22 15:59:26.967 +08:00 [INF] Now listening on: http://localhost:5099
+2025-10-22 15:59:26.969 +08:00 [INF] Application started. Press Ctrl+C to shut down.
+2025-10-22 15:59:26.971 +08:00 [INF] Hosting environment: Development
+2025-10-22 15:59:26.973 +08:00 [INF] Content root path: D:\Taldio\KLP 6\Terbaru\Terbaru\D-Language\src\06.WebAPI
+2025-10-22 15:59:47.678 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/cart/my-cart - null null
+2025-10-22 15:59:47.834 +08:00 [WRN] Failed to determine the https port for redirect.
+2025-10-22 15:59:47.893 +08:00 [INF] Authorization failed. These requirements were not met:
+RolesAuthorizationRequirement:User.IsInRole must be true for one of the following roles: (http://schemas.microsoft.com/ws/2008/06/identity/claims/role|User|Admin)
+2025-10-22 15:59:47.901 +08:00 [INF] AuthenticationScheme: Bearer was challenged.
+2025-10-22 15:59:47.906 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/cart/my-cart - 499 null null 229.7531ms
+2025-10-22 15:59:47.916 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/cart/my-cart - null null
+2025-10-22 15:59:47.937 +08:00 [INF] Authorization failed. These requirements were not met:
+RolesAuthorizationRequirement:User.IsInRole must be true for one of the following roles: (http://schemas.microsoft.com/ws/2008/06/identity/claims/role|User|Admin)
+2025-10-22 15:59:47.940 +08:00 [INF] AuthenticationScheme: Bearer was challenged.
+2025-10-22 15:59:47.951 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/cart/my-cart - 401 0 null 34.8662ms
+2025-10-22 16:00:01.792 +08:00 [INF] Request starting HTTP/1.1 POST http://localhost:5099/api/auth/login - application/json; charset=utf-8 null
+2025-10-22 16:00:01.800 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.AuthController.Login (MyApp.WebAPI)'
+2025-10-22 16:00:01.828 +08:00 [INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[MyApp.WebAPI.Models.ApiResponse`1[MyApp.WebAPI.DTOs.AuthResponseDto]]] Login(MyApp.WebAPI.DTOs.LoginRequestDto) on controller MyApp.WebAPI.Controllers.AuthController (MyApp.WebAPI).
+2025-10-22 16:00:01.835 +08:00 [WRN] You do not have a valid license key for the Lucky Penny software MediatR. This is allowed for development and testing scenarios. If you are running in production you are required to have a licensed version. Please visit https://luckypennysoftware.com to obtain a valid license.
+2025-10-22 16:00:02.062 +08:00 [INF] Login attempt for email: user@dlanguage.com
+2025-10-22 16:00:02.192 +08:00 [INF] Executed DbCommand (16ms) [Parameters=[@__email_0='?' (Size = 150)], CommandType='"Text"', CommandTimeout='30']
+SELECT TOP(1) [u].[Id], [u].[AccessFailedCount], [u].[ConcurrencyStamp], [u].[CreatedAt], [u].[Email], [u].[EmailConfirmed], [u].[IsActive], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[Name], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[RefreshToken], [u].[RefreshTokenExpiryTime], [u].[Role], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UpdatedAt], [u].[UserName]
+FROM [Users] AS [u]
+WHERE [u].[Email] = @__email_0
+2025-10-22 16:00:02.439 +08:00 [INF] Executed DbCommand (3ms) [Parameters=[@__normalizedUserName_0='?' (Size = 256)], CommandType='"Text"', CommandTimeout='30']
+SELECT TOP(1) [u].[Id], [u].[AccessFailedCount], [u].[ConcurrencyStamp], [u].[CreatedAt], [u].[Email], [u].[EmailConfirmed], [u].[IsActive], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[Name], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[RefreshToken], [u].[RefreshTokenExpiryTime], [u].[Role], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UpdatedAt], [u].[UserName]
+FROM [Users] AS [u]
+WHERE [u].[NormalizedUserName] = @__normalizedUserName_0
+2025-10-22 16:00:02.462 +08:00 [INF] Executed DbCommand (2ms) [Parameters=[@__normalizedEmail_0='?' (Size = 256)], CommandType='"Text"', CommandTimeout='30']
+SELECT TOP(2) [u].[Id], [u].[AccessFailedCount], [u].[ConcurrencyStamp], [u].[CreatedAt], [u].[Email], [u].[EmailConfirmed], [u].[IsActive], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[Name], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[RefreshToken], [u].[RefreshTokenExpiryTime], [u].[Role], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UpdatedAt], [u].[UserName]
+FROM [Users] AS [u]
+WHERE [u].[NormalizedEmail] = @__normalizedEmail_0
+2025-10-22 16:00:02.593 +08:00 [INF] Executed DbCommand (6ms) [Parameters=[@p21='?' (DbType = Int32), @p0='?' (DbType = Int32), @p1='?' (Size = 255), @p22='?' (Size = 255), @p2='?' (DbType = DateTimeOffset), @p3='?' (Size = 150), @p4='?' (DbType = Boolean), @p5='?' (DbType = Boolean), @p6='?' (DbType = Boolean), @p7='?' (DbType = DateTimeOffset), @p8='?' (Size = 100), @p9='?' (Size = 256), @p10='?' (Size = 256), @p11='?' (Size = 255), @p12='?' (Size = 255), @p13='?' (DbType = Boolean), @p14='?' (Size = 500), @p15='?' (DbType = DateTime2), @p16='?' (DbType = Int32), @p17='?' (Size = 255), @p18='?' (DbType = Boolean), @p19='?' (DbType = DateTimeOffset), @p20='?' (Size = 256)], CommandType='"Text"', CommandTimeout='30']
+SET IMPLICIT_TRANSACTIONS OFF;
+SET NOCOUNT ON;
+UPDATE [Users] SET [AccessFailedCount] = @p0, [ConcurrencyStamp] = @p1, [CreatedAt] = @p2, [Email] = @p3, [EmailConfirmed] = @p4, [IsActive] = @p5, [LockoutEnabled] = @p6, [LockoutEnd] = @p7, [Name] = @p8, [NormalizedEmail] = @p9, [NormalizedUserName] = @p10, [PasswordHash] = @p11, [PhoneNumber] = @p12, [PhoneNumberConfirmed] = @p13, [RefreshToken] = @p14, [RefreshTokenExpiryTime] = @p15, [Role] = @p16, [SecurityStamp] = @p17, [TwoFactorEnabled] = @p18, [UpdatedAt] = @p19, [UserName] = @p20
+OUTPUT 1
+WHERE [Id] = @p21 AND [ConcurrencyStamp] = @p22;
+2025-10-22 16:00:02.607 +08:00 [INF] Login successful for email: user@dlanguage.com
+2025-10-22 16:00:02.622 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[MyApp.WebAPI.DTOs.AuthResponseDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2025-10-22 16:00:02.655 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.AuthController.Login (MyApp.WebAPI) in 820.2476ms
+2025-10-22 16:00:02.658 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.AuthController.Login (MyApp.WebAPI)'
+2025-10-22 16:00:02.663 +08:00 [INF] Request finished HTTP/1.1 POST http://localhost:5099/api/auth/login - 200 null application/json; charset=utf-8 871.5672ms
+2025-10-22 16:00:02.695 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/cart/my-cart - null null
+2025-10-22 16:00:02.736 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI)'
+2025-10-22 16:00:02.743 +08:00 [INF] Route matched with {action = "GetMyCart", controller = "Cart"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetMyCart() on controller MyApp.WebAPI.Controllers.CartController (MyApp.WebAPI).
+2025-10-22 16:00:02.828 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/courses?isActive=true - null null
+2025-10-22 16:00:02.833 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/categories?isActive=true - null null
+2025-10-22 16:00:02.835 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.CoursesController.GetAll (MyApp.WebAPI)'
+2025-10-22 16:00:02.838 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.CategoriesController.GetAll (MyApp.WebAPI)'
+2025-10-22 16:00:02.847 +08:00 [INF] Route matched with {action = "GetAll", controller = "Courses"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetAll(MyApp.WebAPI.Models.CourseFilterParameters) on controller MyApp.WebAPI.Controllers.CoursesController (MyApp.WebAPI).
+2025-10-22 16:00:02.847 +08:00 [INF] Route matched with {action = "GetAll", controller = "Categories"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetAll(MyApp.WebAPI.Models.CategoryFilterParameters) on controller MyApp.WebAPI.Controllers.CategoriesController (MyApp.WebAPI).
+2025-10-22 16:00:02.894 +08:00 [INF] Executed DbCommand (6ms) [Parameters=[@__filter_IsActive_Value_0='?' (DbType = Boolean)], CommandType='"Text"', CommandTimeout='30']
+SELECT [c].[Id], [c].[CreatedAt], [c].[Description], [c].[ImageHeroUrl], [c].[ImageUrl], [c].[IsActive], [c].[Title], [c].[UpdatedAt]
+FROM [Categories] AS [c]
+WHERE [c].[IsActive] = @__filter_IsActive_Value_0
+ORDER BY [c].[Id]
+2025-10-22 16:00:02.942 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[System.Collections.Generic.IEnumerable`1[[MyApp.WebAPI.DTOs.CategoryDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2025-10-22 16:00:02.944 +08:00 [INF] Executed DbCommand (8ms) [Parameters=[@__filter_IsActive_Value_0='?' (DbType = Boolean)], CommandType='"Text"', CommandTimeout='30']
+SELECT [c].[Id], [c].[Title], [c].[Description], [c].[ImageUrl], [c].[Price], [c].[CategoryId], [c].[IsActive], [c0].[Title] AS [CategoryTitle]
+FROM [Courses] AS [c]
+INNER JOIN [Categories] AS [c0] ON [c].[CategoryId] = [c0].[Id]
+WHERE [c].[IsActive] = @__filter_IsActive_Value_0
+ORDER BY [c].[Id]
+2025-10-22 16:00:02.951 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[System.Collections.Generic.IEnumerable`1[[MyApp.WebAPI.DTOs.CourseDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2025-10-22 16:00:02.952 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.CategoriesController.GetAll (MyApp.WebAPI) in 97.9842ms
+2025-10-22 16:00:02.955 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.CategoriesController.GetAll (MyApp.WebAPI)'
+2025-10-22 16:00:02.961 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/categories?isActive=true - 200 null application/json; charset=utf-8 127.7907ms
+2025-10-22 16:00:02.965 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.CoursesController.GetAll (MyApp.WebAPI) in 113.9715ms
+2025-10-22 16:00:02.972 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.CoursesController.GetAll (MyApp.WebAPI)'
+2025-10-22 16:00:02.975 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/courses?isActive=true - 200 null application/json; charset=utf-8 146.4785ms
+2025-10-22 16:00:02.981 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/categories?isActive=true - null null
+2025-10-22 16:00:02.986 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.CategoriesController.GetAll (MyApp.WebAPI)'
+2025-10-22 16:00:02.989 +08:00 [INF] Route matched with {action = "GetAll", controller = "Categories"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetAll(MyApp.WebAPI.Models.CategoryFilterParameters) on controller MyApp.WebAPI.Controllers.CategoriesController (MyApp.WebAPI).
+2025-10-22 16:00:02.999 +08:00 [INF] Executed DbCommand (1ms) [Parameters=[@__filter_IsActive_Value_0='?' (DbType = Boolean)], CommandType='"Text"', CommandTimeout='30']
+SELECT [c].[Id], [c].[CreatedAt], [c].[Description], [c].[ImageHeroUrl], [c].[ImageUrl], [c].[IsActive], [c].[Title], [c].[UpdatedAt]
+FROM [Categories] AS [c]
+WHERE [c].[IsActive] = @__filter_IsActive_Value_0
+ORDER BY [c].[Id]
+2025-10-22 16:00:03.005 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[System.Collections.Generic.IEnumerable`1[[MyApp.WebAPI.DTOs.CategoryDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2025-10-22 16:00:03.009 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.CategoriesController.GetAll (MyApp.WebAPI) in 16.6889ms
+2025-10-22 16:00:03.011 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.CategoriesController.GetAll (MyApp.WebAPI)'
+2025-10-22 16:00:03.013 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/categories?isActive=true - 200 null application/json; charset=utf-8 32.2511ms
+2025-10-22 16:00:03.068 +08:00 [INF] Executed DbCommand (30ms) [Parameters=[@__userId_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT [s0].[Id], [s0].[CreatedAt], [s0].[UpdatedAt], [s0].[UserId], [s0].[Id0], [s0].[AccessFailedCount], [s0].[ConcurrencyStamp], [s0].[CreatedAt0], [s0].[Email], [s0].[EmailConfirmed], [s0].[IsActive], [s0].[LockoutEnabled], [s0].[LockoutEnd], [s0].[Name], [s0].[NormalizedEmail], [s0].[NormalizedUserName], [s0].[PasswordHash], [s0].[PhoneNumber], [s0].[PhoneNumberConfirmed], [s0].[RefreshToken], [s0].[RefreshTokenExpiryTime], [s0].[Role], [s0].[SecurityStamp], [s0].[TwoFactorEnabled], [s0].[UpdatedAt0], [s0].[UserName], [s1].[Id], [s1].[CartId], [s1].[CourseId], [s1].[CreatedAt], [s1].[ScheduleId], [s1].[UpdatedAt], [s1].[Id0], [s1].[CategoryId], [s1].[CreatedAt0], [s1].[Description], [s1].[ImageUrl], [s1].[IsActive], [s1].[Price], [s1].[Title], [s1].[UpdatedAt0], [s1].[Id1], [s1].[CreatedAt1], [s1].[Description0], [s1].[ImageHeroUrl], [s1].[ImageUrl0], [s1].[IsActive0], [s1].[Title0], [s1].[UpdatedAt1], [s1].[Id2], [s1].[CourseId0], [s1].[CreatedAt2], [s1].[ScheduleAt], [s1].[UpdatedAt2]
+FROM (
+    SELECT TOP(1) [c].[Id], [c].[CreatedAt], [c].[UpdatedAt], [c].[UserId], [u].[Id] AS [Id0], [u].[AccessFailedCount], [u].[ConcurrencyStamp], [u].[CreatedAt] AS [CreatedAt0], [u].[Email], [u].[EmailConfirmed], [u].[IsActive], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[Name], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[RefreshToken], [u].[RefreshTokenExpiryTime], [u].[Role], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UpdatedAt] AS [UpdatedAt0], [u].[UserName]
+    FROM [Cart] AS [c]
+    INNER JOIN [Users] AS [u] ON [c].[UserId] = [u].[Id]
+    WHERE [c].[UserId] = @__userId_0
+) AS [s0]
+LEFT JOIN (
+    SELECT [c0].[Id], [c0].[CartId], [c0].[CourseId], [c0].[CreatedAt], [c0].[ScheduleId], [c0].[UpdatedAt], [c1].[Id] AS [Id0], [c1].[CategoryId], [c1].[CreatedAt] AS [CreatedAt0], [c1].[Description], [c1].[ImageUrl], [c1].[IsActive], [c1].[Price], [c1].[Title], [c1].[UpdatedAt] AS [UpdatedAt0], [c2].[Id] AS [Id1], [c2].[CreatedAt] AS [CreatedAt1], [c2].[Description] AS [Description0], [c2].[ImageHeroUrl], [c2].[ImageUrl] AS [ImageUrl0], [c2].[IsActive] AS [IsActive0], [c2].[Title] AS [Title0], [c2].[UpdatedAt] AS [UpdatedAt1], [s].[Id] AS [Id2], [s].[CourseId] AS [CourseId0], [s].[CreatedAt] AS [CreatedAt2], [s].[ScheduleAt], [s].[UpdatedAt] AS [UpdatedAt2]
+    FROM [CartItems] AS [c0]
+    INNER JOIN [Courses] AS [c1] ON [c0].[CourseId] = [c1].[Id]
+    INNER JOIN [Categories] AS [c2] ON [c1].[CategoryId] = [c2].[Id]
+    INNER JOIN [Schedules] AS [s] ON [c0].[ScheduleId] = [s].[Id]
+) AS [s1] ON [s0].[Id] = [s1].[CartId]
+ORDER BY [s0].[Id], [s0].[Id0], [s1].[Id], [s1].[Id0], [s1].[Id1]
+2025-10-22 16:00:03.202 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[MyApp.WebAPI.DTOs.CartDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2025-10-22 16:00:03.222 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI) in 476.3811ms
+2025-10-22 16:00:03.225 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI)'
+2025-10-22 16:00:03.228 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/cart/my-cart - 200 null application/json; charset=utf-8 532.8058ms
+2025-10-22 16:00:04.974 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/cart/my-cart - null null
+2025-10-22 16:00:04.975 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/categories?isActive=true - null null
+2025-10-22 16:00:04.980 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI)'
+2025-10-22 16:00:04.985 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.CategoriesController.GetAll (MyApp.WebAPI)'
+2025-10-22 16:00:04.987 +08:00 [INF] Route matched with {action = "GetMyCart", controller = "Cart"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetMyCart() on controller MyApp.WebAPI.Controllers.CartController (MyApp.WebAPI).
+2025-10-22 16:00:04.989 +08:00 [INF] Route matched with {action = "GetAll", controller = "Categories"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetAll(MyApp.WebAPI.Models.CategoryFilterParameters) on controller MyApp.WebAPI.Controllers.CategoriesController (MyApp.WebAPI).
+2025-10-22 16:00:04.999 +08:00 [INF] Executed DbCommand (1ms) [Parameters=[@__userId_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT [s0].[Id], [s0].[CreatedAt], [s0].[UpdatedAt], [s0].[UserId], [s0].[Id0], [s0].[AccessFailedCount], [s0].[ConcurrencyStamp], [s0].[CreatedAt0], [s0].[Email], [s0].[EmailConfirmed], [s0].[IsActive], [s0].[LockoutEnabled], [s0].[LockoutEnd], [s0].[Name], [s0].[NormalizedEmail], [s0].[NormalizedUserName], [s0].[PasswordHash], [s0].[PhoneNumber], [s0].[PhoneNumberConfirmed], [s0].[RefreshToken], [s0].[RefreshTokenExpiryTime], [s0].[Role], [s0].[SecurityStamp], [s0].[TwoFactorEnabled], [s0].[UpdatedAt0], [s0].[UserName], [s1].[Id], [s1].[CartId], [s1].[CourseId], [s1].[CreatedAt], [s1].[ScheduleId], [s1].[UpdatedAt], [s1].[Id0], [s1].[CategoryId], [s1].[CreatedAt0], [s1].[Description], [s1].[ImageUrl], [s1].[IsActive], [s1].[Price], [s1].[Title], [s1].[UpdatedAt0], [s1].[Id1], [s1].[CreatedAt1], [s1].[Description0], [s1].[ImageHeroUrl], [s1].[ImageUrl0], [s1].[IsActive0], [s1].[Title0], [s1].[UpdatedAt1], [s1].[Id2], [s1].[CourseId0], [s1].[CreatedAt2], [s1].[ScheduleAt], [s1].[UpdatedAt2]
+FROM (
+    SELECT TOP(1) [c].[Id], [c].[CreatedAt], [c].[UpdatedAt], [c].[UserId], [u].[Id] AS [Id0], [u].[AccessFailedCount], [u].[ConcurrencyStamp], [u].[CreatedAt] AS [CreatedAt0], [u].[Email], [u].[EmailConfirmed], [u].[IsActive], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[Name], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[RefreshToken], [u].[RefreshTokenExpiryTime], [u].[Role], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UpdatedAt] AS [UpdatedAt0], [u].[UserName]
+    FROM [Cart] AS [c]
+    INNER JOIN [Users] AS [u] ON [c].[UserId] = [u].[Id]
+    WHERE [c].[UserId] = @__userId_0
+) AS [s0]
+LEFT JOIN (
+    SELECT [c0].[Id], [c0].[CartId], [c0].[CourseId], [c0].[CreatedAt], [c0].[ScheduleId], [c0].[UpdatedAt], [c1].[Id] AS [Id0], [c1].[CategoryId], [c1].[CreatedAt] AS [CreatedAt0], [c1].[Description], [c1].[ImageUrl], [c1].[IsActive], [c1].[Price], [c1].[Title], [c1].[UpdatedAt] AS [UpdatedAt0], [c2].[Id] AS [Id1], [c2].[CreatedAt] AS [CreatedAt1], [c2].[Description] AS [Description0], [c2].[ImageHeroUrl], [c2].[ImageUrl] AS [ImageUrl0], [c2].[IsActive] AS [IsActive0], [c2].[Title] AS [Title0], [c2].[UpdatedAt] AS [UpdatedAt1], [s].[Id] AS [Id2], [s].[CourseId] AS [CourseId0], [s].[CreatedAt] AS [CreatedAt2], [s].[ScheduleAt], [s].[UpdatedAt] AS [UpdatedAt2]
+    FROM [CartItems] AS [c0]
+    INNER JOIN [Courses] AS [c1] ON [c0].[CourseId] = [c1].[Id]
+    INNER JOIN [Categories] AS [c2] ON [c1].[CategoryId] = [c2].[Id]
+    INNER JOIN [Schedules] AS [s] ON [c0].[ScheduleId] = [s].[Id]
+) AS [s1] ON [s0].[Id] = [s1].[CartId]
+ORDER BY [s0].[Id], [s0].[Id0], [s1].[Id], [s1].[Id0], [s1].[Id1]
+2025-10-22 16:00:05.003 +08:00 [INF] Executed DbCommand (1ms) [Parameters=[@__filter_IsActive_Value_0='?' (DbType = Boolean)], CommandType='"Text"', CommandTimeout='30']
+SELECT [c].[Id], [c].[CreatedAt], [c].[Description], [c].[ImageHeroUrl], [c].[ImageUrl], [c].[IsActive], [c].[Title], [c].[UpdatedAt]
+FROM [Categories] AS [c]
+WHERE [c].[IsActive] = @__filter_IsActive_Value_0
+ORDER BY [c].[Id]
+2025-10-22 16:00:05.007 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[MyApp.WebAPI.DTOs.CartDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2025-10-22 16:00:05.011 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[System.Collections.Generic.IEnumerable`1[[MyApp.WebAPI.DTOs.CategoryDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2025-10-22 16:00:05.012 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI) in 19.6389ms
+2025-10-22 16:00:05.015 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.CategoriesController.GetAll (MyApp.WebAPI) in 18.572ms
+2025-10-22 16:00:05.017 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI)'
+2025-10-22 16:00:05.019 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.CategoriesController.GetAll (MyApp.WebAPI)'
+2025-10-22 16:00:05.022 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/cart/my-cart - 200 null application/json; charset=utf-8 47.7967ms
+2025-10-22 16:00:05.024 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/categories?isActive=true - 200 null application/json; charset=utf-8 48.7223ms
+2025-10-22 16:00:05.049 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/courses/6 - null null
+2025-10-22 16:00:05.055 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.CoursesController.GetCourseById (MyApp.WebAPI)'
+2025-10-22 16:00:05.061 +08:00 [INF] Route matched with {action = "GetCourseById", controller = "Courses"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetCourseById(Int32) on controller MyApp.WebAPI.Controllers.CoursesController (MyApp.WebAPI).
+2025-10-22 16:00:05.086 +08:00 [INF] Executed DbCommand (4ms) [Parameters=[@__id_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT TOP(1) [c].[Id], [c].[Title], [c].[Description], [c].[ImageUrl], [c].[Price], [c].[CategoryId], [c0].[Title] AS [CategoryTitle]
+FROM [Courses] AS [c]
+INNER JOIN [Categories] AS [c0] ON [c].[CategoryId] = [c0].[Id]
+WHERE [c].[Id] = @__id_0
+2025-10-22 16:00:05.093 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[MyApp.WebAPI.DTOs.CourseDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2025-10-22 16:00:05.098 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.CoursesController.GetCourseById (MyApp.WebAPI) in 32.8968ms
+2025-10-22 16:00:05.101 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.CoursesController.GetCourseById (MyApp.WebAPI)'
+2025-10-22 16:00:05.103 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/courses/6 - 200 null application/json; charset=utf-8 54.0667ms
+2025-10-22 16:00:05.110 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/courses?isActive=true - null null
+2025-10-22 16:00:05.116 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.CoursesController.GetAll (MyApp.WebAPI)'
+2025-10-22 16:00:05.118 +08:00 [INF] Route matched with {action = "GetAll", controller = "Courses"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetAll(MyApp.WebAPI.Models.CourseFilterParameters) on controller MyApp.WebAPI.Controllers.CoursesController (MyApp.WebAPI).
+2025-10-22 16:00:05.127 +08:00 [INF] Executed DbCommand (1ms) [Parameters=[@__filter_IsActive_Value_0='?' (DbType = Boolean)], CommandType='"Text"', CommandTimeout='30']
+SELECT [c].[Id], [c].[Title], [c].[Description], [c].[ImageUrl], [c].[Price], [c].[CategoryId], [c].[IsActive], [c0].[Title] AS [CategoryTitle]
+FROM [Courses] AS [c]
+INNER JOIN [Categories] AS [c0] ON [c].[CategoryId] = [c0].[Id]
+WHERE [c].[IsActive] = @__filter_IsActive_Value_0
+ORDER BY [c].[Id]
+2025-10-22 16:00:05.132 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[System.Collections.Generic.IEnumerable`1[[MyApp.WebAPI.DTOs.CourseDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2025-10-22 16:00:05.136 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.CoursesController.GetAll (MyApp.WebAPI) in 14.4883ms
+2025-10-22 16:00:05.139 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.CoursesController.GetAll (MyApp.WebAPI)'
+2025-10-22 16:00:05.141 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/courses?isActive=true - 200 null application/json; charset=utf-8 30.5228ms
+2025-10-22 16:00:05.147 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/schedules - null null
+2025-10-22 16:00:05.151 +08:00 [INF] Executing endpoint 'SchedulesController.GetAll (MyApp.WebAPI)'
+2025-10-22 16:00:05.157 +08:00 [INF] Route matched with {action = "GetAll", controller = "Schedules"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetAll(System.Nullable`1[System.Int32]) on controller SchedulesController (MyApp.WebAPI).
+2025-10-22 16:00:05.163 +08:00 [INF] Fetching schedules
+2025-10-22 16:00:05.185 +08:00 [INF] Executed DbCommand (2ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT [s].[Id], [s].[CourseId], [s].[CreatedAt], [s].[ScheduleAt], [s].[UpdatedAt], [c].[Id], [c].[CategoryId], [c].[CreatedAt], [c].[Description], [c].[ImageUrl], [c].[IsActive], [c].[Price], [c].[Title], [c].[UpdatedAt]
+FROM [Schedules] AS [s]
+INNER JOIN [Courses] AS [c] ON [s].[CourseId] = [c].[Id]
+ORDER BY [s].[Id]
+2025-10-22 16:00:05.204 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[System.Collections.Generic.IEnumerable`1[[MyApp.WebAPI.DTOs.ScheduleDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2025-10-22 16:00:05.209 +08:00 [INF] Executed action SchedulesController.GetAll (MyApp.WebAPI) in 49.2959ms
+2025-10-22 16:00:05.212 +08:00 [INF] Executed endpoint 'SchedulesController.GetAll (MyApp.WebAPI)'
+2025-10-22 16:00:05.214 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/schedules - 200 null application/json; charset=utf-8 67.529ms
+2025-10-22 16:00:07.980 +08:00 [INF] Request starting HTTP/1.1 POST http://localhost:5099/api/cartitems - application/json; charset=utf-8 41
+2025-10-22 16:00:07.985 +08:00 [INF] Executing endpoint 'CartItemsController.CreateCartItem (MyApp.WebAPI)'
+2025-10-22 16:00:07.991 +08:00 [INF] Route matched with {action = "CreateCartItem", controller = "CartItems"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] CreateCartItem(MyApp.WebAPI.DTOs.CreateCartItemDto) on controller CartItemsController (MyApp.WebAPI).
+2025-10-22 16:00:08.002 +08:00 [INF] Creating new cart item for CartId: 1, CourseId: 6, ScheduleId: 37
+2025-10-22 16:00:08.030 +08:00 [INF] Executed DbCommand (2ms) [Parameters=[@__p_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT TOP(1) [c].[Id], [c].[CreatedAt], [c].[UpdatedAt], [c].[UserId]
+FROM [Cart] AS [c]
+WHERE [c].[Id] = @__p_0
+2025-10-22 16:00:08.048 +08:00 [INF] Executed DbCommand (2ms) [Parameters=[@__courseId_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [Courses] AS [c]
+        WHERE [c].[Id] = @__courseId_0) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2025-10-22 16:00:08.061 +08:00 [INF] Executed DbCommand (2ms) [Parameters=[@__scheduleId_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [Schedules] AS [s]
+        WHERE [s].[Id] = @__scheduleId_0) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2025-10-22 16:00:08.077 +08:00 [INF] Executed DbCommand (3ms) [Parameters=[@__cartId_0='?' (DbType = Int32), @__courseId_1='?' (DbType = Int32), @__scheduleId_2='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [CartItems] AS [c]
+        WHERE [c].[CartId] = @__cartId_0 AND [c].[CourseId] = @__courseId_1 AND [c].[ScheduleId] = @__scheduleId_2) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2025-10-22 16:00:08.092 +08:00 [INF] Executed DbCommand (4ms) [Parameters=[@__userId_0='?' (DbType = Int32), @__courseId_1='?' (DbType = Int32), @__scheduleId_2='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [MyCourses] AS [m]
+        WHERE [m].[UserId] = @__userId_0 AND [m].[CourseId] = @__courseId_1 AND [m].[ScheduleId] = @__scheduleId_2) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2025-10-22 16:00:08.161 +08:00 [WRN] Savepoints are disabled because Multiple Active Result Sets (MARS) is enabled. If 'SaveChanges' fails, then the transaction cannot be automatically rolled back to a known clean state. Instead, the transaction should be rolled back by the application before retrying 'SaveChanges'. See https://go.microsoft.com/fwlink/?linkid=2149338 for more information and examples. To identify the code which triggers this warning, call 'ConfigureWarnings(w => w.Throw(SqlServerEventId.SavepointsDisabledBecauseOfMARS))'.
+2025-10-22 16:00:08.168 +08:00 [INF] Executed DbCommand (4ms) [Parameters=[@p0='?' (DbType = Int32), @p1='?' (DbType = Int32), @p2='?' (DbType = DateTimeOffset), @p3='?' (DbType = Int32), @p4='?' (DbType = DateTimeOffset)], CommandType='"Text"', CommandTimeout='30']
+SET IMPLICIT_TRANSACTIONS OFF;
+SET NOCOUNT ON;
+INSERT INTO [CartItems] ([CartId], [CourseId], [CreatedAt], [ScheduleId], [UpdatedAt])
+OUTPUT INSERTED.[Id]
+VALUES (@p0, @p1, @p2, @p3, @p4);
+2025-10-22 16:00:08.219 +08:00 [INF] Executed DbCommand (7ms) [Parameters=[@__id_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT TOP(1) [c].[Id], [c].[CartId], [c].[CourseId], [c].[CreatedAt], [c].[ScheduleId], [c].[UpdatedAt], [c0].[Id], [c0].[CreatedAt], [c0].[UpdatedAt], [c0].[UserId], [c1].[Id], [c1].[CategoryId], [c1].[CreatedAt], [c1].[Description], [c1].[ImageUrl], [c1].[IsActive], [c1].[Price], [c1].[Title], [c1].[UpdatedAt], [c2].[Id], [c2].[CreatedAt], [c2].[Description], [c2].[ImageHeroUrl], [c2].[ImageUrl], [c2].[IsActive], [c2].[Title], [c2].[UpdatedAt], [s].[Id], [s].[CourseId], [s].[CreatedAt], [s].[ScheduleAt], [s].[UpdatedAt]
+FROM [CartItems] AS [c]
+INNER JOIN [Cart] AS [c0] ON [c].[CartId] = [c0].[Id]
+INNER JOIN [Courses] AS [c1] ON [c].[CourseId] = [c1].[Id]
+INNER JOIN [Categories] AS [c2] ON [c1].[CategoryId] = [c2].[Id]
+INNER JOIN [Schedules] AS [s] ON [c].[ScheduleId] = [s].[Id]
+WHERE [c].[Id] = @__id_0
+2025-10-22 16:00:08.261 +08:00 [INF] Cart item created: Cart 1, Course 6, Schedule 37, ID 7
+2025-10-22 16:00:08.270 +08:00 [INF] Executing CreatedAtActionResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[MyApp.WebAPI.DTOs.CartItemDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2025-10-22 16:00:08.293 +08:00 [INF] Executed action CartItemsController.CreateCartItem (MyApp.WebAPI) in 299.2831ms
+2025-10-22 16:00:08.296 +08:00 [INF] Executed endpoint 'CartItemsController.CreateCartItem (MyApp.WebAPI)'
+2025-10-22 16:00:08.298 +08:00 [INF] Request finished HTTP/1.1 POST http://localhost:5099/api/cartitems - 201 null application/json; charset=utf-8 318.0483ms
+2025-10-22 16:00:08.302 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/cart/my-cart - null null
+2025-10-22 16:00:08.307 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI)'
+2025-10-22 16:00:08.309 +08:00 [INF] Route matched with {action = "GetMyCart", controller = "Cart"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetMyCart() on controller MyApp.WebAPI.Controllers.CartController (MyApp.WebAPI).
+2025-10-22 16:00:08.315 +08:00 [INF] Executed DbCommand (1ms) [Parameters=[@__userId_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT [s0].[Id], [s0].[CreatedAt], [s0].[UpdatedAt], [s0].[UserId], [s0].[Id0], [s0].[AccessFailedCount], [s0].[ConcurrencyStamp], [s0].[CreatedAt0], [s0].[Email], [s0].[EmailConfirmed], [s0].[IsActive], [s0].[LockoutEnabled], [s0].[LockoutEnd], [s0].[Name], [s0].[NormalizedEmail], [s0].[NormalizedUserName], [s0].[PasswordHash], [s0].[PhoneNumber], [s0].[PhoneNumberConfirmed], [s0].[RefreshToken], [s0].[RefreshTokenExpiryTime], [s0].[Role], [s0].[SecurityStamp], [s0].[TwoFactorEnabled], [s0].[UpdatedAt0], [s0].[UserName], [s1].[Id], [s1].[CartId], [s1].[CourseId], [s1].[CreatedAt], [s1].[ScheduleId], [s1].[UpdatedAt], [s1].[Id0], [s1].[CategoryId], [s1].[CreatedAt0], [s1].[Description], [s1].[ImageUrl], [s1].[IsActive], [s1].[Price], [s1].[Title], [s1].[UpdatedAt0], [s1].[Id1], [s1].[CreatedAt1], [s1].[Description0], [s1].[ImageHeroUrl], [s1].[ImageUrl0], [s1].[IsActive0], [s1].[Title0], [s1].[UpdatedAt1], [s1].[Id2], [s1].[CourseId0], [s1].[CreatedAt2], [s1].[ScheduleAt], [s1].[UpdatedAt2]
+FROM (
+    SELECT TOP(1) [c].[Id], [c].[CreatedAt], [c].[UpdatedAt], [c].[UserId], [u].[Id] AS [Id0], [u].[AccessFailedCount], [u].[ConcurrencyStamp], [u].[CreatedAt] AS [CreatedAt0], [u].[Email], [u].[EmailConfirmed], [u].[IsActive], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[Name], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[RefreshToken], [u].[RefreshTokenExpiryTime], [u].[Role], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UpdatedAt] AS [UpdatedAt0], [u].[UserName]
+    FROM [Cart] AS [c]
+    INNER JOIN [Users] AS [u] ON [c].[UserId] = [u].[Id]
+    WHERE [c].[UserId] = @__userId_0
+) AS [s0]
+LEFT JOIN (
+    SELECT [c0].[Id], [c0].[CartId], [c0].[CourseId], [c0].[CreatedAt], [c0].[ScheduleId], [c0].[UpdatedAt], [c1].[Id] AS [Id0], [c1].[CategoryId], [c1].[CreatedAt] AS [CreatedAt0], [c1].[Description], [c1].[ImageUrl], [c1].[IsActive], [c1].[Price], [c1].[Title], [c1].[UpdatedAt] AS [UpdatedAt0], [c2].[Id] AS [Id1], [c2].[CreatedAt] AS [CreatedAt1], [c2].[Description] AS [Description0], [c2].[ImageHeroUrl], [c2].[ImageUrl] AS [ImageUrl0], [c2].[IsActive] AS [IsActive0], [c2].[Title] AS [Title0], [c2].[UpdatedAt] AS [UpdatedAt1], [s].[Id] AS [Id2], [s].[CourseId] AS [CourseId0], [s].[CreatedAt] AS [CreatedAt2], [s].[ScheduleAt], [s].[UpdatedAt] AS [UpdatedAt2]
+    FROM [CartItems] AS [c0]
+    INNER JOIN [Courses] AS [c1] ON [c0].[CourseId] = [c1].[Id]
+    INNER JOIN [Categories] AS [c2] ON [c1].[CategoryId] = [c2].[Id]
+    INNER JOIN [Schedules] AS [s] ON [c0].[ScheduleId] = [s].[Id]
+) AS [s1] ON [s0].[Id] = [s1].[CartId]
+ORDER BY [s0].[Id], [s0].[Id0], [s1].[Id], [s1].[Id0], [s1].[Id1]
+2025-10-22 16:00:08.320 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[MyApp.WebAPI.DTOs.CartDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2025-10-22 16:00:08.323 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI) in 11.3772ms
+2025-10-22 16:00:08.325 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI)'
+2025-10-22 16:00:08.327 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/cart/my-cart - 200 null application/json; charset=utf-8 25.0944ms
+2025-10-22 16:00:10.103 +08:00 [INF] Request starting HTTP/1.1 POST http://localhost:5099/api/cartitems - application/json; charset=utf-8 41
+2025-10-22 16:00:10.108 +08:00 [INF] Executing endpoint 'CartItemsController.CreateCartItem (MyApp.WebAPI)'
+2025-10-22 16:00:10.110 +08:00 [INF] Route matched with {action = "CreateCartItem", controller = "CartItems"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] CreateCartItem(MyApp.WebAPI.DTOs.CreateCartItemDto) on controller CartItemsController (MyApp.WebAPI).
+2025-10-22 16:00:10.113 +08:00 [INF] Creating new cart item for CartId: 1, CourseId: 6, ScheduleId: 39
+2025-10-22 16:00:10.119 +08:00 [INF] Executed DbCommand (1ms) [Parameters=[@__p_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT TOP(1) [c].[Id], [c].[CreatedAt], [c].[UpdatedAt], [c].[UserId]
+FROM [Cart] AS [c]
+WHERE [c].[Id] = @__p_0
+2025-10-22 16:00:10.124 +08:00 [INF] Executed DbCommand (1ms) [Parameters=[@__courseId_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [Courses] AS [c]
+        WHERE [c].[Id] = @__courseId_0) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2025-10-22 16:00:10.128 +08:00 [INF] Executed DbCommand (0ms) [Parameters=[@__scheduleId_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [Schedules] AS [s]
+        WHERE [s].[Id] = @__scheduleId_0) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2025-10-22 16:00:10.132 +08:00 [INF] Executed DbCommand (1ms) [Parameters=[@__cartId_0='?' (DbType = Int32), @__courseId_1='?' (DbType = Int32), @__scheduleId_2='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [CartItems] AS [c]
+        WHERE [c].[CartId] = @__cartId_0 AND [c].[CourseId] = @__courseId_1 AND [c].[ScheduleId] = @__scheduleId_2) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2025-10-22 16:00:10.136 +08:00 [INF] Executed DbCommand (0ms) [Parameters=[@__userId_0='?' (DbType = Int32), @__courseId_1='?' (DbType = Int32), @__scheduleId_2='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [MyCourses] AS [m]
+        WHERE [m].[UserId] = @__userId_0 AND [m].[CourseId] = @__courseId_1 AND [m].[ScheduleId] = @__scheduleId_2) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2025-10-22 16:00:10.153 +08:00 [WRN] Savepoints are disabled because Multiple Active Result Sets (MARS) is enabled. If 'SaveChanges' fails, then the transaction cannot be automatically rolled back to a known clean state. Instead, the transaction should be rolled back by the application before retrying 'SaveChanges'. See https://go.microsoft.com/fwlink/?linkid=2149338 for more information and examples. To identify the code which triggers this warning, call 'ConfigureWarnings(w => w.Throw(SqlServerEventId.SavepointsDisabledBecauseOfMARS))'.
+2025-10-22 16:00:10.155 +08:00 [INF] Executed DbCommand (1ms) [Parameters=[@p0='?' (DbType = Int32), @p1='?' (DbType = Int32), @p2='?' (DbType = DateTimeOffset), @p3='?' (DbType = Int32), @p4='?' (DbType = DateTimeOffset)], CommandType='"Text"', CommandTimeout='30']
+SET IMPLICIT_TRANSACTIONS OFF;
+SET NOCOUNT ON;
+INSERT INTO [CartItems] ([CartId], [CourseId], [CreatedAt], [ScheduleId], [UpdatedAt])
+OUTPUT INSERTED.[Id]
+VALUES (@p0, @p1, @p2, @p3, @p4);
+2025-10-22 16:00:10.160 +08:00 [INF] Executed DbCommand (0ms) [Parameters=[@__id_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT TOP(1) [c].[Id], [c].[CartId], [c].[CourseId], [c].[CreatedAt], [c].[ScheduleId], [c].[UpdatedAt], [c0].[Id], [c0].[CreatedAt], [c0].[UpdatedAt], [c0].[UserId], [c1].[Id], [c1].[CategoryId], [c1].[CreatedAt], [c1].[Description], [c1].[ImageUrl], [c1].[IsActive], [c1].[Price], [c1].[Title], [c1].[UpdatedAt], [c2].[Id], [c2].[CreatedAt], [c2].[Description], [c2].[ImageHeroUrl], [c2].[ImageUrl], [c2].[IsActive], [c2].[Title], [c2].[UpdatedAt], [s].[Id], [s].[CourseId], [s].[CreatedAt], [s].[ScheduleAt], [s].[UpdatedAt]
+FROM [CartItems] AS [c]
+INNER JOIN [Cart] AS [c0] ON [c].[CartId] = [c0].[Id]
+INNER JOIN [Courses] AS [c1] ON [c].[CourseId] = [c1].[Id]
+INNER JOIN [Categories] AS [c2] ON [c1].[CategoryId] = [c2].[Id]
+INNER JOIN [Schedules] AS [s] ON [c].[ScheduleId] = [s].[Id]
+WHERE [c].[Id] = @__id_0
+2025-10-22 16:00:10.167 +08:00 [INF] Cart item created: Cart 1, Course 6, Schedule 39, ID 8
+2025-10-22 16:00:10.170 +08:00 [INF] Executing CreatedAtActionResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[MyApp.WebAPI.DTOs.CartItemDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2025-10-22 16:00:10.173 +08:00 [INF] Executed action CartItemsController.CreateCartItem (MyApp.WebAPI) in 60.5437ms
+2025-10-22 16:00:10.175 +08:00 [INF] Executed endpoint 'CartItemsController.CreateCartItem (MyApp.WebAPI)'
+2025-10-22 16:00:10.176 +08:00 [INF] Request finished HTTP/1.1 POST http://localhost:5099/api/cartitems - 201 null application/json; charset=utf-8 72.6786ms
+2025-10-22 16:00:10.181 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/cart/my-cart - null null
+2025-10-22 16:00:10.184 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI)'
+2025-10-22 16:00:10.186 +08:00 [INF] Route matched with {action = "GetMyCart", controller = "Cart"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetMyCart() on controller MyApp.WebAPI.Controllers.CartController (MyApp.WebAPI).
+2025-10-22 16:00:10.191 +08:00 [INF] Executed DbCommand (1ms) [Parameters=[@__userId_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT [s0].[Id], [s0].[CreatedAt], [s0].[UpdatedAt], [s0].[UserId], [s0].[Id0], [s0].[AccessFailedCount], [s0].[ConcurrencyStamp], [s0].[CreatedAt0], [s0].[Email], [s0].[EmailConfirmed], [s0].[IsActive], [s0].[LockoutEnabled], [s0].[LockoutEnd], [s0].[Name], [s0].[NormalizedEmail], [s0].[NormalizedUserName], [s0].[PasswordHash], [s0].[PhoneNumber], [s0].[PhoneNumberConfirmed], [s0].[RefreshToken], [s0].[RefreshTokenExpiryTime], [s0].[Role], [s0].[SecurityStamp], [s0].[TwoFactorEnabled], [s0].[UpdatedAt0], [s0].[UserName], [s1].[Id], [s1].[CartId], [s1].[CourseId], [s1].[CreatedAt], [s1].[ScheduleId], [s1].[UpdatedAt], [s1].[Id0], [s1].[CategoryId], [s1].[CreatedAt0], [s1].[Description], [s1].[ImageUrl], [s1].[IsActive], [s1].[Price], [s1].[Title], [s1].[UpdatedAt0], [s1].[Id1], [s1].[CreatedAt1], [s1].[Description0], [s1].[ImageHeroUrl], [s1].[ImageUrl0], [s1].[IsActive0], [s1].[Title0], [s1].[UpdatedAt1], [s1].[Id2], [s1].[CourseId0], [s1].[CreatedAt2], [s1].[ScheduleAt], [s1].[UpdatedAt2]
+FROM (
+    SELECT TOP(1) [c].[Id], [c].[CreatedAt], [c].[UpdatedAt], [c].[UserId], [u].[Id] AS [Id0], [u].[AccessFailedCount], [u].[ConcurrencyStamp], [u].[CreatedAt] AS [CreatedAt0], [u].[Email], [u].[EmailConfirmed], [u].[IsActive], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[Name], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[RefreshToken], [u].[RefreshTokenExpiryTime], [u].[Role], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UpdatedAt] AS [UpdatedAt0], [u].[UserName]
+    FROM [Cart] AS [c]
+    INNER JOIN [Users] AS [u] ON [c].[UserId] = [u].[Id]
+    WHERE [c].[UserId] = @__userId_0
+) AS [s0]
+LEFT JOIN (
+    SELECT [c0].[Id], [c0].[CartId], [c0].[CourseId], [c0].[CreatedAt], [c0].[ScheduleId], [c0].[UpdatedAt], [c1].[Id] AS [Id0], [c1].[CategoryId], [c1].[CreatedAt] AS [CreatedAt0], [c1].[Description], [c1].[ImageUrl], [c1].[IsActive], [c1].[Price], [c1].[Title], [c1].[UpdatedAt] AS [UpdatedAt0], [c2].[Id] AS [Id1], [c2].[CreatedAt] AS [CreatedAt1], [c2].[Description] AS [Description0], [c2].[ImageHeroUrl], [c2].[ImageUrl] AS [ImageUrl0], [c2].[IsActive] AS [IsActive0], [c2].[Title] AS [Title0], [c2].[UpdatedAt] AS [UpdatedAt1], [s].[Id] AS [Id2], [s].[CourseId] AS [CourseId0], [s].[CreatedAt] AS [CreatedAt2], [s].[ScheduleAt], [s].[UpdatedAt] AS [UpdatedAt2]
+    FROM [CartItems] AS [c0]
+    INNER JOIN [Courses] AS [c1] ON [c0].[CourseId] = [c1].[Id]
+    INNER JOIN [Categories] AS [c2] ON [c1].[CategoryId] = [c2].[Id]
+    INNER JOIN [Schedules] AS [s] ON [c0].[ScheduleId] = [s].[Id]
+) AS [s1] ON [s0].[Id] = [s1].[CartId]
+ORDER BY [s0].[Id], [s0].[Id0], [s1].[Id], [s1].[Id0], [s1].[Id1]
+2025-10-22 16:00:10.197 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[MyApp.WebAPI.DTOs.CartDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2025-10-22 16:00:10.200 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI) in 10.225ms
+2025-10-22 16:00:10.201 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI)'
+2025-10-22 16:00:10.204 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/cart/my-cart - 200 null application/json; charset=utf-8 22.8837ms
+2025-10-22 16:00:11.443 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/cart/my-cart - null null
+2025-10-22 16:00:11.447 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI)'
+2025-10-22 16:00:11.448 +08:00 [INF] Route matched with {action = "GetMyCart", controller = "Cart"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetMyCart() on controller MyApp.WebAPI.Controllers.CartController (MyApp.WebAPI).
+2025-10-22 16:00:11.453 +08:00 [INF] Executed DbCommand (1ms) [Parameters=[@__userId_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT [s0].[Id], [s0].[CreatedAt], [s0].[UpdatedAt], [s0].[UserId], [s0].[Id0], [s0].[AccessFailedCount], [s0].[ConcurrencyStamp], [s0].[CreatedAt0], [s0].[Email], [s0].[EmailConfirmed], [s0].[IsActive], [s0].[LockoutEnabled], [s0].[LockoutEnd], [s0].[Name], [s0].[NormalizedEmail], [s0].[NormalizedUserName], [s0].[PasswordHash], [s0].[PhoneNumber], [s0].[PhoneNumberConfirmed], [s0].[RefreshToken], [s0].[RefreshTokenExpiryTime], [s0].[Role], [s0].[SecurityStamp], [s0].[TwoFactorEnabled], [s0].[UpdatedAt0], [s0].[UserName], [s1].[Id], [s1].[CartId], [s1].[CourseId], [s1].[CreatedAt], [s1].[ScheduleId], [s1].[UpdatedAt], [s1].[Id0], [s1].[CategoryId], [s1].[CreatedAt0], [s1].[Description], [s1].[ImageUrl], [s1].[IsActive], [s1].[Price], [s1].[Title], [s1].[UpdatedAt0], [s1].[Id1], [s1].[CreatedAt1], [s1].[Description0], [s1].[ImageHeroUrl], [s1].[ImageUrl0], [s1].[IsActive0], [s1].[Title0], [s1].[UpdatedAt1], [s1].[Id2], [s1].[CourseId0], [s1].[CreatedAt2], [s1].[ScheduleAt], [s1].[UpdatedAt2]
+FROM (
+    SELECT TOP(1) [c].[Id], [c].[CreatedAt], [c].[UpdatedAt], [c].[UserId], [u].[Id] AS [Id0], [u].[AccessFailedCount], [u].[ConcurrencyStamp], [u].[CreatedAt] AS [CreatedAt0], [u].[Email], [u].[EmailConfirmed], [u].[IsActive], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[Name], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[RefreshToken], [u].[RefreshTokenExpiryTime], [u].[Role], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UpdatedAt] AS [UpdatedAt0], [u].[UserName]
+    FROM [Cart] AS [c]
+    INNER JOIN [Users] AS [u] ON [c].[UserId] = [u].[Id]
+    WHERE [c].[UserId] = @__userId_0
+) AS [s0]
+LEFT JOIN (
+    SELECT [c0].[Id], [c0].[CartId], [c0].[CourseId], [c0].[CreatedAt], [c0].[ScheduleId], [c0].[UpdatedAt], [c1].[Id] AS [Id0], [c1].[CategoryId], [c1].[CreatedAt] AS [CreatedAt0], [c1].[Description], [c1].[ImageUrl], [c1].[IsActive], [c1].[Price], [c1].[Title], [c1].[UpdatedAt] AS [UpdatedAt0], [c2].[Id] AS [Id1], [c2].[CreatedAt] AS [CreatedAt1], [c2].[Description] AS [Description0], [c2].[ImageHeroUrl], [c2].[ImageUrl] AS [ImageUrl0], [c2].[IsActive] AS [IsActive0], [c2].[Title] AS [Title0], [c2].[UpdatedAt] AS [UpdatedAt1], [s].[Id] AS [Id2], [s].[CourseId] AS [CourseId0], [s].[CreatedAt] AS [CreatedAt2], [s].[ScheduleAt], [s].[UpdatedAt] AS [UpdatedAt2]
+    FROM [CartItems] AS [c0]
+    INNER JOIN [Courses] AS [c1] ON [c0].[CourseId] = [c1].[Id]
+    INNER JOIN [Categories] AS [c2] ON [c1].[CategoryId] = [c2].[Id]
+    INNER JOIN [Schedules] AS [s] ON [c0].[ScheduleId] = [s].[Id]
+) AS [s1] ON [s0].[Id] = [s1].[CartId]
+ORDER BY [s0].[Id], [s0].[Id0], [s1].[Id], [s1].[Id0], [s1].[Id1]
+2025-10-22 16:00:11.459 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[MyApp.WebAPI.DTOs.CartDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2025-10-22 16:00:11.461 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI) in 10.1859ms
+2025-10-22 16:00:11.463 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI)'
+2025-10-22 16:00:11.465 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/cart/my-cart - 200 null application/json; charset=utf-8 21.6953ms
+2025-10-22 16:00:16.601 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/paymentmethods - null null
+2025-10-22 16:00:16.605 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.PaymentMethodsController.GetAll (MyApp.WebAPI)'
+2025-10-22 16:00:16.610 +08:00 [INF] Route matched with {action = "GetAll", controller = "PaymentMethods"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetAll() on controller MyApp.WebAPI.Controllers.PaymentMethodsController (MyApp.WebAPI).
+2025-10-22 16:00:16.647 +08:00 [INF] Executed DbCommand (2ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT [p].[Id], [p].[Title], [p].[ImageUrl], [p].[IsActive]
+FROM [PaymentMethods] AS [p]
+ORDER BY [p].[Id]
+2025-10-22 16:00:16.651 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[System.Collections.Generic.IEnumerable`1[[MyApp.WebAPI.DTOs.PaymentMethodDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2025-10-22 16:00:16.657 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.PaymentMethodsController.GetAll (MyApp.WebAPI) in 43.4185ms
+2025-10-22 16:00:16.659 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.PaymentMethodsController.GetAll (MyApp.WebAPI)'
+2025-10-22 16:00:16.661 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/paymentmethods - 200 null application/json; charset=utf-8 60.48ms
+2025-10-22 16:00:19.373 +08:00 [INF] Request starting HTTP/1.1 POST http://localhost:5099/api/invoices/checkout - application/json; charset=utf-8 null
+2025-10-22 16:00:19.377 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.InvoicesController.Checkout (MyApp.WebAPI)'
+2025-10-22 16:00:19.384 +08:00 [INF] Route matched with {action = "Checkout", controller = "Invoices"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[MyApp.WebAPI.Models.ApiResponse`1[MyApp.WebAPI.DTOs.InvoiceDto]]] Checkout(MyApp.WebAPI.DTOs.CheckoutDto) on controller MyApp.WebAPI.Controllers.InvoicesController (MyApp.WebAPI).
+2025-10-22 16:00:19.397 +08:00 [INF] Processing checkout for User: 2, PaymentMethod: 6, Items: 2
+2025-10-22 16:00:19.407 +08:00 [INF] Starting checkout for UserId: 2, CartItemIds: 7, 8
+2025-10-22 16:00:19.480 +08:00 [INF] Executed DbCommand (18ms) [Parameters=[@__cartItemIds_0='?' (Size = 4000), @__userId_1='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT [c].[Id], [c].[CartId], [c].[CourseId], [c].[CreatedAt], [c].[ScheduleId], [c].[UpdatedAt], [c0].[Id], [c0].[CreatedAt], [c0].[UpdatedAt], [c0].[UserId], [c2].[Id], [c2].[CategoryId], [c2].[CreatedAt], [c2].[Description], [c2].[ImageUrl], [c2].[IsActive], [c2].[Price], [c2].[Title], [c2].[UpdatedAt], [c3].[Id], [c3].[CreatedAt], [c3].[Description], [c3].[ImageHeroUrl], [c3].[ImageUrl], [c3].[IsActive], [c3].[Title], [c3].[UpdatedAt], [s].[Id], [s].[CourseId], [s].[CreatedAt], [s].[ScheduleAt], [s].[UpdatedAt]
+FROM [CartItems] AS [c]
+INNER JOIN [Cart] AS [c0] ON [c].[CartId] = [c0].[Id]
+INNER JOIN [Courses] AS [c2] ON [c].[CourseId] = [c2].[Id]
+INNER JOIN [Categories] AS [c3] ON [c2].[CategoryId] = [c3].[Id]
+INNER JOIN [Schedules] AS [s] ON [c].[ScheduleId] = [s].[Id]
+WHERE [c].[Id] IN (
+    SELECT [c1].[value]
+    FROM OPENJSON(@__cartItemIds_0) WITH ([value] int '$') AS [c1]
+) AND [c0].[UserId] = @__userId_1
+2025-10-22 16:00:19.485 +08:00 [INF] Found 2 cart items to checkout
+2025-10-22 16:00:19.488 +08:00 [INF] Total amount: 900000.00
+2025-10-22 16:00:19.516 +08:00 [WRN] Savepoints are disabled because Multiple Active Result Sets (MARS) is enabled. If 'SaveChanges' fails, then the transaction cannot be automatically rolled back to a known clean state. Instead, the transaction should be rolled back by the application before retrying 'SaveChanges'. See https://go.microsoft.com/fwlink/?linkid=2149338 for more information and examples. To identify the code which triggers this warning, call 'ConfigureWarnings(w => w.Throw(SqlServerEventId.SavepointsDisabledBecauseOfMARS))'.
+2025-10-22 16:00:19.523 +08:00 [INF] Executed DbCommand (6ms) [Parameters=[@p0='?' (DbType = DateTimeOffset), @p1='?' (Size = 50), @p2='?' (DbType = DateTimeOffset), @p3='?' (DbType = Int32), @p4='?' (Precision = 18) (Scale = 2) (DbType = Decimal), @p5='?' (DbType = DateTimeOffset), @p6='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SET IMPLICIT_TRANSACTIONS OFF;
+SET NOCOUNT ON;
+INSERT INTO [Invoices] ([CreatedAt], [NumberInvoice], [PaidAt], [PaymentMethodId], [TotalAmount], [UpdatedAt], [UserId])
+OUTPUT INSERTED.[Id]
+VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6);
+2025-10-22 16:00:19.530 +08:00 [INF] Invoice created: DLA-20251022080019-1118 (ID: 2)
+2025-10-22 16:00:19.554 +08:00 [WRN] Savepoints are disabled because Multiple Active Result Sets (MARS) is enabled. If 'SaveChanges' fails, then the transaction cannot be automatically rolled back to a known clean state. Instead, the transaction should be rolled back by the application before retrying 'SaveChanges'. See https://go.microsoft.com/fwlink/?linkid=2149338 for more information and examples. To identify the code which triggers this warning, call 'ConfigureWarnings(w => w.Throw(SqlServerEventId.SavepointsDisabledBecauseOfMARS))'.
+2025-10-22 16:00:19.564 +08:00 [INF] Executed DbCommand (8ms) [Parameters=[@p0='?' (DbType = Int32), @p1='?' (DbType = DateTimeOffset), @p2='?' (DbType = Int32), @p3='?' (Precision = 18) (Scale = 2) (DbType = Decimal), @p4='?' (DbType = Int32), @p5='?' (DbType = DateTimeOffset), @p6='?' (DbType = Int32), @p7='?' (DbType = DateTimeOffset), @p8='?' (DbType = Int32), @p9='?' (Precision = 18) (Scale = 2) (DbType = Decimal), @p10='?' (DbType = Int32), @p11='?' (DbType = DateTimeOffset)], CommandType='"Text"', CommandTimeout='30']
+SET IMPLICIT_TRANSACTIONS OFF;
+SET NOCOUNT ON;
+MERGE [InvoiceItems] USING (
+VALUES (@p0, @p1, @p2, @p3, @p4, @p5, 0),
+(@p6, @p7, @p8, @p9, @p10, @p11, 1)) AS i ([CourseId], [CreatedAt], [InvoiceId], [Price], [ScheduleId], [UpdatedAt], _Position) ON 1=0
+WHEN NOT MATCHED THEN
+INSERT ([CourseId], [CreatedAt], [InvoiceId], [Price], [ScheduleId], [UpdatedAt])
+VALUES (i.[CourseId], i.[CreatedAt], i.[InvoiceId], i.[Price], i.[ScheduleId], i.[UpdatedAt])
+OUTPUT INSERTED.[Id], i._Position;
+2025-10-22 16:00:19.570 +08:00 [INF] Created 2 invoice items
+2025-10-22 16:00:19.583 +08:00 [INF] MyCourse added: User 2, Course 6, Schedule 37
+2025-10-22 16:00:19.585 +08:00 [INF] MyCourse added: User 2, Course 6, Schedule 39
+2025-10-22 16:00:19.590 +08:00 [WRN] Savepoints are disabled because Multiple Active Result Sets (MARS) is enabled. If 'SaveChanges' fails, then the transaction cannot be automatically rolled back to a known clean state. Instead, the transaction should be rolled back by the application before retrying 'SaveChanges'. See https://go.microsoft.com/fwlink/?linkid=2149338 for more information and examples. To identify the code which triggers this warning, call 'ConfigureWarnings(w => w.Throw(SqlServerEventId.SavepointsDisabledBecauseOfMARS))'.
+2025-10-22 16:00:19.598 +08:00 [INF] Executed DbCommand (7ms) [Parameters=[@p0='?' (DbType = Int32), @p1='?' (DbType = DateTimeOffset), @p2='?' (DbType = Int32), @p3='?' (DbType = DateTimeOffset), @p4='?' (DbType = Int32), @p5='?' (DbType = Int32), @p6='?' (DbType = DateTimeOffset), @p7='?' (DbType = Int32), @p8='?' (DbType = DateTimeOffset), @p9='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SET IMPLICIT_TRANSACTIONS OFF;
+SET NOCOUNT ON;
+MERGE [MyCourses] USING (
+VALUES (@p0, @p1, @p2, @p3, @p4, 0),
+(@p5, @p6, @p7, @p8, @p9, 1)) AS i ([CourseId], [CreatedAt], [ScheduleId], [UpdatedAt], [UserId], _Position) ON 1=0
+WHEN NOT MATCHED THEN
+INSERT ([CourseId], [CreatedAt], [ScheduleId], [UpdatedAt], [UserId])
+VALUES (i.[CourseId], i.[CreatedAt], i.[ScheduleId], i.[UpdatedAt], i.[UserId])
+OUTPUT INSERTED.[Id], i._Position;
+2025-10-22 16:00:19.604 +08:00 [INF] All MyCourses saved successfully
+2025-10-22 16:00:19.612 +08:00 [WRN] Savepoints are disabled because Multiple Active Result Sets (MARS) is enabled. If 'SaveChanges' fails, then the transaction cannot be automatically rolled back to a known clean state. Instead, the transaction should be rolled back by the application before retrying 'SaveChanges'. See https://go.microsoft.com/fwlink/?linkid=2149338 for more information and examples. To identify the code which triggers this warning, call 'ConfigureWarnings(w => w.Throw(SqlServerEventId.SavepointsDisabledBecauseOfMARS))'.
+2025-10-22 16:00:19.616 +08:00 [INF] Executed DbCommand (2ms) [Parameters=[@p0='?' (DbType = Int32), @p1='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SET NOCOUNT ON;
+DELETE FROM [CartItems]
+OUTPUT 1
+WHERE [Id] = @p0;
+DELETE FROM [CartItems]
+OUTPUT 1
+WHERE [Id] = @p1;
+2025-10-22 16:00:19.622 +08:00 [INF] Removed 2 cart items
+2025-10-22 16:00:19.624 +08:00 [INF] Transaction committed successfully
+2025-10-22 16:00:19.637 +08:00 [INF] Executed DbCommand (1ms) [Parameters=[@__p_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT TOP(1) [u].[Id], [u].[AccessFailedCount], [u].[ConcurrencyStamp], [u].[CreatedAt], [u].[Email], [u].[EmailConfirmed], [u].[IsActive], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[Name], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[RefreshToken], [u].[RefreshTokenExpiryTime], [u].[Role], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UpdatedAt], [u].[UserName]
+FROM [Users] AS [u]
+WHERE [u].[Id] = @__p_0
+2025-10-22 16:00:19.656 +08:00 [INF] Executed DbCommand (1ms) [Parameters=[@__p_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT [i].[Id], [i].[CourseId], [i].[CreatedAt], [i].[InvoiceId], [i].[Price], [i].[ScheduleId], [i].[UpdatedAt]
+FROM [InvoiceItems] AS [i]
+WHERE [i].[InvoiceId] = @__p_0
+2025-10-22 16:00:19.661 +08:00 [INF] Checkout completed successfully - Invoice: DLA-20251022080019-1118
+2025-10-22 16:00:19.667 +08:00 [INF] Executing CreatedAtActionResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[MyApp.WebAPI.DTOs.InvoiceDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2025-10-22 16:00:19.672 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.InvoicesController.Checkout (MyApp.WebAPI) in 285.1074ms
+2025-10-22 16:00:19.674 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.InvoicesController.Checkout (MyApp.WebAPI)'
+2025-10-22 16:00:19.676 +08:00 [INF] Request finished HTTP/1.1 POST http://localhost:5099/api/invoices/checkout - 201 null application/json; charset=utf-8 303.1705ms
+2025-10-22 16:00:19.682 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/cart/my-cart - null null
+2025-10-22 16:00:19.686 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI)'
+2025-10-22 16:00:19.688 +08:00 [INF] Route matched with {action = "GetMyCart", controller = "Cart"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetMyCart() on controller MyApp.WebAPI.Controllers.CartController (MyApp.WebAPI).
+2025-10-22 16:00:19.711 +08:00 [INF] Executed DbCommand (18ms) [Parameters=[@__userId_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT [s0].[Id], [s0].[CreatedAt], [s0].[UpdatedAt], [s0].[UserId], [s0].[Id0], [s0].[AccessFailedCount], [s0].[ConcurrencyStamp], [s0].[CreatedAt0], [s0].[Email], [s0].[EmailConfirmed], [s0].[IsActive], [s0].[LockoutEnabled], [s0].[LockoutEnd], [s0].[Name], [s0].[NormalizedEmail], [s0].[NormalizedUserName], [s0].[PasswordHash], [s0].[PhoneNumber], [s0].[PhoneNumberConfirmed], [s0].[RefreshToken], [s0].[RefreshTokenExpiryTime], [s0].[Role], [s0].[SecurityStamp], [s0].[TwoFactorEnabled], [s0].[UpdatedAt0], [s0].[UserName], [s1].[Id], [s1].[CartId], [s1].[CourseId], [s1].[CreatedAt], [s1].[ScheduleId], [s1].[UpdatedAt], [s1].[Id0], [s1].[CategoryId], [s1].[CreatedAt0], [s1].[Description], [s1].[ImageUrl], [s1].[IsActive], [s1].[Price], [s1].[Title], [s1].[UpdatedAt0], [s1].[Id1], [s1].[CreatedAt1], [s1].[Description0], [s1].[ImageHeroUrl], [s1].[ImageUrl0], [s1].[IsActive0], [s1].[Title0], [s1].[UpdatedAt1], [s1].[Id2], [s1].[CourseId0], [s1].[CreatedAt2], [s1].[ScheduleAt], [s1].[UpdatedAt2]
+FROM (
+    SELECT TOP(1) [c].[Id], [c].[CreatedAt], [c].[UpdatedAt], [c].[UserId], [u].[Id] AS [Id0], [u].[AccessFailedCount], [u].[ConcurrencyStamp], [u].[CreatedAt] AS [CreatedAt0], [u].[Email], [u].[EmailConfirmed], [u].[IsActive], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[Name], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[RefreshToken], [u].[RefreshTokenExpiryTime], [u].[Role], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UpdatedAt] AS [UpdatedAt0], [u].[UserName]
+    FROM [Cart] AS [c]
+    INNER JOIN [Users] AS [u] ON [c].[UserId] = [u].[Id]
+    WHERE [c].[UserId] = @__userId_0
+) AS [s0]
+LEFT JOIN (
+    SELECT [c0].[Id], [c0].[CartId], [c0].[CourseId], [c0].[CreatedAt], [c0].[ScheduleId], [c0].[UpdatedAt], [c1].[Id] AS [Id0], [c1].[CategoryId], [c1].[CreatedAt] AS [CreatedAt0], [c1].[Description], [c1].[ImageUrl], [c1].[IsActive], [c1].[Price], [c1].[Title], [c1].[UpdatedAt] AS [UpdatedAt0], [c2].[Id] AS [Id1], [c2].[CreatedAt] AS [CreatedAt1], [c2].[Description] AS [Description0], [c2].[ImageHeroUrl], [c2].[ImageUrl] AS [ImageUrl0], [c2].[IsActive] AS [IsActive0], [c2].[Title] AS [Title0], [c2].[UpdatedAt] AS [UpdatedAt1], [s].[Id] AS [Id2], [s].[CourseId] AS [CourseId0], [s].[CreatedAt] AS [CreatedAt2], [s].[ScheduleAt], [s].[UpdatedAt] AS [UpdatedAt2]
+    FROM [CartItems] AS [c0]
+    INNER JOIN [Courses] AS [c1] ON [c0].[CourseId] = [c1].[Id]
+    INNER JOIN [Categories] AS [c2] ON [c1].[CategoryId] = [c2].[Id]
+    INNER JOIN [Schedules] AS [s] ON [c0].[ScheduleId] = [s].[Id]
+) AS [s1] ON [s0].[Id] = [s1].[CartId]
+ORDER BY [s0].[Id], [s0].[Id0], [s1].[Id], [s1].[Id0], [s1].[Id1]
+2025-10-22 16:00:19.715 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[MyApp.WebAPI.DTOs.CartDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2025-10-22 16:00:19.717 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI) in 25.6618ms
+2025-10-22 16:00:19.718 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI)'
+2025-10-22 16:00:19.720 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/cart/my-cart - 200 null application/json; charset=utf-8 37.5705ms
+2025-10-22 16:00:21.985 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/Invoices/my-invoices - null null
+2025-10-22 16:00:21.986 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/categories?isActive=true - null null
+2025-10-22 16:00:21.991 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.InvoicesController.GetMyInvoices (MyApp.WebAPI)'
+2025-10-22 16:00:21.994 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.CategoriesController.GetAll (MyApp.WebAPI)'
+2025-10-22 16:00:21.997 +08:00 [INF] Route matched with {action = "GetAll", controller = "Categories"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetAll(MyApp.WebAPI.Models.CategoryFilterParameters) on controller MyApp.WebAPI.Controllers.CategoriesController (MyApp.WebAPI).
+2025-10-22 16:00:21.999 +08:00 [INF] Route matched with {action = "GetMyInvoices", controller = "Invoices"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[MyApp.WebAPI.Models.ApiResponse`1[System.Collections.Generic.IEnumerable`1[MyApp.WebAPI.DTOs.InvoiceDto]]]] GetMyInvoices() on controller MyApp.WebAPI.Controllers.InvoicesController (MyApp.WebAPI).
+2025-10-22 16:00:22.005 +08:00 [INF] Executed DbCommand (2ms) [Parameters=[@__filter_IsActive_Value_0='?' (DbType = Boolean)], CommandType='"Text"', CommandTimeout='30']
+SELECT [c].[Id], [c].[CreatedAt], [c].[Description], [c].[ImageHeroUrl], [c].[ImageUrl], [c].[IsActive], [c].[Title], [c].[UpdatedAt]
+FROM [Categories] AS [c]
+WHERE [c].[IsActive] = @__filter_IsActive_Value_0
+ORDER BY [c].[Id]
+2025-10-22 16:00:22.009 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[System.Collections.Generic.IEnumerable`1[[MyApp.WebAPI.DTOs.CategoryDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2025-10-22 16:00:22.011 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.CategoriesController.GetAll (MyApp.WebAPI) in 10.7728ms
+2025-10-22 16:00:22.014 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.CategoriesController.GetAll (MyApp.WebAPI)'
+2025-10-22 16:00:22.016 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/categories?isActive=true - 200 null application/json; charset=utf-8 29.3132ms
+2025-10-22 16:00:22.062 +08:00 [INF] Executed DbCommand (22ms) [Parameters=[@__userId_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT [i].[Id], [i].[CreatedAt], [i].[NumberInvoice], [i].[PaidAt], [i].[PaymentMethodId], [i].[TotalAmount], [i].[UpdatedAt], [i].[UserId], [u].[Id], [u].[AccessFailedCount], [u].[ConcurrencyStamp], [u].[CreatedAt], [u].[Email], [u].[EmailConfirmed], [u].[IsActive], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[Name], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[RefreshToken], [u].[RefreshTokenExpiryTime], [u].[Role], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UpdatedAt], [u].[UserName], [s0].[Id], [s0].[CourseId], [s0].[CreatedAt], [s0].[InvoiceId], [s0].[Price], [s0].[ScheduleId], [s0].[UpdatedAt], [s0].[Id0], [s0].[CategoryId], [s0].[CreatedAt0], [s0].[Description], [s0].[ImageUrl], [s0].[IsActive], [s0].[Price0], [s0].[Title], [s0].[UpdatedAt0], [s0].[Id1], [s0].[CreatedAt1], [s0].[Description0], [s0].[ImageHeroUrl], [s0].[ImageUrl0], [s0].[IsActive0], [s0].[Title0], [s0].[UpdatedAt1], [s0].[Id2], [s0].[CourseId0], [s0].[CreatedAt2], [s0].[ScheduleAt], [s0].[UpdatedAt2]
+FROM [Invoices] AS [i]
+INNER JOIN [Users] AS [u] ON [i].[UserId] = [u].[Id]
+LEFT JOIN (
+    SELECT [i0].[Id], [i0].[CourseId], [i0].[CreatedAt], [i0].[InvoiceId], [i0].[Price], [i0].[ScheduleId], [i0].[UpdatedAt], [c].[Id] AS [Id0], [c].[CategoryId], [c].[CreatedAt] AS [CreatedAt0], [c].[Description], [c].[ImageUrl], [c].[IsActive], [c].[Price] AS [Price0], [c].[Title], [c].[UpdatedAt] AS [UpdatedAt0], [c0].[Id] AS [Id1], [c0].[CreatedAt] AS [CreatedAt1], [c0].[Description] AS [Description0], [c0].[ImageHeroUrl], [c0].[ImageUrl] AS [ImageUrl0], [c0].[IsActive] AS [IsActive0], [c0].[Title] AS [Title0], [c0].[UpdatedAt] AS [UpdatedAt1], [s].[Id] AS [Id2], [s].[CourseId] AS [CourseId0], [s].[CreatedAt] AS [CreatedAt2], [s].[ScheduleAt], [s].[UpdatedAt] AS [UpdatedAt2]
+    FROM [InvoiceItems] AS [i0]
+    INNER JOIN [Courses] AS [c] ON [i0].[CourseId] = [c].[Id]
+    INNER JOIN [Categories] AS [c0] ON [c].[CategoryId] = [c0].[Id]
+    INNER JOIN [Schedules] AS [s] ON [i0].[ScheduleId] = [s].[Id]
+) AS [s0] ON [i].[Id] = [s0].[InvoiceId]
+WHERE [i].[UserId] = @__userId_0
+ORDER BY [i].[CreatedAt] DESC, [i].[Id], [u].[Id], [s0].[Id], [s0].[Id0], [s0].[Id1]
+2025-10-22 16:00:22.074 +08:00 [INF] Retrieved 2 invoices for User: 2
+2025-10-22 16:00:22.083 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[System.Collections.Generic.IEnumerable`1[[MyApp.WebAPI.DTOs.InvoiceDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2025-10-22 16:00:22.087 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.InvoicesController.GetMyInvoices (MyApp.WebAPI) in 83.6044ms
+2025-10-22 16:00:22.089 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.InvoicesController.GetMyInvoices (MyApp.WebAPI)'
+2025-10-22 16:00:22.091 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/Invoices/my-invoices - 200 null application/json; charset=utf-8 105.075ms
+2025-10-22 16:00:29.035 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/Invoices/2 - null null
+2025-10-22 16:00:29.036 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/categories?isActive=true - null null
+2025-10-22 16:00:29.040 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.InvoicesController.GetInvoice (MyApp.WebAPI)'
+2025-10-22 16:00:29.044 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.CategoriesController.GetAll (MyApp.WebAPI)'
+2025-10-22 16:00:29.046 +08:00 [INF] Route matched with {action = "GetAll", controller = "Categories"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetAll(MyApp.WebAPI.Models.CategoryFilterParameters) on controller MyApp.WebAPI.Controllers.CategoriesController (MyApp.WebAPI).
+2025-10-22 16:00:29.048 +08:00 [INF] Route matched with {action = "GetInvoice", controller = "Invoices"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[MyApp.WebAPI.Models.ApiResponse`1[MyApp.WebAPI.DTOs.InvoiceDto]]] GetInvoice(Int32) on controller MyApp.WebAPI.Controllers.InvoicesController (MyApp.WebAPI).
+2025-10-22 16:00:29.052 +08:00 [INF] Executed DbCommand (1ms) [Parameters=[@__filter_IsActive_Value_0='?' (DbType = Boolean)], CommandType='"Text"', CommandTimeout='30']
+SELECT [c].[Id], [c].[CreatedAt], [c].[Description], [c].[ImageHeroUrl], [c].[ImageUrl], [c].[IsActive], [c].[Title], [c].[UpdatedAt]
+FROM [Categories] AS [c]
+WHERE [c].[IsActive] = @__filter_IsActive_Value_0
+ORDER BY [c].[Id]
+2025-10-22 16:00:29.057 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[System.Collections.Generic.IEnumerable`1[[MyApp.WebAPI.DTOs.CategoryDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2025-10-22 16:00:29.060 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.CategoriesController.GetAll (MyApp.WebAPI) in 10.3017ms
+2025-10-22 16:00:29.061 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.CategoriesController.GetAll (MyApp.WebAPI)'
+2025-10-22 16:00:29.063 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/categories?isActive=true - 200 null application/json; charset=utf-8 26.9317ms
+2025-10-22 16:00:29.124 +08:00 [INF] Executed DbCommand (19ms) [Parameters=[@__id_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT [s0].[Id], [s0].[NumberInvoice], [s0].[Email], [s0].[Name], [s0].[c], [s0].[TotalAmount], [s0].[PaidAt], [s0].[Id0], [s1].[Id], [s1].[InvoiceId], [s1].[CourseTitle], [s1].[CategoryTitle], [s1].[ScheduleAt], [s1].[Price], [s1].[Id0], [s1].[Id1], [s1].[Id2]
+FROM (
+    SELECT TOP(1) [i].[Id], [i].[NumberInvoice], [u].[Email], [u].[Name], (
+        SELECT COUNT(*)
+        FROM [InvoiceItems] AS [i0]
+        WHERE [i].[Id] = [i0].[InvoiceId]) AS [c], [i].[TotalAmount], [i].[PaidAt], [u].[Id] AS [Id0]
+    FROM [Invoices] AS [i]
+    INNER JOIN [Users] AS [u] ON [i].[UserId] = [u].[Id]
+    WHERE [i].[Id] = @__id_0
+) AS [s0]
+LEFT JOIN (
+    SELECT [i1].[Id], [i1].[InvoiceId], [c].[Title] AS [CourseTitle], [c0].[Title] AS [CategoryTitle], [s].[ScheduleAt], [c].[Price], [c].[Id] AS [Id0], [c0].[Id] AS [Id1], [s].[Id] AS [Id2]
+    FROM [InvoiceItems] AS [i1]
+    INNER JOIN [Courses] AS [c] ON [i1].[CourseId] = [c].[Id]
+    INNER JOIN [Categories] AS [c0] ON [c].[CategoryId] = [c0].[Id]
+    INNER JOIN [Schedules] AS [s] ON [i1].[ScheduleId] = [s].[Id]
+) AS [s1] ON [s0].[Id] = [s1].[InvoiceId]
+ORDER BY [s0].[Id], [s0].[Id0], [s1].[Id], [s1].[Id0], [s1].[Id1]
+2025-10-22 16:00:29.132 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[MyApp.WebAPI.DTOs.InvoiceDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2025-10-22 16:00:29.134 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.InvoicesController.GetInvoice (MyApp.WebAPI) in 81.578ms
+2025-10-22 16:00:29.136 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.InvoicesController.GetInvoice (MyApp.WebAPI)'
+2025-10-22 16:00:29.138 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/Invoices/2 - 200 null application/json; charset=utf-8 103.389ms
+2025-10-22 16:00:32.303 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/Invoices/my-invoices - null null
+2025-10-22 16:00:32.304 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/categories?isActive=true - null null
+2025-10-22 16:00:32.308 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.InvoicesController.GetMyInvoices (MyApp.WebAPI)'
+2025-10-22 16:00:32.312 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.CategoriesController.GetAll (MyApp.WebAPI)'
+2025-10-22 16:00:32.314 +08:00 [INF] Route matched with {action = "GetMyInvoices", controller = "Invoices"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[MyApp.WebAPI.Models.ApiResponse`1[System.Collections.Generic.IEnumerable`1[MyApp.WebAPI.DTOs.InvoiceDto]]]] GetMyInvoices() on controller MyApp.WebAPI.Controllers.InvoicesController (MyApp.WebAPI).
+2025-10-22 16:00:32.316 +08:00 [INF] Route matched with {action = "GetAll", controller = "Categories"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetAll(MyApp.WebAPI.Models.CategoryFilterParameters) on controller MyApp.WebAPI.Controllers.CategoriesController (MyApp.WebAPI).
+2025-10-22 16:00:32.323 +08:00 [INF] Executed DbCommand (2ms) [Parameters=[@__userId_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT [i].[Id], [i].[CreatedAt], [i].[NumberInvoice], [i].[PaidAt], [i].[PaymentMethodId], [i].[TotalAmount], [i].[UpdatedAt], [i].[UserId], [u].[Id], [u].[AccessFailedCount], [u].[ConcurrencyStamp], [u].[CreatedAt], [u].[Email], [u].[EmailConfirmed], [u].[IsActive], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[Name], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[RefreshToken], [u].[RefreshTokenExpiryTime], [u].[Role], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UpdatedAt], [u].[UserName], [s0].[Id], [s0].[CourseId], [s0].[CreatedAt], [s0].[InvoiceId], [s0].[Price], [s0].[ScheduleId], [s0].[UpdatedAt], [s0].[Id0], [s0].[CategoryId], [s0].[CreatedAt0], [s0].[Description], [s0].[ImageUrl], [s0].[IsActive], [s0].[Price0], [s0].[Title], [s0].[UpdatedAt0], [s0].[Id1], [s0].[CreatedAt1], [s0].[Description0], [s0].[ImageHeroUrl], [s0].[ImageUrl0], [s0].[IsActive0], [s0].[Title0], [s0].[UpdatedAt1], [s0].[Id2], [s0].[CourseId0], [s0].[CreatedAt2], [s0].[ScheduleAt], [s0].[UpdatedAt2]
+FROM [Invoices] AS [i]
+INNER JOIN [Users] AS [u] ON [i].[UserId] = [u].[Id]
+LEFT JOIN (
+    SELECT [i0].[Id], [i0].[CourseId], [i0].[CreatedAt], [i0].[InvoiceId], [i0].[Price], [i0].[ScheduleId], [i0].[UpdatedAt], [c].[Id] AS [Id0], [c].[CategoryId], [c].[CreatedAt] AS [CreatedAt0], [c].[Description], [c].[ImageUrl], [c].[IsActive], [c].[Price] AS [Price0], [c].[Title], [c].[UpdatedAt] AS [UpdatedAt0], [c0].[Id] AS [Id1], [c0].[CreatedAt] AS [CreatedAt1], [c0].[Description] AS [Description0], [c0].[ImageHeroUrl], [c0].[ImageUrl] AS [ImageUrl0], [c0].[IsActive] AS [IsActive0], [c0].[Title] AS [Title0], [c0].[UpdatedAt] AS [UpdatedAt1], [s].[Id] AS [Id2], [s].[CourseId] AS [CourseId0], [s].[CreatedAt] AS [CreatedAt2], [s].[ScheduleAt], [s].[UpdatedAt] AS [UpdatedAt2]
+    FROM [InvoiceItems] AS [i0]
+    INNER JOIN [Courses] AS [c] ON [i0].[CourseId] = [c].[Id]
+    INNER JOIN [Categories] AS [c0] ON [c].[CategoryId] = [c0].[Id]
+    INNER JOIN [Schedules] AS [s] ON [i0].[ScheduleId] = [s].[Id]
+) AS [s0] ON [i].[Id] = [s0].[InvoiceId]
+WHERE [i].[UserId] = @__userId_0
+ORDER BY [i].[CreatedAt] DESC, [i].[Id], [u].[Id], [s0].[Id], [s0].[Id0], [s0].[Id1]
+2025-10-22 16:00:32.324 +08:00 [INF] Executed DbCommand (0ms) [Parameters=[@__filter_IsActive_Value_0='?' (DbType = Boolean)], CommandType='"Text"', CommandTimeout='30']
+SELECT [c].[Id], [c].[CreatedAt], [c].[Description], [c].[ImageHeroUrl], [c].[ImageUrl], [c].[IsActive], [c].[Title], [c].[UpdatedAt]
+FROM [Categories] AS [c]
+WHERE [c].[IsActive] = @__filter_IsActive_Value_0
+ORDER BY [c].[Id]
+2025-10-22 16:00:32.328 +08:00 [INF] Retrieved 2 invoices for User: 2
+2025-10-22 16:00:32.331 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[System.Collections.Generic.IEnumerable`1[[MyApp.WebAPI.DTOs.CategoryDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2025-10-22 16:00:32.332 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[System.Collections.Generic.IEnumerable`1[[MyApp.WebAPI.DTOs.InvoiceDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2025-10-22 16:00:32.335 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.CategoriesController.GetAll (MyApp.WebAPI) in 12.0201ms
+2025-10-22 16:00:32.337 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.InvoicesController.GetMyInvoices (MyApp.WebAPI) in 17.35ms
+2025-10-22 16:00:32.338 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.CategoriesController.GetAll (MyApp.WebAPI)'
+2025-10-22 16:00:32.340 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.InvoicesController.GetMyInvoices (MyApp.WebAPI)'
+2025-10-22 16:00:32.342 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/categories?isActive=true - 200 null application/json; charset=utf-8 38.258ms
+2025-10-22 16:00:32.343 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/Invoices/my-invoices - 200 null application/json; charset=utf-8 40.033ms
+2025-10-22 16:00:33.678 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:5099/api/cart/my-cart - null null
+2025-10-22 16:00:33.682 +08:00 [INF] Executing endpoint 'MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI)'
+2025-10-22 16:00:33.683 +08:00 [INF] Route matched with {action = "GetMyCart", controller = "Cart"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetMyCart() on controller MyApp.WebAPI.Controllers.CartController (MyApp.WebAPI).
+2025-10-22 16:00:33.688 +08:00 [INF] Executed DbCommand (1ms) [Parameters=[@__userId_0='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='30']
+SELECT [s0].[Id], [s0].[CreatedAt], [s0].[UpdatedAt], [s0].[UserId], [s0].[Id0], [s0].[AccessFailedCount], [s0].[ConcurrencyStamp], [s0].[CreatedAt0], [s0].[Email], [s0].[EmailConfirmed], [s0].[IsActive], [s0].[LockoutEnabled], [s0].[LockoutEnd], [s0].[Name], [s0].[NormalizedEmail], [s0].[NormalizedUserName], [s0].[PasswordHash], [s0].[PhoneNumber], [s0].[PhoneNumberConfirmed], [s0].[RefreshToken], [s0].[RefreshTokenExpiryTime], [s0].[Role], [s0].[SecurityStamp], [s0].[TwoFactorEnabled], [s0].[UpdatedAt0], [s0].[UserName], [s1].[Id], [s1].[CartId], [s1].[CourseId], [s1].[CreatedAt], [s1].[ScheduleId], [s1].[UpdatedAt], [s1].[Id0], [s1].[CategoryId], [s1].[CreatedAt0], [s1].[Description], [s1].[ImageUrl], [s1].[IsActive], [s1].[Price], [s1].[Title], [s1].[UpdatedAt0], [s1].[Id1], [s1].[CreatedAt1], [s1].[Description0], [s1].[ImageHeroUrl], [s1].[ImageUrl0], [s1].[IsActive0], [s1].[Title0], [s1].[UpdatedAt1], [s1].[Id2], [s1].[CourseId0], [s1].[CreatedAt2], [s1].[ScheduleAt], [s1].[UpdatedAt2]
+FROM (
+    SELECT TOP(1) [c].[Id], [c].[CreatedAt], [c].[UpdatedAt], [c].[UserId], [u].[Id] AS [Id0], [u].[AccessFailedCount], [u].[ConcurrencyStamp], [u].[CreatedAt] AS [CreatedAt0], [u].[Email], [u].[EmailConfirmed], [u].[IsActive], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[Name], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[RefreshToken], [u].[RefreshTokenExpiryTime], [u].[Role], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UpdatedAt] AS [UpdatedAt0], [u].[UserName]
+    FROM [Cart] AS [c]
+    INNER JOIN [Users] AS [u] ON [c].[UserId] = [u].[Id]
+    WHERE [c].[UserId] = @__userId_0
+) AS [s0]
+LEFT JOIN (
+    SELECT [c0].[Id], [c0].[CartId], [c0].[CourseId], [c0].[CreatedAt], [c0].[ScheduleId], [c0].[UpdatedAt], [c1].[Id] AS [Id0], [c1].[CategoryId], [c1].[CreatedAt] AS [CreatedAt0], [c1].[Description], [c1].[ImageUrl], [c1].[IsActive], [c1].[Price], [c1].[Title], [c1].[UpdatedAt] AS [UpdatedAt0], [c2].[Id] AS [Id1], [c2].[CreatedAt] AS [CreatedAt1], [c2].[Description] AS [Description0], [c2].[ImageHeroUrl], [c2].[ImageUrl] AS [ImageUrl0], [c2].[IsActive] AS [IsActive0], [c2].[Title] AS [Title0], [c2].[UpdatedAt] AS [UpdatedAt1], [s].[Id] AS [Id2], [s].[CourseId] AS [CourseId0], [s].[CreatedAt] AS [CreatedAt2], [s].[ScheduleAt], [s].[UpdatedAt] AS [UpdatedAt2]
+    FROM [CartItems] AS [c0]
+    INNER JOIN [Courses] AS [c1] ON [c0].[CourseId] = [c1].[Id]
+    INNER JOIN [Categories] AS [c2] ON [c1].[CategoryId] = [c2].[Id]
+    INNER JOIN [Schedules] AS [s] ON [c0].[ScheduleId] = [s].[Id]
+) AS [s1] ON [s0].[Id] = [s1].[CartId]
+ORDER BY [s0].[Id], [s0].[Id0], [s1].[Id], [s1].[Id0], [s1].[Id1]
+2025-10-22 16:00:33.693 +08:00 [INF] Executing OkObjectResult, writing value of type 'MyApp.WebAPI.Models.ApiResponse`1[[MyApp.WebAPI.DTOs.CartDto, MyApp.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2025-10-22 16:00:33.695 +08:00 [INF] Executed action MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI) in 8.4447ms
+2025-10-22 16:00:33.697 +08:00 [INF] Executed endpoint 'MyApp.WebAPI.Controllers.CartController.GetMyCart (MyApp.WebAPI)'
+2025-10-22 16:00:33.698 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:5099/api/cart/my-cart - 200 null application/json; charset=utf-8 20.3176ms
+2025-10-22 16:00:38.913 +08:00 [INF] Application is shutting down...
