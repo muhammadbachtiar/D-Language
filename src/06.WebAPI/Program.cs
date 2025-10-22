@@ -172,7 +172,7 @@ builder.Services.AddScoped<IScheduleService, ScheduleService>();
 // builder.Services.AddScoped<ICartItemService, CartItemService>();
 builder.Services.AddScoped<ICourseService, CourseService>();
 //builder.Services.AddScoped<ICartService, CartService>();
-builder.Services.AddScoped<IPaymentMethodService, PaymentMethodService>();
+//builder.Services.AddScoped<IPaymentMethodService, PaymentMethodService>();
 builder.Services.AddScoped<IMyCourseService, MyCourseService>();
 builder.Services.AddScoped<IInvoiceService, InvoiceService>();
 builder.Services.AddScoped<IInvoiceItemService, InvoiceItemService>();
@@ -184,6 +184,7 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ICartRepository, CartRepository>();
 builder.Services.AddScoped<ICartItemRepository, CartItemRepository>();
+builder.Services.AddScoped<IPaymentMethodRepository, PaymentMethodRepository>();
 
 // ========== CORS ==========
 builder.Services.AddCors(options =>

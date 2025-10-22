@@ -2,7 +2,6 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MyApp.WebAPI.DTOs;
-using MyApp.WebAPI.Services;
 using MyApp.WebAPI.Models;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;

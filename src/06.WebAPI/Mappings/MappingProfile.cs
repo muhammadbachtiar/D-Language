@@ -123,8 +123,14 @@ namespace MyApp.WebAPI.Mappings
                 .ForMember(dest => dest.CartItems, opt => opt.Ignore());
 
             CreateMap<PaymentMethod, PaymentMethodDto>();
-            CreateMap<CreatePaymentMethodDto, PaymentMethod>();
-            CreateMap<UpdatePaymentMethodDto, PaymentMethod>();
+            CreateMap<CreatePaymentMethodDto, PaymentMethod>()
+                .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))
+                .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))
+                .ForMember(dest => dest.Id, opt => opt.Ignore());
+            CreateMap<UpdatePaymentMethodDto, PaymentMethod>()
+                .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.CreatedAt, opt => opt.Ignore());
 
             CreateMap<MyCourse, MyCourseDto>()
                 .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User!.Name))

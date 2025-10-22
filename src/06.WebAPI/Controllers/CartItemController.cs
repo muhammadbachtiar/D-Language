@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using MyApp.WebAPI.DTOs;
-using MyApp.WebAPI.Services;
 using Microsoft.AspNetCore.Authorization;
 using MyApp.WebAPI.Models;
 using MyApp.WebAPI.Configuration;
