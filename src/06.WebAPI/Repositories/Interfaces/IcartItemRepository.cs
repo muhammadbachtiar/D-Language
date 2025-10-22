@@ -8,7 +8,7 @@ namespace MyApp.WebAPI.Repositories.Interfaces
         Task<IEnumerable<CartItem>> GetAllAsync();
         Task<CartItem?> GetByIdAsync(int id);
         Task<CartItem?> GetByIdWithDetailsAsync(int id);
-        
+        Task<IEnumerable<CartItem>> GetByCartItemIdsAsync(List<int> cartItemIds, int userId);
         // Validation methods
         Task<bool> ExistsAsync(int id);
         Task<bool> ExistsInCartAsync(int cartId, int courseId, int scheduleId, int? excludeId = null);

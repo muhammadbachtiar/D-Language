@@ -39,6 +39,16 @@ namespace MyApp.WebAPI.Repositories
                 .Include(ci => ci.Schedule)
                 .FirstOrDefaultAsync(ci => ci.Id == id);
         }
+        public async Task<IEnumerable<CartItem>> GetByCartItemIdsAsync(List<int> cartItemIds, int userId)
+        {
+            return await _context.CartItems
+                .Include(ci => ci.Cart)
+                .Include(ci => ci.Course)
+                    .ThenInclude(c => c!.Category)
+                .Include(ci => ci.Schedule)
+                .Where(ci => cartItemIds.Contains(ci.Id) && ci.Cart!.UserId == userId)
+                .ToListAsync();
+        }
 
         public async Task<bool> ExistsAsync(int id)
         {
