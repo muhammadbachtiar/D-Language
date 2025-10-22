@@ -1,11 +1,11 @@
-using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
-using MyApp.WebAPI.Data;
 using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Models;
-using MyApp.WebAPI.Services;
 using MyApp.WebAPI.Configuration;
 using Microsoft.AspNetCore.Authorization;
+using MediatR;
+using MyApp.WebAPI.Features.PaymentMethods.Commands;
+using MyApp.WebAPI.Features.PaymentMethods.Queries;
 
 namespace MyApp.WebAPI.Controllers
 {
@@ -13,12 +13,12 @@ namespace MyApp.WebAPI.Controllers
     [Route("api/[controller]")]
     public class PaymentMethodsController : ControllerBase
     {
-        private readonly IPaymentMethodService _paymentMethodService;
+        private readonly IMediator _mediator;
         private readonly ILogger<PaymentMethodsController> _logger;
 
-        public PaymentMethodsController(IPaymentMethodService paymentMethodService, ILogger<PaymentMethodsController> logger)
+        public PaymentMethodsController(IMediator mediator, ILogger<PaymentMethodsController> logger)
         {
-            _paymentMethodService = paymentMethodService;
+            _mediator = mediator;
             _logger = logger;
         }
         /// <remarks>
@@ -31,7 +31,11 @@ namespace MyApp.WebAPI.Controllers
         {
             try
             {
-                var paymentMethods = await _paymentMethodService.GetAllPaymentMethodsAsync();
+                _logger.LogInformation("Fetching all payment methods");
+
+                var query = new GetAllPaymentMethodsQuery();
+                var paymentMethods = await _mediator.Send(query);
+
                 return Ok(new ApiResponse<IEnumerable<PaymentMethodDto>>
                 {
                     Success = true,
@@ -59,10 +63,14 @@ namespace MyApp.WebAPI.Controllers
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetPaymentMethodById(int id)
         {
-            var paymentMethod = await _paymentMethodService.GetPaymentMethodByIdAsync(id);
+            _logger.LogInformation("Fetching payment method with ID: {PaymentMethodId}", id);
+
+            var query = new GetPaymentMethodByIdQuery(id);
+            var paymentMethod = await _mediator.Send(query);
 
             if (paymentMethod == null)
             {
+                _logger.LogWarning("Payment method with ID {PaymentMethodId} not found", id);
                 return NotFound(ApiResponse<object>.ErrorResult($"Payment method with ID {id} not found"));
             }
             return Ok(ApiResponse<PaymentMethodDto>.SuccessResult(paymentMethod));
@@ -76,9 +84,21 @@ namespace MyApp.WebAPI.Controllers
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)] 
         public async Task<ActionResult> CreatePaymentMethod(CreatePaymentMethodDto createPaymentMethodDto)
         {
-            var paymentMethod = await _paymentMethodService.CreatePaymentMethodAsync(createPaymentMethodDto);
-            var response = ApiResponse<PaymentMethodDto>.SuccessResult(paymentMethod, "Payment method created successfully");
-            return CreatedAtAction(nameof(GetPaymentMethodById), new { id = paymentMethod.Id }, response);
+            try
+            {
+                _logger.LogInformation("Creating new payment method: {PaymentMethodName}", createPaymentMethodDto.Title);
+                
+                var command = new CreatePaymentMethodCommand(createPaymentMethodDto);
+                var paymentMethod = await _mediator.Send(command);
+                
+                var response = ApiResponse<PaymentMethodDto>.SuccessResult(paymentMethod, "Payment method created successfully");
+                return CreatedAtAction(nameof(GetPaymentMethodById), new { id = paymentMethod.Id }, response);
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning("Failed to create payment method: {Error}", ex.Message);
+                return BadRequest(ApiResponse<object>.ErrorResult(ex.Message));
+            }
         }
         /// <remarks>
         /// Memerlukan role **admin**
@@ -89,13 +109,25 @@ namespace MyApp.WebAPI.Controllers
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<ApiResponse<PaymentMethodDto>>> UpdatePaymentMethod(int id, UpdatePaymentMethodDto updatePaymentMethodDto)
         {
-            var paymentMethod = await _paymentMethodService.UpdatePaymentMethodAsync(id, updatePaymentMethodDto);
-
-            if (paymentMethod == null)
+            try
             {
-                return NotFound(ApiResponse<object>.ErrorResult($"Payment method with ID {id} not found"));
+                _logger.LogInformation("Updating payment method with ID: {PaymentMethodId}", id);
+                
+                var command = new UpdatePaymentMethodCommand(id, updatePaymentMethodDto);
+                var paymentMethod = await _mediator.Send(command);
+
+                if (paymentMethod == null)
+                {
+                    _logger.LogWarning("Payment method with ID {PaymentMethodId} not found for update", id);
+                    return NotFound(ApiResponse<object>.ErrorResult($"Payment method with ID {id} not found"));
+                }
+                return Ok(ApiResponse<PaymentMethodDto>.SuccessResult(paymentMethod, "Payment method updated successfully"));
             }
-            return Ok(ApiResponse<PaymentMethodDto>.SuccessResult(paymentMethod, "Payment method updated successfully"));
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning("Failed to update payment method: {Error}", ex.Message);
+                return BadRequest(ApiResponse<object>.ErrorResult(ex.Message));
+            }
         }
         /// <remarks>
         /// Memerlukan role **admin**
@@ -106,10 +138,14 @@ namespace MyApp.WebAPI.Controllers
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> DeletePaymentMethod(int id)
         {
-            var result = await _paymentMethodService.DeletePaymentMethodAsync(id);
+            _logger.LogInformation("Deleting payment method with ID: {PaymentMethodId}", id);
+            
+            var command = new DeletePaymentMethodCommand(id);
+            var result = await _mediator.Send(command);
 
             if (!result)
             {
+                _logger.LogWarning("Payment method with ID {PaymentMethodId} not found", id);
                 return NotFound(ApiResponse<object>.ErrorResult($"Payment method with ID {id} not found"));
             }
             return NoContent();
