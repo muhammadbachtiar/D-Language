@@ -14,6 +14,42 @@ namespace MyApp.WebAPI.Repositories
             _context = context;
         }
 
+        public async Task<(IEnumerable<User> Users, int TotalCount)> GetAllAsync(
+            PaginationParameters parameters, 
+            string? role = null, 
+            string? searchTerm = null)
+        {
+            var query = _context.Users.AsQueryable();
+            
+            // Filter by role if provided
+            if (!string.IsNullOrEmpty(role))
+            {
+                if (Enum.TryParse<UserRole>(role, true, out var userRole))
+                {
+                    query = query.Where(u => u.Role == userRole);
+                }
+            }
+            
+            // Search by name or email
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                query = query.Where(u => 
+                    EF.Functions.Like(u.Name, $"%{searchTerm}%") || 
+                    (u.Email != null && EF.Functions.Like(u.Email, $"%{searchTerm}%"))
+                );
+            }
+            
+            var totalCount = await query.CountAsync();
+            
+            var users = await query
+                .OrderBy(u => u.Id)
+                .Skip((parameters.PageNumber - 1) * parameters.PageSize)
+                .Take(parameters.PageSize)
+                .ToListAsync();
+            
+            return (users, totalCount);
+        }
+
         public async Task<User?> GetByIdAsync(int id)
         {
             return await _context.Users.FindAsync(id);
@@ -23,6 +59,7 @@ namespace MyApp.WebAPI.Repositories
         {
             return await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
         }
+
         public async Task<User?> GetByRefreshTokenAsync(string refreshToken)
         {
             return await _context.Users.FirstOrDefaultAsync(u => u.RefreshToken == refreshToken);
@@ -33,9 +70,25 @@ namespace MyApp.WebAPI.Repositories
             return await _context.Users.AnyAsync(u => u.Id == id);
         }
 
-        public async Task<bool> ExistsWithEmailAsync(string email)
+        public async Task<bool> ExistsWithEmailAsync(string email, int? excludeUserId = null)
         {
-            return await _context.Users.AnyAsync(u => u.Email == email);
+            return await _context.Users
+                .Where(u => u.Email == email && (excludeUserId == null || u.Id != excludeUserId))
+                .AnyAsync();
+        }
+
+        public async Task<bool> CanDeactivateAdminAsync(int adminId)
+        {
+            var activeAdminCount = await _context.Users
+                .Where(u => u.Role == UserRole.Admin && u.IsActive && u.Id != adminId)
+                .CountAsync();
+            
+            return activeAdminCount > 0;
+        }
+
+        public async Task<bool> HasInvoicesAsync(int userId)
+        {
+            return await _context.Invoices.AnyAsync(i => i.UserId == userId);
         }
 
         public async Task<User> CreateAsync(User user)

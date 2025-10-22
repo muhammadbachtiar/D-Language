@@ -1,6 +1,7 @@
 using AutoMapper;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using MyApp.WebAPI.Configuration;
 using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Features.Auth.Commands;
@@ -52,17 +53,6 @@ namespace MyApp.WebAPI.Features.Auth.Handlers
             await _unitOfWork.BeginTransactionAsync();
             try
             {
-                // var user = new User
-                // {
-                //     UserName = request.Request.Email,
-                //     Email = request.Request.Email,
-                //     Name = request.Request.Name,
-                //     IsActive = true,
-                //     Role = UserRole.User,
-                //     EmailConfirmed = false,
-                //     CreatedAt = DateTimeOffset.UtcNow,
-                //     UpdatedAt = DateTimeOffset.UtcNow,
-                // };
                 var user = _mapper.Map<User>(request.Request);
 
                 var result = await _userManager.CreateAsync(user, request.Request.Password);
@@ -80,7 +70,7 @@ namespace MyApp.WebAPI.Features.Auth.Handlers
                 }
 
                 // Create cart for new user
-                var cart = _mapper.Map<Models.Cart>(user.Id);
+                var cart = _mapper.Map<Cart>(user.Id);
 
                 await _unitOfWork.Carts.CreateAsync(cart);
                 await _unitOfWork.SaveChangesAsync();
@@ -108,8 +98,8 @@ namespace MyApp.WebAPI.Features.Auth.Handlers
                 {
                     Success = true,
                     Message = "Registration successful! Please check your email to confirm your account.",
-                    AccessToken = null,
-                    RefreshToken = null,
+                    AccessToken = null!,
+                    RefreshToken = null!,
                     User = null
                 };
             }

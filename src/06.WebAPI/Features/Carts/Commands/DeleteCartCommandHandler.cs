@@ -1,8 +1,8 @@
 using MediatR;
-using MyApp.WebAPI.Features.Cart.Commands;
+using MyApp.WebAPI.Features.Carts.Commands;
 using MyApp.WebAPI.Repositories.Interfaces;
 
-namespace MyApp.WebAPI.Features.Cart.Handlers
+namespace MyApp.WebAPI.Features.Carts.Handlers
 {
     public class DeleteCartCommandHandler : IRequestHandler<DeleteCartCommand, bool>
     {

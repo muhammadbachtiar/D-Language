@@ -4,9 +4,9 @@ using Microsoft.AspNetCore.Identity;
 using MyApp.WebAPI.Configuration;
 using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Features.Auth.Commands;
-using MyApp.WebAPI.Models;
 using MyApp.WebAPI.Repositories.Interfaces;
 using MyApp.WebAPI.Services;
+using MyApp.WebAPI.Models;
 
 namespace MyApp.WebAPI.Features.Auth.Handlers
 {

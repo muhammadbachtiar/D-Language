@@ -1,12 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
 using MyApp.WebAPI.DTOs;
-using MyApp.WebAPI.Services;
 using Microsoft.AspNetCore.Authorization;
-using System.Threading.Tasks;
-using System;
-using Microsoft.Extensions.Logging;
 using MyApp.WebAPI.Models;
 using MyApp.WebAPI.Configuration;
+using MyApp.WebAPI.Features.Users.Queries;
+using MediatR;
+using MyApp.WebAPI.Features.Users.Commands;
 
 namespace MyApp.WebAPI.Controllers
 {
@@ -15,12 +14,12 @@ namespace MyApp.WebAPI.Controllers
     [Produces("application/json")]
     public class UsersController : ControllerBase
     {
-        private readonly IUserService _userService;
+        private readonly IMediator _mediator;
         private readonly ILogger<UsersController> _logger;
 
-        public UsersController(IUserService userService, ILogger<UsersController> logger)
+        public UsersController(IMediator mediator, ILogger<UsersController> logger)
         {
-            _userService = userService;
+            _mediator = mediator;
             _logger = logger;
         }
 
@@ -31,7 +30,8 @@ namespace MyApp.WebAPI.Controllers
         {
             try
             {
-                var result = await _userService.GetAllUsersAsync(parameters, role, searchTerm);
+                var query = new GetAllUsersQuery(parameters, role, searchTerm);
+                var result = await _mediator.Send(query);
                 return Ok(result);
             }
             catch (Exception ex)
@@ -48,7 +48,8 @@ namespace MyApp.WebAPI.Controllers
         public async Task<IActionResult> GetUserById(int id)
         {
             _logger.LogInformation("Fetching user with ID: {UserId}", id);
-            var user = await _userService.GetUserByIdAsync(id);
+            var query = new GetUserByIdQuery(id);
+            var user = await _mediator.Send(query);
             if (user == null)
             {
                 _logger.LogWarning("User with ID {UserId} not found", id);
@@ -65,9 +66,12 @@ namespace MyApp.WebAPI.Controllers
         {
             try
             {
-                _logger.LogInformation("Creating new user by admin with email: {Email} and role Admin", 
+                _logger.LogInformation("Creating new user by admin with email: {Email} and role Admin",
                     createUserAdminDto.Email);
-                var user = await _userService.CreateUserAdminAsync(createUserAdminDto);
+
+                var command = new CreateUserAdminCommand(createUserAdminDto);
+                var user = await _mediator.Send(command);
+
                 var response = ApiResponse<UserDto>.SuccessResult(user, "User created successfully by admin");
                 return CreatedAtAction(nameof(GetUserById), new { id = user.Id }, response);
             }
@@ -91,8 +95,9 @@ namespace MyApp.WebAPI.Controllers
                     return BadRequest(ApiResponse<string>.ErrorResult("Invalid input data", ModelState));
                 }
 
-                var result = await _userService.UpdateUserAsync(id, updateUserDto);
-                
+                var command = new UpdateUserCommand(id, updateUserDto);
+                var result = await _mediator.Send(command);
+
                 if (result == null)
                 {
                     return NotFound(ApiResponse<string>.ErrorResult($"User with ID {id} not found"));
@@ -118,7 +123,9 @@ namespace MyApp.WebAPI.Controllers
         public async Task<IActionResult> DeleteUser(int id)
         {
             _logger.LogInformation("Deleting user with ID: {UserId}", id);
-            var result = await _userService.DeleteUserAsync(id);
+
+            var command = new DeleteUserCommand(id);
+            var result = await _mediator.Send(command);
             if (!result)
             {
                 _logger.LogWarning("User with ID {UserId} not found or cannot be deleted", id);

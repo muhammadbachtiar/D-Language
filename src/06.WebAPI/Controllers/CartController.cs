@@ -1,15 +1,12 @@
-using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
-using MyApp.WebAPI.Data;
 using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Models;
-using MyApp.WebAPI.Services;
 using MyApp.WebAPI.Configuration;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using MediatR;
-using MyApp.WebAPI.Features.Cart.Commands;
-using MyApp.WebAPI.Features.Cart.Queries;
+using MyApp.WebAPI.Features.Carts.Commands;
+using MyApp.WebAPI.Features.Carts.Queries;
 
 namespace MyApp.WebAPI.Controllers
 {
