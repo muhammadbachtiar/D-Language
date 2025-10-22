@@ -21,9 +21,18 @@ using MyApp.WebAPI.Models;
 using MyApp.WebAPI.Configuration;
 using MyApp.WebAPI.Repositories.Interfaces;
 using MyApp.WebAPI.Repositories;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// ================= LOGGING ==========
+Log.Logger = new LoggerConfiguration()
+    .ReadFrom.Configuration(builder.Configuration)
+    .Enrich.FromLogContext()
+    .WriteTo.Console()
+    .WriteTo.File("logs/DLanguage-.txt", rollingInterval: RollingInterval.Day)
+    .CreateLogger();
+builder.Host.UseSerilog();
 // ========== DATABASE ==========
 builder.Services.AddDbContext<DlanguageDbContext>(opt =>
     opt.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));

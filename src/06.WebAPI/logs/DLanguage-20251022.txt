@@ -1,0 +1,40 @@
+2025-10-22 09:48:35.919 +08:00 [INF] User profile is available. Using 'C:\Users\LEGION\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2025-10-22 09:48:35.960 +08:00 [INF] Checking database...
+2025-10-22 09:48:36.466 +08:00 [WRN] The entity type 'IdentityRole' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 09:48:36.475 +08:00 [WRN] The entity type 'IdentityUserRole' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 09:48:36.477 +08:00 [WRN] The entity type 'IdentityUserClaim' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 09:48:36.479 +08:00 [WRN] The entity type 'IdentityUserLogin' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 09:48:36.481 +08:00 [WRN] The entity type 'IdentityUserToken' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 09:48:36.482 +08:00 [WRN] The entity type 'IdentityRoleClaim' was first mapped explicitly and then ignored. Consider not mapping the entity type in the first place.
+2025-10-22 09:48:37.720 +08:00 [INF] Executed DbCommand (27ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT 1
+2025-10-22 09:48:37.783 +08:00 [INF] Executed DbCommand (42ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+
+IF EXISTS
+    (SELECT *
+     FROM [sys].[objects] o
+     WHERE [o].[type] = 'U'
+     AND [o].[is_ms_shipped] = 0
+     AND NOT EXISTS (SELECT *
+         FROM [sys].[extended_properties] AS [ep]
+         WHERE [ep].[major_id] = [o].[object_id]
+             AND [ep].[minor_id] = 0
+             AND [ep].[class] = 1
+             AND [ep].[name] = N'microsoft_database_tools_support'
+    )
+)
+SELECT 1 ELSE SELECT 0
+2025-10-22 09:48:37.788 +08:00 [INF] Database ready.
+2025-10-22 09:48:38.039 +08:00 [INF] Executed DbCommand (3ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [Users] AS [u]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2025-10-22 09:48:38.046 +08:00 [INF] Users already exist. Skipping seed.
+2025-10-22 09:48:38.269 +08:00 [INF] Now listening on: http://localhost:5099
+2025-10-22 09:48:38.271 +08:00 [INF] Application started. Press Ctrl+C to shut down.
+2025-10-22 09:48:38.272 +08:00 [INF] Hosting environment: Development
+2025-10-22 09:48:38.273 +08:00 [INF] Content root path: D:\Taldio\KLP 6\Terbaru\Terbaru\D-Language\src\06.WebAPI
+2025-10-22 09:49:32.309 +08:00 [INF] Application is shutting down...
