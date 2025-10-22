@@ -1,0 +1,22 @@
+using MyApp.WebAPI.Models;
+
+namespace MyApp.WebAPI.Repositories.Interfaces
+{
+    public interface IInvoiceRepository
+    {
+        // Query methods
+        Task<IEnumerable<Invoice>> GetAllAsync();
+        Task<Invoice?> GetByIdAsync(int id);
+        Task<Invoice?> GetByIdWithDetailsAsync(int id);
+        Task<IEnumerable<Invoice>> GetByUserIdAsync(int userId);
+        Task<IEnumerable<Invoice>> GetMyInvoicesAsync(int userId);
+        
+        // Validation methods
+        Task<bool> ExistsAsync(int id);
+        
+        // Command methods
+        Task<Invoice> CreateAsync(Invoice invoice);
+        Task UpdateAsync(Invoice invoice);
+        Task DeleteAsync(Invoice invoice);
+    }
+}

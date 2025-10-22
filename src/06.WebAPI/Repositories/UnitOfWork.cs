@@ -13,6 +13,10 @@ public class UnitOfWork : IUnitOfWork
     private ICartRepository? _carts;
     private ICartItemRepository? _cartItems;
     private IPaymentMethodRepository? _paymentMethods;
+    private IInvoiceRepository? _invoices;
+    private IInvoiceItemRepository? _invoiceItems;
+    private IMyCourseRepository? _myCourses;
+
     public UnitOfWork(DlanguageDbContext context)
     {
         _context = context;
@@ -22,7 +26,10 @@ public class UnitOfWork : IUnitOfWork
     public ICartRepository Carts => _carts ??= new CartRepository(_context);
     public ICartItemRepository CartItems => _cartItems ??= new CartItemRepository(_context);
     public IPaymentMethodRepository PaymentMethods => _paymentMethods ??= new PaymentMethodRepository(_context);
-    
+    public IInvoiceRepository Invoices => _invoices ??= new InvoiceRepository(_context);
+    public IInvoiceItemRepository InvoiceItems => _invoiceItems ??= new InvoiceItemRepository(_context);
+    public IMyCourseRepository MyCourses => _myCourses ??= new MyCourseRepository(_context);
+
     public async Task BeginTransactionAsync()
     {
         _transaction = await _context.Database.BeginTransactionAsync();

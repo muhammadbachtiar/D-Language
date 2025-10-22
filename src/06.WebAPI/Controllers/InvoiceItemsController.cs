@@ -3,6 +3,10 @@ using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Services;
 using Microsoft.AspNetCore.Authorization;
 using MyApp.WebAPI.Configuration;
+using MediatR;
+using MyApp.WebAPI.Features.InvoiceItems.Commands;
+using MyApp.WebAPI.Features.InvoiceItems.Queries;
+using MyApp.WebAPI.Models;
 
 namespace MyApp.WebAPI.Controllers
 {
@@ -10,12 +14,12 @@ namespace MyApp.WebAPI.Controllers
     [ApiController]
     public class InvoiceItemsController : ControllerBase
     {
-        private readonly IInvoiceItemService _invoiceItemService;
+        private readonly IMediator _mediator;
         private readonly ILogger<InvoiceItemsController> _logger;
 
-        public InvoiceItemsController(IInvoiceItemService invoiceItemService, ILogger<InvoiceItemsController> logger)
+        public InvoiceItemsController(IMediator mediator, ILogger<InvoiceItemsController> logger)
         {
-            _invoiceItemService = invoiceItemService;
+            _mediator = mediator;
             _logger = logger;
         }
 
@@ -24,10 +28,12 @@ namespace MyApp.WebAPI.Controllers
         /// </remarks>
         [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<InvoiceItemDto>>> GetInvoiceItems()
+        [ProducesResponseType(typeof(ApiResponse<IEnumerable<InvoiceItemDto>>), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetInvoiceItems()
         {
-            var invoiceItems = await _invoiceItemService.GetAllInvoiceItemsAsync();
-            return Ok(invoiceItems);
+            var query = new GetAllInvoiceItemsQuery();
+            var invoiceItems = await _mediator.Send(query);
+            return Ok(ApiResponse<IEnumerable<InvoiceItemDto>>.SuccessResult(invoiceItems));
         }
 
         /// <remarks>
@@ -35,16 +41,19 @@ namespace MyApp.WebAPI.Controllers
         /// </remarks>
         [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
         [HttpGet("{id}")]
-        public async Task<ActionResult<InvoiceItemDto>> GetInvoiceItem(int id)
+        [ProducesResponseType(typeof(ApiResponse<InvoiceItemDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> GetInvoiceItem(int id)
         {
-            var invoiceItem = await _invoiceItemService.GetInvoiceItemByIdAsync(id);
+            var query = new GetInvoiceItemByIdQuery(id);
+            var invoiceItem = await _mediator.Send(query);
 
             if (invoiceItem == null)
             {
-                return NotFound(new { message = "InvoiceItem not found" });
+                return NotFound(ApiResponse<object>.ErrorResult("InvoiceItem not found"));
             }
 
-            return Ok(invoiceItem);
+            return Ok(ApiResponse<InvoiceItemDto>.SuccessResult(invoiceItem));
         }
 
         /// <remarks>
@@ -52,10 +61,12 @@ namespace MyApp.WebAPI.Controllers
         /// </remarks>
         [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
         [HttpGet("invoice/{invoiceId}")]
-        public async Task<ActionResult<IEnumerable<InvoiceItemDto>>> GetInvoiceItemsByInvoiceId(int invoiceId)
+        [ProducesResponseType(typeof(ApiResponse<IEnumerable<InvoiceItemDto>>), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetInvoiceItemsByInvoiceId(int invoiceId)
         {
-            var invoiceItems = await _invoiceItemService.GetInvoiceItemsByInvoiceIdAsync(invoiceId);
-            return Ok(invoiceItems);
+            var query = new GetInvoiceItemsByInvoiceIdQuery(invoiceId);
+            var invoiceItems = await _mediator.Send(query);
+            return Ok(ApiResponse<IEnumerable<InvoiceItemDto>>.SuccessResult(invoiceItems));
         }
 
         /// <remarks>
@@ -63,17 +74,22 @@ namespace MyApp.WebAPI.Controllers
         /// </remarks>
         [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
         [HttpPost("invoice/{invoiceId}")]
-        public async Task<ActionResult<InvoiceItemDto>> PostInvoiceItem(int invoiceId, CreateInvoiceItemDto createInvoiceItemDto)
+        [ProducesResponseType(typeof(ApiResponse<InvoiceItemDto>), StatusCodes.Status201Created)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> PostInvoiceItem(int invoiceId, CreateInvoiceItemDto createInvoiceItemDto)
         {
             try
             {
-                var invoiceItem = await _invoiceItemService.CreateInvoiceItemAsync(invoiceId, createInvoiceItemDto);
-                return CreatedAtAction(nameof(GetInvoiceItem), new { id = invoiceItem.Id }, invoiceItem);
+                var command = new CreateInvoiceItemCommand(invoiceId, createInvoiceItemDto);
+                var invoiceItem = await _mediator.Send(command);
+                
+                var response = ApiResponse<InvoiceItemDto>.SuccessResult(invoiceItem, "Invoice item created successfully");
+                return CreatedAtAction(nameof(GetInvoiceItem), new { id = invoiceItem.Id }, response);
             }
-            catch (Exception ex)
+            catch (InvalidOperationException ex)
             {
-                _logger.LogError(ex, "Error creating invoice item");
-                return BadRequest(new { message = "Error creating invoice item", error = ex.Message });
+                _logger.LogWarning("Failed to create invoice item: {Error}", ex.Message);
+                return BadRequest(ApiResponse<object>.ErrorResult(ex.Message));
             }
         }
 
@@ -82,13 +98,16 @@ namespace MyApp.WebAPI.Controllers
         /// </remarks>
         [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
         [HttpDelete("{id}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> DeleteInvoiceItem(int id)
         {
-            var result = await _invoiceItemService.DeleteInvoiceItemAsync(id);
+            var command = new DeleteInvoiceItemCommand(id);
+            var result = await _mediator.Send(command);
 
             if (!result)
             {
-                return NotFound(new { message = "InvoiceItem not found" });
+                return NotFound(ApiResponse<object>.ErrorResult("InvoiceItem not found"));
             }
 
             return NoContent();
