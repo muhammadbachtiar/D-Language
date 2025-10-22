@@ -72,7 +72,6 @@
                     </MudSelect>
                 </MudStack>
                 <MudStack Row="true" Spacing="2">
-                    @* <MudButton Href="@AppRoutes.ClassDetails" Variant="Variant.Filled" Color="Color.Secondary" Class="button-detail ma-0">Add to Cart</MudButton> *@
                     <MudButton OnClick="AddToCartAsync" Disabled="@(value == 0 || isAddingToCart)" Variant="Variant.Filled" Color="Color.Secondary" Class="button-detail ma-0">
                         @(isAddingToCart ? "Adding..." : "Add to Cart")
                     </MudButton>
@@ -81,7 +80,9 @@
                         <MudText Color="Color.Info">@actionMessage</MudText>
                     }
 
-                    <MudButton Href="@AppRoutes.ClassDetails" Variant="Variant.Filled" Color="Color.Primary" Class="button-detail ma-0">Buy Now</MudButton>
+                    <MudButton OnClick="BuyNowAsync" Variant="Variant.Filled" Color="Color.Primary" Class="button-detail ma-0">
+                        Buy Now
+                    </MudButton>
                 </MudStack>
             </MudItem>
         }
@@ -93,7 +94,6 @@
         <MudText Typo="Typo.subtitle1">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</MudText>
         <MudText Typo="Typo.subtitle1">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</MudText>
     </MudStack>
-    
 </MudContainer>
 
 @* Recommended Class *@
@@ -112,7 +112,7 @@
         }
         else
         {
-            @foreach (var c in courses.Take(3)) {
+            @foreach (var c in randomRecommendations) {
                 <MudItem xs="12" sm="6" md="4" Class="d-flex justify-center">
                     <CardClass
                         CourseId="@(c.Id)"
@@ -136,6 +136,7 @@
     private CourseDto? course;
     private List<ScheduleDto>? schedules;
     private List<CourseDto>? courses;
+    private List<CourseDto> randomRecommendations = new();
     private CartDto? cart;
     private bool isLoading = true;
     private string? loadError;
@@ -176,7 +177,25 @@
         Console.WriteLine($"[DEBUG] Course  : {(course?.Title ?? "Untitled")}");
         Console.WriteLine($"[DEBUG] ImageUrl: {(course?.ImageUrl ?? "/images/placeholder.png")}");
         Console.WriteLine($"[DEBUG] Price   : {(course?.Price ?? 0m)}"); *@
+        @* Courses *@
+        var coursesResponse = await Http.GetFromJsonAsync<ApiResponse<IEnumerable<CourseDto>>>("api/courses?isActive=true");
+        if (coursesResponse?.Success == true && coursesResponse.Data != null)
+        {
+            courses = coursesResponse.Data.ToList();
 
+            // filter keluar course yang sedang dibuka
+            var candidates = courses.Where(c => c.Id != courseId).ToList();
+
+            // jika ingin acak, cara sederhana dengan Guid
+            @* randomRecommendations = candidates
+                .OrderBy(_ => Guid.NewGuid())
+                .Take(3)
+                .ToList(); *@
+
+            // alternatif: gunakan Random untuk performa sedikit lebih baik pada koleksi besar
+            randomRecommendations = TakeRandom(candidates, 3);
+        }
+        
         @* Schedules *@
         var apiResponseSchedules = await Http.GetFromJsonAsync<ApiResponse<List<ScheduleDto>>>("http://localhost:5099/api/schedules", options);
         // filtering schedules based on CourseId
@@ -204,15 +223,29 @@
         Console.WriteLine($"[DEBUG] ScheduleId selected: {newValue}");
     }
 
+    // alternatif helper: mengambil n item acak tanpa seeding bias (lebih efisien untuk koleksi besar)
+    private static List<T> TakeRandom<T>(IList<T> source, int count)
+    {
+        if (source == null || source.Count == 0) return new List<T>();
+        if (count >= source.Count) return source.ToList();
+
+        var rng = new Random();
+        // Fisher–Yates partial shuffle
+        var result = new List<T>(count);
+        var indices = Enumerable.Range(0, source.Count).ToArray();
+        for (int i = 0; i < count; i++)
+        {
+            int j = rng.Next(i, source.Count);
+            int idx = indices[j];
+            indices[j] = indices[i];
+            result.Add(source[idx]);
+        }
+        return result;
+    }
 
     protected override async Task OnInitializedAsync()
     {
-        @* Courses *@
-        var coursesResponse = await Http.GetFromJsonAsync<ApiResponse<IEnumerable<CourseDto>>>("api/courses?isActive=true");
-        if (coursesResponse?.Success == true && coursesResponse.Data != null)
-        {
-            courses = coursesResponse.Data.ToList();
-        }
+        
 
         @* MyCart *@
         var options = new System.Text.Json.JsonSerializerOptions
@@ -264,90 +297,15 @@
 
         try
         {
-            // Ambil token dari localStorage (ganti key jika beda)
-            var protectedResult = await ProtectedLocalStorage.GetAsync<string>("authToken");
-            if (!protectedResult.Success || string.IsNullOrWhiteSpace(protectedResult.Value))
-            {
-                Snackbar.Add("Anda belum masuk. Silakan login terlebih dahulu.", Severity.Error);
-                Console.WriteLine("[DEBUG] token protected null or empty.");
-                return;
-            }
-
-            var token = protectedResult.Value.StartsWith("Bearer ") ? protectedResult.Value.Substring(7) : protectedResult.Value;
-
-            var dto = new CreateCartItemDto
-            {
-                CartId = cart?.Id ?? 0,
-                CourseId = course.Id,
-                ScheduleId = value
-            };
-
-            var json = JsonSerializer.Serialize(dto);
-            using var request = new HttpRequestMessage(HttpMethod.Post, "api/cartitems")
-            {
-                Content = new StringContent(json, Encoding.UTF8, "application/json")
-            };
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-
-            Console.WriteLine($"[DEBUG] Sending Authorization: Bearer {token.Substring(0, Math.Min(32, token.Length))}...");
-
-            var response = await Http.SendAsync(request);
-            var body = await response.Content.ReadAsStringAsync();
-            Console.WriteLine($"[DEBUG] resp code: {response.StatusCode}, body: {body}");
-
-            if (response.IsSuccessStatusCode)
+            var createdId = await AddCartItemInternalAsync(course.Id, value);
+            if (createdId > 0)
             {
                 Snackbar.Add("Berhasil ditambahkan ke keranjang.", Severity.Success);
-                // refresh cart lokal
-                var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-                var cartResp = await Http.GetFromJsonAsync<ApiResponse<CartDto>>("api/cart/my-cart", options);
-                cart = cartResp?.Data;
-
-                // Ambil jumlah item dari cart DTO jika tersedia, sinkron ke CartState
-                int newCount = 0;
-                if (cart != null && cart.CartItems != null)
-                {
-                    newCount = cart.CartItems.Count;
-                }
-                else
-                {
-                    // fallback: jika server tidak mengembalikan cart detail, increment lokal
-                    newCount = CartState.Count + 1;
-                }
-
-                CartState.SetCount(newCount);
-
-                Console.WriteLine("[DEBUG] Item successfully added to cart.");
             }
-            else if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
-            {
-                Snackbar.Add("Akses ditolak. Token tidak valid atau sesi telah berakhir. Silakan login ulang.", Severity.Error);
-                Console.WriteLine($"[DEBUG] Unauthorized. body: {body}");
+            else {
+                Snackbar.Add("Gagal ditambahkan ke keranjang.", Severity.Error);
             }
-            else
-            {
-                // tampilkan pesan server jika ada atau status code
-                string msg;
 
-                try
-                {
-                    var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-                    var errorResp = JsonSerializer.Deserialize<ErrorResponse>(body, options);
-
-                    msg = !string.IsNullOrWhiteSpace(errorResp?.Message)
-                        ? errorResp.Message
-                        : $"Server returned {response.StatusCode}";
-                }
-                catch
-                {
-                    // fallback kalau parsing gagal
-                    msg = $"Server returned {response.StatusCode}";
-                }
-
-                Snackbar.Add($"Gagal menambahkan ke keranjang: {msg}", Severity.Error);
-                Console.WriteLine($"[DEBUG] AddToCart failed: {response.StatusCode} - {msg}");
-
-            }
         }
         catch (Exception ex)
         {
@@ -358,6 +316,130 @@
         {
             isAddingToCart = false;
             StateHasChanged();
+        }
+    }
+
+    private bool isBuyingNow = false;
+    private async Task BuyNowAsync() 
+    {
+        if (value == 0)
+        {
+            Snackbar.Add("Pilih jadwal terlebih dahulu.", Severity.Warning);
+            return;
+        }
+
+        if (course is null)
+        {
+            Snackbar.Add("Data kelas tidak tersedia.", Severity.Error);
+            return;
+        }
+
+        isBuyingNow = true;
+        try
+        {
+            var createdId = await AddCartItemInternalAsync(course.Id, value);
+            if (createdId > 0)
+            {
+                NavigationManager.NavigateTo($"/checkout?selectCartItemId={createdId}");
+            }
+            else
+            {
+                NavigationManager.NavigateTo("/checkout");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[DEBUG] Exception BuyNowAsync: {ex}");
+            Snackbar.Add("Terjadi kesalahan saat memproses Buy Now.", Severity.Error);
+        }
+        finally
+        {
+            isBuyingNow = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task<int> AddCartItemInternalAsync(int courseId, int scheduleId, CancellationToken ct = default)
+    {
+        if (course is null)
+            throw new InvalidOperationException("course is null");
+
+        var protectedResult = await ProtectedLocalStorage.GetAsync<string>("authToken");
+        if (!protectedResult.Success || string.IsNullOrWhiteSpace(protectedResult.Value))
+        {
+            Snackbar.Add("Anda belum masuk. Silakan login terlebih dahulu.", Severity.Error);
+            return 0;
+        }
+
+        var token = protectedResult.Value.StartsWith("Bearer ") ? protectedResult.Value.Substring(7) : protectedResult.Value;
+
+        var dto = new CreateCartItemDto
+        {
+            CartId = cart?.Id ?? 0,
+            CourseId = courseId,
+            ScheduleId = scheduleId
+        };
+
+        var json = JsonSerializer.Serialize(dto);
+        using var request = new HttpRequestMessage(HttpMethod.Post, "api/cartitems")
+        {
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
+        };
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        var response = await Http.SendAsync(request, ct);
+        var body = await response.Content.ReadAsStringAsync(ct);
+
+        if (response.IsSuccessStatusCode)
+        {
+            // refresh cart dari server
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            var cartResp = await Http.GetFromJsonAsync<ApiResponse<CartDto>>("api/cart/my-cart", options, ct);
+            cart = cartResp?.Data;
+
+            // sinkron CartState count
+            int newCount = 0;
+            if (cart != null && cart.CartItems != null)
+                newCount = cart.CartItems.Count;
+            else
+                newCount = CartState.Count + 1;
+
+            CartState.SetCount(newCount);
+
+            // coba ambil id CartItem yang baru dibuat
+            if (cart != null && cart.CartItems != null)
+            {
+                var matched = cart.CartItems
+                                .Where(ci => ci.CourseId == courseId && ci.ScheduleId == scheduleId)
+                                .FirstOrDefault();
+
+                if (matched != null)
+                    return matched.Id;
+            }
+
+            return 0;
+        }
+        else if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+        {
+            Snackbar.Add("Akses ditolak. Token tidak valid atau sesi telah berakhir. Silakan login ulang.", Severity.Error);
+            return 0;
+        }
+        else
+        {
+            string msg;
+            try
+            {
+                var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+                var errorResp = JsonSerializer.Deserialize<ErrorResponse>(body, options);
+                msg = !string.IsNullOrWhiteSpace(errorResp?.Message) ? errorResp.Message : $"Server returned {response.StatusCode}";
+            }
+            catch
+            {
+                msg = $"Server returned {response.StatusCode}";
+            }
+
+            Snackbar.Add($"Gagal menambahkan ke keranjang: {msg}", Severity.Error);
+            return 0;
         }
     }
 }
