@@ -99,7 +99,7 @@ if (jwtSettings == null || string.IsNullOrEmpty(jwtSettings.SecretKey))
     throw new InvalidOperationException("JwtSettings is not configured properly in appsettings.json");
 }
 builder.Services.AddSingleton(jwtSettings);
-// ========== EMAIL CONFIGURATION ========== ✅ TAMBAHKAN INI
+// ========== EMAIL CONFIGURATION ==========
 var emailSettings = builder.Configuration.GetSection("EmailSettings").Get<EmailSettings>();
 if (emailSettings == null)
 {
@@ -107,7 +107,7 @@ if (emailSettings == null)
 }
 builder.Services.AddSingleton(emailSettings);
 
-// ========== APP SETTINGS ========== ✅ TAMBAHKAN INI
+// ========== APP SETTINGS ==========
 var appSettings = builder.Configuration.GetSection("AppSettings").Get<AppSettings>();
 if (appSettings == null)
 {
@@ -167,7 +167,7 @@ builder.Services.AddAuthorization(AuthorizationPolicies.ConfigurePolicies);
 //builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
-builder.Services.AddScoped<IUserService, UserService>();
+// builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IScheduleService, ScheduleService>();
 builder.Services.AddScoped<ICartItemService, CartItemService>();
 builder.Services.AddScoped<ICourseService, CourseService>();
@@ -183,6 +183,7 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ICartRepository, CartRepository>();
+
 // ========== CORS ==========
 builder.Services.AddCors(options =>
 {

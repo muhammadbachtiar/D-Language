@@ -2,10 +2,10 @@ using AutoMapper;
 using MediatR;
 using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Exceptions;
-using MyApp.WebAPI.Features.Cart.Queries;
+using MyApp.WebAPI.Features.Carts.Queries;
 using MyApp.WebAPI.Repositories.Interfaces;
 
-namespace MyApp.WebAPI.Features.Cart.Handlers
+namespace MyApp.WebAPI.Features.Carts.Handlers
 {
     public class GetAllCartsQueryHandler : IRequestHandler<GetAllCartsQuery, IEnumerable<CartDto>>
     {

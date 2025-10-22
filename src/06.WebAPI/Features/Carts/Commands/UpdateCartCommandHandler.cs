@@ -1,10 +1,10 @@
 using AutoMapper;
 using MediatR;
 using MyApp.WebAPI.DTOs;
-using MyApp.WebAPI.Features.Cart.Commands;
+using MyApp.WebAPI.Features.Carts.Commands;
 using MyApp.WebAPI.Repositories.Interfaces;
 
-namespace MyApp.WebAPI.Features.Cart.Handlers
+namespace MyApp.WebAPI.Features.Carts.Handlers
 {
     public class UpdateCartCommandHandler : IRequestHandler<UpdateCartCommand, CartDto?>
     {

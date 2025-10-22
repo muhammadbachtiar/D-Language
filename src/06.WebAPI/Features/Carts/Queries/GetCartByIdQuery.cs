@@ -1,7 +1,7 @@
 using MediatR;
 using MyApp.WebAPI.DTOs;
 
-namespace MyApp.WebAPI.Features.Cart.Queries
+namespace MyApp.WebAPI.Features.Carts.Queries
 {
     public record GetCartByIdQuery(int Id) : IRequest<CartDto?>;
 }
