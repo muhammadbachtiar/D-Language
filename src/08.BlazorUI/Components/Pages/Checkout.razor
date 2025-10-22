@@ -60,6 +60,7 @@ else
 @code{
     private bool _isLoading = true;
     private bool IsPayButtonDisabled => !CartItems.Any(item => item.IsSelected);
+    private int? selectCartItemIdFromQuery = null;    
     
     public bool IsCheckedAll{
         get => CartItems.All(item => item.IsSelected);
@@ -85,8 +86,18 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        ParseQuery();
         await LoadCartData();
     }
+
+    private void ParseQuery()
+    {
+        var uri = Navigation.ToAbsoluteUri(Navigation.Uri);
+        var query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(uri.Query);
+        if (query.TryGetValue("selectCartItemId", out var val) && int.TryParse(val.FirstOrDefault(), out var id))
+            selectCartItemIdFromQuery = id;
+    }
+
 
     private async Task LoadCartData()
     {
@@ -120,8 +131,29 @@ else
                 // Sinkronisasi count ke CartState menggunakan data server
                 var serverCount = response.Data.CartItems?.Count ?? 0;
                 CartState.SetCount(serverCount);
+
+                // jika ada query selectCartItemId, coba apply selection
+                    if (selectCartItemIdFromQuery.HasValue)
+                    {
+                        var matched = CartItems.FirstOrDefault(ci => ci.Id == selectCartItemIdFromQuery.Value);
+                        if (matched != null)
+                        {
+                            // pilih hanya item yang diminta
+                            foreach (var ci in CartItems)
+                                ci.IsSelected = false;
+
+                            matched.IsSelected = true;
+                            StateHasChanged();
+                        }
+                    }
+                    else
+                    {
+                        // tidak ada query selection, selesai
+                        StateHasChanged();
+                    }
+
             }
-                else
+            else
             {
                 // response kosong -> pastikan model dikosongkan dan state disinkronkan ke 0
                 CartItems = new List<CartItemModel>();
