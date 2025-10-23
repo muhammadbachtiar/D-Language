@@ -1,46 +1,46 @@
 # SonarQube Analysis Script for Windows
 # Run this in PowerShell
 
-Write-Host "🔍 Starting SonarQube Analysis for MyApp..." -ForegroundColor Cyan
+Write-Host "Starting SonarQube Analysis for MyApp..." -ForegroundColor Cyan
 Write-Host "==============================================" -ForegroundColor Cyan
 
 # Configuration
-$PROJECT_KEY = "MyApp"
-$PROJECT_NAME = "MyApp - ASP.NET Core"
+$PROJECT_KEY = "DLanguage"
+$PROJECT_NAME = "DLanguage"
 $SONAR_HOST = "http://localhost:9000"
-$SONAR_TOKEN = "squ_cff0848df1b807785eaa785f3eb1d1ce8adf1e5a" # Replace with your actual token
+$SONAR_TOKEN = "sqa_24d760eab4d83359b62317c0e2185a3fc79c9fd5"
 
 # Check if SonarQube is running
 Write-Host ""
-Write-Host "📡 Checking SonarQube server..." -ForegroundColor Yellow
+Write-Host "Checking SonarQube server..." -ForegroundColor Yellow
 try {
     $response = Invoke-WebRequest -Uri "$SONAR_HOST/api/system/status" -UseBasicParsing -ErrorAction Stop
-    Write-Host "✓ SonarQube server is running" -ForegroundColor Green
+    Write-Host "SonarQube server is running" -ForegroundColor Green
 } catch {
-    Write-Host "✗ SonarQube server is not accessible at $SONAR_HOST" -ForegroundColor Red
+    Write-Host "SonarQube server is not accessible at $SONAR_HOST" -ForegroundColor Red
     Write-Host "Please start SonarQube using: docker-compose up -d" -ForegroundColor Yellow
     exit 1
 }
 
 # Check if dotnet-sonarscanner is installed
 Write-Host ""
-Write-Host "🔧 Checking dotnet-sonarscanner..." -ForegroundColor Yellow
+Write-Host "Checking dotnet-sonarscanner..." -ForegroundColor Yellow
 $tools = dotnet tool list -g
 if ($tools -match "dotnet-sonarscanner") {
-    Write-Host "✓ dotnet-sonarscanner is installed" -ForegroundColor Green
+    Write-Host "dotnet-sonarscanner is installed" -ForegroundColor Green
 } else {
-    Write-Host "⚠ dotnet-sonarscanner not found. Installing..." -ForegroundColor Yellow
+    Write-Host "dotnet-sonarscanner not found. Installing..." -ForegroundColor Yellow
     dotnet tool install --global dotnet-sonarscanner
 }
 
 # Clean previous build
 Write-Host ""
-Write-Host "🧹 Cleaning previous build..." -ForegroundColor Yellow
+Write-Host "Cleaning previous build..." -ForegroundColor Yellow
 dotnet clean MyApp.sln
 
 # Begin SonarQube analysis
 Write-Host ""
-Write-Host "🚀 Starting SonarQube scanner..." -ForegroundColor Cyan
+Write-Host "Starting SonarQube scanner..." -ForegroundColor Cyan
 dotnet sonarscanner begin `
     /k:"$PROJECT_KEY" `
     /n:"$PROJECT_NAME" `
@@ -52,23 +52,23 @@ dotnet sonarscanner begin `
     /d:sonar.exclusions="**/wwwroot/**,**/obj/**,**/bin/**"
 
 if ($LASTEXITCODE -ne 0) {
-    Write-Host "✗ Failed to start SonarQube scanner" -ForegroundColor Red
+    Write-Host "Failed to start SonarQube scanner" -ForegroundColor Red
     exit 1
 }
 
 # Build the project
 Write-Host ""
-Write-Host "🔨 Building project..." -ForegroundColor Yellow
+Write-Host "Building project..." -ForegroundColor Yellow
 dotnet build MyApp.sln --configuration Release
 
 if ($LASTEXITCODE -ne 0) {
-    Write-Host "✗ Build failed" -ForegroundColor Red
+    Write-Host "Build failed" -ForegroundColor Red
     exit 1
 }
 
 # Run tests with coverage
 Write-Host ""
-Write-Host "🧪 Running tests with coverage..." -ForegroundColor Yellow
+Write-Host "Running tests with coverage..." -ForegroundColor Yellow
 dotnet test MyApp.sln `
     --configuration Release `
     --no-build `
@@ -79,21 +79,21 @@ dotnet test MyApp.sln `
 
 # End SonarQube analysis
 Write-Host ""
-Write-Host "📤 Uploading results to SonarQube..." -ForegroundColor Cyan
+Write-Host "Uploading results to SonarQube..." -ForegroundColor Cyan
 dotnet sonarscanner end /d:sonar.login="$SONAR_TOKEN"
 
 if ($LASTEXITCODE -eq 0) {
     Write-Host ""
-    Write-Host "✓ SonarQube analysis completed successfully!" -ForegroundColor Green
+    Write-Host "SonarQube analysis completed successfully!" -ForegroundColor Green
     Write-Host ""
-    Write-Host "📊 View results at: $SONAR_HOST/dashboard?id=$PROJECT_KEY" -ForegroundColor Cyan
+    Write-Host "View results at: $SONAR_HOST/dashboard?id=$PROJECT_KEY" -ForegroundColor Cyan
     Write-Host ""
-    Write-Host "💡 Tips:" -ForegroundColor Yellow
-    Write-Host "  - Check 'Issues' tab for code smells, bugs, and vulnerabilities"
-    Write-Host "  - Review 'Security Hotspots' for potential security issues"
-    Write-Host "  - Monitor 'Coverage' to see test coverage metrics"
+    Write-Host "Tips:" -ForegroundColor Yellow
+    Write-Host "  - Check Issues tab for code smells, bugs, and vulnerabilities"
+    Write-Host "  - Review Security Hotspots for potential security issues"
+    Write-Host "  - Monitor Coverage to see test coverage metrics"
     Write-Host ""
 } else {
-    Write-Host "✗ SonarQube analysis failed" -ForegroundColor Red
+    Write-Host "SonarQube analysis failed" -ForegroundColor Red
     exit 1
 }
