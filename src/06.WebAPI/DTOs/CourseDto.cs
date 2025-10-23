@@ -8,8 +8,8 @@ namespace MyApp.WebAPI.DTOs
         public string ImageUrl { get; set; } = default!;
         public decimal Price { get; set; }
         public int CategoryId { get; set; }
-        public bool IsActive { get; set; }
         public string? CategoryTitle { get; set; }
+        public bool IsActive { get; set; }
     }
 
     public sealed class CreateCourseDto

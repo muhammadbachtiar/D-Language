@@ -10,6 +10,7 @@ public class UnitOfWork : IUnitOfWork
     private IDbContextTransaction? _transaction;
 
     private IUserRepository? _users;
+    private ICourseRepository? _courses;
     private ICartRepository? _carts;
     private ICartItemRepository? _cartItems;
     private IPaymentMethodRepository? _paymentMethods;
@@ -19,6 +20,7 @@ public class UnitOfWork : IUnitOfWork
     }
 
     public IUserRepository Users => _users ??= new UserRepository(_context);
+    public ICourseRepository Courses => _courses ??= new CourseRepository(_context);
     public ICartRepository Carts => _carts ??= new CartRepository(_context);
     public ICartItemRepository CartItems => _cartItems ??= new CartItemRepository(_context);
     public IPaymentMethodRepository PaymentMethods => _paymentMethods ??= new PaymentMethodRepository(_context);
