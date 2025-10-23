@@ -5,6 +5,10 @@ public interface IUnitOfWork : IAsyncDisposable
     ICartRepository Carts { get; }
     ICartItemRepository CartItems { get; }
     IPaymentMethodRepository PaymentMethods { get; }
+    ICategoryRepository Categories { get; }
+    IScheduleRepository Schedules { get; }
+
+    IAdminRepository Admins { get; }
 
     Task BeginTransactionAsync();
     Task CommitTransactionAsync();
