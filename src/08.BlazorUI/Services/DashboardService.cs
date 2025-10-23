@@ -19,14 +19,14 @@ namespace MyApp.BlazorUI.Services
         private readonly HttpClient _httpClient;
         private readonly ILogger<DashboardApiService> _logger;
         public DashboardApiService(
-            HttpClient httpClient, 
+            HttpClient httpClient,
             ILogger<DashboardApiService> logger)
         {
             _httpClient = httpClient;
             _logger = logger;
         }
 
-       public async Task<DashboardDto?> GetDashboardSummaryAsync()
+        public async Task<DashboardDto?> GetDashboardSummaryAsync()
         {
             try
             {
@@ -34,13 +34,14 @@ namespace MyApp.BlazorUI.Services
 
                 if (response.IsSuccessStatusCode)
                 {
-                            var json = await response.Content.ReadAsStringAsync();
-                            var result = JsonSerializer.Deserialize<DashboardDto>(json, new JsonSerializerOptions
-                            {
-                                PropertyNameCaseInsensitive = true
-                            });
+                    var json = await response.Content.ReadAsStringAsync();
 
-                    return result;
+                    var result = JsonSerializer.Deserialize<ApiResponse<DashboardDto>>(json, new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+
+                    return result?.Data;
                 }
 
                 _logger.LogWarning("Dashboard summary request failed: {StatusCode}", response.StatusCode);
@@ -52,5 +53,6 @@ namespace MyApp.BlazorUI.Services
                 return null;
             }
         }
+
     }
 }

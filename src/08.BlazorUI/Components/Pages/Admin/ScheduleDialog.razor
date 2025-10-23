@@ -104,6 +104,7 @@
                 // Update existing schedule
                 var updateDto = new UpdateScheduleDto
                 {
+                    CourseId = Course.Id,
                     ScheduleAt = scheduleAt
                 };
                 var response = await ScheduleApiService.UpdateScheduleAsync(_editingScheduleId.Value, updateDto);
