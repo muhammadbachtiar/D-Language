@@ -10,6 +10,7 @@ public class UnitOfWork : IUnitOfWork
     private IDbContextTransaction? _transaction;
 
     private IUserRepository? _users;
+    private ICourseRepository? _courses;
     private ICartRepository? _carts;
     private ICartItemRepository? _cartItems;
     private IPaymentMethodRepository? _paymentMethods;
@@ -17,15 +18,29 @@ public class UnitOfWork : IUnitOfWork
     private IInvoiceItemRepository? _invoiceItems;
     private IMyCourseRepository? _myCourses;
 
+
+    private ICategoryRepository? _categories;
+
+    private IScheduleRepository? _schedules;
+
+    private IAdminRepository? _admins;
+
     public UnitOfWork(DlanguageDbContext context)
     {
         _context = context;
     }
 
     public IUserRepository Users => _users ??= new UserRepository(_context);
+    public ICourseRepository Courses => _courses ??= new CourseRepository(_context);
     public ICartRepository Carts => _carts ??= new CartRepository(_context);
     public ICartItemRepository CartItems => _cartItems ??= new CartItemRepository(_context);
     public IPaymentMethodRepository PaymentMethods => _paymentMethods ??= new PaymentMethodRepository(_context);
+    public ICategoryRepository Categories => _categories ??= new CategoryRepository(_context);
+
+    public IScheduleRepository Schedules => _schedules ??= new ScheduleRepository(_context);
+
+    public IAdminRepository Admins => _admins ??= new AdminRepository(_context);
+    
     public IInvoiceRepository Invoices => _invoices ??= new InvoiceRepository(_context);
     public IInvoiceItemRepository InvoiceItems => _invoiceItems ??= new InvoiceItemRepository(_context);
     public IMyCourseRepository MyCourses => _myCourses ??= new MyCourseRepository(_context);

@@ -1,31 +1,39 @@
 using Microsoft.AspNetCore.Mvc;
 using MyApp.WebAPI.DTOs;
-using MyApp.WebAPI.Services;
+using MyApp.WebAPI.Configuration;
 using Microsoft.AspNetCore.Authorization;
+using MediatR;
+using MyApp.WebAPI.Features.Schedules.Commands;
+using MyApp.WebAPI.Features.Schedules.Queries;
 using MyApp.WebAPI.Models;
 
-[ApiController]
-[Route("api/[controller]")]
-[Produces("application/json")]
-public class SchedulesController : ControllerBase
+namespace MyApp.WebAPI.Controllers
 {
-    private readonly IScheduleService _scheduleService;
-    private readonly ILogger<SchedulesController> _logger;
-
-    public SchedulesController(IScheduleService scheduleService, ILogger<SchedulesController> logger)
+    [ApiController]
+    [Route("api/[controller]")]
+    [Produces("application/json")]
+    public class SchedulesController : ControllerBase
     {
-        _scheduleService = scheduleService;
-        _logger = logger;
-    }
+        private readonly IMediator _mediator;
+        private readonly ILogger<SchedulesController> _logger;
 
-    [HttpGet]
-    [ProducesResponseType(typeof(ApiResponse<IEnumerable<ScheduleDto>>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetAll([FromQuery] int? courseId)
-    {
-        _logger.LogInformation("Fetching schedules{0}", courseId.HasValue ? $" for CourseId = {courseId}" : "");
-         try
+        public SchedulesController(IMediator mediator, ILogger<SchedulesController> logger)
+        {
+            _mediator = mediator;
+            _logger = logger;
+        }
+
+        [HttpGet]
+        [ProducesResponseType(typeof(ApiResponse<IEnumerable<ScheduleDto>>), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetAll([FromQuery] int? courseId)
+        {
+            try
             {
-                var schedules = await _scheduleService.GetAllSchedulesAsync(courseId);
+                _logger.LogInformation("Fetching schedules{0}", courseId.HasValue ? $" for CourseId = {courseId}" : "");
+
+                var query = new GetAllSchedulesQuery(courseId);
+                var schedules = await _mediator.Send(query);
+
                 return Ok(new ApiResponse<IEnumerable<ScheduleDto>>
                 {
                     Success = true,
@@ -43,79 +51,91 @@ public class SchedulesController : ControllerBase
                     Data = new List<ScheduleDto>()
                 });
             }
-    }
-    
-
-    [HttpGet("{id}")]
-    [ProducesResponseType(typeof(ApiResponse<ScheduleDto>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> GetScheduleById(int id)
-    {
-        _logger.LogInformation("Fetching schedule with ID: {ScheduleId}", id);
-        var schedule = await _scheduleService.GetScheduleByIdAsync(id);
-        if (schedule == null)
-        {
-            _logger.LogWarning("Schedule with ID {ScheduleId} not found", id);
-            return NotFound(ApiResponse<object>.ErrorResult($"Schedule with ID {id} not found"));
         }
-        return Ok(ApiResponse<ScheduleDto>.SuccessResult(schedule));
-    }
 
-    [HttpPost]
-    [ProducesResponseType(typeof(ApiResponse<ScheduleDto>), StatusCodes.Status201Created)]
-    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> CreateSchedule(CreateScheduleDto createScheduleDto)
-    {
-        try
+        [HttpGet("{id}")]
+        [ProducesResponseType(typeof(ApiResponse<ScheduleDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> GetScheduleById(int id)
         {
-            _logger.LogInformation("Creating new schedule for CourseId: {CourseId}", createScheduleDto.CourseId);
-            var schedule = await _scheduleService.CreateScheduleAsync(createScheduleDto);
-            var response = ApiResponse<ScheduleDto>.SuccessResult(schedule, "Schedule created successfully");
-            return CreatedAtAction(nameof(GetScheduleById), new { id = schedule.Id }, response);
-        }
-        catch (InvalidOperationException ex)
-        {
-            _logger.LogWarning("Failed to create schedule: {Error}", ex.Message);
-            return BadRequest(ApiResponse<object>.ErrorResult(ex.Message));
-        }
-    }
+            _logger.LogInformation("Fetching schedule with ID: {ScheduleId}", id);
 
-    [HttpPut("{id}")]
-    [ProducesResponseType(typeof(ApiResponse<ScheduleDto>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
-    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> UpdateSchedule(int id, UpdateScheduleDto updateScheduleDto)
-    {
-        try
-        {
-            _logger.LogInformation("Updating schedule with ID: {ScheduleId}", id);
-            var schedule = await _scheduleService.UpdateScheduleAsync(id, updateScheduleDto);
+            var query = new GetScheduleByIdQuery(id);
+            var schedule = await _mediator.Send(query);
+
             if (schedule == null)
             {
-                _logger.LogWarning("Schedule with ID {ScheduleId} not found for update", id);
+                _logger.LogWarning("Schedule with ID {ScheduleId} not found", id);
                 return NotFound(ApiResponse<object>.ErrorResult($"Schedule with ID {id} not found"));
             }
-            return Ok(ApiResponse<ScheduleDto>.SuccessResult(schedule, "Schedule updated successfully"));
+            return Ok(ApiResponse<ScheduleDto>.SuccessResult(schedule));
         }
-        catch (InvalidOperationException ex)
-        {
-            _logger.LogWarning("Failed to update schedule: {Error}", ex.Message);
-            return BadRequest(ApiResponse<object>.ErrorResult(ex.Message));
-        }
-    }
 
-    [HttpDelete("{id}")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> DeleteSchedule(int id)
-    {
-        _logger.LogInformation("Deleting schedule with ID: {ScheduleId}", id);
-        var result = await _scheduleService.DeleteScheduleAsync(id);
-        if (!result)
+        [HttpPost]
+        [ProducesResponseType(typeof(ApiResponse<ScheduleDto>), StatusCodes.Status201Created)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> CreateSchedule(CreateScheduleDto createScheduleDto)
         {
-            _logger.LogWarning("Schedule with ID {ScheduleId} not found or cannot be deleted", id);
-            return NotFound(ApiResponse<object>.ErrorResult($"Schedule with ID {id} not found or has associated items"));
+            try
+            {
+                _logger.LogInformation("Creating new schedule for CourseId: {CourseId}", createScheduleDto.CourseId);
+
+                var command = new CreateScheduleCommand(createScheduleDto);
+                var schedule = await _mediator.Send(command);
+
+                var response = ApiResponse<ScheduleDto>.SuccessResult(schedule, "Schedule created successfully");
+                return CreatedAtAction(nameof(GetScheduleById), new { id = schedule.Id }, response);
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning("Failed to create schedule: {Error}", ex.Message);
+                return BadRequest(ApiResponse<object>.ErrorResult(ex.Message));
+            }
         }
-        return NoContent();
+
+        [HttpPut("{id}")]
+        [ProducesResponseType(typeof(ApiResponse<ScheduleDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> UpdateSchedule(int id, UpdateScheduleDto updateScheduleDto)
+        {
+            try
+            {
+                _logger.LogInformation("Updating schedule with ID: {ScheduleId}", id);
+
+                var command = new UpdateScheduleCommand(id, updateScheduleDto);
+                var schedule = await _mediator.Send(command);
+
+                if (schedule == null)
+                {
+                    _logger.LogWarning("Schedule with ID {ScheduleId} not found for update", id);
+                    return NotFound(ApiResponse<object>.ErrorResult($"Schedule with ID {id} not found"));
+                }
+                return Ok(ApiResponse<ScheduleDto>.SuccessResult(schedule, "Schedule updated successfully"));
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning("Failed to update schedule: {Error}", ex.Message);
+                return BadRequest(ApiResponse<object>.ErrorResult(ex.Message));
+            }
+        }
+
+        [HttpDelete("{id}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> DeleteSchedule(int id)
+        {
+            _logger.LogInformation("Deleting schedule with ID: {ScheduleId}", id);
+
+            var command = new DeleteScheduleCommand(id);
+            var result = await _mediator.Send(command);
+
+            if (!result)
+            {
+                _logger.LogWarning("Schedule with ID {ScheduleId} not found or cannot be deleted", id);
+                return NotFound(ApiResponse<object>.ErrorResult($"Schedule with ID {id} not found or has associated items"));
+            }
+            return NoContent();
+        }
     }
 }

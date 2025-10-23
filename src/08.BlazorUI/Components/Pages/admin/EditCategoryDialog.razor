@@ -12,6 +12,9 @@
     <DialogContent>
          <MudForm @ref="_form" Model="@_category" Validation="@(new Func<object, string?>(Validate))">
             <MudTextField @bind-Value="_category.Title" Label="Title" Variant="Variant.Outlined" Required="true" Validation="@(ValidateTitle)" />
+             <MudTextField @bind-Value="_category.Description" Label="Description" Variant="Variant.Outlined" Required="true" Lines="3" />
+        
+            
             <MudText Typo="Typo.body2" Class="mt-2">Gambar Logo Kategori:</MudText>
             <ImageUpload FileChanged="OnLogoSelected" />
             @if (_selectedLogo is not null)

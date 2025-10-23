@@ -166,28 +166,32 @@ builder.Services.AddAuthorization(AuthorizationPolicies.ConfigurePolicies);
 // ========== REGISTER SERVICES ==========
 //builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
-builder.Services.AddScoped<ICategoryService, CategoryService>();
+// builder.Services.AddScoped<ICategoryService, CategoryService>();
 // builder.Services.AddScoped<IUserService, UserService>();
-builder.Services.AddScoped<IScheduleService, ScheduleService>();
+// builder.Services.AddScoped<IScheduleService, ScheduleService>();
 // builder.Services.AddScoped<ICartItemService, CartItemService>();
-builder.Services.AddScoped<ICourseService, CourseService>();
+// builder.Services.AddScoped<ICourseService, CourseService>();
 //builder.Services.AddScoped<ICartService, CartService>();
 //builder.Services.AddScoped<IPaymentMethodService, PaymentMethodService>();
 //builder.Services.AddScoped<IMyCourseService, MyCourseService>();
 //builder.Services.AddScoped<IInvoiceService, InvoiceService>();
 //builder.Services.AddScoped<IInvoiceItemService, InvoiceItemService>();
-builder.Services.AddScoped<IAdminService, AdminService>();
+// builder.Services.AddScoped<IAdminService, AdminService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<ICourseRepository, CourseRepository>();
 builder.Services.AddScoped<ICartRepository, CartRepository>();
 builder.Services.AddScoped<ICartItemRepository, CartItemRepository>();
 builder.Services.AddScoped<IPaymentMethodRepository, PaymentMethodRepository>();
 builder.Services.AddScoped<IInvoiceRepository, InvoiceRepository>();
 builder.Services.AddScoped<IInvoiceItemRepository, InvoiceItemRepository>();
 builder.Services.AddScoped<IMyCourseRepository, MyCourseRepository>();
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<IScheduleRepository, ScheduleRepository>();
+builder.Services.AddScoped<IAdminRepository, AdminRepository>();
 
 // ========== CORS ==========
 builder.Services.AddCors(options =>

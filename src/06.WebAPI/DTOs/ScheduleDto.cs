@@ -20,6 +20,7 @@ namespace MyApp.WebAPI.DTOs
     public sealed class UpdateScheduleDto
     {
         public DateTimeOffset ScheduleAt { get; set; }
+         public int CourseId { get; set; }
     }
 
 }
