@@ -13,6 +13,10 @@ public class UnitOfWork : IUnitOfWork
     private ICartRepository? _carts;
     private ICartItemRepository? _cartItems;
     private IPaymentMethodRepository? _paymentMethods;
+    private IInvoiceRepository? _invoices;
+    private IInvoiceItemRepository? _invoiceItems;
+    private IMyCourseRepository? _myCourses;
+
 
     private ICategoryRepository? _categories;
 
@@ -35,6 +39,10 @@ public class UnitOfWork : IUnitOfWork
 
     public IAdminRepository Admins => _admins ??= new AdminRepository(_context);
     
+    public IInvoiceRepository Invoices => _invoices ??= new InvoiceRepository(_context);
+    public IInvoiceItemRepository InvoiceItems => _invoiceItems ??= new InvoiceItemRepository(_context);
+    public IMyCourseRepository MyCourses => _myCourses ??= new MyCourseRepository(_context);
+
     public async Task BeginTransactionAsync()
     {
         _transaction = await _context.Database.BeginTransactionAsync();

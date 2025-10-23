@@ -170,7 +170,22 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
                 
                 if (result?.Data?.AccessToken != null)
                 {
+                    // Simpan Access Token BARU
+                    await _protectedLocalStorage.SetAsync("authToken", result.Data.AccessToken);
+
+                    // Cek dan simpan Refresh Token BARU jika ada
+                    if (!string.IsNullOrEmpty(result.Data.RefreshToken))
+                    {
+                        await _protectedLocalStorage.SetAsync("refreshToken", result.Data.RefreshToken);
+                        Console.WriteLine("🔄 New refresh token stored.");
+                    }
+                    else
+                    {
+                        Console.WriteLine("ℹ️ Server did not return a new refresh token.");
+                    }
+
                     await NotifyUserAuthenticationAsync(result.Data.AccessToken);
+                    
                     Console.WriteLine("✅ Token refreshed silently");
                     return;
                 }

@@ -70,7 +70,7 @@ namespace MyApp.WebAPI.Controllers
             {
                 return BadRequest(result);
             }
-            return Redirect($"{_appSettings.ClientUrl}/login?emailConfirmed=true&message={Uri.EscapeDataString("Email confirmed successfully! Please login to continue.")}");
+            return Redirect($"{_appSettings.ClientUrl}/email-confirmation-success");
         }
 
         /// <summary>

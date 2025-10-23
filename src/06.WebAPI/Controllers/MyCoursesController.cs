@@ -3,10 +3,13 @@ using Microsoft.AspNetCore.Mvc;
 using MyApp.WebAPI.Data;
 using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Models;
-using MyApp.WebAPI.Services;
 using MyApp.WebAPI.Configuration;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
+using MediatR;
+using MyApp.WebAPI.Features.MyCourses.Commands;
+using MyApp.WebAPI.Features.MyCourses.Queries;
+
 namespace MyApp.WebAPI.Controllers
 {
 
@@ -15,12 +18,12 @@ namespace MyApp.WebAPI.Controllers
     [Produces("application/json")] 
     public class MyCoursesController : ControllerBase
     {
-        private readonly IMyCourseService _myCourseService;
+        private readonly IMediator _mediator;
         private readonly ILogger<MyCoursesController> _logger;
 
-        public MyCoursesController(IMyCourseService myCourseService, ILogger<MyCoursesController> logger)
+        public MyCoursesController(IMediator mediator, ILogger<MyCoursesController> logger)
         {
-            _myCourseService = myCourseService;
+            _mediator = mediator;
             _logger = logger;
         }
         /// <remarks>
@@ -28,8 +31,13 @@ namespace MyApp.WebAPI.Controllers
         /// </remarks>
         [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpGet]
-        [ProducesResponseType(typeof(PagedResponse<IEnumerable<MyCourseDto>>), StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetAll() => Ok(await _myCourseService.GetAllMyCoursesAsync());
+        [ProducesResponseType(typeof(ApiResponse<IEnumerable<MyCourseDto>>), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetAll()
+        {
+            var query = new GetAllMyCoursesQuery();
+            var myCourses = await _mediator.Send(query);
+            return Ok(ApiResponse<IEnumerable<MyCourseDto>>.SuccessResult(myCourses));
+        }
         
         [Authorize(Policy = AuthorizationPolicies.RequireUserRole)]
         [HttpGet("my-courses")]
@@ -48,7 +56,9 @@ namespace MyApp.WebAPI.Controllers
 
             _logger.LogInformation("Fetching courses for User: {UserId}", currentUserId);
             
-            var myCourses = await _myCourseService.GetMyCoursesByUserIdAsync(currentUserId);
+            var query = new GetMyCoursesByUserIdQuery(currentUserId);
+            var myCourses = await _mediator.Send(query);
+
             var response = ApiResponse<IEnumerable<MyCourseDto>>.SuccessResult(
                 myCourses, 
                 $"Retrieved {myCourses.Count()} courses for current user"
@@ -65,7 +75,8 @@ namespace MyApp.WebAPI.Controllers
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetMyCourseById(int id)
         {
-            var myCourse = await _myCourseService.GetMyCourseByIdAsync(id);
+            var query = new GetMyCourseByIdQuery(id);
+            var myCourse = await _mediator.Send(query);
 
             if (myCourse == null)
             {
@@ -83,7 +94,9 @@ namespace MyApp.WebAPI.Controllers
         {
             _logger.LogInformation("Fetching courses for User: {UserId}", userId);
             
-            var myCourses = await _myCourseService.GetMyCoursesByUserIdAsync(userId);
+            var query = new GetMyCoursesByUserIdQuery(userId);
+            var myCourses = await _mediator.Send(query);
+
             var response = ApiResponse<IEnumerable<MyCourseDto>>.SuccessResult(
                 myCourses, 
                 $"Retrieved {myCourses.Count()} courses for user {userId}"
@@ -101,9 +114,19 @@ namespace MyApp.WebAPI.Controllers
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)] 
         public async Task<ActionResult> CreateMyCourse(CreateMyCourseDto createMyCourseDto)
         {
-            var myCourse = await _myCourseService.CreateMyCourseAsync(createMyCourseDto);
-            var response = ApiResponse<MyCourseDto>.SuccessResult(myCourse, "MyCourse created successfully");
-            return CreatedAtAction(nameof(GetMyCourseById), new { id = myCourse.Id }, response);
+            try
+            {
+                var command = new CreateMyCourseCommand(createMyCourseDto);
+                var myCourse = await _mediator.Send(command);
+                
+                var response = ApiResponse<MyCourseDto>.SuccessResult(myCourse, "MyCourse created successfully");
+                return CreatedAtAction(nameof(GetMyCourseById), new { id = myCourse.Id }, response);
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning("Failed to create MyCourse: {Error}", ex.Message);
+                return BadRequest(ApiResponse<object>.ErrorResult(ex.Message));
+            }
         }
         /// <remarks>
         /// Memerlukan role **admin**
@@ -114,13 +137,22 @@ namespace MyApp.WebAPI.Controllers
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<ApiResponse<MyCourseDto>>> UpdateMyCourse(int id, UpdateMyCourseDto updateMyCourseDto)
         {
-            var myCourse = await _myCourseService.UpdateMyCourseAsync(id, updateMyCourseDto);
-
-            if (myCourse == null)
+            try
             {
-                return NotFound(ApiResponse<object>.ErrorResult($"MyCourse with ID {id} not found"));
+                var command = new UpdateMyCourseCommand(id, updateMyCourseDto);
+                var myCourse = await _mediator.Send(command);
+
+                if (myCourse == null)
+                {
+                    return NotFound(ApiResponse<object>.ErrorResult($"MyCourse with ID {id} not found"));
+                }
+                return Ok(ApiResponse<MyCourseDto>.SuccessResult(myCourse, "MyCourse updated successfully"));
             }
-            return Ok(ApiResponse<MyCourseDto>.SuccessResult(myCourse, "MyCourse updated successfully"));
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning("Failed to update MyCourse: {Error}", ex.Message);
+                return BadRequest(ApiResponse<object>.ErrorResult(ex.Message));
+            }
         }
         /// <remarks>
         /// Memerlukan role **admin**
@@ -131,7 +163,8 @@ namespace MyApp.WebAPI.Controllers
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> DeleteMyCourse(int id)
         {
-            var result = await _myCourseService.DeleteMyCourseAsync(id);
+            var command = new DeleteMyCourseCommand(id);
+            var result = await _mediator.Send(command);
 
             if (!result)
             {
