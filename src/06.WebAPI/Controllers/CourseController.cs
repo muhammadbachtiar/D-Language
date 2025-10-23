@@ -6,6 +6,9 @@ using MyApp.WebAPI.Models;
 using MyApp.WebAPI.Services;
 using MyApp.WebAPI.Configuration;
 using Microsoft.AspNetCore.Authorization;
+using MediatR;
+using MyApp.WebAPI.Features.Courses.Queries;
+using MyApp.WebAPI.Features.Courses.Commands;
 
 namespace MyApp.WebAPI.Controllers
 {
@@ -15,132 +18,121 @@ namespace MyApp.WebAPI.Controllers
     [Produces("application/json")]
     public class CoursesController : ControllerBase
     {
-        private readonly ICourseService _courseService;
-        // private readonly IMapper _mapper;
+        private readonly IMediator _mediator;
         private readonly ILogger<CoursesController> _logger;
 
-        public CoursesController(ICourseService courseService, ILogger<CoursesController> logger)
+        public CoursesController(IMediator mediator, ILogger<CoursesController> logger)
         {
-            _courseService = courseService;
+            _mediator = mediator;
             _logger = logger;
         }
-        /// <remarks>
-        /// Anonimus dapat mengakses endpoint ini
-        /// </remarks>
-        [AllowAnonymous]
-        [HttpGet]
-        [ProducesResponseType(typeof(PagedResponse<IEnumerable<CourseDto>>), StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetAll([FromQuery] CourseFilterParameters? filter = null)
-        {
-            try
-            {
 
-                var courses = await _courseService.GetAllCoursesAsync(filter);
-                return Ok(new ApiResponse<IEnumerable<CourseDto>>
-                {
-                    Success = true,
-                    Message = "Courses retrieved successfully",
-                    Data = courses
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error retrieving categories");
-                return Ok(new ApiResponse<IEnumerable<CourseDto>>
-                {
-                    Success = true,
-                    Message = "Belum ada category yang ditambahkan",
-                    Data = new List<CourseDto>()
-                });
-            }
-        }
-        /// <remarks>
-        /// Anonimus dapat mengakses endpoint ini
-        /// </remarks>
+        /// <remarks> Anonimus dapat mengakses endpoint ini </remarks>
+        /// <summary> Get All Courses </summary>
+        [HttpGet]
         [AllowAnonymous]
+        [ProducesResponseType(typeof(ApiResponse<IEnumerable<CartDto>>), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetAllCourses([FromQuery] CourseFilterParameters? filter = null)
+        {
+            var query = new GetAllCoursesQuery(filter);
+            var courses = await _mediator.Send(query);
+
+            return Ok(new ApiResponse<IEnumerable<CourseDto>>
+            {
+                Success = true,
+                Message = "Courses retrieved successfully",
+                Data = courses
+            });
+        }
+
+        /// <remarks> Anonimus dapat mengakses endpoint ini </remarks>
+        /// <summary> Get Course by Id </summary>
         [HttpGet("{id}")]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(ApiResponse<CourseDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetCourseById(int id)
         {
-            var course = await _courseService.GetCourseByIdAsync(id);
+            var query = new GetCourseByIdQuery(id);
+            var course = await _mediator.Send(query);
 
             if (course == null)
             {
-                return NotFound(ApiResponse<object>.ErrorResult($"Course with ID {id} not found"));
+                return NotFound(ApiResponse<object>.ErrorResult($"Cart with ID {id} not found"));
             }
             return Ok(ApiResponse<CourseDto>.SuccessResult(course));
         }
-        /// <remarks>
-        /// Memerlukan role **admin**
-        /// </remarks>
-        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
+
+        /// <remarks> Memerlukan role **admin** </remarks>
+        /// <summary> Create Course </summary>
         [HttpPost]
+        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [ProducesResponseType(typeof(ApiResponse<CourseDto>), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
         public async Task<ActionResult> CreateCourse(CreateCourseDto createCourseDto)
         {
-            var course = await _courseService.CreateCourseAsync(createCourseDto);
-            var response = ApiResponse<CourseDto>.SuccessResult(course, "Course created successfully");
+            var command = new CreateCourseCommand(createCourseDto);
+            var course = await _mediator.Send(command);
+
+            var response = ApiResponse<CourseDto>.SuccessResult(course, "Course berhasil dibuat");
             return CreatedAtAction(nameof(GetCourseById), new { id = course.Id }, response);
         }
-        /// <remarks>
-        /// Memerlukan role **admin**
-        /// </remarks>
-        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
+
+        /// <remarks> Memerlukan role **admin** </remarks>
+        /// <summary> Update Course </summary>
         [HttpPut("{id}")]
+        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [ProducesResponseType(typeof(ApiResponse<CourseDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<ApiResponse<CourseDto>>> UpdateCourse(int id, UpdateCourseDto updateCourseDto)
         {
-            var course = await _courseService.UpdateCourseAsync(id, updateCourseDto);
+            var command = new UpdateCourseCommand(id, updateCourseDto);
+            var course = await _mediator.Send(command);
 
             if (course == null)
             {
                 return NotFound(ApiResponse<object>.ErrorResult($"Course with ID {id} not found"));
             }
-            return Ok(ApiResponse<CourseDto>.SuccessResult(course, "Course updated successfully"));
+            return Ok(ApiResponse<CourseDto>.SuccessResult(course, $"Course with ID {id} updated successfully"));
         }
 
+        /// <remarks> Memerlukan role **admin** </remarks>
+        /// <summary> Delete Course </summary>
+        [HttpDelete("{id}")]
         [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
+        [ProducesResponseType(StatusCodes.Status204NoContent)] 
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> DeleteCourse(int id)
+        {
+            var command = new DeleteCourseCommand(id);
+            var course = await _mediator.Send(command);
+
+            if (!course)
+            {
+                return NotFound(ApiResponse<object>.ErrorResult($"Course with ID {id} not found"));
+            }
+            // return NoContent();
+            return Ok(ApiResponse<CourseDto>.SuccessResult(null, $"Course with ID {id} deleted successfully"));
+        }
+
+        /// <remarks> Memerlukan role **admin** </remarks>
+        /// <summary> Restore Course </summary>
         [HttpPut("restore/{id}")]
+        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> RestoreCourse(int id)
         {
-            try
-            {
-                var result = await _courseService.RestoreCourseAsync(id);
+            var command = new RestoreCourseCommand(id);
+            var course = await _mediator.Send(command);
 
-                if (!result)
-                {
-                    return NotFound(ApiResponse<object>.ErrorResult($"Course with ID {id} not found"));
-                }
-
-                return NoContent();
-            }
-            catch (InvalidOperationException ex)
-            {
-                return BadRequest(ApiResponse<object>.ErrorResult(ex.Message));
-            }
-        }
-        /// <remarks>
-        /// Memerlukan role **admin**
-        /// </remarks>
-        [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
-        [HttpDelete("{id}")]
-        [ProducesResponseType(StatusCodes.Status204NoContent)]
-        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> DeleteCourse(int id)
-        {
-            var result = await _courseService.DeleteCourseAsync(id);
-
-            if (!result)
+            if (!course)
             {
                 return NotFound(ApiResponse<object>.ErrorResult($"Course with ID {id} not found"));
             }
-            return NoContent();
+            // return NoContent();
+            return Ok(ApiResponse<CourseDto>.SuccessResult(null, $"Course with ID {id} restored successfully"));
         }
     }
 }

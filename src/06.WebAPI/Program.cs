@@ -170,7 +170,7 @@ builder.Services.AddScoped<ITokenService, TokenService>();
 // builder.Services.AddScoped<IUserService, UserService>();
 // builder.Services.AddScoped<IScheduleService, ScheduleService>();
 // builder.Services.AddScoped<ICartItemService, CartItemService>();
-builder.Services.AddScoped<ICourseService, CourseService>();
+// builder.Services.AddScoped<ICourseService, CourseService>();
 //builder.Services.AddScoped<ICartService, CartService>();
 //builder.Services.AddScoped<IPaymentMethodService, PaymentMethodService>();
 //builder.Services.AddScoped<IMyCourseService, MyCourseService>();
@@ -182,6 +182,7 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<ICourseRepository, CourseRepository>();
 builder.Services.AddScoped<ICartRepository, CartRepository>();
 builder.Services.AddScoped<ICartItemRepository, CartItemRepository>();
 builder.Services.AddScoped<IPaymentMethodRepository, PaymentMethodRepository>();
