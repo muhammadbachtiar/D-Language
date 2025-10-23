@@ -2,6 +2,7 @@ namespace MyApp.WebAPI.Repositories.Interfaces;
 public interface IUnitOfWork : IAsyncDisposable
 {
     IUserRepository Users { get; }
+    ICourseRepository Courses { get; }
     ICartRepository Carts { get; }
     ICartItemRepository CartItems { get; }
     IPaymentMethodRepository PaymentMethods { get; }
