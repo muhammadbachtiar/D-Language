@@ -48,14 +48,25 @@ namespace MyApp.WebAPI.Features.Users.Handlers
                 throw new InvalidOperationException("Role must be 'User' or 'Admin'.");
             }
 
-            // Validate: Check if this is the last active admin
             if (user.Role == UserRole.Admin && user.IsActive && request.UserDto.IsActive == false)
             {
-                var canDeactivate = await _unitOfWork.Users.CanDeactivateAdminAsync(request.Id);
-                if (!canDeactivate)
+                // Admin mencoba menonaktifkan diri sendiri
+                if (request.Id == request.ActorId)
                 {
-                    _logger.LogWarning("Attempt to deactivate the last active admin: {UserId}", request.Id);
-                    throw new InvalidOperationException("Tidak dapat menonaktifkan admin terakhir yang aktif. Sistem harus memiliki minimal 1 admin aktif.");
+                    _logger.LogWarning("Admin user {UserId} (Actor) attempted to deactivate themselves.", request.ActorId);
+                    throw new InvalidOperationException("Anda tidak dapat menonaktifkan akun Anda sendiri sebagai admin.");
+                }
+                
+                // Admin mencoba menonaktifkan admin lain
+                else
+                {
+                    // periksa apakah target adalah admin terakhir
+                    var canDeactivate = await _unitOfWork.Users.CanDeactivateAdminAsync(request.Id);
+                    if (!canDeactivate)
+                    {
+                        _logger.LogWarning("Attempt to deactivate the last active admin: {UserId}", request.Id);
+                        throw new InvalidOperationException("Tidak dapat menonaktifkan admin terakhir yang aktif. Sistem harus memiliki minimal 1 admin aktif.");
+                    }
                 }
             }
 

@@ -1,8 +1,6 @@
 using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Models;
-using System.Net.Http.Json;
-using System.Net.Http.Headers;
-using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
+using System.Text.Json;
 
 namespace MyApp.BlazorUI.Services
 {
@@ -110,12 +108,18 @@ namespace MyApp.BlazorUI.Services
             try
             {
                 var response = await _httpClient.PutAsJsonAsync($"api/users/{id}", updateUserDto);
-                
+                var responseContent = await response.Content.ReadAsStringAsync();
+
+                _logger.LogInformation("UpdateUser response {StatusCode}: {Content}", response.StatusCode, responseContent);
+
+                var apiResponse = JsonSerializer.Deserialize<ApiResponse<UserDto>>(
+                    responseContent,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
+                );
+
                 if (!response.IsSuccessStatusCode)
                 {
-                    var errorContent = await response.Content.ReadAsStringAsync();
-                    _logger.LogError("Failed to update user {UserId}: {StatusCode} - {Content}", id, response.StatusCode, errorContent);
-                    return null;
+                    _logger.LogWarning("Update user failed: {Message}", apiResponse?.Message ?? "No message from server");
                 }
                 
                 return await response.Content.ReadFromJsonAsync<ApiResponse<UserDto>>();
