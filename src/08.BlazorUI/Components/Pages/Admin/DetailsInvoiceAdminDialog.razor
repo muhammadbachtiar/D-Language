@@ -1,0 +1,180 @@
+@using MyApp.WebAPI.DTOs
+@using MudBlazor
+
+<MudDialog>
+    <TitleContent>
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+            <MudIcon Icon="@Icons.Material.Filled.ReceiptLong" Size="Size.Large" Color="Color.Primary" />
+            <MudText Typo="Typo.h5">Detail Invoice</MudText>
+        </MudStack>
+    </TitleContent>
+    
+    <DialogContent>
+        <MudStack Spacing="3">
+            
+            @* Header Info *@
+            <MudPaper Elevation="2" Class="pa-4 primary-gradient">
+                <MudGrid Spacing="2">
+                    <MudItem xs="12" sm="6">
+                        <MudStack Spacing="1">
+                            <MudText Typo="Typo.caption" Class="text-white-secondary">PELANGGAN</MudText>
+                            <MudText Typo="Typo.h6" Class="text-white">@Invoice.UserName</MudText>
+                            <MudText Typo="Typo.body2" Class="text-white-secondary">@Invoice.UserEmail</MudText>
+                        </MudStack>
+                    </MudItem>
+                    
+                    <MudItem xs="12" sm="6">
+                        <MudStack Class="invoice-number-section" Spacing="1">
+                            <MudText Typo="Typo.caption" Class="text-white-secondary">NO. INVOICE</MudText>
+                            <MudText Typo="Typo.h6" Class="text-white">@Invoice.NumberInvoice</MudText>
+                            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                                <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Small" Class="text-white" />
+                                <MudText Typo="Typo.caption" Class="text-white-secondary">
+                                    @Invoice.PaidAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")
+                                </MudText>
+                            </MudStack>
+                        </MudStack>
+                    </MudItem>
+                </MudGrid>
+            </MudPaper>
+
+            @* Items Section *@
+            <MudText Typo="Typo.subtitle2" Class="font-weight-bold">RINGKASAN PEMBELIAN</MudText>
+
+            <MudPaper Elevation="2" Class="mb-4">
+                @* Desktop View *@
+                <MudHidden Breakpoint="Breakpoint.SmAndDown">
+                    <MudTable Items="@Invoice.InvoiceItem" Hover="true" Elevation="0">
+                        <HeaderContent>
+                            <MudTh>Kursus</MudTh>
+                            <MudTh>Kategori</MudTh>
+                            <MudTh>Jadwal</MudTh>
+                            <MudTh Style="text-align: right;">Harga</MudTh>
+                        </HeaderContent>
+                        <RowTemplate>
+                            <MudTd>@context.CourseTitle</MudTd>
+                            <MudTd>
+                                <MudChip T="String" Size="Size.Small" Variant="Variant.Outlined">@context.CategoryTitle</MudChip>
+                            </MudTd>
+                            <MudTd>
+                                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                                    <MudIcon Icon="@Icons.Material.Filled.CalendarToday" Size="Size.Small" />
+                                    <MudText Typo="Typo.body2">@context.ScheduleAt.ToLocalTime().ToString("dd MMM yyyy")</MudText>
+                                </MudStack>
+                            </MudTd>
+                            <MudTd Style="text-align: right;">
+                                <MudText Typo="Typo.body1" Class="font-weight-medium">@context.Price.ToString("C")</MudText>
+                            </MudTd>
+                        </RowTemplate>
+                    </MudTable>
+                </MudHidden>
+
+                @* Mobile View *@
+                <MudHidden Breakpoint="Breakpoint.MdAndUp">
+                    <MudStack Spacing="0" Class="pa-2">
+                        @foreach (var item in Invoice.InvoiceItem)
+                        {
+                            <MudPaper Elevation="0" Class="pa-3 mb-2">
+                                <MudStack Spacing="2">
+                                    <MudText Typo="Typo.subtitle2" Color="Color.Primary">@item.CourseTitle</MudText>
+                                    
+                                    <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+                                        <MudChip T="String" Size="Size.Small" Variant="Variant.Outlined">@item.CategoryTitle</MudChip>
+                                        <MudText Typo="Typo.h6" Color="Color.Primary">@item.Price.ToString("C")</MudText>
+                                    </MudStack>
+                                    
+                                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                                        <MudIcon Icon="@Icons.Material.Filled.CalendarToday" Size="Size.Small" />
+                                        <MudText Typo="Typo.body2">@item.ScheduleAt.ToLocalTime().ToString("dd MMM yyyy")</MudText>
+                                    </MudStack>
+                                </MudStack>
+                            </MudPaper>
+                        }
+                    </MudStack>
+                </MudHidden>
+
+                @* Summary *@
+                <MudDivider />
+                <MudStack Class="pa-4 grey-bg" Spacing="2">
+                    <MudStack Row="true" Justify="Justify.SpaceBetween">
+                        <MudText Typo="Typo.body2">Metode Pembayaran</MudText>
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                            <MudAvatar Size="Size.Small" Rounded="true" Class="white-bg pa-1">
+                                <MudImage Src="@Invoice.PaymentMethodImageUrl" ObjectFit="ObjectFit.Contain" />
+                            </MudAvatar>
+                            <MudText Typo="Typo.body2">@Invoice.PaymentMethodName</MudText>
+                        </MudStack>
+                    </MudStack>
+
+                    <MudDivider />
+
+                    <MudStack Row="true" Justify="Justify.SpaceBetween">
+                        <MudText Typo="Typo.h6">Total Bayar</MudText>
+                        <MudText Typo="Typo.h5" Color="Color.Primary" Class="font-weight-bold">
+                            @Invoice.TotalAmount.ToString("C")
+                        </MudText>
+                    </MudStack>
+                </MudStack>
+            </MudPaper>
+
+        </MudStack>
+    </DialogContent>
+    
+    <DialogActions>
+        <MudButton OnClick="Cancel" 
+                   Variant="Variant.Filled" 
+                   Color="Color.Primary"
+                   Size="Size.Large"
+                   FullWidth="true">
+            Tutup
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] IMudDialogInstance? MudDialog { get; set; }
+    [Parameter] public InvoiceDto Invoice { get; set; } = new();
+
+    private void Cancel() => MudDialog?.Cancel();
+}
+
+<style>
+    .primary-gradient {
+        background: linear-gradient(135deg, var(--mud-palette-primary), var(--mud-palette-primary-darken));
+        color: white;
+    }
+
+    .text-white {
+        color: white !important;
+    }
+
+    .text-white-secondary {
+        color: rgba(255, 255, 255, 0.8) !important;
+    }
+
+    .grey-bg {
+        background-color: var(--mud-palette-background-grey);
+    }
+
+    .white-bg {
+        background-color: white;
+    }
+
+    .font-weight-medium {
+        font-weight: 500;
+    }
+
+    .font-weight-bold {
+        font-weight: 600;
+    }
+
+    .invoice-number-section {
+        align-items: flex-end;
+    }
+
+    @@media (max-width: 600px) {
+        .invoice-number-section {
+            align-items: flex-start;
+        }
+    }
+</style>

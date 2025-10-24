@@ -6,6 +6,8 @@ namespace MyApp.WebAPI.DTOs
         public string? NumberInvoice { get; set; }
         public string? UserEmail { get; set; }
         public string? UserName { get; set; }
+        public string? PaymentMethodName { get; set; }
+        public string? PaymentMethodImageUrl { get; set; }
         public int TotalCourse { get; set; }
         public decimal TotalAmount { get; set; }
         public DateTimeOffset PaidAt { get; set; }

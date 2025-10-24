@@ -12,23 +12,17 @@
 
 <PageTitle>Course Management</PageTitle>
 
-<MudContainer MaxWidth="MaxWidth.ExtraLarge">
-    <MudStack AlignItems="AlignItems.Start" Class="my-4">
-        <MudText Style="font-size: 2rem; font-weight: 400;">Course Management</MudText>
-        <MudStack AlignItems="AlignItems.Stretch" Justify="Justify.SpaceBetween" Row=true Class="my-4">
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
-                OnClick="OpenAddCourseDialogAsync" Class="px-6 py-2">Add Course</MudButton>
-        </MudStack>
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="my-8">
+    <MudText Style="font-size: 2rem; font-weight: 400;">Course Management</MudText>
+    <MudStack AlignItems="AlignItems.Stretch" Justify="Justify.SpaceBetween" Row=true Class="my-4">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenAddCourseDialogAsync" Class="px-6 py-2">Add Course</MudButton>
         <MudStack Row="true" Spacing="4" AlignItems="AlignItems.Center">
-            <MudSelect T="bool?" Label="Status" Value="@_isActiveFilter"
-                ValueChanged="@(value => OnIsActiveFilterChanged(value))" Style="width: 150px;">
+            <MudSelect T="bool?" Label="Status" Value="@_isActiveFilter" ValueChanged="@(value => OnIsActiveFilterChanged(value))" Style="width: 150px;">
                 <MudSelectItem T="bool?" Value="@((bool?)null)">All</MudSelectItem>
                 <MudSelectItem T="bool?" Value="@true">Active</MudSelectItem>
                 <MudSelectItem T="bool?" Value="@false">Inactive</MudSelectItem>
             </MudSelect>
-
-            <MudTextField T="string" Label="Search by Title" Value="@_searchTerm"
-                ValueChanged="@(value => OnSearchTermChanged(value))" DebounceInterval="500" />
+            <MudTextField T="string" Label="Search by Title" Value="@_searchTerm" ValueChanged="@(value => OnSearchTermChanged(value))" DebounceInterval="500" />
         </MudStack>
     </MudStack>
     <MudTable Items="@_courses" Class="themed-table" Hover="true" Bordered="true" Loading="@(_courses == null)"
@@ -36,10 +30,10 @@
         <HeaderContent>
             <MudTh>ID</MudTh>
             <MudTh>Title</MudTh>
-            <MudTh>Category ID</MudTh>
+            <MudTh>Category</MudTh>
             <MudTh>Description</MudTh>
             <MudTh>Thumbnail</MudTh>
-            <MudTh>Price</MudTh>
+            <MudTh style="min-width:7.5rem; max-width:8rem;">Price</MudTh>
             <MudTh>Status</MudTh>
             <MudTh>Actions</MudTh>
         </HeaderContent>
@@ -47,10 +41,26 @@
             <MudTd DataLabel="ID">@context.Id</MudTd>
             <MudTd DataLabel="Title">@context.Title</MudTd>
             <MudTd DataLabel="Category">@context.CategoryTitle</MudTd>
-            <MudTd DataLabel="Description">@context.Description</MudTd>
+            <MudTd DataLabel="Description">
+                @* @context.Description *@
+                @* Truncate description dan tampilkan "see more..." *@
+                @{
+                    var isLong = ShouldShowSeeMore(context.Description);
+                    var truncated = GetTruncatedDescription(context.Description);
+                }
+                <MudText Typo="Typo.body2" Style="display:inline">@((MarkupString)truncated)</MudText>
+
+                @if (isLong)
+                {
+                    <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small"
+                            Style="display:inline; margin-left:8px; padding:0; text-transform:none;"
+                            OnClick="@(async () => await ShowFullDescriptionDialogAsync(context.Title, context.Description))">
+                        see more...
+                    </MudButton>
+                }
+            </MudTd>
             <MudTd DataLabel="Thumbnail">
-                <MudImage Src="@context.ImageUrl" Alt="@context.Title" Height="50" ObjectFit="ObjectFit.Cover"
-                    Class="rounded" />
+                <MudImage Src="@context.ImageUrl" Alt="@context.Title" Height="50" ObjectFit="ObjectFit.Cover" Class="rounded" />
             </MudTd>
             <MudTd DataLabel="Price">IDR @context.Price.ToString("N0")</MudTd>
             <MudTd DataLabel="Status">
@@ -84,6 +94,9 @@
                 }
             </MudTd>
         </RowTemplate>
+        <PagerContent>
+            <MudTablePager PageSizeOptions="new int[]{10, 25, 50}" />
+        </PagerContent>
     </MudTable>
 </MudContainer>
 
@@ -97,6 +110,43 @@
     {
         await LoadCourses();
         StateHasChanged();
+    }
+
+    @* Truncate Logic *@
+    private const int DescriptionMaxLength = 100;
+
+    private bool ShouldShowSeeMore(string? description)
+    {
+        return !string.IsNullOrWhiteSpace(description) && description.Length > DescriptionMaxLength;
+    }
+
+    private string GetTruncatedDescription(string? description)
+    {
+        if (string.IsNullOrWhiteSpace(description))
+            return string.Empty;
+
+        if (description.Length <= DescriptionMaxLength)
+            return System.Net.WebUtility.HtmlEncode(description);
+
+        var truncated = description.Substring(0, DescriptionMaxLength).TrimEnd();
+        return System.Net.WebUtility.HtmlEncode(truncated) + "…";
+    }
+
+    private async Task ShowFullDescriptionDialogAsync(string? title, string? description)
+    {
+        var parameters = new DialogParameters
+        {
+            { "Title", title ?? "Description" },
+            { "Description", description ?? string.Empty }
+        };
+
+        var options = new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true };
+
+        // Panggil ShowAsync dan tunggu referensinya
+        var dialogRef = await DialogService.ShowAsync<FullDescriptionDialog>("Full description", parameters, options);
+
+        // Jika perlu, tunggu Result (opsional)
+        await dialogRef.Result;
     }
 
     private async Task OpenScheduleDialogAsync(CourseDto course)
@@ -161,12 +211,10 @@
 
                 if (success)
                 {
-
                     await LoadCourses();
                     Snackbar.Add($"Course '{course.Title}' berhasil dihapus.", Severity.Success, opt =>
                     {
-                        opt.SnackbarVariant =
-    Variant.Filled;
+                        opt.SnackbarVariant = Variant.Filled;
                     });
                 }
                 else
@@ -327,7 +375,7 @@
 
     }
 
-        private async Task OnIsActiveFilterChanged(bool? value)
+    private async Task OnIsActiveFilterChanged(bool? value)
     {
         _isActiveFilter = value;
         await LoadCourses();
@@ -338,12 +386,13 @@
         _searchTerm = string.IsNullOrWhiteSpace(value) ? null : value;
         await LoadCourses();
     }
-
 }
 
 <style>
     .chip {
         border-radius: 16px !important;
+        margin: 0.2em 0.2em;
+        min-width: 6rem;
     }
 
     .themed-table thead tr th {
@@ -353,7 +402,8 @@
 
     .mud-table-container {
         border-radius: 8px;
-        overflow: hidden;
+        overflow-x: auto;
+        overflow-y: hidden;
         border: 2px solid var(--mud-palette-primary);
     }
 

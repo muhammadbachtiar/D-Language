@@ -139,7 +139,7 @@ namespace MyApp.WebAPI.Data
                       .HasComment("Course title");
                 entity.Property(e => e.Description)
                       .IsRequired()
-                      .HasMaxLength(1000)
+                      .HasMaxLength(10000)
                       .HasComment("Course description");
                 entity.Property(e => e.ImageUrl)
                       .IsRequired()
@@ -397,10 +397,11 @@ namespace MyApp.WebAPI.Data
             //     new User { Id = 6, Name = "Rendang", Email = "Rendang@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true },
             //     new User { Id = 7, Name = "Pecel", Email = "Pecel@dlanguage.com", Password = "user123", Role = UserRole.User, IsActive = true }
             // );
-            
+
 
             mb.Entity<Category>().HasData(
-                new Category {
+                new Category
+                {
                     Id = 1,
                     Title = "Arabic",
                     Description = "Bahasa Arab adalah bahasa Semitik yang menjadi bahasa utama di Timur Tengah dan Afrika Utara, ditulis dengan huruf Arab yang khas dan memiliki sejarah sastra yang sangat kaya, mulai dari puisi pra-Islam hingga Al-Qur’an yang menjadi tonggak peradaban Islam. Mempelajari bahasa Arab memberi kelebihan besar, baik untuk memahami teks-teks klasik maupun untuk membuka peluang bisnis dan diplomasi di kawasan yang kaya sumber daya. Bahasa ini menjadi bahasa nasional di lebih dari 20 negara, termasuk Arab Saudi, Mesir, Uni Emirat Arab, dan Maroko. Di era globalisasi, mempelajari bahasa Arab penting karena kawasan Timur Tengah semakin berperan dalam ekonomi, energi, dan politik dunia. Fakta uniknya, bahasa Arab memiliki lebih dari 12 juta kata, menjadikannya salah satu bahasa dengan kosakata terkaya di dunia.",
@@ -408,7 +409,8 @@ namespace MyApp.WebAPI.Data
                     ImageHeroUrl = "images/HeroClass/Arabic.png",
                     IsActive = true
                 },
-                new Category {
+                new Category
+                {
                     Id = 2,
                     Title = "Deutsch",
                     Description = "Bahasa Jerman adalah bahasa Indo-Eropa yang digunakan luas di Eropa Tengah, dikenal dengan struktur tata bahasa yang logis dan presisi tinggi, sehingga sering dianggap sebagai bahasa ilmu pengetahuan, filsafat, dan teknik. Kelebihan mempelajari bahasa Jerman adalah akses langsung ke literatur klasik, karya ilmiah, serta peluang studi dan kerja di negara-negara maju. Bahasa ini menjadi bahasa nasional di Jerman, Austria, Swiss, dan Liechtenstein. Saat ini, bahasa Jerman penting dipelajari karena Jerman adalah salah satu motor ekonomi Uni Eropa dan pusat inovasi teknologi. Fakta uniknya, bahasa Jerman memiliki kata-kata majemuk yang sangat panjang, seperti Donaudampfschifffahrtsgesellschaftskapitän, yang menunjukkan kekayaan ekspresinya.",
@@ -416,7 +418,8 @@ namespace MyApp.WebAPI.Data
                     ImageHeroUrl = "images/HeroClass/Deutsch.png",
                     IsActive = true
                 },
-                new Category {
+                new Category
+                {
                     Id = 3,
                     Title = "English",
                     Description = "Bahasa Inggris adalah bahasa Jermanik yang berkembang di Inggris dan kini menjadi lingua franca global, digunakan dalam bisnis, teknologi, pendidikan, hingga hiburan. Kelebihan mempelajari bahasa Inggris adalah kemampuannya membuka akses ke informasi internasional, peluang karier global, serta komunikasi lintas budaya. Bahasa ini menjadi bahasa nasional di Inggris, Amerika Serikat, Australia, Kanada, dan banyak negara lain. Di era digital, bahasa Inggris semakin penting karena mayoritas konten internet, penelitian, dan inovasi teknologi ditulis dalam bahasa ini. Fakta uniknya, meskipun kosakatanya sangat luas, tata bahasa Inggris relatif sederhana dibandingkan banyak bahasa lain, sehingga cepat dipelajari oleh pemula.",
@@ -424,7 +427,8 @@ namespace MyApp.WebAPI.Data
                     ImageHeroUrl = "images/HeroClass/English.png",
                     IsActive = true
                 },
-                new Category {
+                new Category
+                {
                     Id = 4,
                     Title = "French",
                     Description = "Bahasa Prancis adalah bahasa Romawi yang dikenal sebagai bahasa diplomasi, seni, dan budaya, dengan sejarah panjang dalam sastra, filsafat, dan politik dunia. Mempelajari bahasa Prancis memberi kelebihan berupa akses ke karya sastra klasik, peluang studi di universitas ternama, serta jaringan internasional di negara-negara berbahasa Prancis. Bahasa ini menjadi bahasa nasional di Prancis, Belgia, Swiss, Kanada (Quebec), dan lebih dari 20 negara Afrika. Saat ini, bahasa Prancis penting karena merupakan salah satu bahasa resmi PBB, Uni Eropa, dan organisasi internasional lainnya. Fakta uniknya, bahasa Prancis pernah menjadi bahasa resmi diplomasi dunia sebelum digantikan oleh bahasa Inggris.",
@@ -432,7 +436,8 @@ namespace MyApp.WebAPI.Data
                     ImageHeroUrl = "images/HeroClass/French.png",
                     IsActive = true
                 },
-                new Category {
+                new Category
+                {
                     Id = 5,
                     Title = "Indonesian",
                     Description = "Bahasa Indonesia adalah bahasa Austronesia yang menjadi bahasa persatuan di Indonesia, negara kepulauan terbesar di dunia dengan lebih dari 270 juta penduduk. Kelebihan mempelajari bahasa Indonesia adalah kemudahan tata bahasanya yang sederhana tanpa konjugasi kata kerja, serta peluang besar untuk memahami budaya Nusantara yang kaya. Bahasa ini menjadi bahasa nasional di Indonesia dan dipahami oleh hampir seluruh masyarakatnya meskipun terdapat ratusan bahasa daerah. Saat ini, bahasa Indonesia semakin penting karena Indonesia tumbuh sebagai kekuatan ekonomi Asia Tenggara. Fakta uniknya, bahasa Indonesia menggunakan banyak serapan dari bahasa Sanskerta, Arab, Belanda, hingga Inggris, menjadikannya bahasa yang dinamis dan modern.",
@@ -440,7 +445,8 @@ namespace MyApp.WebAPI.Data
                     ImageHeroUrl = "images/HeroClass/Indonesian.png",
                     IsActive = true
                 },
-                new Category {
+                new Category
+                {
                     Id = 6,
                     Title = "Japanesee",
                     Description = "Bahasa Jepang adalah bahasa unik yang digunakan di Jepang, dengan sistem penulisan yang kompleks menggabungkan kanji (aksara Tionghoa) dan kana (hiragana serta katakana). Kelebihan mempelajari bahasa Jepang adalah akses langsung ke budaya populer seperti anime, manga, dan musik, sekaligus peluang kerja di salah satu negara dengan teknologi paling maju di dunia. Bahasa ini menjadi bahasa nasional di Jepang dan digunakan oleh lebih dari 125 juta orang. Saat ini, bahasa Jepang penting karena Jepang tetap menjadi pusat inovasi, budaya, dan ekonomi global. Fakta uniknya, bahasa Jepang memiliki berbagai tingkat kesopanan (keigo) yang mencerminkan hierarki sosial dengan sangat detail.",
@@ -448,7 +454,8 @@ namespace MyApp.WebAPI.Data
                     ImageHeroUrl = "images/HeroClass/Japan.png",
                     IsActive = true
                 },
-                new Category {
+                new Category
+                {
                     Id = 7,
                     Title = "Mandarin",
                     Description = "Bahasa Mandarin adalah bahasa Sino-Tibet yang menjadi bahasa dengan penutur terbanyak di dunia, digunakan oleh lebih dari satu miliar orang. Kelebihan mempelajari bahasa Mandarin adalah peluang besar dalam bisnis, teknologi, dan hubungan internasional, mengingat Tiongkok adalah salah satu kekuatan ekonomi terbesar dunia. Bahasa ini menjadi bahasa nasional di Tiongkok, Taiwan, dan salah satu bahasa resmi di Singapura. Saat ini, bahasa Mandarin sangat penting karena peran Tiongkok yang semakin dominan dalam perdagangan global. Fakta uniknya, bahasa Mandarin menggunakan sistem nada (empat nada utama) yang membuat arti kata bisa berubah total hanya berdasarkan intonasi.",
@@ -456,7 +463,8 @@ namespace MyApp.WebAPI.Data
                     ImageHeroUrl = "images/HeroClass/Mandarin.png",
                     IsActive = true
                 },
-                new Category {
+                new Category
+                {
                     Id = 8,
                     Title = "Melayu",
                     Description = "Bahasa Melayu adalah bahasa Austronesia yang menjadi dasar bagi bahasa Indonesia dan digunakan luas di Asia Tenggara, dengan sejarah panjang sebagai bahasa perdagangan dan diplomasi di kawasan. Kelebihan mempelajari bahasa Melayu adalah kemudahan tata bahasanya yang sederhana serta peluang untuk berkomunikasi dengan masyarakat di Malaysia, Brunei, dan sebagian Singapura. Bahasa ini menjadi bahasa nasional di Malaysia dan Brunei Darussalam. Saat ini, bahasa Melayu penting karena Asia Tenggara semakin menjadi pusat pertumbuhan ekonomi dunia. Fakta uniknya, bahasa Melayu pernah menjadi lingua franca di jalur perdagangan maritim Asia Tenggara selama berabad-abad, bahkan sebelum era kolonial.",
@@ -464,67 +472,6 @@ namespace MyApp.WebAPI.Data
                     ImageHeroUrl = "images/HeroClass/Malasyia.png",
                     IsActive = true
                 }
-            );
-
-            mb.Entity<Course>().HasData(
-                new Course { Id = 1, Title = "Basic English for Junior", Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.", ImageUrl = "images/Class/English-Basic.svg", Price = 400000m, IsActive = true, CategoryId = 3 },
-                new Course { Id = 2, Title = "Complit Package - Expert English, TOEFL and IELT", Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.", ImageUrl = "images/Class/English-Expert.svg", Price = 2000000m, IsActive = true, CategoryId = 3 },
-                new Course { Id = 3, Title = "Level 1 Mandarin", Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.", ImageUrl = "images/Class/Mandarin-Level1.svg", Price = 200000, IsActive = true, CategoryId = 7 },
-                new Course { Id = 4, Title = "Arabic Course s- Beginner to Middle", Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.", ImageUrl = "images/Class/Arabic-Beginner.svg", Price = 550000, IsActive = true, CategoryId = 1 },
-                new Course { Id = 5, Title = "Kursus Bahasa Indonesia", Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.", ImageUrl = "images/Class/Indonesian.svg", Price = 650000, IsActive = true, CategoryId = 5 },
-                new Course { Id = 6, Title = "Germany Language for Junior", Description = "Deskripsi dari course ini : Course ini dimana anda bisa belajar bahasa dari 0 sampai mahir.", ImageUrl = "images/Class/Germany-Junior.svg", Price = 450000, IsActive = true, CategoryId = 2 }
-            );
-
-            mb.Entity<Schedule>().HasData(
-                new Schedule { Id = 1, CourseId = 1, ScheduleAt = new DateTime(2025, 11, 10, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 2, CourseId = 1, ScheduleAt = new DateTime(2025, 11, 11, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 3, CourseId = 1, ScheduleAt = new DateTime(2025, 11, 12, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 4, CourseId = 1, ScheduleAt = new DateTime(2025, 11, 13, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 5, CourseId = 1, ScheduleAt = new DateTime(2025, 11, 14, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 6, CourseId = 1, ScheduleAt = new DateTime(2025, 11, 15, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 7, CourseId = 1, ScheduleAt = new DateTime(2025, 11, 16, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 8, CourseId = 2, ScheduleAt = new DateTime(2025, 11, 10, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 9, CourseId = 2, ScheduleAt = new DateTime(2025, 11, 11, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 10, CourseId = 2, ScheduleAt = new DateTime(2025, 11, 12, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 11, CourseId = 2, ScheduleAt = new DateTime(2025, 11, 13, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 12, CourseId = 2, ScheduleAt = new DateTime(2025, 11, 14, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 13, CourseId = 2, ScheduleAt = new DateTime(2025, 11, 15, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 14, CourseId = 2, ScheduleAt = new DateTime(2025, 11, 16, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 15, CourseId = 3, ScheduleAt = new DateTime(2025, 11, 10, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 16, CourseId = 3, ScheduleAt = new DateTime(2025, 11, 11, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 17, CourseId = 3, ScheduleAt = new DateTime(2025, 11, 12, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 18, CourseId = 3, ScheduleAt = new DateTime(2025, 11, 13, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 19, CourseId = 3, ScheduleAt = new DateTime(2025, 11, 14, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 20, CourseId = 3, ScheduleAt = new DateTime(2025, 11, 15, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 21, CourseId = 3, ScheduleAt = new DateTime(2025, 11, 16, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 22, CourseId = 4, ScheduleAt = new DateTime(2025, 11, 10, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 23, CourseId = 4, ScheduleAt = new DateTime(2025, 11, 11, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 24, CourseId = 4, ScheduleAt = new DateTime(2025, 11, 12, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 25, CourseId = 4, ScheduleAt = new DateTime(2025, 11, 13, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 26, CourseId = 4, ScheduleAt = new DateTime(2025, 11, 14, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 27, CourseId = 4, ScheduleAt = new DateTime(2025, 11, 15, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 28, CourseId = 4, ScheduleAt = new DateTime(2025, 11, 16, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 29, CourseId = 5, ScheduleAt = new DateTime(2025, 11, 10, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 30, CourseId = 5, ScheduleAt = new DateTime(2025, 11, 11, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 31, CourseId = 5, ScheduleAt = new DateTime(2025, 11, 12, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 32, CourseId = 5, ScheduleAt = new DateTime(2025, 11, 13, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 33, CourseId = 5, ScheduleAt = new DateTime(2025, 11, 14, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 34, CourseId = 5, ScheduleAt = new DateTime(2025, 11, 15, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 35, CourseId = 5, ScheduleAt = new DateTime(2025, 11, 16, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 36, CourseId = 6, ScheduleAt = new DateTime(2025, 11, 10, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 37, CourseId = 6, ScheduleAt = new DateTime(2025, 11, 11, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 38, CourseId = 6, ScheduleAt = new DateTime(2025, 11, 12, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 39, CourseId = 6, ScheduleAt = new DateTime(2025, 11, 13, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 40, CourseId = 6, ScheduleAt = new DateTime(2025, 11, 14, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 41, CourseId = 6, ScheduleAt = new DateTime(2025, 11, 15, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 42, CourseId = 6, ScheduleAt = new DateTime(2025, 11, 16, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 43, CourseId = 6, ScheduleAt = new DateTime(2025, 10, 11, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 44, CourseId = 6, ScheduleAt = new DateTime(2025, 10, 12, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 45, CourseId = 6, ScheduleAt = new DateTime(2025, 10, 13, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 46, CourseId = 6, ScheduleAt = new DateTime(2025, 10, 14, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 47, CourseId = 6, ScheduleAt = new DateTime(2025, 10, 15, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 48, CourseId = 6, ScheduleAt = new DateTime(2025, 10, 16, 04, 00, 00, DateTimeKind.Utc) },
-                new Schedule { Id = 49, CourseId = 6, ScheduleAt = new DateTime(2025, 10, 10, 04, 00, 00, DateTimeKind.Utc) }
             );
 
             mb.Entity<PaymentMethod>().HasData(
@@ -567,15 +514,6 @@ namespace MyApp.WebAPI.Data
             //     new CartItem { Id = 7, CartId = 6, CourseId = 2, ScheduleId = 13 },
             //     new CartItem { Id = 8, CartId = 6, CourseId = 3, ScheduleId = 17 },
             //     new CartItem { Id = 9, CartId = 6, CourseId = 6, ScheduleId = 41 }
-            // );
-
-            // mb.Entity<Invoice>().HasData(
-            //     new Invoice { Id = 1, UserId = 2, PaymentMethodId = 1, NumberInvoice = "INV-1001", TotalAmount = 600000, PaidAt = DateTimeOffset.UtcNow, CreatedAt = DateTimeOffset.UtcNow }
-            // );
-
-            // mb.Entity<InvoiceItem>().HasData(
-            //     new InvoiceItem { Id = 1, InvoiceId = 1, CourseId = 1, ScheduleId = 1 },
-            //     new InvoiceItem { Id = 2, InvoiceId = 1, CourseId = 2, ScheduleId = 3 }
             // );
         }
     }

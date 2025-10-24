@@ -1,12 +1,12 @@
-using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
-using MyApp.WebAPI.Data;
 using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Models;
-using MyApp.WebAPI.Services;
 using MyApp.WebAPI.Configuration;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
+using MediatR;
+using MyApp.WebAPI.Features.Invoices.Commands;
+using MyApp.WebAPI.Features.Invoices.Queries;
 
 namespace MyApp.WebAPI.Controllers
 {
@@ -14,12 +14,12 @@ namespace MyApp.WebAPI.Controllers
     [ApiController]
     public class InvoicesController : ControllerBase
     {
-        private readonly IInvoiceService _invoiceService;
+        private readonly IMediator _mediator;
         private readonly ILogger<InvoicesController> _logger;
 
-        public InvoicesController(IInvoiceService invoiceService, ILogger<InvoicesController> logger)
+        public InvoicesController(IMediator mediator, ILogger<InvoicesController> logger)
         {
-            _invoiceService = invoiceService;
+            _mediator = mediator;
             _logger = logger;
         }
 
@@ -28,10 +28,14 @@ namespace MyApp.WebAPI.Controllers
         /// </remarks>
         [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpGet]
-        public async Task<ActionResult<ApiResponse<IEnumerable<InvoiceDto>>>> GetInvoices()
+        public async Task<ActionResult<PagedResponse<IEnumerable<InvoiceDto>>>> GetInvoices(
+            [FromQuery] PaginationParameters parameters, 
+            [FromQuery] string? searchTerm = null)
         {
-            var invoices = await _invoiceService.GetAllInvoicesAsync();
-            return Ok(ApiResponse<IEnumerable<InvoiceDto>>.SuccessResult(invoices));
+            var query = new GetAllInvoicesQuery(parameters, searchTerm);
+            var result = await _mediator.Send(query);
+            
+            return Ok(result); 
         }
 
         /// <remarks>
@@ -41,7 +45,8 @@ namespace MyApp.WebAPI.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<ApiResponse<InvoiceDto>>> GetInvoice(int id)
         {
-            var invoice = await _invoiceService.GetInvoiceByIdAsync(id);
+            var query = new GetInvoiceByIdQuery(id);
+            var invoice = await _mediator.Send(query);
 
             if (invoice == null)
             {
@@ -64,7 +69,8 @@ namespace MyApp.WebAPI.Controllers
                 return Unauthorized(ApiResponse<object>.ErrorResult("Invalid user authentication"));
             }
 
-            var invoices = await _invoiceService.GetMyInvoicesAsync(userId);
+            var query = new GetMyInvoicesQuery(userId);
+            var invoices = await _mediator.Send(query);
             return Ok(ApiResponse<IEnumerable<InvoiceDto>>.SuccessResult(invoices));
         }
 
@@ -75,7 +81,8 @@ namespace MyApp.WebAPI.Controllers
         [HttpGet("user/{userId}")]
         public async Task<ActionResult<ApiResponse<IEnumerable<InvoiceDto>>>> GetInvoicesByUserId(int userId)
         {
-            var invoices = await _invoiceService.GetInvoicesByUserIdAsync(userId);
+            var query = new GetInvoicesByUserIdQuery(userId);
+            var invoices = await _mediator.Send(query);
             return Ok(ApiResponse<IEnumerable<InvoiceDto>>.SuccessResult(invoices));
         }
 
@@ -88,13 +95,16 @@ namespace MyApp.WebAPI.Controllers
         {
             try
             {
-                var invoice = await _invoiceService.CreateInvoiceAsync(createInvoiceDto);
-                return CreatedAtAction(nameof(GetInvoice), new { id = invoice.Id }, invoice);
+                var command = new CreateInvoiceCommand(createInvoiceDto);
+                var invoice = await _mediator.Send(command);
+                
+                var response = ApiResponse<InvoiceDto>.SuccessResult(invoice, "Invoice created successfully");
+                return CreatedAtAction(nameof(GetInvoice), new { id = invoice.Id }, response);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating invoice");
-                return BadRequest(new { message = "Error creating invoice", error = ex.Message });
+                return BadRequest(ApiResponse<object>.ErrorResult("Error creating invoice"));
             }
         }
 
@@ -105,7 +115,8 @@ namespace MyApp.WebAPI.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteInvoice(int id)
         {
-            var result = await _invoiceService.DeleteInvoiceAsync(id);
+            var command = new DeleteInvoiceCommand(id);
+            var result = await _mediator.Send(command);
 
             if (!result)
             {
@@ -144,7 +155,9 @@ namespace MyApp.WebAPI.Controllers
                     userId, checkoutDto.PaymentMethodId, checkoutDto.CartItemIds.Count);
 
             
-                var invoice = await _invoiceService.CheckoutAsync(userId, checkoutDto.PaymentMethodId, checkoutDto.CartItemIds);
+                var command = new CheckoutCommand(userId, checkoutDto.PaymentMethodId, checkoutDto.CartItemIds);
+                var invoice = await _mediator.Send(command);
+
                 var response = ApiResponse<InvoiceDto>.SuccessResult(invoice, "Checkout completed successfully");
                 
                 return CreatedAtAction(nameof(GetInvoice), new { id = invoice.Id }, response);

@@ -45,14 +45,14 @@
         }
         else
         {
-            @foreach (var c in courses.Take(3)) {
+            @foreach (var course in courses) {
                 <MudItem xs="12" sm="6" md="4" Class="d-flex justify-center">
                     <CardClass
-                        CourseId="@(c.Id)"
-                        subject="@(c.CategoryTitle)"
-                        title="@(c.Title)"
-                        imgUrl="@(c.ImageUrl)"
-                        price="@(c.Price)">
+                        CourseId="@(course.Id)"
+                        subject="@(course.CategoryTitle)"
+                        title="@(course.Title)"
+                        imgUrl="@(course?.ImageUrl ?? "/images/Class/placeholder.png")"
+                        price="@(course.Price)">
                     </CardClass>
                 </MudItem>
             }
@@ -68,6 +68,7 @@
     private CategoryDto? category;
     private List<CourseDto>? courses;
     private bool isLoading = true;
+    private List<CourseDto> randomRecommendations = new();
     
     public class ApiResponse<T>
     {
@@ -85,17 +86,29 @@
         var apiResponse = await Http.GetFromJsonAsync<ApiResponse<CategoryDto>>(url, options);
         category = apiResponse?.Data;
 
-        var coursesResponse = await Http.GetFromJsonAsync<ApiResponse<IEnumerable<CourseDto>>>("api/courses?isActive=true");
-        if (coursesResponse?.Success == true && coursesResponse.Data != null)
-        {
-            @* courses = coursesResponse.Data.ToList(); *@
-            // filter berdasarkan categoryId
-            courses = coursesResponse.Data
-                .Where(c => c.CategoryId == categoryId)
-                .ToList();
-        }
+        var coursesResponse = await Http.GetFromJsonAsync<ApiResponse<IEnumerable<CourseDto>>>($"api/courses/category/{categoryId}");
+        if (coursesResponse?.Success == true && coursesResponse.Data != null) courses = coursesResponse.Data.ToList();
         
         isLoading = false;
+    }
+
+    private static List<T> TakeRandom<T>(IList<T> source, int count)
+    {
+        if (source == null || source.Count == 0) return new List<T>();
+        if (count >= source.Count) return source.ToList();
+
+        var rng = new Random();
+        // Fisher–Yates partial shuffle
+        var result = new List<T>(count);
+        var indices = Enumerable.Range(0, source.Count).ToArray();
+        for (int i = 0; i < count; i++)
+        {
+            int j = rng.Next(i, source.Count);
+            int idx = indices[j];
+            indices[j] = indices[i];
+            result.Add(source[idx]);
+        }
+        return result;
     }
 
     @* private bool _open; *@

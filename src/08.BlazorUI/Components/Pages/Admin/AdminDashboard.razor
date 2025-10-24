@@ -12,93 +12,193 @@
 @inject AuthenticationStateProvider AuthStateProvider
 @using System.Text.Json;
 
-<MudContainer MaxWidth="MaxWidth.ExtraLarge">
-    <MudText Class="my-2" Style="font-size: 2rem; font-weight: 400;">Dashboard</MudText>
+<PageTitle>Admin Dashboard</PageTitle>
 
-    <MudGrid>
-        @* Info Cards *@
-        <MudItem xs="12" sm="6" md="4">
-            <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 gap-1" Height="100%">
-                <MudIcon Icon="@Icons.Material.Filled.Person" Color="Color.Primary" Style="font-size: 4em;" />
-                <MudStack Spacing="0">
-                    <MudText Class="info">Total Users</MudText>
-                    <MudText Class="info" Style="font-size: 16px; font-weight: 400;">@_dashboard.TotalUsers</MudText>
-                </MudStack>
-            </MudPaper>
-        </MudItem>
-        <MudItem xs="12" sm="6" md="4">
-            <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 gap-1" Height="100%">
-                <MudIcon Icon="@Icons.Material.Filled.Group" Color="Color.Success" Style="font-size: 4em;" />
-                <MudStack Spacing="0">
-                    <MudText Class="info">Active Users</MudText>
-                    <MudText Class="info" Style="font-size: 16px; font-weight: 400;">@_dashboard.TotalActiveUsers</MudText>
-                </MudStack>
-            </MudPaper>
-        </MudItem>
-        <MudItem xs="12" sm="6" md="4">
-            <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 gap-1">
-                <MudIcon Icon="@Icons.Material.Filled.Payment" Color="Color.Secondary" Style="font-size: 4em;" />
-                <MudStack Spacing="0">
-                    <MudText Class="info">Payment Methods</MudText>
-                    <MudText Class="info" Style="font-size: 16px; font-weight: 400;">@_dashboard.TotalPaymentMethods</MudText>
-                </MudStack>
-            </MudPaper>
-        </MudItem>
-        <MudItem xs="12" sm="6" md="4">
-            <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 gap-1">
-                <MudIcon Icon="@Icons.Material.Filled.Category" Style="font-size: 4em;" />
-                <MudStack Spacing="0">
-                    <MudText Class="info">Categories</MudText>
-                    <MudText Class="info" Style="font-size: 16px; font-weight: 400;">@_dashboard.TotalCategories</MudText>
-                </MudStack>
-            </MudPaper>
-        </MudItem>
-        <MudItem xs="12" sm="6" md="4">
-            <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 gap-1">
-                <MudIcon Icon="@Icons.Material.Filled.Class" Color="Color.Info" Style="font-size: 4em;" />
-                <MudStack Spacing="0">
-                    <MudText Class="info">Courses</MudText>
-                    <MudText Class="info" Style="font-size: 16px; font-weight: 400;">@_dashboard.TotalCourses</MudText>
-                </MudStack>
-            </MudPaper>
-        </MudItem>
-        <MudItem xs="12" sm="6" md="4">
-            <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 gap-1">
-                <MudIcon Icon="@Icons.Material.Filled.Receipt" Color="Color.Warning" Style="font-size: 4em;" />
-                <MudStack Spacing="0">
-                    <MudText Class="info">Invoices</MudText>
-                    <MudText Class="info" Style="font-size: 16px; font-weight: 400;">@_dashboard.TotalInvoices</MudText>
-                </MudStack>
-            </MudPaper>
-        </MudItem>
-        <MudItem xs="12" sm="6" md="4">
-            <MudPaper Class="d-flex align-center justify-center mud-width-full py-8 gap-1">
-                <MudIcon Icon="@Icons.Material.Filled.MonetizationOn" Color="Color.Success" Style="font-size: 4em;" />
-                <MudStack Spacing="0">
-                    <MudText Class="info">Total Revenue</MudText>
-                    <MudText Class="info" Style="font-size: 16px; font-weight: 400;">@_dashboard.TotalRevenue.ToString("C", new System.Globalization.CultureInfo("id-ID"))</MudText>
-                </MudStack>
-            </MudPaper>
-        </MudItem>
+<MudContainer MaxWidth="MaxWidth.ExtraExtraLarge" Class="mt-4">
+    <MudText Typo="Typo.h3" Class="mb-6" Style="font-weight: 600;">Dashboard</MudText>
 
-        @* Donut Chart *@
-        <MudItem xs="12" md="5">
-            <MudPaper Class="d-flex align-center justify-center mud-width-full py-8">
-                <MudChart ChartType="ChartType.Donut" Width="80%" Height="80%" InputData="@data" InputLabels="@labels">
-                    <CustomGraphics>
-                        <text class="donut-inner-text" x="50%" y="35%" dominant-baseline="middle" text-anchor="middle" fill="black" font-family="Helvetica" font-size="20">Total</text>
-                        <text class="donut-inner-text" x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="black" font-family="Helvetica" font-size="50">@data.Sum().ToString()</text>
-                    </CustomGraphics>
-                </MudChart>
-            </MudPaper>
-        </MudItem>
-    </MudGrid>
+    @if (_loading)
+    {
+        <MudGrid>
+            <MudItem xs="12" Class="d-flex justify-center align-center" Style="min-height: 400px;">
+                <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+            </MudItem>
+        </MudGrid>
+    }
+    else
+    {
+        <MudGrid Spacing="3">
+            @* Stat Cards Row 1 *@
+            <MudItem xs="12" sm="6" md="3">
+                <MudCard Elevation="2" Class="stat-card">
+                    <MudCardContent Class="d-flex flex-column align-center justify-center pa-6">
+                        <MudIcon Icon="@Icons.Material.Filled.Person" Color="Color.Primary" Size="Size.Large" Class="mb-3" />
+                        <MudText Typo="Typo.h4" Style="font-weight: 600;">@_dashboard.TotalUsers</MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">Total Users</MudText>
+                    </MudCardContent>
+                </MudCard>
+            </MudItem>
+
+            <MudItem xs="12" sm="6" md="3">
+                <MudCard Elevation="2" Class="stat-card">
+                    <MudCardContent Class="d-flex flex-column align-center justify-center pa-6">
+                        <MudIcon Icon="@Icons.Material.Filled.Group" Color="Color.Success" Size="Size.Large" Class="mb-3" />
+                        <MudText Typo="Typo.h4" Style="font-weight: 600;">@_dashboard.TotalActiveUsers</MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">Active Users</MudText>
+                    </MudCardContent>
+                </MudCard>
+            </MudItem>
+
+            <MudItem xs="12" sm="6" md="3">
+                <MudCard Elevation="2" Class="stat-card">
+                    <MudCardContent Class="d-flex flex-column align-center justify-center pa-6">
+                        <MudIcon Icon="@Icons.Material.Filled.Class" Color="Color.Info" Size="Size.Large" Class="mb-3" />
+                        <MudText Typo="Typo.h4" Style="font-weight: 600;">@_dashboard.TotalCourses</MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">Total Courses</MudText>
+                    </MudCardContent>
+                </MudCard>
+            </MudItem>
+
+            <MudItem xs="12" sm="6" md="3">
+                <MudCard Elevation="2" Class="stat-card">
+                    <MudCardContent Class="d-flex flex-column align-center justify-center pa-6">
+                        <MudIcon Icon="@Icons.Material.Filled.Category" Color="Color.Warning" Size="Size.Large" Class="mb-3" />
+                        <MudText Typo="Typo.h4" Style="font-weight: 600;">@_dashboard.TotalCategories</MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">Categories</MudText>
+                    </MudCardContent>
+                </MudCard>
+            </MudItem>
+
+            @* Stat Cards Row 2 *@
+            <MudItem xs="12" sm="6" md="3">
+                <MudCard Elevation="2" Class="stat-card">
+                    <MudCardContent Class="d-flex flex-column align-center justify-center pa-6">
+                        <MudIcon Icon="@Icons.Material.Filled.Receipt" Color="Color.Secondary" Size="Size.Large" Class="mb-3" />
+                        <MudText Typo="Typo.h4" Style="font-weight: 600;">@_dashboard.TotalInvoices</MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">Total Invoices</MudText>
+                    </MudCardContent>
+                </MudCard>
+            </MudItem>
+
+            <MudItem xs="12" sm="6" md="3">
+                <MudCard Elevation="2" Class="stat-card">
+                    <MudCardContent Class="d-flex flex-column align-center justify-center pa-6">
+                        <MudIcon Icon="@Icons.Material.Filled.Payment" Color="Color.Tertiary" Size="Size.Large" Class="mb-3" />
+                        <MudText Typo="Typo.h4" Style="font-weight: 600;">@_dashboard.TotalPaymentMethods</MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">Payment Methods</MudText>
+                    </MudCardContent>
+                </MudCard>
+            </MudItem>
+
+            <MudItem xs="12" sm="12" md="6">
+                <MudCard Elevation="2" Class="stat-card revenue-card">
+                    <MudCardContent Class="d-flex flex-column align-center justify-center pa-6">
+                        <MudIcon Icon="@Icons.Material.Filled.MonetizationOn" Color="Color.Success" Style="font-size: 3.5rem;" Class="mb-3" />
+                        <MudText Typo="Typo.h3" Style="font-weight: 700;">@_dashboard.TotalRevenue.ToString("C", new System.Globalization.CultureInfo("id-ID"))</MudText>
+                        <MudText Typo="Typo.body1" Color="Color.Secondary">Total Revenue</MudText>
+                    </MudCardContent>
+                </MudCard>
+            </MudItem>
+
+            @* Charts Section *@
+            <MudItem xs="12" md="5">
+                <MudCard Elevation="2">
+                    <MudCardHeader>
+                        <CardHeaderContent>
+                            <MudText Typo="Typo.h6" Style="font-weight: 600;">Distribution Overview</MudText>
+                        </CardHeaderContent>
+                    </MudCardHeader>
+                    <MudCardContent Class="d-flex align-center justify-center" Style="min-height: 400px;">
+                        <MudChart ChartType="ChartType.Donut" 
+                                  Width="100%" 
+                                  Height="350px" 
+                                  InputData="@donutData" 
+                                  InputLabels="@donutLabels"
+                                  ChartOptions="@donutOptions">
+                            <CustomGraphics>
+                                <text class="donut-inner-text" x="50%" y="45%" dominant-baseline="middle" text-anchor="middle" fill="currentColor" font-family="Roboto, Helvetica, Arial" font-size="16" font-weight="500">Total</text>
+                                <text class="donut-inner-text" x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="currentColor" font-family="Roboto, Helvetica, Arial" font-size="32" font-weight="700">@donutData.Sum().ToString()</text>
+                            </CustomGraphics>
+                        </MudChart>
+                    </MudCardContent>
+                </MudCard>
+            </MudItem>
+
+            <MudItem xs="12" md="7">
+                <MudCard Elevation="2">
+                    <MudCardHeader>
+                        <CardHeaderContent>
+                            <MudText Typo="Typo.h6" Style="font-weight: 600;">Monthly Course Sales</MudText>
+                        </CardHeaderContent>
+                        <CardHeaderActions>
+                            <MudSelect T="int" 
+                                       Value="_selectedYear" 
+                                       ValueChanged="OnYearChanged" 
+                                       Variant="Variant.Outlined" 
+                                       Margin="Margin.Dense"
+                                       Style="min-width: 120px;">
+                                @foreach (var year in _availableYears)
+                                {
+                                    <MudSelectItem Value="@year">@year</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </CardHeaderActions>
+                    </MudCardHeader>
+                    <MudCardContent Style="min-height: 400px;">
+                        @if (_loadingChart)
+                        {
+                            <div class="d-flex justify-center align-center" style="height: 350px;">
+                                <MudProgressCircular Color="Color.Primary" Indeterminate="true" />
+                            </div>
+                        }
+                        else if (_categorySalesData != null && _categorySalesData.Any())
+                        {
+                            <MudChart ChartType="ChartType.Bar"
+                                      ChartSeries="@barSeries"
+                                      XAxisLabels="@barXLabels"
+                                      Width="100%"
+                                      Height="350px"
+                                      ChartOptions="@barOptions" />
+                        }
+                        else
+                        {
+                            <div class="d-flex justify-center align-center" style="height: 350px;">
+                                <MudText Typo="Typo.body1" Color="Color.Secondary">No sales data available for @_selectedYear</MudText>
+                            </div>
+                        }
+                    </MudCardContent>
+                </MudCard>
+            </MudItem>
+        </MudGrid>
+    }
 </MudContainer>
 
 @code {
-    private bool _open = false;
-    private bool _loading = false;
+    private bool _loading = true;
+    private bool _loadingChart = false;
     private DashboardDto _dashboard = new();
+    private List<CategorySalesDataDto> _categorySalesData = new();
+    private List<int> _availableYears = new();
+    private int _selectedYear;
+
+    // Donut Chart
+    private double[] donutData = { 0, 0, 0, 0 };
+    private string[] donutLabels = { "Users", "Courses", "Categories", "Payment Methods" };
+    private ChartOptions donutOptions = new ChartOptions
+    {
+        ChartPalette = new[] { "#4CAF50", "#2196F3", "#FF9800", "#9C27B0" }
+    };
+
+    // Bar Chart
+    private List<ChartSeries> barSeries = new();
+    private string[] barXLabels = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
+    private ChartOptions barOptions = new ChartOptions
+    {
+        YAxisTicks = 5,
+        YAxisLines = true,
+        XAxisLines = false,
+        ChartPalette = new[] { "#FF6384", "#36A2EB", "#FFCE56", "#4BC0C0", "#9966FF", "#FF9F40", "#FF6384", "#C9CBCF", "#4BC0C0", "#FF6384" }
+    };
 
     protected override async Task OnInitializedAsync()
     {
@@ -106,67 +206,112 @@
     }
 
     private async Task LoadDashboard()
-    { 
+    {
+        _loading = true;
+        
         var response = await DashboardApiService.GetDashboardSummaryAsync();
 
         if (response != null)
         {
-            _dashboard = response; 
-            var json = JsonSerializer.Serialize(response, new JsonSerializerOptions
+            _dashboard = response;
+            
+            UpdateDonutChart();
+
+            if (_dashboard.SalesChart?.AvailableYears != null && _dashboard.SalesChart.AvailableYears.Any())
             {
-                WriteIndented = true // agar rapi
-            });
-
-            Console.WriteLine("Success:");
-            Console.WriteLine(json);
-
-            // Update chart data
-            UpdateChartData();
+                _availableYears = _dashboard.SalesChart.AvailableYears;
+                _selectedYear = _availableYears.First();
+                
+                await LoadCategorySalesData(_selectedYear);
+            }
         }
-        else
+        
+        _loading = false;
+    }
+
+    private async Task LoadCategorySalesData(int year)
+    {
+        _loadingChart = true;
+        StateHasChanged();
+
+        var data = await DashboardApiService.GetCategorySalesDataAsync(year);
+        
+        if (data != null)
         {
-            Console.WriteLine("Response is null.");
+            _categorySalesData = data;
+            UpdateBarChart();
+        }
+        
+        _loadingChart = false;
+        StateHasChanged();
+    }
+
+    private void UpdateDonutChart()
+    {
+        donutData = new double[] 
+        { 
+            _dashboard.TotalUsers,
+            _dashboard.TotalCourses, 
+            _dashboard.TotalCategories,
+            _dashboard.TotalPaymentMethods
+        };
+    }
+
+    private void UpdateBarChart()
+    {
+        barSeries.Clear();
+
+        foreach (var category in _categorySalesData)
+        {
+            var series = new ChartSeries
+            {
+                Name = category.CategoryTitle,
+                Data = category.MonthlySales.Select(m => (double)m.Count).ToArray()
+            };
+            barSeries.Add(series);
         }
     }
 
-    private void UpdateChartData()
+    private async Task OnYearChanged(int newYear)
     {
-        // Update Donut Chart data
-        data = new double[] 
-        { 
-            _dashboard.TotalUsers, 
-            _dashboard.TotalPaymentMethods, 
-            _dashboard.TotalCategories, 
-            _dashboard.TotalCourses 
-        };
-        labels = new string[] 
-        { 
-            "Users", 
-            "Payment Methods", 
-            "Categories", 
-            "Courses" 
-        };
+        _selectedYear = newYear;
+        await LoadCategorySalesData(newYear);
     }
-
-    private void ToggleDrawer()
-    {
-        _open = !_open;
-    }
-
-    // Donut Chart
-    private double[] data = { 0, 0, 0, 0 };
-    private string[] labels = { "Users", "Payment Methods", "Categories", "Courses" };
 }
 
 <style>
-    .info {
-        font-size: 1.5rem;
-        font-weight: 400;
+    .stat-card {
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        border-radius: 12px;
+        height: 100%;
     }
-    @@media(min-width: 960px) and (max-width: 1200px) {
-        .info {
-            font-size: 1.2em;
-            font-weight: 400;
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.15) !important;
+    }
+
+    .revenue-card {
+        background: linear-gradient(135deg, #4db567 0%, #2c8e1f 100%);
+        color: white;
+    }
+
+    .revenue-card .mud-icon-root,
+    .revenue-card .mud-typography {
+        color: white !important;
+    }
+
+    .donut-inner-text {
+        font-family: Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    @@media (max-width: 960px) {
+        .stat-card .mud-typography-h4 {
+            font-size: 1.75rem;
+        }
+        
+        .revenue-card .mud-typography-h3 {
+            font-size: 2rem;
         }
     }
 </style>

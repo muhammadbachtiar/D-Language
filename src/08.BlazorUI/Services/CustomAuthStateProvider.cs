@@ -170,10 +170,10 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
                 
                 if (result?.Data?.AccessToken != null)
                 {
-                    // Simpan Access Token Baru
+                    // Simpan Access Token BARU
                     await _protectedLocalStorage.SetAsync("authToken", result.Data.AccessToken);
 
-                    // Cek dan simpan Refresh Token Baru jika ada
+                    // Cek dan simpan Refresh Token BARU jika ada
                     if (!string.IsNullOrEmpty(result.Data.RefreshToken))
                     {
                         await _protectedLocalStorage.SetAsync("refreshToken", result.Data.RefreshToken);

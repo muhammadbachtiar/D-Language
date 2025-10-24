@@ -8,7 +8,11 @@
 @using Microsoft.AspNetCore.Authorization
 @using MyApp.WebAPI.DTOs
 @using MyApp.WebAPI.Models
+@using System.Text.Json
+@using System.Text.Json.Nodes
 @attribute [Authorize(Roles = "Admin")]
+
+<PageTitle>User Management</PageTitle>
 
 <MudContainer MaxWidth="MaxWidth.ExtraLarge">
 
@@ -318,8 +322,14 @@
             try
             {
                 var response = await UserApiService.UpdateUserAsync(userToEdit.Id, updateDto);
-                
-                if (response?.Success == true)
+
+                if (response == null)
+                {
+                    Snackbar.Add("Tidak ada respons dari server.", Severity.Error, o => o.SnackbarVariant = Variant.Filled);
+                    return;
+                }
+
+                if (response.Success)
                 {
                     await InvokeAsync(async () =>
                     {
@@ -329,29 +339,25 @@
                             await _adminTable.ReloadServerData();
                         StateHasChanged();
                     });
-                    
-                    var statusMessage = updatedModel.IsActive ? "diaktifkan" : "dinonaktifkan";
-                    Snackbar.Add($"Data '{updatedModel.Name}' berhasil diperbarui dan {statusMessage}.", 
-                        Severity.Success, options => 
-                    {
-                        options.SnackbarVariant = Variant.Filled;
-                    });
+
+                    var message = string.IsNullOrWhiteSpace(response.Message)
+                        ? $"Data '{updatedModel.Name}' berhasil diperbarui."
+                        : response.Message;
+
+                    Snackbar.Add(message, Severity.Success, o => o.SnackbarVariant = Variant.Filled);
                 }
                 else
                 {
-                    var errorMessage = response?.Message ?? "Gagal memperbarui data";
-                    Snackbar.Add(errorMessage, Severity.Error, options =>
-                    {
-                        options.SnackbarVariant = Variant.Filled;
-                    });
+                    var message = string.IsNullOrWhiteSpace(response.Message)
+                        ? "Gagal memperbarui data."
+                        : response.Message;
+
+                    Snackbar.Add(message, Severity.Error, o => o.SnackbarVariant = Variant.Filled);
                 }
             }
             catch (Exception ex)
             {
-                Snackbar.Add($"Error: {ex.Message}", Severity.Error, options =>
-                {
-                    options.SnackbarVariant = Variant.Filled;
-                });
+                Snackbar.Add($"Terjadi kesalahan: {ex.Message}", Severity.Error, o => o.SnackbarVariant = Variant.Filled);
             }
         }
     }

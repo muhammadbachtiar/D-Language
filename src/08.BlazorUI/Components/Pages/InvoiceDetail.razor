@@ -25,7 +25,7 @@
         <MudGrid Class="my-4">
             <MudItem xs="12" sm="6">
                 <MudText><strong>No. Invoice: </strong> @SelectedInvoice.InvoiceNumber</MudText>
-                <MudText><strong>Date:        </strong> @SelectedInvoice.Date.ToString("dd MMMM yyyy")</MudText>
+                <MudText><strong>Date:        </strong> @SelectedInvoice.Date.ToLocalTime().ToString("dd MMMM yyyy")</MudText>
             </MudItem>
             <MudItem xs="12" sm="6" Class="d-flex flex-column align-items-end">
                 <MudText Class="text-end mt-auto fw-bold">Total Price: IDR @SelectedInvoice.TotalPrice.ToString("N0")</MudText>

@@ -43,7 +43,7 @@
         else
         {
             <MudItem xs="12" md="5">
-                <MudCardMedia Image="@(course?.ImageUrl ?? "/images/placeholder.png")" alt="Detail Kelas" />
+                <MudCardMedia Image="@(course?.ImageUrl ?? "/images/Class/placeholder.png")" alt="Detail Kelas" />
             </MudItem>
             <MudItem xs="12" md="7" Class="d-flex flex-column justify-space-between">
                 <MudStack Spacing="0">
@@ -91,12 +91,14 @@
 
     <MudStack>
         <MudText Typo="Typo.h5" Style="font-weight: 600;">Description</MudText>
-        <MudText Typo="Typo.subtitle1">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</MudText>
-        <MudText Typo="Typo.subtitle1">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</MudText>
+        @foreach (var paragraph in paragraphs)
+        {
+            <MudText Typo="Typo.subtitle1">@paragraph</MudText>
+        }
     </MudStack>
 </MudContainer>
 
-@* Recommended Class *@
+@* Another Class for You *@
 <MudContainer Fixed="true" Style="max-width: 1150px;" Class="my-20">
     <MudGrid Class="my-12">
         <MudItem xs="12" Class="mt-0 mb-6">
@@ -118,7 +120,7 @@
                         CourseId="@(c.Id)"
                         subject="@(c.CategoryTitle)"
                         title="@(c.Title)"
-                        imgUrl="@(c.ImageUrl)"
+                        imgUrl="@(course?.ImageUrl ?? "/images/Class/placeholder.png")"
                         price="@(c.Price)">
                     </CardClass>
                 </MudItem>
@@ -150,6 +152,8 @@
             Console.WriteLine($"[DEBUG] ScheduleId selected: {_value}");
         }
     }
+    private string descriptionFromDb;
+    private List<string> paragraphs = new();
 
 
     public class ApiResponse<T>
@@ -169,6 +173,12 @@
         var url = $"api/courses/{courseId}";
         var apiResponseCourses = await Http.GetFromJsonAsync<ApiResponse<CourseDto>>(url, options);
         course = apiResponseCourses?.Data;
+
+        descriptionFromDb = course?.Description ?? "Unknown";
+        paragraphs = descriptionFromDb
+            .Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries)
+            .ToList();
+        
         isLoading = false;
 
         @* Debug *@
@@ -185,14 +195,6 @@
 
             // filter keluar course yang sedang dibuka
             var candidates = courses.Where(c => c.Id != courseId).ToList();
-
-            // jika ingin acak, cara sederhana dengan Guid
-            @* randomRecommendations = candidates
-                .OrderBy(_ => Guid.NewGuid())
-                .Take(3)
-                .ToList(); *@
-
-            // alternatif: gunakan Random untuk performa sedikit lebih baik pada koleksi besar
             randomRecommendations = TakeRandom(candidates, 3);
         }
         

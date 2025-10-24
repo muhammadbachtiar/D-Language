@@ -1,0 +1,115 @@
+using Microsoft.EntityFrameworkCore;
+using MyApp.WebAPI.Data;
+using MyApp.WebAPI.Models;
+using MyApp.WebAPI.Repositories.Interfaces;
+
+namespace MyApp.WebAPI.Repositories
+{
+    public class CourseRepository : ICourseRepository
+    {
+        private readonly DlanguageDbContext _context;
+        public CourseRepository(DlanguageDbContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<IEnumerable<Course>> GetAllCoursesAsync(CourseFilterParameters? filter = null)
+        {
+            IQueryable<Course> query = _context.Courses
+                .AsNoTracking()
+                .Include(course => course.Category)
+                .OrderBy(course => course.Id);
+
+            // filtering layer
+            if (filter != null)
+            {
+                // if (!string.IsNullOrEmpty(filter.Title))
+                //     query = query.Where(c => c.Title.Contains(filter.Title));
+
+                // if (!string.IsNullOrEmpty(filter.Category))
+                //     query = query.Where(c => c.Category != null && c.Category.Title == filter.Category);
+
+                // if (filter.MinPrice.HasValue)
+                //     query = query.Where(c => c.Price >= filter.MinPrice.Value);
+
+                // if (filter.MaxPrice.HasValue)
+                //     query = query.Where(c => c.Price <= filter.MaxPrice.Value);
+
+                if (filter.IsActive.HasValue)
+                    query = query.Where(c => c.IsActive == filter.IsActive.Value);
+
+                if (!string.IsNullOrWhiteSpace(filter.SearchTerm))
+                {
+                    var searchTerm = $"%{filter.SearchTerm}%";
+                    query = query.Where(c =>
+                        EF.Functions.Like(c.Title!, searchTerm) ||
+                        EF.Functions.Like(c.Description!, searchTerm)
+                    );
+                }
+
+            }
+            return await query.ToListAsync();
+        }
+
+        public async Task<Course?> GetCourseByIdAsync(int id)
+        {
+            // FindAsync dioptimalkan untuk pencarian via Primary Key
+            return await _context.Courses
+                .Include(course => course.Category)
+                .FirstOrDefaultAsync(course => course.Id == id);
+        }
+
+        public async Task<IEnumerable<Course>> GetAllByCategoryIdAsync(int id)
+        {
+            // FindAsync dioptimalkan untuk pencarian via Primary Key
+            return await _context.Courses
+                .Where(c => c.CategoryId == id)
+                .Include(course => course.Category)
+                .ToListAsync();
+        }
+
+        public async Task<bool> ExistsAsync(int id)
+        {
+            // AnyAsync adalah cara paling efisien untuk cek keberadaan data
+            return await _context.Courses.AnyAsync(course => course.Id == id);
+        }
+
+        // --- Metode C-U-D ---
+        // Metode ini tidak perlu 'async' karena mereka hanya mengubah 
+        // status entity di memory. SaveChangesAsync() di UnitOfWork-lah
+        // yang sebenarnya melakukan operasi I/O asinkron.
+
+        public async Task<bool> HasCoursesAsync(int categoryId)
+            {
+                return await _context.Courses
+                    .AnyAsync(c => c.CategoryId == categoryId);
+            }
+        // Create
+        public Task<Course> CreateCourseAsync(Course course)
+        {
+            _context.Courses.Add(course);
+            return Task.FromResult(course);
+        }
+
+        // Update
+        public Task UpdateAsync(Course course)
+        {
+            _context.Courses.Update(course);
+            return Task.CompletedTask;
+        }
+
+        // Delete
+        public Task DeleteAsync(Course course)
+        {
+            _context.Courses.Remove(course);
+            return Task.CompletedTask;
+        }
+
+        // Restore
+        public Task RestoreAsync(Course course)
+        {
+            _context.Courses.Update(course);
+            return Task.CompletedTask;
+        }
+    }
+}

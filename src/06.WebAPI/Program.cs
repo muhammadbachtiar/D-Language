@@ -19,6 +19,8 @@ using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Identity;
 using MyApp.WebAPI.Models;
 using MyApp.WebAPI.Configuration;
+using MyApp.WebAPI.Repositories.Interfaces;
+using MyApp.WebAPI.Repositories;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -37,6 +39,9 @@ builder.Services.AddDbContext<DlanguageDbContext>(opt =>
 
 // ========== AUTOMAPPER ==========
 builder.Services.AddAutoMapper(typeof(Program).Assembly);
+
+// ========== MediatR ==========
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
 
 // ========== CONTROLLERS ==========
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
@@ -94,7 +99,7 @@ if (jwtSettings == null || string.IsNullOrEmpty(jwtSettings.SecretKey))
     throw new InvalidOperationException("JwtSettings is not configured properly in appsettings.json");
 }
 builder.Services.AddSingleton(jwtSettings);
-// ========== EMAIL CONFIGURATION ========== ✅ TAMBAHKAN INI
+// ========== EMAIL CONFIGURATION ==========
 var emailSettings = builder.Configuration.GetSection("EmailSettings").Get<EmailSettings>();
 if (emailSettings == null)
 {
@@ -102,7 +107,7 @@ if (emailSettings == null)
 }
 builder.Services.AddSingleton(emailSettings);
 
-// ========== APP SETTINGS ========== ✅ TAMBAHKAN INI
+// ========== APP SETTINGS ==========
 var appSettings = builder.Configuration.GetSection("AppSettings").Get<AppSettings>();
 if (appSettings == null)
 {
@@ -159,20 +164,35 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddAuthorization(AuthorizationPolicies.ConfigurePolicies);
 
 // ========== REGISTER SERVICES ==========
-builder.Services.AddScoped<IAuthService, AuthService>();
+//builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
-builder.Services.AddScoped<ICategoryService, CategoryService>();
-builder.Services.AddScoped<IUserService, UserService>();
-builder.Services.AddScoped<IScheduleService, ScheduleService>();
-builder.Services.AddScoped<ICartItemService, CartItemService>();
-builder.Services.AddScoped<ICourseService, CourseService>();
-builder.Services.AddScoped<ICartService, CartService>();
-builder.Services.AddScoped<IPaymentMethodService, PaymentMethodService>();
-builder.Services.AddScoped<IMyCourseService, MyCourseService>();
-builder.Services.AddScoped<IInvoiceService, InvoiceService>();
-builder.Services.AddScoped<IInvoiceItemService, InvoiceItemService>();
-builder.Services.AddScoped<IAdminService, AdminService>();
+// builder.Services.AddScoped<ICategoryService, CategoryService>();
+// builder.Services.AddScoped<IUserService, UserService>();
+// builder.Services.AddScoped<IScheduleService, ScheduleService>();
+// builder.Services.AddScoped<ICartItemService, CartItemService>();
+// builder.Services.AddScoped<ICourseService, CourseService>();
+//builder.Services.AddScoped<ICartService, CartService>();
+//builder.Services.AddScoped<IPaymentMethodService, PaymentMethodService>();
+//builder.Services.AddScoped<IMyCourseService, MyCourseService>();
+//builder.Services.AddScoped<IInvoiceService, InvoiceService>();
+//builder.Services.AddScoped<IInvoiceItemService, InvoiceItemService>();
+// builder.Services.AddScoped<IAdminService, AdminService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
+
+
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<ICourseRepository, CourseRepository>();
+builder.Services.AddScoped<ICartRepository, CartRepository>();
+builder.Services.AddScoped<ICartItemRepository, CartItemRepository>();
+builder.Services.AddScoped<IPaymentMethodRepository, PaymentMethodRepository>();
+builder.Services.AddScoped<IInvoiceRepository, InvoiceRepository>();
+builder.Services.AddScoped<IInvoiceItemRepository, InvoiceItemRepository>();
+builder.Services.AddScoped<IMyCourseRepository, MyCourseRepository>();
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<IScheduleRepository, ScheduleRepository>();
+builder.Services.AddScoped<IAdminRepository, AdminRepository>();
+
 // ========== CORS ==========
 builder.Services.AddCors(options =>
 {
@@ -199,96 +219,9 @@ using (var scope = app.Services.CreateScope())
     
     try
     {
-        var context = services.GetRequiredService<DlanguageDbContext>();
-        var userManager = services.GetRequiredService<UserManager<User>>();
-        //var roleManager = services.GetRequiredService<RoleManager<IdentityRole<int>>>();
-
-        logger.LogInformation("Checking database...");
+        logger.LogInformation("🔄 Initializing database...");
         
-        await context.Database.EnsureCreatedAsync();
-        
-        logger.LogInformation("Database ready.");
-        
-        // if (!await roleManager.RoleExistsAsync("User"))
-        // {
-        //     await roleManager.CreateAsync(new IdentityRole<int>("User"));
-        //     logger.LogInformation("✅ Role 'User' created");
-        // }
-        
-        // if (!await roleManager.RoleExistsAsync("Admin"))
-        // {
-        //     await roleManager.CreateAsync(new IdentityRole<int>("Admin"));
-        //     logger.LogInformation("✅ Role 'Admin' created");
-        // }
-        
-        // Seed users jika belum ada
-        if (!userManager.Users.Any())
-        {
-            logger.LogInformation("Seeding initial users...");
-
-            var adminUser = new User
-            {
-                UserName = "admin@dlanguage.com",
-                Email = "admin@dlanguage.com",
-                Name = "Admin",
-                Role = UserRole.Admin,
-                IsActive = true,
-                EmailConfirmed = true,
-                CreatedAt = DateTimeOffset.UtcNow,
-                UpdatedAt = DateTimeOffset.UtcNow
-            };
-            var adminResult = await userManager.CreateAsync(adminUser, "Admin@123");
-
-            if (adminResult.Succeeded)
-            {
-                //await userManager.AddToRoleAsync(adminUser, "Admin");
-                logger.LogInformation("✅ Admin user created: {Email}", adminUser.Email);
-            }
-            else
-            {
-                logger.LogError("❌ Failed to create admin: {Errors}",
-                    string.Join(", ", adminResult.Errors.Select(e => e.Description)));
-            }
-
-            var normalUser = new User
-            {
-                UserName = "user@dlanguage.com",
-                Email = "user@dlanguage.com",
-                Name = "Normal User",
-                Role = UserRole.User,
-                IsActive = true,
-                EmailConfirmed = true,
-                CreatedAt = DateTimeOffset.UtcNow,
-                UpdatedAt = DateTimeOffset.UtcNow
-            };
-            var userResult = await userManager.CreateAsync(normalUser, "User@123");
-
-            if (userResult.Succeeded)
-            {
-                //await userManager.AddToRoleAsync(normalUser, "User");
-                
-                // ✅ CREATE CART untuk normal user
-                var userCart = new Cart
-                {
-                    UserId = normalUser.Id,
-                    CreatedAt = DateTimeOffset.UtcNow,
-                    UpdatedAt = DateTimeOffset.UtcNow
-                };
-                context.Carts.Add(userCart);
-                await context.SaveChangesAsync();
-                
-                logger.LogInformation("✅ Normal user created: {Email} (WITH CART)", normalUser.Email);
-            }
-            else
-            {
-                logger.LogError("❌ Failed to create user: {Errors}",
-                    string.Join(", ", userResult.Errors.Select(e => e.Description)));
-            }
-        }
-        else
-        {
-            logger.LogInformation("Users already exist. Skipping seed.");
-        }
+        await MyApp.WebAPI.Seeders.DatabaseSeeder.SeedAsync(services, logger);
     }
     catch (Exception ex)
     {

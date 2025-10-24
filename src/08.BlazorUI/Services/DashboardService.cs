@@ -12,6 +12,7 @@ namespace MyApp.BlazorUI.Services
     public interface IDashboardApiService
     {
         Task<DashboardDto?> GetDashboardSummaryAsync();
+        Task<List<CategorySalesDataDto>?> GetCategorySalesDataAsync(int year);
     }
 
     public class DashboardApiService : IDashboardApiService
@@ -19,14 +20,14 @@ namespace MyApp.BlazorUI.Services
         private readonly HttpClient _httpClient;
         private readonly ILogger<DashboardApiService> _logger;
         public DashboardApiService(
-            HttpClient httpClient, 
+            HttpClient httpClient,
             ILogger<DashboardApiService> logger)
         {
             _httpClient = httpClient;
             _logger = logger;
         }
 
-       public async Task<DashboardDto?> GetDashboardSummaryAsync()
+        public async Task<DashboardDto?> GetDashboardSummaryAsync()
         {
             try
             {
@@ -34,13 +35,14 @@ namespace MyApp.BlazorUI.Services
 
                 if (response.IsSuccessStatusCode)
                 {
-                            var json = await response.Content.ReadAsStringAsync();
-                            var result = JsonSerializer.Deserialize<DashboardDto>(json, new JsonSerializerOptions
-                            {
-                                PropertyNameCaseInsensitive = true
-                            });
+                    var json = await response.Content.ReadAsStringAsync();
 
-                    return result;
+                    var result = JsonSerializer.Deserialize<ApiResponse<DashboardDto>>(json, new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+
+                    return result?.Data;
                 }
 
                 _logger.LogWarning("Dashboard summary request failed: {StatusCode}", response.StatusCode);
@@ -52,5 +54,34 @@ namespace MyApp.BlazorUI.Services
                 return null;
             }
         }
+
+        public async Task<List<CategorySalesDataDto>?> GetCategorySalesDataAsync(int year)
+        {
+            try
+            {
+                var response = await _httpClient.GetAsync($"api/admin/category-sales/{year}");
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var json = await response.Content.ReadAsStringAsync();
+
+                    var result = JsonSerializer.Deserialize<ApiResponse<List<CategorySalesDataDto>>>(json, new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+
+                    return result?.Data;
+                }
+
+                _logger.LogWarning("Category sales data request failed: {StatusCode}", response.StatusCode);
+                return null;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching category sales data");
+                return null;
+            }
+        }
+
     }
 }
