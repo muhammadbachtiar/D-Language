@@ -41,11 +41,11 @@ namespace MyApp.WebAPI.Features.Courses.Handlers
                     throw new ArgumentException("CategoryId tidak boleh bernilai 0.");
                 }
                 // Validasi: CategoryId harus ada di database
-                // var categoryExists = await _unitOfWork.Categories.CategoryExistsAsync(categoryId);
-                // if (!categoryExists)
-                // {
-                //     throw new ArgumentException($"Category dengan ID {categoryId} tidak ditemukan.");
-                // }
+                var categoryExists = await _unitOfWork.Categories.ExistsAsync(course.CategoryId);
+                if (!categoryExists)
+                {
+                    throw new ArgumentException($"Category dengan ID {course.CategoryId} tidak ditemukan.");
+                }
 
                 // melacak objek cart baru ini sebagai sesuatu yang akan ditambahkan ke database
                 await _unitOfWork.Courses.CreateCourseAsync(course);

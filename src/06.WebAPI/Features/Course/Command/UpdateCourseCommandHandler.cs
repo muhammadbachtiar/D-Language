@@ -34,6 +34,18 @@ namespace MyApp.WebAPI.Features.Courses.Handlers
                 _mapper.Map(request.CourseDto, course);
                 course.UpdatedAt = DateTimeOffset.UtcNow;
 
+                // Validasi untu CategoryId
+                if (course.CategoryId == 0)
+                {
+                    throw new ArgumentException("CategoryId tidak boleh bernilai 0.");
+                }
+                // Validasi: CategoryId harus ada di database
+                var categoryExists = await _unitOfWork.Categories.ExistsAsync(course.CategoryId);
+                if (!categoryExists)
+                {
+                    throw new ArgumentException($"Category dengan ID {course.CategoryId} tidak ditemukan.");
+                }
+
                 await _unitOfWork.Courses.UpdateAsync(course);
                 await _unitOfWork.SaveChangesAsync();
                 await _unitOfWork.CommitTransactionAsync();

@@ -16,6 +16,8 @@ src/06.WebAPI/bin/Debug
 src/07.Client/bin/Debug
 src/08.BlazorUI/bin/Debug
 
+src/06.WebAPI/logs
+
 .vscode/
 .sonarqube/
 
