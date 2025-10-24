@@ -45,7 +45,7 @@
         }
         else
         {
-            @foreach (var course in courses.Take(3)) {
+            @foreach (var course in courses) {
                 <MudItem xs="12" sm="6" md="4" Class="d-flex justify-center">
                     <CardClass
                         CourseId="@(course.Id)"
@@ -86,16 +86,8 @@
         var apiResponse = await Http.GetFromJsonAsync<ApiResponse<CategoryDto>>(url, options);
         category = apiResponse?.Data;
 
-        var coursesResponse = await Http.GetFromJsonAsync<ApiResponse<IEnumerable<CourseDto>>>("api/courses?isActive=true");
-        if (coursesResponse?.Success == true && coursesResponse.Data != null)
-        {
-            @* courses = coursesResponse.Data.ToList(); *@
-            // filter berdasarkan categoryId
-            courses = coursesResponse.Data
-                .Where(c => c.CategoryId == categoryId)
-                .ToList();
-            courses = TakeRandom(courses, 3);
-        }
+        var coursesResponse = await Http.GetFromJsonAsync<ApiResponse<IEnumerable<CourseDto>>>($"api/courses/category/{categoryId}");
+        if (coursesResponse?.Success == true && coursesResponse.Data != null) courses = coursesResponse.Data.ToList();
         
         isLoading = false;
     }
