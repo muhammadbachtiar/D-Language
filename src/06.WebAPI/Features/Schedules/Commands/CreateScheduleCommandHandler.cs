@@ -22,11 +22,13 @@ namespace MyApp.WebAPI.Features.Schedules.Handlers
 
         public async Task<ScheduleDto> Handle(CreateScheduleCommand request, CancellationToken cancellationToken)
         {
-            // if (!await _unitOfWork.GetDbContext().Courses.AnyAsync(c => c.Id == request.CreateScheduleDto.CourseId, cancellationToken))
-            // {
-            //     _logger.LogWarning("Attempt to create schedule with non-existent CourseId: {CourseId}", request.CreateScheduleDto.CourseId);
-            //     throw new InvalidOperationException("Course does not exist.");
-            // }
+            var course = await _unitOfWork.Courses.GetCourseByIdAsync(request.CreateScheduleDto.CourseId);
+            if (course == null)
+            {
+                _logger.LogWarning("Attempt to create schedule with non-existent CourseId: {CourseId}", request.CreateScheduleDto.CourseId);
+                throw new InvalidOperationException("Course does not exist.");
+            }
+
 
             if (await _unitOfWork.Schedules.ExistsWithCourseAndScheduleAtAsync(request.CreateScheduleDto.CourseId, request.CreateScheduleDto.ScheduleAt))
             {

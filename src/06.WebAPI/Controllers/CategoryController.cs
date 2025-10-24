@@ -175,17 +175,27 @@ namespace MyApp.WebAPI.Controllers
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> DeleteCategory(int id)
         {
-            _logger.LogInformation("Deleting category with ID: {CategoryId}", id);
-
-            var command = new DeleteCategoryCommand(id);
-            var result = await _mediator.Send(command);
-
-            if (!result)
+            try
             {
-                _logger.LogWarning("Category with ID {CategoryId} not found", id);
-                return NotFound(ApiResponse<object>.ErrorResult($"Category with ID {id} not found"));
+                _logger.LogInformation("Deleting category with ID: {CategoryId}", id);
+
+                var command = new DeleteCategoryCommand(id);
+                var result = await _mediator.Send(command);
+
+                if (!result)
+                {
+                    _logger.LogWarning("Category with ID {CategoryId} not found", id);
+                    return NotFound(ApiResponse<object>.ErrorResult($"Category with ID {id} not found"));
+                }
+
+                return NoContent();
             }
-            return NoContent();
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning("Failed to delete category: {Error}", ex.Message);
+                return BadRequest(ApiResponse<object>.ErrorResult(ex.Message));
+            }
         }
+
     }
 }
