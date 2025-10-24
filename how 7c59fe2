@@ -1,0 +1,99 @@
+[33mf06ba2c[m[33m ([m[1;36mHEAD -> [m[1;32mFeature/D24-Email_Confirmation[m[33m)[m HEAD@{0}: checkout: moving from main to Feature/D24-Email_Confirmation
+[33m6ca3d8a[m[33m ([m[1;31morigin/main[m[33m, [m[1;32mmain[m[33m)[m HEAD@{1}: pull origin main: Fast-forward
+[33mdb4969e[m HEAD@{2}: checkout: moving from Feature/D24-Email_Confirmation to main
+[33mf06ba2c[m[33m ([m[1;36mHEAD -> [m[1;32mFeature/D24-Email_Confirmation[m[33m)[m HEAD@{3}: checkout: moving from main to Feature/D24-Email_Confirmation
+[33mdb4969e[m HEAD@{4}: checkout: moving from 37ab3cbdc49885dc325f87c7642b4acfbe4ea5d6 to main
+[33m37ab3cb[m HEAD@{5}: commit: FIX: Request & Reset Passowrd
+[33m7c59fe2[m HEAD@{6}: commit: fix rebase
+[33mdb4969e[m HEAD@{7}: rebase (start): checkout main
+[33mf06ba2c[m[33m ([m[1;36mHEAD -> [m[1;32mFeature/D24-Email_Confirmation[m[33m)[m HEAD@{8}: checkout: moving from main to Feature/D24-Email_Confirmation
+[33mdb4969e[m HEAD@{9}: pull origin main: Fast-forward
+[33mb345766[m HEAD@{10}: checkout: moving from Feature/D24-Email_Confirmation to main
+[33mf06ba2c[m[33m ([m[1;36mHEAD -> [m[1;32mFeature/D24-Email_Confirmation[m[33m)[m HEAD@{11}: checkout: moving from TesMailTrap to Feature/D24-Email_Confirmation
+[33m3014982[m[33m ([m[1;32mTesMailTrap[m[33m)[m HEAD@{12}: checkout: moving from Feature/D24-Email_Confirmation to TesMailTrap
+[33mf06ba2c[m[33m ([m[1;36mHEAD -> [m[1;32mFeature/D24-Email_Confirmation[m[33m)[m HEAD@{13}: commit: FIX:Service Reset Passowrd
+[33mb345766[m HEAD@{14}: checkout: moving from main to Feature/D24-Email_Confirmation
+[33mb345766[m HEAD@{15}: checkout: moving from Feature/D24-Email_Confirmation to main
+[33mb345766[m HEAD@{16}: rebase (finish): returning to refs/heads/Feature/D24-Email_Confirmation
+[33mb345766[m HEAD@{17}: rebase (start): checkout main
+[33m4ce6eda[m HEAD@{18}: checkout: moving from main to Feature/D24-Email_Confirmation
+[33mb345766[m HEAD@{19}: pull origin main: Fast-forward
+[33m4c5ce88[m HEAD@{20}: checkout: moving from Feature/D24-Email_Confirmation to main
+[33m4ce6eda[m HEAD@{21}: commit: CREATE: Flow Reset Password
+[33m4c5ce88[m HEAD@{22}: checkout: moving from main to Feature/D24-Email_Confirmation
+[33m4c5ce88[m HEAD@{23}: checkout: moving from Feature/D24-Email_Confirmation to main
+[33m4c5ce88[m HEAD@{24}: checkout: moving from main to Feature/D24-Email_Confirmation
+[33m4c5ce88[m HEAD@{25}: pull origin main: Fast-forward
+[33m45f04a8[m HEAD@{26}: reset: moving to HEAD
+[33m45f04a8[m HEAD@{27}: reset: moving to HEAD
+[33m45f04a8[m HEAD@{28}: checkout: moving from Feature/D23-Transaction_Implementation to main
+[33m7630f5c[m[33m ([m[1;32mFeature/D23-Transaction_Implementation[m[33m)[m HEAD@{29}: commit: Create: Transaction Create User
+[33m45f04a8[m HEAD@{30}: checkout: moving from main to Feature/D23-Transaction_Implementation
+[33m45f04a8[m HEAD@{31}: pull origin main: Fast-forward
+[33m4fcbd97[m HEAD@{32}: checkout: moving from Feature/D22-Endpoint_Checkout_Flow to main
+[33m6cf98c5[m[33m ([m[1;32mFeature/D22-Endpoint_Checkout_Flow[m[33m)[m HEAD@{33}: commit: Create: Checkout Flow Endpoint Cart Item
+[33m9856d4d[m HEAD@{34}: commit: Create: Checkout Flow Endpoint User & Shedule
+[33m4fcbd97[m HEAD@{35}: checkout: moving from main to Feature/D22-Endpoint_Checkout_Flow
+[33m4fcbd97[m HEAD@{36}: pull origin main: Fast-forward
+[33m8de6032[m HEAD@{37}: pull origin main: Fast-forward
+[33m41cdae7[m HEAD@{38}: checkout: moving from Feature/D21-Design_Database to main
+[33mcac3a40[m[33m ([m[1;31morigin/Feature/D21-Design_Database[m[33m, [m[1;32mFeature/D21-Design_Database[m[33m)[m HEAD@{39}: commit: Create: Models data for database Design
+[33m41cdae7[m HEAD@{40}: Branch: renamed refs/heads/Feature/D21-Endpoint_Data_Course to refs/heads/Feature/D21-Design_Database
+[33m41cdae7[m HEAD@{42}: checkout: moving from main to Feature/D21-Endpoint_Data_Course
+[33m41cdae7[m HEAD@{43}: commit: FIX: Add Description Field on Category Admin
+[33m603b3fc[m HEAD@{44}: pull origin main: Fast-forward
+[33ma48c41c[m HEAD@{45}: commit: Fix: Use Header & Footer Component to Reset, New Password, List & Detail Invoice
+[33m37f471f[m HEAD@{46}: pull origin main: Fast-forward
+[33m13f4600[m[33m ([m[1;32mFeature/D21-Endpoint_Category_Course[m[33m)[m HEAD@{47}: checkout: moving from Feature/D21-Endpoint_Category_Course to main
+[33m13f4600[m[33m ([m[1;32mFeature/D21-Endpoint_Category_Course[m[33m)[m HEAD@{48}: reset: moving to HEAD
+[33m13f4600[m[33m ([m[1;32mFeature/D21-Endpoint_Category_Course[m[33m)[m HEAD@{49}: checkout: moving from main to Feature/D21-Endpoint_Category_Course
+[33m13f4600[m[33m ([m[1;32mFeature/D21-Endpoint_Category_Course[m[33m)[m HEAD@{50}: pull origin main: Fast-forward
+[33m5f0f524[m HEAD@{51}: checkout: moving from Feature/D20-Dashboard_Admin_3 to main
+[33m6ebed41[m[33m ([m[1;32mFeature/D20-Dashboard_Admin_3[m[33m)[m HEAD@{52}: checkout: moving from Feature/D26-Detail_Invoice_Page to Feature/D20-Dashboard_Admin_3
+[33me0b3fb8[m[33m ([m[1;31morigin/Feature/D26-Detail_Invoice_Page[m[33m, [m[1;32mFeature/D26-Detail_Invoice_Page[m[33m)[m HEAD@{53}: checkout: moving from Feature/D20-Dashboard_Admin_3 to Feature/D26-Detail_Invoice_Page
+[33m6ebed41[m[33m ([m[1;32mFeature/D20-Dashboard_Admin_3[m[33m)[m HEAD@{54}: commit: CREATE: UI CRUD COURSE & CATEGORY
+[33m704c46a[m HEAD@{55}: checkout: moving from Feature/D26-Detail_Invoice_Page to Feature/D20-Dashboard_Admin_3
+[33me0b3fb8[m[33m ([m[1;31morigin/Feature/D26-Detail_Invoice_Page[m[33m, [m[1;32mFeature/D26-Detail_Invoice_Page[m[33m)[m HEAD@{56}: checkout: moving from Feature/D20-Dashboard_Admin_3 to Feature/D26-Detail_Invoice_Page
+[33m704c46a[m HEAD@{57}: commit: CREATE: Category Management
+[33m5f0f524[m HEAD@{58}: checkout: moving from main to Feature/D20-Dashboard_Admin_3
+[33m5f0f524[m HEAD@{59}: pull origin main: Fast-forward
+[33m05fd076[m HEAD@{60}: checkout: moving from Feature/D26-Detail_Invoice_Page to main
+[33me0b3fb8[m[33m ([m[1;31morigin/Feature/D26-Detail_Invoice_Page[m[33m, [m[1;32mFeature/D26-Detail_Invoice_Page[m[33m)[m HEAD@{61}: commit: Create: UI Invoice & Detail Invoice Page
+[33m7f6ba4c[m HEAD@{62}: Branch: renamed refs/heads/invoice to refs/heads/Feature/D26-Detail_Invoice_Page
+[33m7f6ba4c[m HEAD@{64}: checkout: moving from main to invoice
+[33m05fd076[m HEAD@{65}: checkout: moving from invoice to main
+[33m7f6ba4c[m HEAD@{66}: checkout: moving from main to invoice
+[33m05fd076[m HEAD@{67}: checkout: moving from invoice to main
+[33m7f6ba4c[m HEAD@{68}: commit: Create: Invoice Page
+[33m05fd076[m HEAD@{69}: checkout: moving from main to invoice
+[33m05fd076[m HEAD@{70}: pull origin main: Fast-forward
+[33mfffa16f[m HEAD@{71}: checkout: moving from Feature/D14-Navigation_Forgot_Password_New_Password to main
+[33m85c030b[m[33m ([m[1;31morigin/Feature/D14-Navigation_Forgot_Password_New_Password[m[33m, [m[1;32mFeature/D14-Navigation_Forgot_Password_New_Password[m[33m)[m HEAD@{72}: commit: Fix: Add Reset & Create Password Navigation
+[33m7b4f4e5[m HEAD@{73}: commit: Fix: Add Reset & Create Password Navigation
+[33mfffa16f[m HEAD@{74}: checkout: moving from main to Feature/D14-Navigation_Forgot_Password_New_Password
+[33mfffa16f[m HEAD@{75}: checkout: moving from 29037c5e316aeb7d9ac83ac384aa5a25ee64e721 to main
+[33m29037c5[m HEAD@{76}: checkout: moving from main to Feature/D14-Navigation_Forgot_Password_New_Password
+[33mfffa16f[m HEAD@{77}: pull origin main: Fast-forward
+[33m6c1ed0a[m HEAD@{78}: checkout: moving from Feature/D13-DataBinding_Forgot_Password_New_Password to main
+[33mc0e113d[m[33m ([m[1;31morigin/Feature/D13-DataBinding_Forgot_Password_New_Password[m[33m, [m[1;32mFeature/D13-DataBinding_Forgot_Password_New_Password[m[33m)[m HEAD@{79}: commit: Fix: View New & Create Password
+[33mf9a8aaf[m HEAD@{80}: commit: Fix: Styling & form validation
+[33m29037c5[m HEAD@{81}: checkout: moving from Feature/D14-Navigation_Forgot_Password_New_Password to Feature/D13-DataBinding_Forgot_Password_New_Password
+[33m29037c5[m HEAD@{82}: commit: Create : initial New & Reset Password Page
+[33m6c1ed0a[m HEAD@{83}: checkout: moving from main to Feature/D14-Navigation_Forgot_Password_New_Password
+[33m6c1ed0a[m HEAD@{84}: pull origin main: Fast-forward
+[33m46d656f[m HEAD@{85}: pull origin main: Fast-forward
+[33ma429107[m HEAD@{86}: checkout: moving from Feature/D12-Forgot_Password to main
+[33m3f9c27b[m[33m ([m[1;31morigin/Feature/D12-Forgot_Password[m[33m, [m[1;32mFeature/D12-Forgot_Password[m[33m)[m HEAD@{87}: checkout: moving from Feature/D12-New_Password to Feature/D12-Forgot_Password
+[33m18030e0[m[33m ([m[1;31morigin/Feature/D12-New_Password[m[33m, [m[1;32mFeature/D12-New_Password[m[33m)[m HEAD@{88}: commit: Create: New password view
+[33ma429107[m HEAD@{89}: checkout: moving from main to Feature/D12-New_Password
+[33ma429107[m HEAD@{90}: checkout: moving from Feature/D12-Forgot_Password to main
+[33m3f9c27b[m[33m ([m[1;31morigin/Feature/D12-Forgot_Password[m[33m, [m[1;32mFeature/D12-Forgot_Password[m[33m)[m HEAD@{91}: commit: Create: Forgot password view
+[33ma429107[m HEAD@{92}: checkout: moving from main to Feature/D12-Forgot_Password
+[33ma429107[m HEAD@{93}: reset: moving to HEAD
+[33ma429107[m HEAD@{94}: pull origin main: Fast-forward
+[33m4621949[m HEAD@{95}: commit: Create: starter layer
+[33m8890236[m HEAD@{96}: commit: Create: starter layer
+[33mf8c25c6[m HEAD@{97}: commit: Create: starter layer
+[33m09a4fca[m HEAD@{98}: commit: Create: add gitignore
+[33mc1ec3fe[m HEAD@{99}: Branch: renamed refs/heads/main to refs/heads/main
+[33mc1ec3fe[m HEAD@{101}: commit (initial): Create: Starter Project

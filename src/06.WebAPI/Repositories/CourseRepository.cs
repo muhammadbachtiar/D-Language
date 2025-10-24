@@ -71,6 +71,11 @@ namespace MyApp.WebAPI.Repositories
         // status entity di memory. SaveChangesAsync() di UnitOfWork-lah
         // yang sebenarnya melakukan operasi I/O asinkron.
 
+        public async Task<bool> HasCoursesAsync(int categoryId)
+            {
+                return await _context.Courses
+                    .AnyAsync(c => c.CategoryId == categoryId);
+            }
         // Create
         public Task<Course> CreateCourseAsync(Course course)
         {

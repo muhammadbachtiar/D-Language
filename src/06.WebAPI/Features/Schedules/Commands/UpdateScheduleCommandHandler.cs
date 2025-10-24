@@ -39,14 +39,12 @@ namespace MyApp.WebAPI.Features.Schedules.Handlers
                 }
             }
 
-            // if (request.UpdateScheduleDto.CourseId != schedule.CourseId)
-            // {
-            //     if (!await _unitOfWork.GetDbContext().Courses.AnyAsync(c => c.Id == request.UpdateScheduleDto.CourseId, cancellationToken))
-            //     {
-            //         _logger.LogWarning("Attempt to update schedule with non-existent CourseId: {CourseId}", request.UpdateScheduleDto.CourseId);
-            //         throw new InvalidOperationException("Course does not exist.");
-            //     }
-            // }
+            var course = await _unitOfWork.Courses.GetCourseByIdAsync(request.UpdateScheduleDto.CourseId);
+            if (course == null)
+            {
+                _logger.LogWarning("Attempt to create schedule with non-existent CourseId: {CourseId}", request.UpdateScheduleDto.CourseId);
+                throw new InvalidOperationException("Course does not exist.");
+            }
 
             await _unitOfWork.BeginTransactionAsync();
 

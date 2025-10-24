@@ -32,14 +32,14 @@ namespace MyApp.WebAPI.Features.Categories.Handlers
                 throw new InvalidOperationException("Cannot delete an already inactive category");
             }
 
-            // var hasActiveCourses = await _unitOfWork.Courses
-            //     .AnyAsync(c => c.CategoryId == request.Id, cancellationToken);
+            var hasActiveCourses = await _unitOfWork.Courses
+                .HasCoursesAsync(category.Id);
 
-            // if (hasActiveCourses)
-            // {
-            //     _logger.LogWarning("Attempt to delete category with active courses: {CategoryId}", request.Id);
-            //     throw new InvalidOperationException("Cannot delete category with active courses");
-            // }
+            if (hasActiveCourses)
+            {
+                _logger.LogWarning("Attempt to delete category with active courses: {CategoryId}", request.Id);
+                throw new InvalidOperationException("Cannot delete category with active courses");
+            }
 
             await _unitOfWork.BeginTransactionAsync();
 

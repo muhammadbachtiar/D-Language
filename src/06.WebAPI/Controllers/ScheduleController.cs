@@ -125,17 +125,26 @@ namespace MyApp.WebAPI.Controllers
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> DeleteSchedule(int id)
         {
-            _logger.LogInformation("Deleting schedule with ID: {ScheduleId}", id);
-
-            var command = new DeleteScheduleCommand(id);
-            var result = await _mediator.Send(command);
-
-            if (!result)
+            try
             {
-                _logger.LogWarning("Schedule with ID {ScheduleId} not found or cannot be deleted", id);
-                return NotFound(ApiResponse<object>.ErrorResult($"Schedule with ID {id} not found or has associated items"));
+                _logger.LogInformation("Deleting schedule with ID: {ScheduleId}", id);
+
+                var command = new DeleteScheduleCommand(id);
+                var result = await _mediator.Send(command);
+
+                if (!result)
+                {
+                    _logger.LogWarning("Schedule with ID {ScheduleId} not found or cannot be deleted", id);
+                    return NotFound(ApiResponse<object>.ErrorResult($"Schedule with ID {id} not found or has associated items"));
+                }
+
+                return NoContent();
             }
-            return NoContent();
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning("Failed to delete schedule: {Error}", ex.Message);
+                return BadRequest(ApiResponse<object>.ErrorResult(ex.Message));
+            }
         }
     }
 }
