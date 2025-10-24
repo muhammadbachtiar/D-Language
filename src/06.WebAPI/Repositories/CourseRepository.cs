@@ -48,7 +48,6 @@ namespace MyApp.WebAPI.Repositories
                 }
 
             }
-
             return await query.ToListAsync();
         }
 
@@ -58,6 +57,15 @@ namespace MyApp.WebAPI.Repositories
             return await _context.Courses
                 .Include(course => course.Category)
                 .FirstOrDefaultAsync(course => course.Id == id);
+        }
+
+        public async Task<IEnumerable<Course>> GetAllByCategoryIdAsync(int id)
+        {
+            // FindAsync dioptimalkan untuk pencarian via Primary Key
+            return await _context.Courses
+                .Where(c => c.CategoryId == id)
+                .Include(course => course.Category)
+                .ToListAsync();
         }
 
         public async Task<bool> ExistsAsync(int id)

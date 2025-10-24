@@ -46,6 +46,17 @@ namespace MyApp.WebAPI.Controllers
         }
 
         /// <remarks> Anonimus dapat mengakses endpoint ini </remarks>
+        /// <summary> Get Course by Category </summary>
+        [HttpGet("category/{categoryId}")]
+        public async Task<IActionResult> GetByCategory(int categoryId)
+        {
+            var query = new GetAllByCategoryIdQuery(categoryId);
+            var courses = await _mediator.Send(query);
+            return Ok(ApiResponse<IEnumerable<CourseDto>>.SuccessResult(courses));
+        }
+
+
+        /// <remarks> Anonimus dapat mengakses endpoint ini </remarks>
         /// <summary> Get Course by Id </summary>
         [HttpGet("{id}")]
         [AllowAnonymous]

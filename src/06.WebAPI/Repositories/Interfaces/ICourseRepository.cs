@@ -10,7 +10,7 @@ namespace MyApp.WebAPI.Repositories.Interfaces
         Task<IEnumerable<Course>> GetAllCoursesAsync(CourseFilterParameters? filter = null);
 
         // Mengambil semua course berdasarkan Kategori, termasuk data Kategori-nya
-        // Task<IEnumerable<Course>> GetAllByCategoryIdAsync(int categoryId);
+        Task<IEnumerable<Course>> GetAllByCategoryIdAsync(int categoryId);
         
         // Mengambil satu course (data mentah) berdasarkan ID
         Task<Course?> GetCourseByIdAsync(int id);
