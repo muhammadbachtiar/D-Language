@@ -28,11 +28,14 @@ namespace MyApp.WebAPI.Controllers
         /// </remarks>
         [Authorize(Policy = AuthorizationPolicies.RequireAdminRole)]
         [HttpGet]
-        public async Task<ActionResult<ApiResponse<IEnumerable<InvoiceDto>>>> GetInvoices()
+        public async Task<ActionResult<PagedResponse<IEnumerable<InvoiceDto>>>> GetInvoices(
+            [FromQuery] PaginationParameters parameters, 
+            [FromQuery] string? searchTerm = null)
         {
-            var query = new GetAllInvoicesQuery();
-            var invoices = await _mediator.Send(query);
-            return Ok(ApiResponse<IEnumerable<InvoiceDto>>.SuccessResult(invoices));
+            var query = new GetAllInvoicesQuery(parameters, searchTerm);
+            var result = await _mediator.Send(query);
+            
+            return Ok(result); 
         }
 
         /// <remarks>

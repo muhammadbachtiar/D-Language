@@ -1,4 +1,3 @@
-using AutoMapper;
 using MediatR;
 using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Repositories.Interfaces;
@@ -9,13 +8,11 @@ namespace MyApp.WebAPI.Features.Admin.Handlers
     public class GetDashboardSummaryQueryHandler : IRequestHandler<GetDashboardSummaryQuery, DashboardDto>
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly IMapper _mapper;
         private readonly ILogger<GetDashboardSummaryQueryHandler> _logger;
 
-        public GetDashboardSummaryQueryHandler(IUnitOfWork unitOfWork, IMapper mapper, ILogger<GetDashboardSummaryQueryHandler> logger)
+        public GetDashboardSummaryQueryHandler(IUnitOfWork unitOfWork, ILogger<GetDashboardSummaryQueryHandler> logger)
         {
             _unitOfWork = unitOfWork;
-            _mapper = mapper;
             _logger = logger;
         }
 

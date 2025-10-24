@@ -219,96 +219,9 @@ using (var scope = app.Services.CreateScope())
     
     try
     {
-        var context = services.GetRequiredService<DlanguageDbContext>();
-        var userManager = services.GetRequiredService<UserManager<User>>();
-        //var roleManager = services.GetRequiredService<RoleManager<IdentityRole<int>>>();
-
-        logger.LogInformation("Checking database...");
+        logger.LogInformation("🔄 Initializing database...");
         
-        await context.Database.EnsureCreatedAsync();
-        
-        logger.LogInformation("Database ready.");
-        
-        // if (!await roleManager.RoleExistsAsync("User"))
-        // {
-        //     await roleManager.CreateAsync(new IdentityRole<int>("User"));
-        //     logger.LogInformation("✅ Role 'User' created");
-        // }
-        
-        // if (!await roleManager.RoleExistsAsync("Admin"))
-        // {
-        //     await roleManager.CreateAsync(new IdentityRole<int>("Admin"));
-        //     logger.LogInformation("✅ Role 'Admin' created");
-        // }
-        
-        // Seed users jika belum ada
-        if (!userManager.Users.Any())
-        {
-            logger.LogInformation("Seeding initial users...");
-
-            var adminUser = new User
-            {
-                UserName = "admin@dlanguage.com",
-                Email = "admin@dlanguage.com",
-                Name = "Admin",
-                Role = UserRole.Admin,
-                IsActive = true,
-                EmailConfirmed = true,
-                CreatedAt = DateTimeOffset.UtcNow,
-                UpdatedAt = DateTimeOffset.UtcNow
-            };
-            var adminResult = await userManager.CreateAsync(adminUser, "Admin@123");
-
-            if (adminResult.Succeeded)
-            {
-                //await userManager.AddToRoleAsync(adminUser, "Admin");
-                logger.LogInformation("✅ Admin user created: {Email}", adminUser.Email);
-            }
-            else
-            {
-                logger.LogError("❌ Failed to create admin: {Errors}",
-                    string.Join(", ", adminResult.Errors.Select(e => e.Description)));
-            }
-
-            var normalUser = new User
-            {
-                UserName = "user@dlanguage.com",
-                Email = "user@dlanguage.com",
-                Name = "Normal User",
-                Role = UserRole.User,
-                IsActive = true,
-                EmailConfirmed = true,
-                CreatedAt = DateTimeOffset.UtcNow,
-                UpdatedAt = DateTimeOffset.UtcNow
-            };
-            var userResult = await userManager.CreateAsync(normalUser, "User@123");
-
-            if (userResult.Succeeded)
-            {
-                //await userManager.AddToRoleAsync(normalUser, "User");
-                
-                // ✅ CREATE CART untuk normal user
-                var userCart = new Cart
-                {
-                    UserId = normalUser.Id,
-                    CreatedAt = DateTimeOffset.UtcNow,
-                    UpdatedAt = DateTimeOffset.UtcNow
-                };
-                context.Carts.Add(userCart);
-                await context.SaveChangesAsync();
-                
-                logger.LogInformation("✅ Normal user created: {Email} (WITH CART)", normalUser.Email);
-            }
-            else
-            {
-                logger.LogError("❌ Failed to create user: {Errors}",
-                    string.Join(", ", userResult.Errors.Select(e => e.Description)));
-            }
-        }
-        else
-        {
-            logger.LogInformation("Users already exist. Skipping seed.");
-        }
+        await MyApp.WebAPI.Seeders.DatabaseSeeder.SeedAsync(services, logger);
     }
     catch (Exception ex)
     {

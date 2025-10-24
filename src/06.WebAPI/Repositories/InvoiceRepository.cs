@@ -14,19 +14,39 @@ namespace MyApp.WebAPI.Repositories
             _context = context;
         }
 
-        public async Task<IEnumerable<Invoice>> GetAllAsync()
+        public async Task<(IEnumerable<Invoice> Invoices, int TotalCount)> GetAllAsync(
+            PaginationParameters parameters, 
+            string? searchTerm = null)
         {
-            return await _context.Invoices
+            var query = _context.Invoices
                 .Include(i => i.User)
                 .Include(i => i.Items)
                     .ThenInclude(ii => ii.Course)
                         .ThenInclude(c => c!.Category)
+                .Include(i => i.PaymentMethod)
                 .Include(i => i.Items)
                     .ThenInclude(ii => ii.Schedule)
-                .OrderByDescending(i => i.CreatedAt)
-                .ToListAsync();
-        }
+                .AsQueryable();
 
+            // Search by No. Invoice or User Email
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                query = query.Where(i =>
+                    (i.NumberInvoice != null && EF.Functions.Like(i.NumberInvoice, $"%{searchTerm}%")) ||
+                    (i.User != null && i.User.Email != null && EF.Functions.Like(i.User.Email, $"%{searchTerm}%"))
+                );
+            }
+            
+            var totalCount = await query.CountAsync();
+            
+            var invoices = await query
+                .OrderByDescending(i => i.CreatedAt)
+                .Skip((parameters.PageNumber - 1) * parameters.PageSize)
+                .Take(parameters.PageSize)
+                .ToListAsync();
+
+            return (invoices, totalCount);
+        }
         public async Task<Invoice?> GetByIdAsync(int id)
         {
             return await _context.Invoices.FindAsync(id);

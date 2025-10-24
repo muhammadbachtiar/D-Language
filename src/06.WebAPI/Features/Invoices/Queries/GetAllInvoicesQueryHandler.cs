@@ -1,12 +1,13 @@
 using AutoMapper;
 using MediatR;
 using MyApp.WebAPI.DTOs;
+using MyApp.WebAPI.Models;
 using MyApp.WebAPI.Features.Invoices.Queries;
 using MyApp.WebAPI.Repositories.Interfaces;
 
 namespace MyApp.WebAPI.Features.Invoices.Handlers
 {
-    public class GetAllInvoicesQueryHandler : IRequestHandler<GetAllInvoicesQuery, IEnumerable<InvoiceDto>>
+    public class GetAllInvoicesQueryHandler : IRequestHandler<GetAllInvoicesQuery, PagedResponse<IEnumerable<InvoiceDto>>>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
@@ -17,10 +18,22 @@ namespace MyApp.WebAPI.Features.Invoices.Handlers
             _mapper = mapper;
         }
 
-        public async Task<IEnumerable<InvoiceDto>> Handle(GetAllInvoicesQuery request, CancellationToken cancellationToken)
+        public async Task<PagedResponse<IEnumerable<InvoiceDto>>> Handle(GetAllInvoicesQuery request, CancellationToken cancellationToken)
         {
-            var invoices = await _unitOfWork.Invoices.GetAllAsync();
-            return _mapper.Map<IEnumerable<InvoiceDto>>(invoices);
+            var (invoices, totalCount) = await _unitOfWork.Invoices.GetAllAsync(
+                request.Parameters, 
+                request.SearchTerm
+            );
+            
+            var invoiceDtos = _mapper.Map<IEnumerable<InvoiceDto>>(invoices);
+
+            // Buat PagedResponse
+            return PagedResponse<IEnumerable<InvoiceDto>>.Create(
+                invoiceDtos,
+                request.Parameters.PageNumber,
+                request.Parameters.PageSize,
+                totalCount
+            );
         }
     }
 }

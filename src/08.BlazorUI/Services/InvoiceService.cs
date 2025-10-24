@@ -1,13 +1,15 @@
 using MyApp.WebAPI.DTOs;
-using System.Net.Http.Json;
-using System.Net.Http.Headers;
 using MyApp.WebAPI.Models;
-using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
+using System.Web;
 
 namespace MyApp.BlazorUI.Services
 {
     public interface IInvoiceService
     {
+        Task<PagedResponse<IEnumerable<InvoiceDto>>?> GetAllInvoicesAsync(
+            int pageNumber, 
+            int pageSize, 
+            string? searchTerm);
         Task<ApiResponse<IEnumerable<InvoiceDto>>?> GetMyInvoicesAsync();
         Task<ApiResponse<InvoiceDto>?> GetInvoiceByIdAsync(int id);
     }
@@ -18,11 +20,64 @@ namespace MyApp.BlazorUI.Services
         private readonly ILogger<InvoiceService> _logger;
 
         public InvoiceService(
-            HttpClient httpClient, 
+            HttpClient httpClient,
             ILogger<InvoiceService> logger)
         {
             _httpClient = httpClient;
             _logger = logger;
+        }
+        
+        public async Task<PagedResponse<IEnumerable<InvoiceDto>>?> GetAllInvoicesAsync(
+            int pageNumber, 
+            int pageSize, 
+            string? searchTerm)
+        {
+            try
+            {
+                var queryBuilder = HttpUtility.ParseQueryString(string.Empty);
+                queryBuilder["pageNumber"] = pageNumber.ToString();
+                queryBuilder["pageSize"] = pageSize.ToString();
+                if (!string.IsNullOrWhiteSpace(searchTerm))
+                {
+                    queryBuilder["searchTerm"] = searchTerm;
+                }
+                
+                var queryString = queryBuilder.ToString();
+                var requestUri = $"api/invoices?{queryString}";
+
+                var response = await _httpClient.GetAsync(requestUri);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    return await response.Content.ReadFromJsonAsync<PagedResponse<IEnumerable<InvoiceDto>>>();
+                }
+
+                _logger.LogWarning("Failed to fetch all invoices. Status: {StatusCode}", response.StatusCode);
+                
+                return new PagedResponse<IEnumerable<InvoiceDto>>
+                {
+                    Success = false,
+                    Message = "Failed to fetch invoices",
+                    Data = Enumerable.Empty<InvoiceDto>(),
+                    PageNumber = pageNumber,
+                    PageSize = pageSize,
+                    TotalRecords = 0
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching all invoices");
+                
+                return new PagedResponse<IEnumerable<InvoiceDto>>
+                {
+                    Success = false,
+                    Message = ex.Message,
+                    Data = Enumerable.Empty<InvoiceDto>(),
+                    PageNumber = pageNumber,
+                    PageSize = pageSize,
+                    TotalRecords = 0
+                };
+            }
         }
 
         public async Task<ApiResponse<IEnumerable<InvoiceDto>>?> GetMyInvoicesAsync()
