@@ -81,11 +81,17 @@
         }
         else
         {
-            @foreach (var course in courses)
+            @foreach (var course in randomRecommendations)
             {
+                @if (string.IsNullOrWhiteSpace(course.ImageUrl))
+                {
+                    Console.WriteLine("[DEBUG] ImageUrl kosong");
+                    course.ImageUrl = null; // placeholder default
+                }
                 <MudItem xs="12" sm="6" md="4" Class="d-flex justify-center" Style="padding-left: 0px;">
                     <CardClass CourseId="@(course.Id)" Subject="@(course?.CategoryTitle ?? "Unknown")"
-                        Title="@(course?.Title ?? "Untitled")" ImgUrl="@(course?.ImageUrl ?? "/images/placeholder.png")"
+                        Title="@(course?.Title ?? "Untitled")" 
+                        ImgUrl="@(course?.ImageUrl ?? "/images/Class/placeholder.png")"
                         Price="@(course?.Price ?? 0m)">
                     </CardClass>
                 </MudItem>
@@ -145,6 +151,8 @@
 @code {
     private List<CourseDto>? courses;
     private List<CategoryDto>? categories;
+    
+    private List<CourseDto> randomRecommendations = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -160,8 +168,45 @@
         {
             categories = categoriesResponse.Data.ToList();
         }
+    }
 
+     protected override async Task OnParametersSetAsync()
+    {
+        @* Courses *@
+        var coursesResponse = await Http.GetFromJsonAsync<ApiResponse<IEnumerable<CourseDto>>>("api/courses?isActive=true");
+        if (coursesResponse?.Success == true && coursesResponse.Data != null)
+        {
+            courses = coursesResponse.Data.ToList();
 
+            // jika ingin acak, cara sederhana dengan Guid
+            @* randomRecommendations = candidates
+                .OrderBy(_ => Guid.NewGuid())
+                .Take(3)
+                .ToList(); *@
+
+            // alternatif: gunakan Random untuk performa sedikit lebih baik pada koleksi besar
+            randomRecommendations = TakeRandom(courses, 6);
+        }
+    }
+
+    // alternatif helper: mengambil n item acak tanpa seeding bias (lebih efisien untuk koleksi besar)
+    private static List<T> TakeRandom<T>(IList<T> source, int count)
+    {
+        if (source == null || source.Count == 0) return new List<T>();
+        if (count >= source.Count) return source.ToList();
+
+        var rng = new Random();
+        // Fisher–Yates partial shuffle
+        var result = new List<T>(count);
+        var indices = Enumerable.Range(0, source.Count).ToArray();
+        for (int i = 0; i < count; i++)
+        {
+            int j = rng.Next(i, source.Count);
+            int idx = indices[j];
+            indices[j] = indices[i];
+            result.Add(source[idx]);
+        }
+        return result;
     }
 }
 
