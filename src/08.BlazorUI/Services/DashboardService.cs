@@ -12,6 +12,7 @@ namespace MyApp.BlazorUI.Services
     public interface IDashboardApiService
     {
         Task<DashboardDto?> GetDashboardSummaryAsync();
+        Task<List<CategorySalesDataDto>?> GetCategorySalesDataAsync(int year);
     }
 
     public class DashboardApiService : IDashboardApiService
@@ -50,6 +51,34 @@ namespace MyApp.BlazorUI.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error fetching dashboard data");
+                return null;
+            }
+        }
+
+        public async Task<List<CategorySalesDataDto>?> GetCategorySalesDataAsync(int year)
+        {
+            try
+            {
+                var response = await _httpClient.GetAsync($"api/admin/category-sales/{year}");
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var json = await response.Content.ReadAsStringAsync();
+
+                    var result = JsonSerializer.Deserialize<ApiResponse<List<CategorySalesDataDto>>>(json, new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+
+                    return result?.Data;
+                }
+
+                _logger.LogWarning("Category sales data request failed: {StatusCode}", response.StatusCode);
+                return null;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching category sales data");
                 return null;
             }
         }

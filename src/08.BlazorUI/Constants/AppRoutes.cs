@@ -22,4 +22,5 @@ public static class AppRoutes
     public const string AdminPaymentManagement = "/admin/payment-management";
     public const string AdminCourseManagement = "/admin/course-management";
     public const string AdminCategoryManagement = "/admin/category-management";
+    public const string AdminInvoicesManagement = "/admin/invoices-management";
 }

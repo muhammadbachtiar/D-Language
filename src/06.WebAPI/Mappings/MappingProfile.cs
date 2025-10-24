@@ -160,6 +160,8 @@ namespace MyApp.WebAPI.Mappings
             CreateMap<Invoice, InvoiceDto>()
                 .ForMember(dest => dest.UserEmail, opt => opt.MapFrom(src => src.User != null ? src.User.Email : null))
                 .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User != null ? src.User.Name : null))
+                .ForMember(dest => dest.PaymentMethodName, opt => opt.MapFrom(src => src.PaymentMethod != null ? src.PaymentMethod.Title : null))
+                .ForMember(dest => dest.PaymentMethodImageUrl, opt => opt.MapFrom(src => src.PaymentMethod != null ? src.PaymentMethod.ImageUrl : null))
                 .ForMember(dest => dest.TotalCourse, opt => opt.MapFrom(src => src.Items.Count))
                 .ForMember(dest => dest.InvoiceItem, opt => opt.MapFrom(src => src.Items));
             CreateMap<CreateInvoiceDto, Invoice>()

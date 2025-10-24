@@ -37,7 +37,7 @@
             <RowTemplate>
                 <MudTd DataLabel="No" Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>@context.No</MudTd>
                 <MudTd DataLabel="No. Invoice" Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>@context.InvoiceNumber</MudTd>
-                <MudTd DataLabel="Date" Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>@context.Date.ToString("dd MMMM yyyy")</MudTd>
+                <MudTd DataLabel="Date" Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>@context.Date.ToLocalTime().ToString("dd MMMM yyyy")</MudTd>
                 <MudTd DataLabel="Total Course" Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>@context.TotalCourses</MudTd>
                 <MudTd DataLabel="Total Price" Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>IDR @context.TotalPrice.ToString("N0")</MudTd>
                 <MudTd DataLabel="Action" Style=@($"background-color: {(context.No % 2 == 0 ? "#fff3e0" : "white")};")>

@@ -10,6 +10,8 @@
 @using MyApp.WebAPI.Models
 @attribute [Authorize(Roles = "Admin")]
 
+<PageTitle>User Management</PageTitle>
+
 <MudContainer MaxWidth="MaxWidth.ExtraLarge">
 
     @if (_loading)

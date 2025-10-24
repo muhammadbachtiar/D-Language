@@ -38,6 +38,8 @@ namespace MyApp.WebAPI.Repositories
             var totalRevenue = await _context.Invoices
                 .SumAsync(i => (decimal?)i.TotalAmount) ?? 0;
 
+            var salesChart = await GetSalesChartDataAsync();
+
             return new DashboardDto
             {
                 TotalUsers = totalUsers,
@@ -46,8 +48,66 @@ namespace MyApp.WebAPI.Repositories
                 TotalCourses = totalCourses,
                 TotalPaymentMethods = totalPaymentMethods,
                 TotalInvoices = totalInvoices,
-                TotalRevenue = totalRevenue
+                TotalRevenue = totalRevenue,
+                SalesChart = salesChart
             };
+        }
+
+        public async Task<SalesChartDto> GetSalesChartDataAsync()
+        {
+            var availableYears = await _context.Invoices
+                .Select(i => i.PaidAt.Year)
+                .Distinct()
+                .OrderByDescending(y => y)
+                .ToListAsync();
+
+            return new SalesChartDto
+            {
+                AvailableYears = availableYears
+            };
+        }
+
+        public async Task<List<CategorySalesDataDto>> GetCategorySalesDataAsync(int year)
+        {
+            var query = _context.InvoiceItems
+                .Where(ii => ii.Invoice != null
+                            && ii.Course != null
+                            && ii.Course.Category != null
+                            && ii.Invoice.PaidAt.Year == year)
+                .Include(ii => ii.Invoice)
+                .Include(ii => ii.Course)
+                    .ThenInclude(c => c!.Category);
+
+            var grouped = await query
+                .GroupBy(ii => new
+                {
+                    CategoryTitle = ii.Course!.Category!.Title,
+                    Month = ii.Invoice!.PaidAt.Month
+                })
+                .Select(g => new
+                {
+                    g.Key.CategoryTitle,
+                    g.Key.Month,
+                    Count = g.Count()
+                })
+                .ToListAsync();
+
+            var categorySalesData = grouped
+                .GroupBy(x => x.CategoryTitle)
+                .Select(g => new CategorySalesDataDto
+                {
+                    CategoryTitle = g.Key,
+                    MonthlySales = Enumerable.Range(1, 12)
+                        .Select(month => new MonthlySalesDto
+                        {
+                            Month = month,
+                            Count = g.FirstOrDefault(x => x.Month == month)?.Count ?? 0
+                        })
+                        .ToList()
+                })
+                .ToList();
+
+            return categorySalesData;
         }
     }
 }

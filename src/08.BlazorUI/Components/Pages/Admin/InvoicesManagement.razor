@@ -1,0 +1,172 @@
+@page "/admin/invoices-management"
+@rendermode InteractiveServer
+
+@using MudBlazor
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+@inject IWebHostEnvironment WebHostEnvironment
+@inject IInvoiceService InvoiceApiService
+@using MyApp.BlazorUI.Components.Shared
+@using Microsoft.AspNetCore.Authorization
+@using MyApp.WebAPI.DTOs
+@using MyApp.WebAPI.Models
+@attribute [Authorize(Roles = "Admin")]
+
+<PageTitle>Invoices Management</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge">
+        <MudText Style="font-size: 2rem; font-weight: 400;" Class="my-4">All Invoices</MudText>
+        <MudTextField @bind-Value="_searchString"
+                      Placeholder="Search by No. Invoice or Email User..."
+                      Variant="Variant.Outlined"
+                      Adornment="Adornment.Start"
+                      AdornmentIcon="@Icons.Material.Filled.Search"
+                      IconSize="Size.Medium"
+                      Class="search mb-4"
+                      Immediate="true"
+                      DebounceInterval="500"
+                      OnDebounceIntervalElapsed="@OnSearchChanged"
+                      Margin="Margin.Dense"
+                      Style="width: 30%;">
+        </MudTextField>
+
+    @if (_loading)
+    {
+        <MudProgressLinear Color="Color.Primary" Indeterminate="true" Class="mb-4" />
+    }
+
+    <MudTable ServerData="@LoadInvoices"
+              @ref="_table"
+              Class="themed-table"
+              Hover="true"
+              Elevation="1"
+              Bordered="true"
+              Striped="true"
+              Dense="true"
+              LoadingProgressColor="Color.Info"
+              Loading="@_loading">
+        <HeaderContent>
+            <MudTh>No. Invoice</MudTh>
+            <MudTh>User Email</MudTh>
+            <MudTh>User Name</MudTh>
+            <MudTh>Total Courses</MudTh>
+            <MudTh>Total Amount</MudTh>
+            <MudTh>Paid At</MudTh>
+            <MudTh>Action</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="No. Invoice">@context.NumberInvoice</MudTd>
+            <MudTd DataLabel="Email">@context.UserEmail</MudTd>
+            <MudTd DataLabel="User Name">@context.UserName</MudTd>
+            <MudTd DataLabel="Total Courses">@context.TotalCourse</MudTd>
+            <MudTd DataLabel="Total Amount">@context.TotalAmount.ToString("C")</MudTd>
+            <MudTd DataLabel="Paid At">@context.PaidAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</MudTd>
+            <MudTd DataLabel="Action">
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Warning"
+                           Size="Size.Small"
+                           Class="chip"
+                           OnClick="@(() => ShowDetails(context))">
+                    Details
+                </MudButton>
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText>Tidak ada data Invoice</MudText>
+        </NoRecordsContent>
+        <LoadingContent>
+             <MudText>Loading...</MudText>
+        </LoadingContent>
+        <PagerContent>
+            <MudTablePager PageSizeOptions="new int[]{10, 25, 50}" />
+        </PagerContent>
+    </MudTable>
+</MudContainer>
+
+@code {
+    private MudTable<InvoiceDto> _table;
+    private string _searchString = string.Empty;
+    private bool _loading = false;
+
+    private async Task<TableData<InvoiceDto>> LoadInvoices(TableState state, CancellationToken cancellationToken)
+    {
+        _loading = true;
+        StateHasChanged();
+
+        try
+        {
+            var response = await InvoiceApiService.GetAllInvoicesAsync(
+                state.Page + 1, 
+                state.PageSize, 
+                _searchString
+            );
+
+            if (response?.Success == true && response.Data != null)
+            {
+                if (!response.Data.Any() && state.Page == 0)
+                {
+                    Snackbar.Add("Belum ada invoice yang tercatat", Severity.Info, opt => { opt.SnackbarVariant = Variant.Filled; });
+                }
+                
+                return new TableData<InvoiceDto>()
+                {
+                    TotalItems = response.TotalRecords,
+                    Items = response.Data.ToList()
+                };
+            }
+            else
+            {
+                var errorMsg = response?.Message ?? "Gagal memuat invoices";
+                Snackbar.Add(errorMsg, Severity.Warning, opt => { opt.SnackbarVariant = Variant.Filled; });
+                return new TableData<InvoiceDto>() { TotalItems = 0, Items = Enumerable.Empty<InvoiceDto>() };
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error: {ex.Message}", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+            return new TableData<InvoiceDto>() { TotalItems = 0, Items = Enumerable.Empty<InvoiceDto>() };
+        }
+        finally
+        {
+            _loading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task OnSearchChanged()
+    {
+        await _table.ReloadServerData();
+    }
+
+    private async Task ShowDetails(InvoiceDto invoice)
+    {
+        var parameters = new DialogParameters { ["Invoice"] = invoice };
+        var options = new DialogOptions
+        {
+            CloseButton = true,
+            MaxWidth = MaxWidth.Medium,
+            FullWidth = true,
+            CloseOnEscapeKey = true
+        };
+
+        var dialog = await DialogService.ShowAsync<DetailsInvoiceAdminDialog>("Detail Invoice", parameters, options);
+    }
+}
+
+<style>
+    .chip {
+        border-radius: 16px !important;
+    }
+    .themed-table thead tr th {
+        background-color: var(--mud-palette-primary) !important;
+        color: var(--mud-palette-primary-text) !important;
+    }
+    .mud-table-container {
+        border-radius: 8px;
+        overflow: hidden;
+        border: 2px solid var(--mud-palette-primary);
+    }
+    .themed-table.mud-table-bordered td {
+        border-bottom: 1px solid var(--mud-palette-primary);
+    }
+</style>
