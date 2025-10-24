@@ -6,7 +6,7 @@ using MyApp.WebAPI.Configuration;
 using MyApp.WebAPI.Features.Users.Queries;
 using MediatR;
 using MyApp.WebAPI.Features.Users.Commands;
-
+using System.Security.Claims;
 namespace MyApp.WebAPI.Controllers
 {
     [ApiController]
@@ -95,7 +95,14 @@ namespace MyApp.WebAPI.Controllers
                     return BadRequest(ApiResponse<string>.ErrorResult("Invalid input data", ModelState));
                 }
 
-                var command = new UpdateUserCommand(id, updateUserDto);
+                var actorIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (string.IsNullOrEmpty(actorIdString) || !int.TryParse(actorIdString, out var actorId))
+                {
+                    _logger.LogWarning("Tidak dapat menentukan ID aktor dari token.");
+                    return Unauthorized(ApiResponse<string>.ErrorResult("Token pengguna tidak valid."));
+                }
+
+                var command = new UpdateUserCommand(id, updateUserDto,actorId);
                 var result = await _mediator.Send(command);
 
                 if (result == null)
