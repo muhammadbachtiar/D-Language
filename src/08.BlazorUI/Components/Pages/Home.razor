@@ -83,11 +83,6 @@
         {
             @foreach (var course in randomRecommendations)
             {
-                @if (string.IsNullOrWhiteSpace(course.ImageUrl))
-                {
-                    Console.WriteLine("[DEBUG] ImageUrl kosong");
-                    course.ImageUrl = null; // placeholder default
-                }
                 <MudItem xs="12" sm="6" md="4" Class="d-flex justify-center" Style="padding-left: 0px;">
                     <CardClass CourseId="@(course.Id)" Subject="@(course?.CategoryTitle ?? "Unknown")"
                         Title="@(course?.Title ?? "Untitled")" 

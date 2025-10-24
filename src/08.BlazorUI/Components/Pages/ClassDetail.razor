@@ -174,12 +174,6 @@
         var apiResponseCourses = await Http.GetFromJsonAsync<ApiResponse<CourseDto>>(url, options);
         course = apiResponseCourses?.Data;
 
-        if (string.IsNullOrWhiteSpace(course.ImageUrl))
-        {
-            Console.WriteLine("[DEBUG] ImageUrl kosong");
-            course.ImageUrl = null; // placeholder default
-        }
-
         descriptionFromDb = course?.Description ?? "Unknown";
         paragraphs = descriptionFromDb
             .Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries)

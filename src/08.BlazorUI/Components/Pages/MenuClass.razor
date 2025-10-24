@@ -46,11 +46,6 @@
         else
         {
             @foreach (var course in courses.Take(3)) {
-                @if (string.IsNullOrWhiteSpace(course.ImageUrl))
-                {
-                    Console.WriteLine("[DEBUG] ImageUrl kosong");
-                    course.ImageUrl = null; // placeholder default
-                }
                 <MudItem xs="12" sm="6" md="4" Class="d-flex justify-center">
                     <CardClass
                         CourseId="@(course.Id)"
