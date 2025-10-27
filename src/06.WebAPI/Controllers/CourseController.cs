@@ -31,7 +31,7 @@ namespace MyApp.WebAPI.Controllers
         /// <summary> Get All Courses </summary>
         [HttpGet]
         [AllowAnonymous]
-        [ProducesResponseType(typeof(ApiResponse<IEnumerable<CartDto>>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<IEnumerable<CourseDto>>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetAllCourses([FromQuery] CourseFilterParameters? filter = null)
         {
             var query = new GetAllCoursesQuery(filter);
@@ -69,7 +69,7 @@ namespace MyApp.WebAPI.Controllers
 
             if (course == null)
             {
-                return NotFound(ApiResponse<object>.ErrorResult($"Cart with ID {id} not found"));
+                return NotFound(ApiResponse<object>.ErrorResult($"Course with ID {id} not found"));
             }
             return Ok(ApiResponse<CourseDto>.SuccessResult(course));
         }
