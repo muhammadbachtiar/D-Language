@@ -6,8 +6,6 @@
 @inject IUserApiService UserApiService
 @using MyApp.BlazorUI.Components.Shared
 @using Microsoft.AspNetCore.Authorization
-@using MyApp.WebAPI.DTOs
-@using MyApp.WebAPI.Models
 @using System.Text.Json
 @using System.Text.Json.Nodes
 @attribute [Authorize(Roles = "Admin")]
@@ -166,8 +164,8 @@
 
 
 @code {
-    private MudTable<UserDto> _userTable;
-    private MudTable<UserDto> _adminTable;
+    private MudTable<UserDto>? _userTable;
+    private MudTable<UserDto>? _adminTable;
     private bool _loading = false;
     private string _searchStringUser = "";
     private string _searchStringAdmin = "";
@@ -254,12 +252,12 @@
 
     private async Task OnUserSearchChanged()
     {
-        await _userTable.ReloadServerData();
+        await _userTable!.ReloadServerData();
     }
 
     private async Task OnAdminSearchChanged()
     {
-        await _adminTable.ReloadServerData();
+        await _adminTable!.ReloadServerData();
     }
 
     private async Task OpenEditDialog(UserDto userToEdit)
@@ -289,7 +287,7 @@
 
         await Task.Delay(150);
 
-        if (!result.Canceled && result.Data is EditUserDialog.EditUserModel updatedModel)
+        if (!result!.Canceled && result.Data is EditUserDialog.EditUserModel updatedModel)
         {
             // Validasi client-side
             if (userToEdit.Role == "Admin" && userToEdit.IsActive && !updatedModel.IsActive)
@@ -370,7 +368,7 @@
         var dialog = await DialogService.ShowAsync<AddUserDialog>("Add New Admin", parameters, options);
         var result = await dialog.Result;
 
-        if (!result.Canceled && result.Data is AddUserDialog.AddUserModel newAdminModel)
+        if (!result!.Canceled && result.Data is AddUserDialog.AddUserModel newAdminModel)
         {
             var createDto = new CreateUserAdminDto
             {
@@ -384,7 +382,7 @@
             
             if (response?.Success == true)
             {
-                await _adminTable.ReloadServerData();
+                await _adminTable!.ReloadServerData();
                 Snackbar.Add($"Admin '{newAdminModel.Name}' berhasil ditambahkan.", Severity.Success, options =>
                 {
                     options.SnackbarVariant = Variant.Filled;

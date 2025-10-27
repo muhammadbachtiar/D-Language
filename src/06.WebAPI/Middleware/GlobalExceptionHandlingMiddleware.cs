@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using MyApp.WebAPI.Exceptions;
+using MyApp.Base.Exceptions;
 using MyApp.WebAPI.Models;
 
 namespace MyApp.WebAPI.Middleware

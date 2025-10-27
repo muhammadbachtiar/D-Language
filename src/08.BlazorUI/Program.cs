@@ -3,7 +3,9 @@ using MudBlazor.Services;
 using MudBlazor;
 using Blazored.LocalStorage;
 using Microsoft.AspNetCore.Components.Authorization;
-using MyApp.BlazorUI.Services;
+using MyApp.BlazorUI.Services.Auth;
+using MyApp.BlazorUI.Services.Api;
+using MyApp.BlazorUI.Services.State;
 using FluentValidation;
 using MyApp.BlazorUI.Validators;
 using FluentValidation.AspNetCore;
@@ -74,6 +76,8 @@ builder.Services.AddScoped<ICategoryApiService, CategoryApiService>();
 builder.Services.AddScoped<ICheckoutService, CheckoutService>();
 builder.Services.AddScoped<IMyCourseService, MyCourseService>();
 builder.Services.AddScoped<IInvoiceService, InvoiceService>();
+builder.Services.AddScoped<IClassDetailService, ClassDetailService>();
+builder.Services.AddScoped<IUserProfileService, UserProfileService>();
 // Customize MudBlazor
 builder.Services.AddSingleton(new MudTheme
 {

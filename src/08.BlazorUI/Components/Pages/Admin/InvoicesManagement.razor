@@ -8,8 +8,6 @@
 @inject IInvoiceService InvoiceApiService
 @using MyApp.BlazorUI.Components.Shared
 @using Microsoft.AspNetCore.Authorization
-@using MyApp.WebAPI.DTOs
-@using MyApp.WebAPI.Models
 @attribute [Authorize(Roles = "Admin")]
 
 <PageTitle>Invoices Management</PageTitle>
@@ -84,7 +82,7 @@
 </MudContainer>
 
 @code {
-    private MudTable<InvoiceDto> _table;
+    private MudTable<InvoiceDto>? _table;
     private string _searchString = string.Empty;
     private bool _loading = false;
 
@@ -135,7 +133,7 @@
 
     private async Task OnSearchChanged()
     {
-        await _table.ReloadServerData();
+        await _table!.ReloadServerData();
     }
 
     private async Task ShowDetails(InvoiceDto invoice)

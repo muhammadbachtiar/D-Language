@@ -10,7 +10,7 @@
     </TitleContent>
     <DialogContent>
         <MudForm @ref="_form" Model="@_category" Validation="@(new Func<object, string?>(Validate))">
-            <MudTextField @bind-Value="_category.Title" Label="Title" Variant="Variant.Outlined" Required="true" Validation="@(ValidateTitle)" />
+            <MudTextField @bind-Value="_category.Title" Label="Title" Variant="Variant.Outlined" Required="true" Validation="@(new Func<string, IEnumerable<string>>(ValidateTitle))" />
             <MudTextField @bind-Value="_category.Description" Label="Description" Variant="Variant.Outlined" Required="true" Lines="3" />
             
             @* Image for logo *@
@@ -51,7 +51,7 @@
     private bool IsFormReady => (_form?.IsValid ?? false) && _selectedLogo != null && _selectedHero != null;
 
 
-    private async void OnLogoSelected(IBrowserFile? file)
+    private void OnLogoSelected(IBrowserFile? file)
     {
         if (file != null)
         {
@@ -60,7 +60,7 @@
         }
     }
 
-    private async void OnHeroSelected(IBrowserFile? file)
+    private void OnHeroSelected(IBrowserFile? file)
     {
         if (file != null)
         {
@@ -89,7 +89,7 @@
 
     private async Task Save()
     {
-        await _form.Validate();
+        await _form!.Validate();
         if (!_form.IsValid) return;
 
         if (_selectedLogo  is null)

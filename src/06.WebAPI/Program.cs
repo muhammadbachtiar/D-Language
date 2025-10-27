@@ -1,27 +1,20 @@
-
-using MyApp.WebAPI.Data;
+using MyApp.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-// using MyApp.WebAPI.Extensions;
-// // Import custom middleware dari folder Middleware
-// using MyApp.WebAPI.Middleware;
-// Import FluentValidation core library
-using FluentValidation;
-// Import FluentValidation ASP.NET Core integration
-using FluentValidation.AspNetCore;
-// Import System.Reflection untuk assembly operations
 using System.Reflection;
-using MyApp.WebAPI.Services;
 using MyApp.WebAPI.Middleware;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Identity;
-using MyApp.WebAPI.Models;
-using MyApp.WebAPI.Configuration;
-using MyApp.WebAPI.Repositories.Interfaces;
-using MyApp.WebAPI.Repositories;
+using MyApp.Domain.Entities;
+using MyApp.Infrastructure.Services;
+using MyApp.Infrastructure.Configuration;
+using MyApp.Application.Interfaces.Repositories;
+using MyApp.Infrastructure.Repositories;
 using Serilog;
+using MyApp.Application.Interfaces;
+using MyApp.WebAPI.Configuration;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,10 +31,10 @@ builder.Services.AddDbContext<DlanguageDbContext>(opt =>
     opt.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // ========== AUTOMAPPER ==========
-builder.Services.AddAutoMapper(typeof(Program).Assembly);
+builder.Services.AddAutoMapper(typeof(IEmailService).Assembly);
 
 // ========== MediatR ==========
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(IEmailService).Assembly));
 
 // ========== CONTROLLERS ==========
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
@@ -164,22 +157,11 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddAuthorization(AuthorizationPolicies.ConfigurePolicies);
 
 // ========== REGISTER SERVICES ==========
-//builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IIdentityService, IdentityService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
-// builder.Services.AddScoped<ICategoryService, CategoryService>();
-// builder.Services.AddScoped<IUserService, UserService>();
-// builder.Services.AddScoped<IScheduleService, ScheduleService>();
-// builder.Services.AddScoped<ICartItemService, CartItemService>();
-// builder.Services.AddScoped<ICourseService, CourseService>();
-//builder.Services.AddScoped<ICartService, CartService>();
-//builder.Services.AddScoped<IPaymentMethodService, PaymentMethodService>();
-//builder.Services.AddScoped<IMyCourseService, MyCourseService>();
-//builder.Services.AddScoped<IInvoiceService, InvoiceService>();
-//builder.Services.AddScoped<IInvoiceItemService, InvoiceItemService>();
-// builder.Services.AddScoped<IAdminService, AdminService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 
-
+// ========== REGISTER REPOSITORIES ==========
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ICourseRepository, CourseRepository>();

@@ -2,7 +2,6 @@
 @attribute [Authorize(Roles = "User")]
 @using MudBlazor
 @using System.Diagnostics
-@using MyApp.WebAPI.DTOs
 @using MyApp.BlazorUI.Services
 @rendermode InteractiveServer
 @inject IDialogService DialogService
@@ -208,10 +207,10 @@ else
             Position = DialogPosition.Center
         };
 
-        var dlg = DialogService.Show<PaymentDialog>("Select Payment", options);
+        var dlg = await DialogService.ShowAsync<PaymentDialog>("Select Payment", options);
         var result = await dlg.Result;
 
-        if (!result.Canceled && result.Data != null)
+        if (!result!.Canceled && result.Data != null)
         {
             var paymentData = (PaymentDialogResult)result.Data;
             Console.WriteLine($"Selected: {paymentData.PaymentMethodName}");

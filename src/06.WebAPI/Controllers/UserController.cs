@@ -1,12 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
-using MyApp.WebAPI.DTOs;
+using MyApp.Shared.DTOs;
 using Microsoft.AspNetCore.Authorization;
-using MyApp.WebAPI.Models;
+using MyApp.Base;
 using MyApp.WebAPI.Configuration;
-using MyApp.WebAPI.Features.Users.Queries;
+using MyApp.Application.Features.Users.Queries;
 using MediatR;
-using MyApp.WebAPI.Features.Users.Commands;
+using MyApp.Application.Features.Users.Commands;
 using System.Security.Claims;
+
 namespace MyApp.WebAPI.Controllers
 {
     [ApiController]

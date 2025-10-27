@@ -6,9 +6,7 @@
 @inject ISnackbar Snackbar
 @inject IWebHostEnvironment WebHostEnvironment
 @inject IPaymentMethodApiService PaymentMethodApiService
-@using MyApp.BlazorUI.Components.Shared
 @using Microsoft.AspNetCore.Authorization
-@using MyApp.WebAPI.DTOs
 @attribute [Authorize(Roles = "Admin")]
 
 <PageTitle>Payment Management</PageTitle>
@@ -142,7 +140,7 @@
         var dialog = await DialogService.ShowAsync<AddPaymentDialog>("Add New Payment Method", parameters, options);
         var result = await dialog.Result;
 
-        if (!result.Canceled && result.Data is AddPaymentDialog.AddPaymentModel newModel)
+        if (!result!.Canceled && result.Data is AddPaymentDialog.AddPaymentModel newModel)
         {
             var createDto = new CreatePaymentMethodDto
             {
@@ -199,7 +197,7 @@
         var dialog = await DialogService.ShowAsync<EditPaymentDialog>("Edit Payment Method", parameters, options);
         var result = await dialog.Result;
 
-        if (!result.Canceled && result.Data is EditPaymentDialog.EditPaymentModel updatedModel)
+        if (!result!.Canceled && result.Data is EditPaymentDialog.EditPaymentModel updatedModel)
         {
             var updateDto = new UpdatePaymentMethodDto
             {

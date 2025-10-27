@@ -1,12 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
-using MyApp.WebAPI.DTOs;
-using MyApp.WebAPI.Services;
+using MyApp.Shared.DTOs;
+using MyApp.Base;
 using Microsoft.AspNetCore.Authorization;
 using MyApp.WebAPI.Configuration;
 using MediatR;
-using MyApp.WebAPI.Features.InvoiceItems.Commands;
-using MyApp.WebAPI.Features.InvoiceItems.Queries;
-using MyApp.WebAPI.Models;
+using MyApp.Application.Features.InvoiceItems.Commands;
+using MyApp.Application.Features.InvoiceItems.Queries;
 
 namespace MyApp.WebAPI.Controllers
 {

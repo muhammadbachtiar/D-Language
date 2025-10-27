@@ -4,7 +4,6 @@
 @inject ISnackbar Snackbar
 @using MyApp.BlazorUI.Components.Shared
 @using System.Text.RegularExpressions
-@using MyApp.WebAPI.DTOs
 @inject ICategoryApiService CategoryApiService
 
 <MudDialog>
@@ -13,7 +12,7 @@
     </TitleContent>
     <DialogContent>
         <MudForm @ref="_form" Model="@_course" Validation="@(new Func<object, string?>(Validate))">
-            <MudTextField @bind-Value="_course.Title" Label="Title" Variant="Variant.Outlined" Required="true" Validation="@(ValidateTitle)" />
+            <MudTextField @bind-Value="_course.Title" Label="Title" Variant="Variant.Outlined" Required="true" Validation="@(new Func<string, IEnumerable<string>>(ValidateTitle))" />
             <MudTextField @bind-Value="_course.Description" Label="Description" Variant="Variant.Outlined" Required="true" Lines="3" />
             <MudNumericField @bind-Value="_course.Price" Label="Price" Variant="Variant.Outlined" Required="true" Min="0" Format="C" Culture="@(new System.Globalization.CultureInfo("id-ID"))" />
             <MudSelect @bind-Value="_course.CategoryId" Label="Category" Variant="Variant.Outlined" Required="true">
@@ -51,7 +50,7 @@
     {
         try
         {
-             var response = await CategoryApiService.GetAllCategorysAsync(new WebAPI.Models.CategoryFilterParameters { IsActive = true });
+             var response = await CategoryApiService.GetAllCategorysAsync(new CategoryFilterParameters { IsActive = true });
             if (response?.Success == true && response.Data != null)
             {
                 _categories = response.Data.ToList();
@@ -80,7 +79,7 @@
         } : new EditCourseModel();
     }
 
-    private async void OnFileSelectedInDialog(IBrowserFile? file)
+    private void OnFileSelectedInDialog(IBrowserFile? file)
     {
         if (file != null)
         {
@@ -127,7 +126,7 @@
 
     private async Task Save()
     {
-        await _form.Validate();
+        await _form!.Validate();
         if (!_form.IsValid) return;
 
         if (_selectedFile != null)

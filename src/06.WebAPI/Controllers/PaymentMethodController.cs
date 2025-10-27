@@ -1,11 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
-using MyApp.WebAPI.DTOs;
-using MyApp.WebAPI.Models;
+using MyApp.Shared.DTOs;
+using MyApp.Base;
 using MyApp.WebAPI.Configuration;
 using Microsoft.AspNetCore.Authorization;
 using MediatR;
-using MyApp.WebAPI.Features.PaymentMethods.Commands;
-using MyApp.WebAPI.Features.PaymentMethods.Queries;
+using MyApp.Application.Features.PaymentMethods.Commands;
+using MyApp.Application.Features.PaymentMethods.Queries;
 
 namespace MyApp.WebAPI.Controllers
 {

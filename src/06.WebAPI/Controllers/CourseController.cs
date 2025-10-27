@@ -1,14 +1,11 @@
-using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
-using MyApp.WebAPI.Data;
-using MyApp.WebAPI.DTOs;
-using MyApp.WebAPI.Models;
-using MyApp.WebAPI.Services;
+using MyApp.Shared.DTOs;
+using MyApp.Base;
 using MyApp.WebAPI.Configuration;
 using Microsoft.AspNetCore.Authorization;
 using MediatR;
-using MyApp.WebAPI.Features.Courses.Queries;
-using MyApp.WebAPI.Features.Courses.Commands;
+using MyApp.Application.Features.Courses.Queries;
+using MyApp.Application.Features.Courses.Commands;
 
 namespace MyApp.WebAPI.Controllers
 {

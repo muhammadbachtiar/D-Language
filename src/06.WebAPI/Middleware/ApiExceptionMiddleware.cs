@@ -1,4 +1,4 @@
-using MyApp.WebAPI.Exceptions;
+using MyApp.Base.Exceptions;
 
 namespace MyApp.WebAPI.Middleware
 {

@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MyApp.WebAPI.Configuration;
-using MyApp.WebAPI.DTOs;
-using MyApp.WebAPI.Features.Admin.Queries;
+using MyApp.Shared.DTOs;
+using MyApp.Application.Features.Admin.Queries;
 using MediatR;
-using MyApp.WebAPI.Models;
+using MyApp.Base;
 
 namespace MyApp.WebAPI.Controllers
 {

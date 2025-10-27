@@ -1,11 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
-using MyApp.WebAPI.DTOs;
+using MyApp.Shared.DTOs;
 using Microsoft.AspNetCore.Authorization;
-using MyApp.WebAPI.Models;
+using MyApp.Domain.Entities;
 using MyApp.WebAPI.Configuration;
 using MediatR;
-using MyApp.WebAPI.Features.CartItems.Queries;
-using MyApp.WebAPI.Features.CartItems.Commands;
+using MyApp.Application.Features.CartItems.Queries;
+using MyApp.Application.Features.CartItems.Commands;
+using MyApp.Base;
 
 [ApiController]
 [Route("api/[controller]")]
