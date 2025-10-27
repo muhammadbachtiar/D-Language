@@ -10,7 +10,7 @@
 
 <MudPaper Elevation="0" class="d-flex flex-column align-center ma-12 gap-10">
     <MudItem>
-        <MudImage Fluid="true" Src="images/email-confirmation.png" Alt="Swedish Farm House" Width="250" Class="rounded-lg"/>
+        <MudImage Fluid="true" Src="images/email-confirmation.png" Alt="Email Confirmation" Width="250" Class="rounded-lg"/>
     </MudItem>
     <MudItem Class="d-flex flex-column align-center justify-space-between" Style="height: 9rem;">
         <MudItem>
@@ -20,12 +20,9 @@
             </MudText>
             <MudDivider DividerType="DividerType.FullWidth" Style="margin: 1rem 0 0;" />
             <MudText Class="text" Align="Align.Center" Typo="Typo.subtitle1">
-                If you not got any email <MudLink OnClick="@ResendConfirmationEmail" Disabled="_isResending">@(_isResending ? "Sending..." : "Resend confirmation email")</MudLink>
+                If you not got any email <MudLink OnClick="@ResendConfirmationEmail" Disabled="@(_isApiBusy || _isCooldownActive)">@ResendLinkText</MudLink>
             </MudText>
         </MudItem>
-        @* <MudItem>
-            <MudButton Href="@AppRoutes.Login" Variant="Variant.Filled" Color="Color.Primary" Class="button" Style="min-width: 130px; min-height: 50px;">Login Here</MudButton>
-        </MudItem> *@
     </MudItem>
 </MudPaper>
 
@@ -34,9 +31,21 @@
     public string? Email { get; set; }
 
     private string DisplayEmail => string.IsNullOrEmpty(Email) ? "your email" : Email;
-    private bool _isResending = false;
+    private bool _isApiBusy = false;
+    private bool _isCooldownActive = false;
+    private int _cooldownSeconds = 60;
     private System.Threading.Timer? _pollTimer;
+    private System.Threading.Timer? _cooldownTimer;
 
+    private string ResendLinkText
+    {
+        get
+        {
+            if (_isApiBusy) return "Sending...";
+            if (_isCooldownActive) return $"Resend in {_cooldownSeconds}s";
+            return "Resend confirmation email";
+        }
+    }
     protected override void OnInitialized()
     {
         if (string.IsNullOrEmpty(Email))
@@ -48,6 +57,7 @@
         Snackbar.Add($"Please check your email ({Email}) to confirm your account", Severity.Info);
 
         StartPolling();
+        StartCooldownTimer();
     }
 
     private void StartPolling()
@@ -99,7 +109,12 @@
             return;
         }
 
-        _isResending = true;
+        if (_isApiBusy || _isCooldownActive)
+        {
+            return;
+        }
+
+        _isApiBusy = true;
         StateHasChanged();
 
         try
@@ -122,14 +137,39 @@
         }
         finally
         {
-            _isResending = false;
-            StateHasChanged();
+            _isApiBusy = false;
+            StartCooldownTimer();
         }
+    }
+
+    private void StartCooldownTimer()
+    {
+        _isCooldownActive = true;
+        _cooldownSeconds = 60;
+        _cooldownTimer?.Dispose(); 
+
+        _cooldownTimer = new System.Threading.Timer(OnCooldownTimerTick, null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+
+        StateHasChanged();
+    }
+    private void OnCooldownTimerTick(object? state)
+    {
+        _cooldownSeconds--;
+
+        if (_cooldownSeconds <= 0)
+        {
+            _isCooldownActive = false;
+            _cooldownTimer?.Dispose();
+            _cooldownTimer = null;
+        }
+
+        InvokeAsync(StateHasChanged);
     }
 
     public void Dispose()
     {
         _pollTimer?.Dispose();
+        _cooldownTimer?.Dispose();
     }
 }
 
