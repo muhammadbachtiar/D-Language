@@ -33,6 +33,18 @@
         <MudItem xs="12" Class="mt-0 mb-6" Style="padding-left: 0px;">
             <MudText Align="Align.Center" Color="Color.Primary" Style="font-weight: 600; font-size: 24px;">Class for you</MudText>
         </MudItem>
+
+        <MudItem xs="12" Class="d-flex justify-center mb-6">
+            <MudTextField @bind-Value="minPrice" Immediate="true" Label="Min Price" Variant="Variant.Outlined" Style="width:120px; margin-right:10px;" />
+            <MudTextField @bind-Value="maxPrice" Immediate="true" Label="Max Price" Variant="Variant.Outlined" Style="width:120px; margin-right:20px;" />
+            
+            <MudSelect T="int" @bind-Value="sortOption" Label="Sort by" Variant="Variant.Outlined" Style="width:200px;">
+                <MudSelectItem Value="1">Price: Low to High</MudSelectItem>
+                <MudSelectItem Value="2">Price: High to Low</MudSelectItem>
+            </MudSelect>
+        </MudItem>
+
+
         @if (isLoading)
         {
             <MudText Align="Align.Center">Loading courses...</MudText>
@@ -43,7 +55,7 @@
         }
         else
         {
-            @foreach (var course in courses) {
+            @foreach (var course in FilteredCourses) {
                 <MudItem xs="12" sm="6" md="4" Class="d-flex justify-center">
                     <CardClass
                         CourseId="@(course.Id)"
@@ -109,12 +121,41 @@
         return result;
     }
 
-    @* private bool _open; *@
-    private Anchor _anchor;
+    private decimal? minPrice;
+    private decimal? maxPrice;
+    private int sortOption;
 
-    private void OpenDrawer(Anchor anchor)
+    private IEnumerable<CourseDto> FilteredCourses
     {
-        @* _open = true; *@
-        _anchor = anchor;
+        get
+        {
+            if (courses == null) return Enumerable.Empty<CourseDto>();
+
+            var query = courses.AsEnumerable();
+
+            // Filter harga
+            if (minPrice.HasValue)
+                query = query.Where(c => c.Price >= minPrice.Value);
+            if (maxPrice.HasValue)
+                query = query.Where(c => c.Price <= maxPrice.Value);
+
+            // Sorting
+            query = sortOption switch
+            {
+                1 => query.OrderBy(c => c.Price),
+                2 => query.OrderByDescending(c => c.Price),
+                _ => query
+            };
+
+            return query;
+        }
     }
+
+    private void ResetFilters()
+    {
+        minPrice = null;
+        maxPrice = null;
+        sortOption = 0;
+    }
+
 }
