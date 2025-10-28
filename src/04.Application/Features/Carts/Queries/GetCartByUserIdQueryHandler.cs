@@ -33,6 +33,44 @@ namespace MyApp.Application.Features.Carts.Handlers
                 return null;
             }
 
+            var expiredItems = cart.CartItems
+                .Where(ci => ci.Schedule != null && ci.Schedule.ScheduleAt < DateTimeOffset.UtcNow)
+                .ToList();
+
+            if (expiredItems.Count > 0)
+            {
+                _logger.LogInformation(
+                    "Found {Count} expired cart items for User ID: {UserId}. Removing...", 
+                    expiredItems.Count, request.UserId);
+
+                await _unitOfWork.BeginTransactionAsync();
+                try
+                {
+                    foreach (var item in expiredItems)
+                    {
+                        cart.CartItems.Remove(item); 
+                        
+                        await _unitOfWork.CartItems.DeleteAsync(item);
+                    }
+                    
+                    await _unitOfWork.SaveChangesAsync();
+                    await _unitOfWork.CommitTransactionAsync();
+                    
+                    _logger.LogInformation(
+                        "Successfully removed expired cart items for User ID: {UserId}", 
+                        request.UserId);
+                }
+                catch (Exception ex)
+                {
+                    await _unitOfWork.RollbackTransactionAsync();
+                    _logger.LogError(
+                        ex, "Error removing expired cart items for User ID: {UserId}", 
+                        request.UserId);
+                    
+                    throw new Exception("An error occurred while cleaning expired cart items.", ex);
+                }
+            }
+
             return _mapper.Map<CartDto>(cart);
         }
     }
