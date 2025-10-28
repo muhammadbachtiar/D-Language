@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Identity;
-using MyApp.WebAPI.Data;
-using MyApp.WebAPI.Models;
+using MyApp.Infrastructure.Data;
+using MyApp.Domain.Entities;
 
 namespace MyApp.WebAPI.Seeders
 {

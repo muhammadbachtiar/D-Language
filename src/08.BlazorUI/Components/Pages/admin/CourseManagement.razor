@@ -1,12 +1,11 @@
 @page "/admin/course-management"
 @rendermode InteractiveServer
 @inject ISnackbar Snackbar
-@inject ICourseApiService CourseApiService
+@inject ICourseApiClient CourseApiClient
 @inject NavigationManager NavigationManager
 @inject IWebHostEnvironment WebHostEnvironment
 @inject IDialogService DialogService
 @using Microsoft.AspNetCore.Authorization
-@using MyApp.WebAPI.DTOs
 @using MyApp.WebAPI.Models
 @attribute [Authorize(Roles = "Admin")]
 
@@ -25,7 +24,7 @@
             <MudTextField T="string" Label="Search by Title" Value="@_searchTerm" ValueChanged="@(value => OnSearchTermChanged(value))" DebounceInterval="500" />
         </MudStack>
     </MudStack>
-    <MudTable Items="@_courses" Class="themed-table" Hover="true" Bordered="true" Loading="@(_courses == null)"
+    <MudTable Items="@_courses" Class="themed-table" Hover="true" Bordered="true" Loading="@_loading"
         LoadingProgressColor="Color.Info">
         <HeaderContent>
             <MudTh>ID</MudTh>
@@ -168,7 +167,7 @@
         {
             try
             {
-                var success = await CourseApiService.RestoreCourseAsync(course.Id);
+                var success = await CourseApiClient.RestoreCourseAsync(course.Id);
 
                 if (success)
                 {
@@ -207,7 +206,7 @@
         {
             try
             {
-                var success = await CourseApiService.DeleteCourseAsync(course.Id);
+                var success = await CourseApiClient.DeleteCourseAsync(course.Id);
 
                 if (success)
                 {
@@ -251,7 +250,7 @@
 
             try
             {
-                var response = await CourseApiService.CreateCourseAsync(createDto);
+                var response = await CourseApiClient.CreateCourseAsync(createDto);
 
                 if (response?.Success == true)
                 {
@@ -306,7 +305,7 @@
 
             try
             {
-                var response = await CourseApiService.UpdateCourseAsync(course.Id, updateDto);
+                var response = await CourseApiClient.UpdateCourseAsync(course.Id, updateDto);
 
                 if (response?.Success == true)
                 {
@@ -342,7 +341,7 @@
             };
 
 
-            var response = await CourseApiService.GetAllCoursesAsync(filter);
+            var response = await CourseApiClient.GetAllCoursesAsync(filter);
 
             if (response?.Success == true && response.Data != null)
             {

@@ -1,13 +1,9 @@
 @page "/admin/user-management"
 @rendermode InteractiveServer
-@using MudBlazor
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
-@inject IUserApiService UserApiService
-@using MyApp.BlazorUI.Components.Shared
+@inject IUserApiClient UserApiClient
 @using Microsoft.AspNetCore.Authorization
-@using MyApp.WebAPI.DTOs
-@using MyApp.WebAPI.Models
 @using System.Text.Json
 @using System.Text.Json.Nodes
 @attribute [Authorize(Roles = "Admin")]
@@ -166,8 +162,8 @@
 
 
 @code {
-    private MudTable<UserDto> _userTable;
-    private MudTable<UserDto> _adminTable;
+    private MudTable<UserDto>? _userTable;
+    private MudTable<UserDto>? _adminTable;
     private bool _loading = false;
     private string _searchStringUser = "";
     private string _searchStringAdmin = "";
@@ -178,7 +174,7 @@
         
         try
         {
-            var response = await UserApiService.GetAllUsersAsync(
+            var response = await UserApiClient.GetAllUsersAsync(
                 state.Page + 1, 
                 state.PageSize, 
                 "User",
@@ -218,7 +214,7 @@
         
         try
         {
-            var response = await UserApiService.GetAllUsersAsync(
+            var response = await UserApiClient.GetAllUsersAsync(
                 state.Page + 1, 
                 state.PageSize, 
                 "Admin",
@@ -254,12 +250,12 @@
 
     private async Task OnUserSearchChanged()
     {
-        await _userTable.ReloadServerData();
+        await _userTable!.ReloadServerData();
     }
 
     private async Task OnAdminSearchChanged()
     {
-        await _adminTable.ReloadServerData();
+        await _adminTable!.ReloadServerData();
     }
 
     private async Task OpenEditDialog(UserDto userToEdit)
@@ -289,12 +285,12 @@
 
         await Task.Delay(150);
 
-        if (!result.Canceled && result.Data is EditUserDialog.EditUserModel updatedModel)
+        if (!result!.Canceled && result.Data is EditUserDialog.EditUserModel updatedModel)
         {
             // Validasi client-side
             if (userToEdit.Role == "Admin" && userToEdit.IsActive && !updatedModel.IsActive)
             {
-                var allAdminsResponse = await UserApiService.GetAllUsersAsync(1, 1000, "Admin");
+                var allAdminsResponse = await UserApiClient.GetAllUsersAsync(1, 1000, "Admin");
                 if (allAdminsResponse?.Success == true && allAdminsResponse.Data != null)
                 {
                     var activeAdminCount = allAdminsResponse.Data.Count(a => a.IsActive && a.Id != userToEdit.Id);
@@ -321,7 +317,7 @@
 
             try
             {
-                var response = await UserApiService.UpdateUserAsync(userToEdit.Id, updateDto);
+                var response = await UserApiClient.UpdateUserAsync(userToEdit.Id, updateDto);
 
                 if (response == null)
                 {
@@ -370,7 +366,7 @@
         var dialog = await DialogService.ShowAsync<AddUserDialog>("Add New Admin", parameters, options);
         var result = await dialog.Result;
 
-        if (!result.Canceled && result.Data is AddUserDialog.AddUserModel newAdminModel)
+        if (!result!.Canceled && result.Data is AddUserDialog.AddUserModel newAdminModel)
         {
             var createDto = new CreateUserAdminDto
             {
@@ -380,11 +376,11 @@
                 IsActive = newAdminModel.IsActive
             };
 
-            var response = await UserApiService.CreateUserAdminAsync(createDto);
+            var response = await UserApiClient.CreateUserAdminAsync(createDto);
             
             if (response?.Success == true)
             {
-                await _adminTable.ReloadServerData();
+                await _adminTable!.ReloadServerData();
                 Snackbar.Add($"Admin '{newAdminModel.Name}' berhasil ditambahkan.", Severity.Success, options =>
                 {
                     options.SnackbarVariant = Variant.Filled;
@@ -409,7 +405,7 @@
 
         if (confirmDialog == true)
         {
-            var success = await UserApiService.DeleteUserAsync(admin.Id);
+            var success = await UserApiClient.DeleteUserAsync(admin.Id);
             
             if (success)
             {

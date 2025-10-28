@@ -2,13 +2,12 @@
 @attribute [Authorize(Roles = "Admin")]
 @rendermode InteractiveServer
 @inject NavigationManager NavigationManager
-@inject IDashboardApiService DashboardApiService
+@inject IDashboardApiClient DashboardApiClient
 @inject IJSRuntime JS
 @using System.Runtime.CompilerServices
 @namespace MyApp.BlazorUI.Components.Shared
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
-@using MyApp.WebAPI.DTOs
 @inject AuthenticationStateProvider AuthStateProvider
 @using System.Text.Json;
 
@@ -209,7 +208,7 @@
     {
         _loading = true;
         
-        var response = await DashboardApiService.GetDashboardSummaryAsync();
+        var response = await DashboardApiClient.GetDashboardSummaryAsync();
 
         if (response != null)
         {
@@ -234,7 +233,7 @@
         _loadingChart = true;
         StateHasChanged();
 
-        var data = await DashboardApiService.GetCategorySalesDataAsync(year);
+        var data = await DashboardApiClient.GetCategorySalesDataAsync(year);
         
         if (data != null)
         {

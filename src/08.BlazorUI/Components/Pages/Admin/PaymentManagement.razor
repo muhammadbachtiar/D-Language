@@ -1,14 +1,11 @@
 @page "/admin/payment-management"
 @rendermode InteractiveServer
 
-@using MudBlazor
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
 @inject IWebHostEnvironment WebHostEnvironment
-@inject IPaymentMethodApiService PaymentMethodApiService
-@using MyApp.BlazorUI.Components.Shared
+@inject IPaymentMethodApiClient PaymentMethodApiClient
 @using Microsoft.AspNetCore.Authorization
-@using MyApp.WebAPI.DTOs
 @attribute [Authorize(Roles = "Admin")]
 
 <PageTitle>Payment Management</PageTitle>
@@ -103,7 +100,7 @@
         
         try
         {
-            var response = await PaymentMethodApiService.GetAllPaymentMethodsAsync();
+            var response = await PaymentMethodApiClient.GetAllPaymentMethodsAsync();
             
             if (response?.Success == true && response.Data != null)
             {
@@ -142,7 +139,7 @@
         var dialog = await DialogService.ShowAsync<AddPaymentDialog>("Add New Payment Method", parameters, options);
         var result = await dialog.Result;
 
-        if (!result.Canceled && result.Data is AddPaymentDialog.AddPaymentModel newModel)
+        if (result != null && !result.Canceled && result.Data is AddPaymentDialog.AddPaymentModel newModel)
         {
             var createDto = new CreatePaymentMethodDto
             {
@@ -153,7 +150,7 @@
 
             try
             {
-                var response = await PaymentMethodApiService.CreatePaymentMethodAsync(createDto);
+                var response = await PaymentMethodApiClient.CreatePaymentMethodAsync(createDto);
                 
                 if (response?.Success == true)
                 {
@@ -199,7 +196,7 @@
         var dialog = await DialogService.ShowAsync<EditPaymentDialog>("Edit Payment Method", parameters, options);
         var result = await dialog.Result;
 
-        if (!result.Canceled && result.Data is EditPaymentDialog.EditPaymentModel updatedModel)
+        if (result != null && !result.Canceled && result.Data is EditPaymentDialog.EditPaymentModel updatedModel)
         {
             var updateDto = new UpdatePaymentMethodDto
             {
@@ -210,7 +207,7 @@
 
             try
             {
-                var response = await PaymentMethodApiService.UpdatePaymentMethodAsync(methodToEdit.Id, updateDto);
+                var response = await PaymentMethodApiClient.UpdatePaymentMethodAsync(methodToEdit.Id, updateDto);
                 
                 if (response?.Success == true)
                 {
@@ -241,7 +238,7 @@
         {
             try
             {
-                var success = await PaymentMethodApiService.DeletePaymentMethodAsync(method.Id);
+                var success = await PaymentMethodApiClient.DeletePaymentMethodAsync(method.Id);
                 
                 if (success)
                 {

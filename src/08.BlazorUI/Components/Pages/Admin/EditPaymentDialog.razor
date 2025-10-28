@@ -1,9 +1,7 @@
 @using System.ComponentModel.DataAnnotations
 @using Microsoft.AspNetCore.Components.Forms
-@using MudBlazor
 @inject IWebHostEnvironment WebHostEnvironment
 @inject ISnackbar Snackbar
-@using MyApp.BlazorUI.Components.Shared
 @using System.Text.RegularExpressions
 
 <MudDialog>
@@ -17,7 +15,7 @@
                           Label="Payment Name"
                           Variant="Variant.Outlined"
                           Immediate="true" 
-                          Validation="@(ValidateTitle)"/>
+                          Validation="@(new Func<string, IEnumerable<string>>(ValidateTitle))"/>
 
              <ImageUpload ExistingImageUrl="@Model.ImageUrl" FileChanged="OnFileSelectedInDialog" />
 
@@ -74,7 +72,7 @@
 
     private async Task Save()
     {
-        await _form.Validate();
+        await _form!.Validate();
         if (!_form.IsValid) return;
 
         if (_selectedFile != null)

@@ -1,5 +1,5 @@
 using FluentValidation;
-using MyApp.WebAPI.DTOs;
+using MyApp.Shared.DTOs;
 
 namespace MyApp.BlazorUI.Validators;
 

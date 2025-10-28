@@ -1,15 +1,13 @@
 @page "/login"
-@using MudBlazor
 @using System.ComponentModel.DataAnnotations
 @using System.Security.Claims
-@using MyApp.WebAPI.DTOs
 @using MyApp.BlazorUI.Validators
 @using FluentValidation
 @using MudSeverity = MudBlazor.Severity
 @using Microsoft.AspNetCore.Components.Authorization
 @rendermode InteractiveServer
 @inject NavigationManager NavigationManager
-@inject IAuthService AuthService
+@inject IAuthApiClient AuthApiClient
 @inject ISnackbar Snackbar
 @inject AuthenticationStateProvider AuthStateProvider
 @inject IValidator<LoginRequestDto> LoginValidator
@@ -106,7 +104,7 @@
         
         try
         {
-            var result = await AuthService.LoginAsync(_loginModel);
+            var result = await AuthApiClient.LoginAsync(_loginModel);
             
             if (result != null && result.Success)
             {

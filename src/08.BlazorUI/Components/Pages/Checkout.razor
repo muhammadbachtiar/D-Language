@@ -2,15 +2,12 @@
 @attribute [Authorize(Roles = "User")]
 @using MudBlazor
 @using System.Diagnostics
-@using MyApp.WebAPI.DTOs
-@using MyApp.BlazorUI.Services
 @rendermode InteractiveServer
 @inject IDialogService DialogService
-@inject ICheckoutService CheckoutService
+@inject ICheckoutClient CheckoutClient
 @inject ISnackbar Snackbar
 @inject CartState CartState
 @inject NavigationManager Navigation
-@using MyApp.BlazorUI.Components.Shared
 @using Microsoft.AspNetCore.Authorization
 
 <PageTitle>Checkout</PageTitle>
@@ -105,7 +102,7 @@ else
         
         try
         {
-            var response = await CheckoutService.GetMyCartAsync();
+            var response = await CheckoutClient.GetMyCartAsync();
             
             if (response?.Data != null)
             {
@@ -173,7 +170,7 @@ else
 
     private async Task DeleteItem(CartItemModel item)
     {
-        var success = await CheckoutService.DeleteCartItemAsync(item.Id);
+        var success = await CheckoutClient.DeleteCartItemAsync(item.Id);
         
         if (success)
         {
@@ -208,15 +205,17 @@ else
             Position = DialogPosition.Center
         };
 
-        var dlg = DialogService.Show<PaymentDialog>("Select Payment", options);
+        var dlg = await DialogService.ShowAsync<PaymentDialog>("Select Payment", options);
         var result = await dlg.Result;
 
-        if (!result.Canceled && result.Data != null)
+     if (result != null && !result.Canceled && result.Data != null)
         {
-            var paymentData = (PaymentDialogResult)result.Data;
-            Console.WriteLine($"Selected: {paymentData.PaymentMethodName}");
-            
-            await ProcessCheckout(paymentData.PaymentMethodId);
+            if (result.Data is PaymentDialogResult paymentData)
+            {
+                Console.WriteLine($"Selected: {paymentData.PaymentMethodName}");
+                
+                await ProcessCheckout(paymentData.PaymentMethodId);
+            }
         }
     }
 
@@ -234,7 +233,7 @@ else
                 Snackbar.Add("Please select at least one item", Severity.Warning);
                 return;
             }
-            var response = await CheckoutService.CheckoutAsync(paymentMethodId, selectedCartItemIds);
+            var response = await CheckoutClient.CheckoutAsync(paymentMethodId, selectedCartItemIds);
             
             if (response?.Data != null)
             {

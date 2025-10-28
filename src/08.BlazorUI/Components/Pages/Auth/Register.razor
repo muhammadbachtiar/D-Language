@@ -1,14 +1,12 @@
 @page "/register"
-@using MudBlazor
 @using System.ComponentModel.DataAnnotations
-@using MyApp.WebAPI.DTOs
 @using Serilog
 @using MyApp.BlazorUI.Validators
 @using FluentValidation
 @using MudSeverity = MudBlazor.Severity
 @rendermode InteractiveServer
 @inject NavigationManager NavigationManager
-@inject IAuthService AuthService
+@inject IAuthApiClient AuthApiClient
 @inject ISnackbar Snackbar
 @inject IValidator<RegisterRequestDto> RegisterValidator
 
@@ -122,7 +120,7 @@
         
         try
         {
-            var result = await AuthService.RegisterAsync(_registerModel);
+            var result = await AuthApiClient.RegisterAsync(_registerModel);
             if(result != null && result.Success)
             {
                 //Snackbar.Add(result.Message ?? "Registration successful! Please check your email.", MudSeverity.Success);

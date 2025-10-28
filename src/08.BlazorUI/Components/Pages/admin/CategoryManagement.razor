@@ -1,14 +1,10 @@
 @page "/admin/category-management"
 @rendermode InteractiveServer
-
-@using MudBlazor
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
 @inject IWebHostEnvironment WebHostEnvironment
-@inject ICategoryApiService CategoryApiService
-@using MyApp.BlazorUI.Components.Shared
+@inject ICategoryApiClient CategoryApiClient
 @using Microsoft.AspNetCore.Authorization
-@using MyApp.WebAPI.DTOs
 @using MyApp.WebAPI.Models
 
 @attribute [Authorize(Roles = "Admin")]
@@ -175,7 +171,7 @@
 
             try
             {
-                var response = await CategoryApiService.CreateCategoryAsync(createDto);
+                var response = await CategoryApiClient.CreateCategoryAsync(createDto);
 
                 if (response?.Success == true)
                 {
@@ -210,7 +206,7 @@
         {
             try
             {
-                var success = await CategoryApiService.RestoreCategoryAsync(category.Id);
+                var success = await CategoryApiClient.RestoreCategoryAsync(category.Id);
 
                 if (success)
                 {
@@ -245,7 +241,7 @@
         {
             try
             {
-                var success = await CategoryApiService.DeleteCategoryAsync(category.Id);
+                var success = await CategoryApiClient.DeleteCategoryAsync(category.Id);
 
                 if (success)
                 {
@@ -299,7 +295,7 @@
 
             try
             {
-                var response = await CategoryApiService.UpdateCategoryAsync(category.Id, updateDto);
+                var response = await CategoryApiClient.UpdateCategoryAsync(category.Id, updateDto);
 
 
                 if (response?.Success == true)
@@ -335,7 +331,7 @@
                 SearchTerm = _searchTerm
             };
 
-            var response = await CategoryApiService.GetAllCategorysAsync(filter);
+            var response = await CategoryApiClient.GetAllCategorysAsync(filter);
 
             if (response?.Success == true && response.Data != null)
             {

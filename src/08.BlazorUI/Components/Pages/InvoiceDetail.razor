@@ -1,7 +1,7 @@
 @page "/invoice-details/{InvoiceId:int}"
 @using System.Runtime.CompilerServices
 @rendermode InteractiveServer
-@inject IInvoiceService InvoiceService
+@inject IInvoiceClient InvoiceClient
 @inject NavigationManager NavigationManager
 @using Microsoft.AspNetCore.Authorization
 @attribute [Authorize]
@@ -116,7 +116,7 @@
         isLoading = true;
         try
         {
-            var response = await InvoiceService.GetInvoiceByIdAsync(InvoiceId);
+            var response = await InvoiceClient.GetInvoiceByIdAsync(InvoiceId);
             
             if (response?.Success == true && response.Data != null)
             {

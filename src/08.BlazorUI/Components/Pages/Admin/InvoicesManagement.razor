@@ -1,14 +1,11 @@
 @page "/admin/invoices-management"
 @rendermode InteractiveServer
 
-@using MudBlazor
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
 @inject IWebHostEnvironment WebHostEnvironment
-@inject IInvoiceService InvoiceApiService
-@using MyApp.BlazorUI.Components.Shared
+@inject IInvoiceClient InvoiceClient
 @using Microsoft.AspNetCore.Authorization
-@using MyApp.WebAPI.DTOs
 @using MyApp.WebAPI.Models
 @attribute [Authorize(Roles = "Admin")]
 
@@ -84,7 +81,7 @@
 </MudContainer>
 
 @code {
-    private MudTable<InvoiceDto> _table;
+    private MudTable<InvoiceDto>? _table;
     private string _searchString = string.Empty;
     private bool _loading = false;
 
@@ -95,7 +92,7 @@
 
         try
         {
-            var response = await InvoiceApiService.GetAllInvoicesAsync(
+            var response = await InvoiceClient.GetAllInvoicesAsync(
                 state.Page + 1, 
                 state.PageSize, 
                 _searchString
@@ -135,7 +132,10 @@
 
     private async Task OnSearchChanged()
     {
-        await _table.ReloadServerData();
+   if (_table is not null)
+        {
+            await _table.ReloadServerData();
+        }
     }
 
     private async Task ShowDetails(InvoiceDto invoice)

@@ -1,7 +1,5 @@
 @* @page "/menu-class" *@
 @page "/menu-class/{categoryId:int}"
-
-@using MyApp.WebAPI.DTOs;
 @using static MudBlazor.CategoryTypes
 @using System.Runtime.CompilerServices
 
@@ -52,7 +50,7 @@
                         subject="@(course.CategoryTitle)"
                         title="@(course.Title)"
                         imgUrl="@(course?.ImageUrl ?? "/images/Class/placeholder.png")"
-                        price="@(course.Price)">
+                        price="@(course!.Price)">
                     </CardClass>
                 </MudItem>
             }

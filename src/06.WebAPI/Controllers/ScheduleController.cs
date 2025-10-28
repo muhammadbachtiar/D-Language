@@ -1,11 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
-using MyApp.WebAPI.DTOs;
-using MyApp.WebAPI.Configuration;
-using Microsoft.AspNetCore.Authorization;
+using MyApp.Shared.DTOs;
 using MediatR;
-using MyApp.WebAPI.Features.Schedules.Commands;
-using MyApp.WebAPI.Features.Schedules.Queries;
-using MyApp.WebAPI.Models;
+using MyApp.Application.Features.Schedules.Commands;
+using MyApp.Application.Features.Schedules.Queries;
+using MyApp.Base;
 
 namespace MyApp.WebAPI.Controllers
 {

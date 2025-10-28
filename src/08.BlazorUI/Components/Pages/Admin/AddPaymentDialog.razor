@@ -1,8 +1,6 @@
 @using System.ComponentModel.DataAnnotations
-@using MudBlazor
 @inject IWebHostEnvironment WebHostEnvironment
 @inject ISnackbar Snackbar
-@using MyApp.BlazorUI.Components.Shared
 @using System.Text.RegularExpressions
 
 <MudDialog>
@@ -16,7 +14,7 @@
                           Label="Payment Name"
                           Variant="Variant.Outlined"
                           Immediate="true"
-                          Validation="@(ValidateTitle)" />
+                          Validation="@(new Func<string, IEnumerable<string>>(ValidateTitle))" />
 
             <ImageUpload FileChanged="OnFileSelectedInDialog" />
 
@@ -58,7 +56,7 @@
     
     private async Task Save()
     {
-        await _form.Validate();
+        await _form!.Validate();
         if (!_form.IsValid) return;
 
         if (_selectedFile is null)
@@ -70,11 +68,10 @@
         try
         {
             var extension = Path.GetExtension(_selectedFile.Name);
-            // Sanitize title untuk nama file
+
             var sanitizedTitle = SanitizeFileName(Model.Title);
             var fileName = $"{sanitizedTitle}{extension}";
             
-            // Pastikan folder Payments ada
             var paymentsFolder = Path.Combine(WebHostEnvironment.WebRootPath, "images", "Payments");
             if (!Directory.Exists(paymentsFolder))
             {

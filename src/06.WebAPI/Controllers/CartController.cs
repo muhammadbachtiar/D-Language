@@ -1,12 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
-using MyApp.WebAPI.DTOs;
-using MyApp.WebAPI.Models;
+using MyApp.Shared.DTOs;
+using MyApp.Domain.Entities;
 using MyApp.WebAPI.Configuration;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using MediatR;
-using MyApp.WebAPI.Features.Carts.Commands;
-using MyApp.WebAPI.Features.Carts.Queries;
+using MyApp.Application.Features.Carts.Commands;
+using MyApp.Application.Features.Carts.Queries;
+using MyApp.Base;
 
 namespace MyApp.WebAPI.Controllers
 {
