@@ -2,16 +2,12 @@
 @attribute [Authorize(Roles = "User")]
 @using MudBlazor
 @using System.Diagnostics
-@using MyApp.Client.ApiClients.Interfaces
-@using MyApp.Shared.DTOs
-@using MyApp.BlazorUI.Services
 @rendermode InteractiveServer
 @inject IDialogService DialogService
 @inject ICheckoutClient CheckoutClient
 @inject ISnackbar Snackbar
 @inject CartState CartState
 @inject NavigationManager Navigation
-@using MyApp.BlazorUI.Components.Shared
 @using Microsoft.AspNetCore.Authorization
 
 <PageTitle>Checkout</PageTitle>
