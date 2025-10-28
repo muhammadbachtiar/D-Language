@@ -1,27 +1,20 @@
 using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Models;
 using System.Net.Http.Json;
-using System.Net.Http.Headers;
-using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
+using Microsoft.Extensions.Logging;
+using MyApp.Client.ApiClients.Interfaces;
 
-namespace MyApp.BlazorUI.Services
+namespace MyApp.Client.ApiClients
 {
-    public interface ICheckoutService
-    {
-        Task<ApiResponse<CartDto>?> GetMyCartAsync();
-        Task<bool> DeleteCartItemAsync(int cartItemId);
-        Task<ApiResponse<IEnumerable<PaymentMethodDto>>?> GetPaymentMethodsAsync();
-        Task<ApiResponse<InvoiceDto>?> CheckoutAsync(int paymentMethodId,List<int> cartItemIds);
-    }
 
-    public class CheckoutService : ICheckoutService
+    public class CheckoutClient : ICheckoutClient
     {
         private readonly HttpClient _httpClient;
-        private readonly ILogger<CheckoutService> _logger;
+        private readonly ILogger<CheckoutClient> _logger;
 
-        public CheckoutService(
+        public CheckoutClient(
             HttpClient httpClient,
-            ILogger<CheckoutService> logger)
+            ILogger<CheckoutClient> logger)
         {
             _httpClient = httpClient;
             _logger = logger;

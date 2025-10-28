@@ -4,26 +4,18 @@ using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using Microsoft.AspNetCore.Components.Authorization;
 using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Models;
+using System.Net.Http.Json;
+using MyApp.Client.ApiClients.Interfaces;
 
-namespace MyApp.BlazorUI.Services;
+namespace MyApp.Client.ApiClients;
 
-public interface IAuthService
-{
-    Task<AuthResponseDto?> LoginAsync(LoginRequestDto request);
-    Task<AuthResponseDto?> RegisterAsync(RegisterRequestDto request);
-    Task<UserDto?> GetCurrentUserAsync();
-    Task<AuthResponseDto?> ResendConfirmationEmailAsync(string email);
-    Task<bool> CheckEmailConfirmedAsync(string email);
-    Task LogoutAsync();
-}
-
-public class AuthService : IAuthService
+public class AuthApiClient : IAuthApiClient
 {
     private readonly HttpClient _httpClient;
     private readonly ProtectedLocalStorage _localStorage;
     private readonly AuthenticationStateProvider _authStateProvider;
 
-    public AuthService(HttpClient httpClient, ProtectedLocalStorage localStorage, AuthenticationStateProvider authStateProvider)
+    public AuthApiClient(HttpClient httpClient, ProtectedLocalStorage localStorage, AuthenticationStateProvider authStateProvider)
     {
         _httpClient = httpClient;
         _localStorage = localStorage;

@@ -6,9 +6,9 @@ using Microsoft.AspNetCore.Components.Authorization;
 using MyApp.BlazorUI.Services;
 using FluentValidation;
 using MyApp.BlazorUI.Validators;
-using FluentValidation.AspNetCore;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Authorization.Policy; 
+using MyApp.Client.ApiClients;
+using MyApp.Client.ApiClients.Interfaces;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -63,17 +63,27 @@ builder.Services.AddScoped(sp => new HttpClient
 
 // Add Authentication Services
 builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
-builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<CustomAuthStateProvider>();
-builder.Services.AddScoped<IUserApiService, UserApiService>();
-builder.Services.AddScoped<IPaymentMethodApiService, PaymentMethodApiService>();
-builder.Services.AddScoped<IDashboardApiService, DashboardApiService>();
-builder.Services.AddScoped<ICourseApiService, CourseApiService>();
-builder.Services.AddScoped<IScheduleApiService, ScheduleApiService>();
-builder.Services.AddScoped<ICategoryApiService, CategoryApiService>();
-builder.Services.AddScoped<ICheckoutService, CheckoutService>();
-builder.Services.AddScoped<IMyCourseService, MyCourseService>();
-builder.Services.AddScoped<IInvoiceService, InvoiceService>();
+builder.Services.AddScoped<IAuthApiClient, AuthApiClient>();
+builder.Services.AddScoped<IUserApiClient, UserApiClient>();
+builder.Services.AddScoped<IPaymentMethodApiClient, PaymentMethodApiClient>();
+builder.Services.AddScoped<IDashboardApiClient, DashboardApiClient>();
+builder.Services.AddScoped<ICourseApiClient, CourseApiClient>();
+builder.Services.AddScoped<IScheduleApiClient, ScheduleApiClient>();
+builder.Services.AddScoped<ICategoryApiClient, CategoryApiClient>();
+builder.Services.AddScoped<ICheckoutClient, CheckoutClient>();
+builder.Services.AddScoped<IInvoiceClient, InvoiceClient>();
+
+// builder.Services.AddScoped<IAuthService, AuthService>();
+// builder.Services.AddScoped<IUserApiService, UserApiService>();
+// builder.Services.AddScoped<IPaymentMethodApiService, PaymentMethodApiService>();
+// builder.Services.AddScoped<IDashboardApiService, DashboardApiService>();
+// builder.Services.AddScoped<ICourseApiService, CourseApiService>();
+// builder.Services.AddScoped<IScheduleApiService, ScheduleApiService>();
+// builder.Services.AddScoped<ICategoryApiService, CategoryApiService>();
+// builder.Services.AddScoped<IMyCourseService, MyCourseService>();
+// builder.Services.AddScoped<ICheckoutService, CheckoutService>();
+// builder.Services.AddScoped<IInvoiceService, InvoiceService>();
 // Customize MudBlazor
 builder.Services.AddSingleton(new MudTheme
 {

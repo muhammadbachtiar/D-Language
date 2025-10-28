@@ -2,9 +2,10 @@
 @using System.ComponentModel.DataAnnotations
 @inject ISnackbar Snackbar
 @using System.Text.RegularExpressions
+@using MyApp.Client.ApiClients.Interfaces
 @using MyApp.WebAPI.DTOs
 @inject IWebHostEnvironment WebHostEnvironment
-@inject ICategoryApiService CategoryApiService
+@inject ICategoryApiClient CategoryApiClient
 
 <MudDialog>
     <TitleContent>
@@ -12,7 +13,7 @@
     </TitleContent>
     <DialogContent>
         <MudForm @ref="_form" Model="@_course" Validation="@(new Func<object, string?>(Validate))">
-            <MudTextField @bind-Value="_course.Title" Label="Title" Variant="Variant.Outlined" Required="true" Validation="@(ValidateTitle)" />
+            <MudTextField @bind-Value="_course.Title" Label="Title" Variant="Variant.Outlined" Required="true" Validation="@(new Func<string, IEnumerable<string>>(ValidateTitle))" />
             <MudTextField @bind-Value="_course.Description" Label="Description" Variant="Variant.Outlined" Required="true" Lines="3" />
             <MudNumericField @bind-Value="_course.Price" Label="Price" Variant="Variant.Outlined" Required="true" Min="0" Format="C" Culture="@(new System.Globalization.CultureInfo("id-ID"))" />
             <MudSelect @bind-Value="_course.CategoryId" Label="Category" Variant="Variant.Outlined" Required="true">
@@ -51,7 +52,7 @@
     {
         try
         {
-            var response = await CategoryApiService.GetAllCategorysAsync(new WebAPI.Models.CategoryFilterParameters { IsActive = true });
+            var response = await CategoryApiClient.GetAllCategorysAsync(new WebAPI.Models.CategoryFilterParameters { IsActive = true });
             if (response?.Success == true && response.Data != null)
             {
                 _categories = response.Data.ToList();
@@ -110,6 +111,12 @@
 
     private async Task Save()
     {
+        if (_form is null)
+        {
+            Snackbar.Add("Form is not ready.", Severity.Warning, opt => { opt.SnackbarVariant = Variant.Filled; });
+            return;
+        }
+
         await _form.Validate();
         if (!_form.IsValid) return;
 

@@ -1,24 +1,18 @@
+using Microsoft.Extensions.Logging;
 using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Models;
+using System.Net.Http.Json;
 using System.Text.Json;
 
-namespace MyApp.BlazorUI.Services
+namespace MyApp.Client.ApiClients
 {
-    public interface IUserApiService
-    {
-        Task<PagedResponse<IEnumerable<UserDto>>?> GetAllUsersAsync(int pageNumber = 1, int pageSize = 10, string? role = null, string? searchTerm = null);
-        Task<ApiResponse<UserDto>?> GetUserByIdAsync(int id);
-        Task<ApiResponse<UserDto>?> CreateUserAdminAsync(CreateUserAdminDto createUserAdminDto);
-        Task<ApiResponse<UserDto>?> UpdateUserAsync(int id, UpdateUserDto updateUserDto);
-        Task<bool> DeleteUserAsync(int id);
-    }
 
-    public class UserApiService : IUserApiService
+    public class UserApiClient : IUserApiClient
     {
         private readonly HttpClient _httpClient;
-        private readonly ILogger<UserApiService> _logger;
+        private readonly ILogger<UserApiClient> _logger;
 
-        public UserApiService(HttpClient httpClient, ILogger<UserApiService> logger )
+        public UserApiClient(HttpClient httpClient, ILogger<UserApiClient> logger )
         {
             _httpClient = httpClient;
             _logger = logger;

@@ -1,7 +1,8 @@
 @using MudBlazor
 @using MyApp.BlazorUI.Services
+@using MyApp.Client.ApiClients.Interfaces
 @using MyApp.WebAPI.DTOs
-@inject ICheckoutService CheckoutService
+@inject ICheckoutClient CheckoutClient
 @inject ISnackbar Snackbar
 @inherits ComponentBase
 
@@ -76,7 +77,7 @@
         
         try
         {
-            var response = await CheckoutService.GetPaymentMethodsAsync();
+            var response = await CheckoutClient.GetPaymentMethodsAsync();
             
             if (response?.Data != null)
             {

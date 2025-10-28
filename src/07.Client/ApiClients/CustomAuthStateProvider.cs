@@ -4,8 +4,9 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using MyApp.WebAPI.Models;
 using MyApp.WebAPI.DTOs;
+using System.Net.Http.Json;
 
-namespace MyApp.BlazorUI.Services;
+namespace MyApp.Client.ApiClients;
 
 public class CustomAuthStateProvider : AuthenticationStateProvider
 {

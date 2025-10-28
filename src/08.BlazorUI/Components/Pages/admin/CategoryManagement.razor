@@ -5,9 +5,10 @@
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
 @inject IWebHostEnvironment WebHostEnvironment
-@inject ICategoryApiService CategoryApiService
+@inject ICategoryApiClient CategoryApiClient
 @using MyApp.BlazorUI.Components.Shared
 @using Microsoft.AspNetCore.Authorization
+@using MyApp.Client.ApiClients.Interfaces
 @using MyApp.WebAPI.DTOs
 @using MyApp.WebAPI.Models
 
@@ -175,7 +176,7 @@
 
             try
             {
-                var response = await CategoryApiService.CreateCategoryAsync(createDto);
+                var response = await CategoryApiClient.CreateCategoryAsync(createDto);
 
                 if (response?.Success == true)
                 {
@@ -210,7 +211,7 @@
         {
             try
             {
-                var success = await CategoryApiService.RestoreCategoryAsync(category.Id);
+                var success = await CategoryApiClient.RestoreCategoryAsync(category.Id);
 
                 if (success)
                 {
@@ -245,7 +246,7 @@
         {
             try
             {
-                var success = await CategoryApiService.DeleteCategoryAsync(category.Id);
+                var success = await CategoryApiClient.DeleteCategoryAsync(category.Id);
 
                 if (success)
                 {
@@ -299,7 +300,7 @@
 
             try
             {
-                var response = await CategoryApiService.UpdateCategoryAsync(category.Id, updateDto);
+                var response = await CategoryApiClient.UpdateCategoryAsync(category.Id, updateDto);
 
 
                 if (response?.Success == true)
@@ -335,7 +336,7 @@
                 SearchTerm = _searchTerm
             };
 
-            var response = await CategoryApiService.GetAllCategorysAsync(filter);
+            var response = await CategoryApiClient.GetAllCategorysAsync(filter);
 
             if (response?.Success == true && response.Data != null)
             {

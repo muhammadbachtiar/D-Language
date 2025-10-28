@@ -3,27 +3,20 @@ using MyApp.WebAPI.Models;
 using System.Net.Http.Json;
 using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
+using Microsoft.Extensions.Logging;
+using MyApp.Client.ApiClients.Interfaces;
 
-namespace MyApp.BlazorUI.Services
+namespace MyApp.Client.ApiClients
 {
-    public interface ICategoryApiService
-    {
-        Task<ApiResponse<IEnumerable<CategoryDto>>?> GetAllCategorysAsync(CategoryFilterParameters? filter = null);
-        Task<ApiResponse<CategoryDto>?> GetCategoryByIdAsync(int id);
-        Task<ApiResponse<CategoryDto>?> CreateCategoryAsync(CreateCategoryDto createDto);
-        Task<ApiResponse<CategoryDto>?> UpdateCategoryAsync(int id, UpdateCategoryDto updateDto);
-        Task<bool> RestoreCategoryAsync(int id);
-        Task<bool> DeleteCategoryAsync(int id);
-    }
 
-    public class CategoryApiService : ICategoryApiService
+    public class CategoryApiClient : ICategoryApiClient
     {
         private readonly HttpClient _httpClient;
-        private readonly ILogger<CategoryApiService> _logger;
+        private readonly ILogger<CategoryApiClient> _logger;
 
-        public CategoryApiService(
+        public CategoryApiClient(
             HttpClient httpClient,
-            ILogger<CategoryApiService> logger)
+            ILogger<CategoryApiClient> logger)
         {
             _httpClient = httpClient;
             _logger = logger;

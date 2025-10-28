@@ -3,7 +3,7 @@
 @using MudBlazor
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
-@inject IUserApiService UserApiService
+@inject IUserApiClient UserApiClient
 @using MyApp.BlazorUI.Components.Shared
 @using Microsoft.AspNetCore.Authorization
 @using MyApp.WebAPI.DTOs
@@ -178,7 +178,7 @@
         
         try
         {
-            var response = await UserApiService.GetAllUsersAsync(
+            var response = await UserApiClient.GetAllUsersAsync(
                 state.Page + 1, 
                 state.PageSize, 
                 "User",
@@ -218,7 +218,7 @@
         
         try
         {
-            var response = await UserApiService.GetAllUsersAsync(
+            var response = await UserApiClient.GetAllUsersAsync(
                 state.Page + 1, 
                 state.PageSize, 
                 "Admin",
@@ -294,7 +294,7 @@
             // Validasi client-side
             if (userToEdit.Role == "Admin" && userToEdit.IsActive && !updatedModel.IsActive)
             {
-                var allAdminsResponse = await UserApiService.GetAllUsersAsync(1, 1000, "Admin");
+                var allAdminsResponse = await UserApiClient.GetAllUsersAsync(1, 1000, "Admin");
                 if (allAdminsResponse?.Success == true && allAdminsResponse.Data != null)
                 {
                     var activeAdminCount = allAdminsResponse.Data.Count(a => a.IsActive && a.Id != userToEdit.Id);
@@ -321,7 +321,7 @@
 
             try
             {
-                var response = await UserApiService.UpdateUserAsync(userToEdit.Id, updateDto);
+                var response = await UserApiClient.UpdateUserAsync(userToEdit.Id, updateDto);
 
                 if (response == null)
                 {
@@ -380,7 +380,7 @@
                 IsActive = newAdminModel.IsActive
             };
 
-            var response = await UserApiService.CreateUserAdminAsync(createDto);
+            var response = await UserApiClient.CreateUserAdminAsync(createDto);
             
             if (response?.Success == true)
             {
@@ -409,7 +409,7 @@
 
         if (confirmDialog == true)
         {
-            var success = await UserApiService.DeleteUserAsync(admin.Id);
+            var success = await UserApiClient.DeleteUserAsync(admin.Id);
             
             if (success)
             {

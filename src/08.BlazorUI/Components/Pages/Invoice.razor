@@ -3,8 +3,9 @@
 @rendermode InteractiveServer
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JS
-@inject IInvoiceService InvoiceService
+@inject IInvoiceClient InvoiceClient
 @using Microsoft.AspNetCore.Authorization
+@using MyApp.Client.ApiClients.Interfaces
 @attribute [Authorize]
 <PageTitle>Invoice</PageTitle>
 
@@ -105,7 +106,7 @@
         isLoading = true;
         try
         {
-            var response = await InvoiceService.GetMyInvoicesAsync();
+            var response = await InvoiceClient.GetMyInvoicesAsync();
             
             if (response?.Success == true && response.Data != null)
             {

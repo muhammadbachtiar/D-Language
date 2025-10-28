@@ -1,12 +1,13 @@
 @page "/my-class"
 @using MudBlazor
+@using MyApp.Client.ApiClients.Interfaces
 @using MyApp.WebAPI.DTOs
 @using MyApp.BlazorUI.Services
 @using System.Globalization
 @rendermode InteractiveServer
 @using Microsoft.AspNetCore.Authorization
 @attribute [Authorize]
-@inject IMyCourseService MyCourseService
+@inject IMyCourseClient MyCourseClient
 @inject ISnackbar Snackbar
 
 @if (_isLoading)
@@ -50,7 +51,7 @@ else
         
         try
         {
-            var response = await MyCourseService.GetMyCoursesAsync();
+            var response = await MyCourseClient.GetMyCoursesAsync();
             
             if (response?.Data != null)
             {

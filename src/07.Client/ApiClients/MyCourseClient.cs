@@ -1,24 +1,20 @@
 using MyApp.WebAPI.DTOs;
 using System.Net.Http.Json;
-using System.Net.Http.Headers;
 using MyApp.WebAPI.Models;
-using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
+using Microsoft.Extensions.Logging;
+using MyApp.Client.ApiClients.Interfaces;
 
-namespace MyApp.BlazorUI.Services
+namespace MyApp.Client.ApiClients
 {
-    public interface IMyCourseService
-    {
-        Task<ApiResponse<IEnumerable<MyCourseDto>>?> GetMyCoursesAsync();
-    }
 
-    public class MyCourseService : IMyCourseService
+    public class MyCourseClient : IMyCourseClient
     {
         private readonly HttpClient _httpClient;
-        private readonly ILogger<MyCourseService> _logger;
+        private readonly ILogger<MyCourseClient> _logger;
 
-        public MyCourseService(
+        public MyCourseClient(
             HttpClient httpClient, 
-            ILogger<MyCourseService> logger)
+            ILogger<MyCourseClient> logger)
         {
             _httpClient = httpClient;
             _logger = logger;

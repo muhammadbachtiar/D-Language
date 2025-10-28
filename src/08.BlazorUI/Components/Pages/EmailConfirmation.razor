@@ -1,9 +1,10 @@
 @page "/email-confirmation"
 @page "/email-confirmation/{email}"
+@using MyApp.Client.ApiClients.Interfaces
 @implements IDisposable
 @rendermode InteractiveServer
 @inject NavigationManager NavigationManager
-@inject IAuthService AuthService
+@inject IAuthApiClient AuthApiClient
 @inject ISnackbar Snackbar
 
 <PageTitle>Email Confirmation</PageTitle>
@@ -82,7 +83,7 @@
 
         try
         {
-            return await AuthService.CheckEmailConfirmedAsync(Email);
+            return await AuthApiClient.CheckEmailConfirmedAsync(Email);
         }
         catch (Exception ex)
         {
@@ -104,7 +105,7 @@
 
         try
         {
-            var result = await AuthService.ResendConfirmationEmailAsync(Email);
+            var result = await AuthApiClient.ResendConfirmationEmailAsync(Email);
             
             if (result != null && result.Success)
             {

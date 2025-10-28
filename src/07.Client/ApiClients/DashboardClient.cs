@@ -1,27 +1,21 @@
+using Microsoft.Extensions.Logging;
+using MyApp.Client.ApiClients.Interfaces;
 using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Models;
-using System.Net.Http.Json;
-using System.Net.Http.Headers;
-using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using System.Text.Json;
 
 
-
-namespace MyApp.BlazorUI.Services
+namespace MyApp.Client.ApiClients
 {
-    public interface IDashboardApiService
-    {
-        Task<DashboardDto?> GetDashboardSummaryAsync();
-        Task<List<CategorySalesDataDto>?> GetCategorySalesDataAsync(int year);
-    }
+  
 
-    public class DashboardApiService : IDashboardApiService
+    public class DashboardApiClient : IDashboardApiClient
     {
         private readonly HttpClient _httpClient;
-        private readonly ILogger<DashboardApiService> _logger;
-        public DashboardApiService(
+        private readonly ILogger<DashboardApiClient> _logger;
+        public DashboardApiClient(
             HttpClient httpClient,
-            ILogger<DashboardApiService> logger)
+            ILogger<DashboardApiClient> logger)
         {
             _httpClient = httpClient;
             _logger = logger;

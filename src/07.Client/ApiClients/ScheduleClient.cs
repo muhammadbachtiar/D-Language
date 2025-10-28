@@ -3,26 +3,19 @@ using MyApp.WebAPI.Models;
 using System.Net.Http.Json;
 using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
+using Microsoft.Extensions.Logging;
+using MyApp.Client.ApiClients.Interfaces;
 
-namespace MyApp.BlazorUI.Services
+namespace MyApp.Client.ApiClients
 {
-    public interface IScheduleApiService
-    {
-        Task<ApiResponse<IEnumerable<ScheduleDto>>?> GetAllSchedulesAsync(int? courseId);
-        Task<ApiResponse<ScheduleDto>?> GetScheduleByIdAsync(int id);
-        Task<ApiResponse<ScheduleDto>?> CreateScheduleAsync(CreateScheduleDto createDto);
-        Task<ApiResponse<ScheduleDto>?> UpdateScheduleAsync(int id, UpdateScheduleDto updateDto);
-        Task<bool> DeleteScheduleAsync(int id);
-    }
-
-    public class ScheduleApiService : IScheduleApiService
+    public class ScheduleApiClient : IScheduleApiClient
     {
         private readonly HttpClient _httpClient;
-        private readonly ILogger<ScheduleApiService> _logger;
+        private readonly ILogger<ScheduleApiClient> _logger;
 
-        public ScheduleApiService(
+        public ScheduleApiClient(
             HttpClient httpClient, 
-            ILogger<ScheduleApiService> logger)
+            ILogger<ScheduleApiClient> logger)
         {
             _httpClient = httpClient;
             _logger = logger;

@@ -1,10 +1,11 @@
 @using System.ComponentModel.DataAnnotations
 @using MudBlazor
+@using MyApp.Client.ApiClients.Interfaces
 @using MyApp.WebAPI.DTOs
 @inject IDialogService DialogService
 
 @inject ISnackbar Snackbar
-@inject IScheduleApiService ScheduleApiService
+@inject IScheduleApiClient ScheduleApiClient
 
 <MudDialog>
     <TitleContent>
@@ -62,7 +63,7 @@
     {
         try
         {
-            var response = await ScheduleApiService.GetAllSchedulesAsync(Course.Id);
+            var response = await ScheduleApiClient.GetAllSchedulesAsync(Course.Id);
             if (response?.Success == true)
             {
                 _schedules = response.Data?.ToList() ?? new List<ScheduleDto>();
@@ -90,6 +91,12 @@
 
     private async Task AddOrUpdateSchedule()
     {
+        if (_form is null)
+        {
+            Snackbar.Add("Form is not initialized.", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+            return;
+        }
+
         await _form.Validate();
         if (!_form.IsValid) return;
 
@@ -107,7 +114,7 @@
                     CourseId = Course.Id,
                     ScheduleAt = scheduleAt
                 };
-                var response = await ScheduleApiService.UpdateScheduleAsync(_editingScheduleId.Value, updateDto);
+                var response = await ScheduleApiClient.UpdateScheduleAsync(_editingScheduleId.Value, updateDto);
                 if (response?.Success == true)
                 {
                     Snackbar.Add("Schedule updated successfully.", Severity.Success, opt => { opt.SnackbarVariant = Variant.Filled; });
@@ -128,7 +135,7 @@
                     CourseId = Course.Id,
                     ScheduleAt = scheduleAt
                 };
-                var response = await ScheduleApiService.CreateScheduleAsync(createDto);
+                var response = await ScheduleApiClient.CreateScheduleAsync(createDto);
                 if (response?.Success == true)
                 {
                     Snackbar.Add("Schedule added successfully.", Severity.Success, opt => { opt.SnackbarVariant = Variant.Filled; });
@@ -174,7 +181,7 @@
         {
             try
             {
-                var success = await ScheduleApiService.DeleteScheduleAsync(scheduleId);
+                var success = await ScheduleApiClient.DeleteScheduleAsync(scheduleId);
                 if (success)
                 {
                     Snackbar.Add("Schedule deleted successfully.", Severity.Success, opt => { opt.SnackbarVariant = Variant.Filled; });

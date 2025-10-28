@@ -1,27 +1,21 @@
+using Microsoft.Extensions.Logging;
+using MyApp.Client.ApiClients.Interfaces;
 using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Models;
+using System.Net.Http.Json;
 using System.Web;
 
-namespace MyApp.BlazorUI.Services
+namespace MyApp.Client.ApiClients
 {
-    public interface IInvoiceService
-    {
-        Task<PagedResponse<IEnumerable<InvoiceDto>>?> GetAllInvoicesAsync(
-            int pageNumber, 
-            int pageSize, 
-            string? searchTerm);
-        Task<ApiResponse<IEnumerable<InvoiceDto>>?> GetMyInvoicesAsync();
-        Task<ApiResponse<InvoiceDto>?> GetInvoiceByIdAsync(int id);
-    }
 
-    public class InvoiceService : IInvoiceService
+    public class InvoiceClient : IInvoiceClient
     {
         private readonly HttpClient _httpClient;
-        private readonly ILogger<InvoiceService> _logger;
+        private readonly ILogger<InvoiceClient> _logger;
 
-        public InvoiceService(
+        public InvoiceClient(
             HttpClient httpClient,
-            ILogger<InvoiceService> logger)
+            ILogger<InvoiceClient> logger)
         {
             _httpClient = httpClient;
             _logger = logger;

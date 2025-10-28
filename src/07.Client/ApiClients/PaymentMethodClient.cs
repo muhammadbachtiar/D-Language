@@ -1,28 +1,18 @@
 using MyApp.WebAPI.DTOs;
 using MyApp.WebAPI.Models;
 using System.Net.Http.Json;
-using System.Net.Http.Headers;
-using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
+using Microsoft.Extensions.Logging;
 
-namespace MyApp.BlazorUI.Services
+namespace MyApp.Client.ApiClients
 {
-    public interface IPaymentMethodApiService
-    {
-        Task<ApiResponse<IEnumerable<PaymentMethodDto>>?> GetAllPaymentMethodsAsync();
-        Task<ApiResponse<PaymentMethodDto>?> GetPaymentMethodByIdAsync(int id);
-        Task<ApiResponse<PaymentMethodDto>?> CreatePaymentMethodAsync(CreatePaymentMethodDto createDto);
-        Task<ApiResponse<PaymentMethodDto>?> UpdatePaymentMethodAsync(int id, UpdatePaymentMethodDto updateDto);
-        Task<bool> DeletePaymentMethodAsync(int id);
-    }
-
-    public class PaymentMethodApiService : IPaymentMethodApiService
+    public class PaymentMethodApiClient : IPaymentMethodApiClient
     {
         private readonly HttpClient _httpClient;
-        private readonly ILogger<PaymentMethodApiService> _logger;
+        private readonly ILogger<PaymentMethodApiClient> _logger;
 
-        public PaymentMethodApiService(
+        public PaymentMethodApiClient(
             HttpClient httpClient, 
-            ILogger<PaymentMethodApiService> logger)
+            ILogger<PaymentMethodApiClient> logger)
         {
             _httpClient = httpClient;
             _logger = logger;

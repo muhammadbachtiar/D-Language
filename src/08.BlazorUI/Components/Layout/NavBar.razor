@@ -1,8 +1,9 @@
 @using MudBlazor
+@using MyApp.Client.ApiClients.Interfaces
 @using MyApp.WebAPI.DTOs;
 @using System.Text.Json;
 @rendermode InteractiveServer
-@inject IAuthService AuthService
+@inject IAuthApiClient AuthApiClient
 @inject NavigationManager NavigationManager
 @inject ISnackbar Snackbar
 @inject HttpClient Http
@@ -193,7 +194,7 @@ else
     {
         try
         {
-            await AuthService.LogoutAsync();
+            await AuthApiClient.LogoutAsync();
             Snackbar.Add("Logged out successfully", Severity.Success);
             NavigationManager.NavigateTo(AppRoutes.Home, forceLoad: true);
         }
