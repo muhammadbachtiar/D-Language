@@ -23,11 +23,17 @@ namespace MyApp.WebAPI.Seeders
                 // Seed Users
                 await SeedUsersAsync(userManager, context, logger);
 
+                // Seed Categories
+                await SeedCategoriesAsync(context, logger);
+
                 // Seed Courses
                 await SeedCoursesAsync(context, logger);
 
                 // Seed Schedules
                 await SeedSchedulesAsync(context, logger);
+
+                // Seed PaymentMethod
+                await SeedPaymentMethodsAsync(context, logger);
 
                 // Seed Invoices (after users are created)
                 await SeedInvoicesAsync(context, logger);
@@ -153,20 +159,20 @@ namespace MyApp.WebAPI.Seeders
                 var course = context.Courses
                     .OrderBy(c => c.Id)
                     .FirstOrDefault(c => c.CategoryId == categoryId);
-                    
+
                 if (course != null)
                 {
                     coursesToUse.Add(course);
-                    
+
                     // Ambil schedule pertama untuk course ini
                     var schedule = context.Schedules
                         .OrderBy(s => s.Id)
                         .FirstOrDefault(s => s.CourseId == course.Id);
-                        
+
                     if (schedule != null)
                     {
                         // Simpan schedule berdasarkan CourseId
-                        schedulesToUse[course.Id] = schedule; 
+                        schedulesToUse[course.Id] = schedule;
                     }
                     else
                     {
@@ -192,7 +198,7 @@ namespace MyApp.WebAPI.Seeders
             var c4 = coursesToUse[3]; // French
             var c5 = coursesToUse[4]; // Indonesian
             var c6 = coursesToUse[5]; // Japanese
-            
+
             // Ambil schedule yang sesuai
             var s1 = schedulesToUse[c1.Id];
             var s2 = schedulesToUse[c2.Id];
@@ -271,7 +277,7 @@ namespace MyApp.WebAPI.Seeders
                 (UserId: userIds[10], Year: 2024, Month: 10, Day: 18, PaymentMethodId: 2,
                     Courses: new[] { (CourseId: c4.Id, ScheduleId: s4.Id, Price: c4.Price), (CourseId: c5.Id, ScheduleId: s5.Id, Price: c5.Price) }) // French + Indonesian
             };
-            
+
             var invoicesToAdd = new List<Invoice>();
             var myCoursesToAdd = new List<MyCourse>();
             var random = new Random();
@@ -320,7 +326,7 @@ namespace MyApp.WebAPI.Seeders
 
                 invoicesToAdd.Add(invoice);
             }
-            
+
             context.Invoices.AddRange(invoicesToAdd);
             context.MyCourses.AddRange(myCoursesToAdd);
 
@@ -331,7 +337,91 @@ namespace MyApp.WebAPI.Seeders
                 invoicesToAdd.SelectMany(i => i.Items).Count(),
                 myCoursesToAdd.Count);
         }
-    
+
+        private static async Task SeedCategoriesAsync(DlanguageDbContext context, ILogger logger)
+        {
+            if (context.Categories.Any())
+            {
+                logger.LogInformation("Categories already exist. Skipping category seed.");
+                return;
+            }
+
+            logger.LogInformation("Seeding categories...");
+
+            var categories = new List<Category>
+            {
+                new Category
+                {
+                    Title = "Arabic",
+                    Description = "Bahasa Arab adalah bahasa Semitik yang menjadi bahasa utama di Timur Tengah dan Afrika Utara, ditulis dengan huruf Arab yang khas dan memiliki sejarah sastra yang sangat kaya, mulai dari puisi pra-Islam hingga Al-Qur’an yang menjadi tonggak peradaban Islam. Mempelajari bahasa Arab memberi kelebihan besar, baik untuk memahami teks-teks klasik maupun untuk membuka peluang bisnis dan diplomasi di kawasan yang kaya sumber daya. Bahasa ini menjadi bahasa nasional di lebih dari 20 negara, termasuk Arab Saudi, Mesir, Uni Emirat Arab, dan Maroko. Di era globalisasi, mempelajari bahasa Arab penting karena kawasan Timur Tengah semakin berperan dalam ekonomi, energi, dan politik dunia. Fakta uniknya, bahasa Arab memiliki lebih dari 12 juta kata, menjadikannya salah satu bahasa dengan kosakata terkaya di dunia.",
+                    ImageUrl = "images/Flags/Arab.png",
+                    ImageHeroUrl = "images/HeroClass/Arabic.png",
+                    IsActive = true
+                },
+                new Category
+                {
+                    Title = "Deutsch",
+                    Description = "Bahasa Jerman adalah bahasa Indo-Eropa yang digunakan luas di Eropa Tengah, dikenal dengan struktur tata bahasa yang logis dan presisi tinggi, sehingga sering dianggap sebagai bahasa ilmu pengetahuan, filsafat, dan teknik. Kelebihan mempelajari bahasa Jerman adalah akses langsung ke literatur klasik, karya ilmiah, serta peluang studi dan kerja di negara-negara maju. Bahasa ini menjadi bahasa nasional di Jerman, Austria, Swiss, dan Liechtenstein. Saat ini, bahasa Jerman penting dipelajari karena Jerman adalah salah satu motor ekonomi Uni Eropa dan pusat inovasi teknologi. Fakta uniknya, bahasa Jerman memiliki kata-kata majemuk yang sangat panjang, seperti Donaudampfschifffahrtsgesellschaftskapitän, yang menunjukkan kekayaan ekspresinya.",
+                    ImageUrl = "images/Flags/deutsch.png",
+                    ImageHeroUrl = "images/HeroClass/Deutsch.png",
+                    IsActive = true
+                },
+                new Category
+                {
+                    Title = "English",
+                    Description = "Bahasa Inggris adalah bahasa Jermanik yang berkembang di Inggris dan kini menjadi lingua franca global, digunakan dalam bisnis, teknologi, pendidikan, hingga hiburan. Kelebihan mempelajari bahasa Inggris adalah kemampuannya membuka akses ke informasi internasional, peluang karier global, serta komunikasi lintas budaya. Bahasa ini menjadi bahasa nasional di Inggris, Amerika Serikat, Australia, Kanada, dan banyak negara lain. Di era digital, bahasa Inggris semakin penting karena mayoritas konten internet, penelitian, dan inovasi teknologi ditulis dalam bahasa ini. Fakta uniknya, meskipun kosakatanya sangat luas, tata bahasa Inggris relatif sederhana dibandingkan banyak bahasa lain, sehingga cepat dipelajari oleh pemula.",
+                    ImageUrl = "images/Flags/english.png",
+                    ImageHeroUrl = "images/HeroClass/English.png",
+                    IsActive = true
+                },
+                new Category
+                {
+                    Title = "French",
+                    Description = "Bahasa Prancis adalah bahasa Romawi yang dikenal sebagai bahasa diplomasi, seni, dan budaya, dengan sejarah panjang dalam sastra, filsafat, dan politik dunia. Mempelajari bahasa Prancis memberi kelebihan berupa akses ke karya sastra klasik, peluang studi di universitas ternama, serta jaringan internasional di negara-negara berbahasa Prancis. Bahasa ini menjadi bahasa nasional di Prancis, Belgia, Swiss, Kanada (Quebec), dan lebih dari 20 negara Afrika. Saat ini, bahasa Prancis penting karena merupakan salah satu bahasa resmi PBB, Uni Eropa, dan organisasi internasional lainnya. Fakta uniknya, bahasa Prancis pernah menjadi bahasa resmi diplomasi dunia sebelum digantikan oleh bahasa Inggris.",
+                    ImageUrl = "images/Flags/french.png",
+                    ImageHeroUrl = "images/HeroClass/French.png",
+                    IsActive = true
+                },
+                new Category
+                {
+                    Title = "Indonesian",
+                    Description = "Bahasa Indonesia adalah bahasa Austronesia yang menjadi bahasa persatuan di Indonesia, negara kepulauan terbesar di dunia dengan lebih dari 270 juta penduduk. Kelebihan mempelajari bahasa Indonesia adalah kemudahan tata bahasanya yang sederhana tanpa konjugasi kata kerja, serta peluang besar untuk memahami budaya Nusantara yang kaya. Bahasa ini menjadi bahasa nasional di Indonesia dan dipahami oleh hampir seluruh masyarakatnya meskipun terdapat ratusan bahasa daerah. Saat ini, bahasa Indonesia semakin penting karena Indonesia tumbuh sebagai kekuatan ekonomi Asia Tenggara. Fakta uniknya, bahasa Indonesia menggunakan banyak serapan dari bahasa Sanskerta, Arab, Belanda, hingga Inggris, menjadikannya bahasa yang dinamis dan modern.",
+                    ImageUrl = "images/Flags/Indonesia.png",
+                    ImageHeroUrl = "images/HeroClass/Indonesian.png",
+                    IsActive = true
+                },
+                new Category
+                {
+                    Title = "Japanesee",
+                    Description = "Bahasa Jepang adalah bahasa unik yang digunakan di Jepang, dengan sistem penulisan yang kompleks menggabungkan kanji (aksara Tionghoa) dan kana (hiragana serta katakana). Kelebihan mempelajari bahasa Jepang adalah akses langsung ke budaya populer seperti anime, manga, dan musik, sekaligus peluang kerja di salah satu negara dengan teknologi paling maju di dunia. Bahasa ini menjadi bahasa nasional di Jepang dan digunakan oleh lebih dari 125 juta orang. Saat ini, bahasa Jepang penting karena Jepang tetap menjadi pusat inovasi, budaya, dan ekonomi global. Fakta uniknya, bahasa Jepang memiliki berbagai tingkat kesopanan (keigo) yang mencerminkan hierarki sosial dengan sangat detail.",
+                    ImageUrl = "images/Flags/Japan.png",
+                    ImageHeroUrl = "images/HeroClass/Japan.png",
+                    IsActive = true
+                },
+                new Category
+                {
+                    Title = "Mandarin",
+                    Description = "Bahasa Mandarin adalah bahasa Sino-Tibet yang menjadi bahasa dengan penutur terbanyak di dunia, digunakan oleh lebih dari satu miliar orang. Kelebihan mempelajari bahasa Mandarin adalah peluang besar dalam bisnis, teknologi, dan hubungan internasional, mengingat Tiongkok adalah salah satu kekuatan ekonomi terbesar dunia. Bahasa ini menjadi bahasa nasional di Tiongkok, Taiwan, dan salah satu bahasa resmi di Singapura. Saat ini, bahasa Mandarin sangat penting karena peran Tiongkok yang semakin dominan dalam perdagangan global. Fakta uniknya, bahasa Mandarin menggunakan sistem nada (empat nada utama) yang membuat arti kata bisa berubah total hanya berdasarkan intonasi.",
+                    ImageUrl = "images/Flags/China.png",
+                    ImageHeroUrl = "images/HeroClass/Mandarin.png",
+                    IsActive = true
+                },
+                new Category
+                {
+                    Title = "Melayu",
+                    Description = "Bahasa Melayu adalah bahasa Austronesia yang menjadi dasar bagi bahasa Indonesia dan digunakan luas di Asia Tenggara, dengan sejarah panjang sebagai bahasa perdagangan dan diplomasi di kawasan. Kelebihan mempelajari bahasa Melayu adalah kemudahan tata bahasanya yang sederhana serta peluang untuk berkomunikasi dengan masyarakat di Malaysia, Brunei, dan sebagian Singapura. Bahasa ini menjadi bahasa nasional di Malaysia dan Brunei Darussalam. Saat ini, bahasa Melayu penting karena Asia Tenggara semakin menjadi pusat pertumbuhan ekonomi dunia. Fakta uniknya, bahasa Melayu pernah menjadi lingua franca di jalur perdagangan maritim Asia Tenggara selama berabad-abad, bahkan sebelum era kolonial.",
+                    ImageUrl = "images/Flags/Malasyia.png",
+                    ImageHeroUrl = "images/HeroClass/Malasyia.png",
+                    IsActive = true
+                }
+            };
+
+            await context.Categories.AddRangeAsync(categories);
+            await context.SaveChangesAsync();
+
+            logger.LogInformation("Seeded {CategoryCount} categories", categories.Count);
+        }
+
         private static async Task SeedCoursesAsync(DlanguageDbContext context, ILogger logger)
         {
             if (context.Courses.Any())
@@ -422,6 +512,33 @@ namespace MyApp.WebAPI.Seeders
 
             return string.Join(" ", p1) + "\n\n" + string.Join(" ", p2);
         }
+
+        public static async Task SeedPaymentMethodsAsync(DlanguageDbContext context, ILogger logger)
+        {
+            if (context.PaymentMethods.Any())
+            {
+                logger.LogInformation("Payment methods already exist. Skipping payment method seed.");
+                return;
+            }
+
+            logger.LogInformation("Seeding payment methods...");
+
+            var paymentMethods = new List<PaymentMethod>
+            {
+                new PaymentMethod { Title = "Gopay",   ImageUrl = "images/Payments/Gopay.svg",   IsActive = true },
+                new PaymentMethod { Title = "OVO",     ImageUrl = "images/Payments/OVO.svg",     IsActive = true },
+                new PaymentMethod { Title = "DANA",    ImageUrl = "images/Payments/DANA.svg",    IsActive = true },
+                new PaymentMethod { Title = "Mandiri", ImageUrl = "images/Payments/Mandiri.svg", IsActive = true },
+                new PaymentMethod { Title = "BCA",     ImageUrl = "images/Payments/BCA.svg",     IsActive = true },
+                new PaymentMethod { Title = "BNI",     ImageUrl = "images/Payments/BNI.svg",     IsActive = true }
+            };
+
+            await context.PaymentMethods.AddRangeAsync(paymentMethods);
+            await context.SaveChangesAsync();
+
+            logger.LogInformation("Seeded {PaymentMethodCount} payment methods", paymentMethods.Count);
+        }
+
 
         private static async Task SeedSchedulesAsync(DlanguageDbContext context, ILogger logger)
         {
