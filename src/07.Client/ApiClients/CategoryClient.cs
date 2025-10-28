@@ -1,12 +1,12 @@
-using MyApp.WebAPI.DTOs;
-using MyApp.WebAPI.Models;
+
+using MyApp.Shared.DTOs;
 using System.Net.Http.Json;
-using System.Net.Http.Headers;
-using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using Microsoft.Extensions.Logging;
 using MyApp.Client.ApiClients.Interfaces;
+using MyApp.Base;
 
 namespace MyApp.Client.ApiClients
+
 {
 
     public class CategoryApiClient : ICategoryApiClient

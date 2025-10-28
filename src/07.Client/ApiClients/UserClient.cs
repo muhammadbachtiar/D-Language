@@ -1,10 +1,11 @@
 using Microsoft.Extensions.Logging;
-using MyApp.WebAPI.DTOs;
-using MyApp.WebAPI.Models;
+using MyApp.Base;
+using MyApp.Shared.DTOs;
 using System.Net.Http.Json;
 using System.Text.Json;
 
 namespace MyApp.Client.ApiClients
+
 {
 
     public class UserApiClient : IUserApiClient

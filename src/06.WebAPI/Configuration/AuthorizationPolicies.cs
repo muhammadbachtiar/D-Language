@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
+
 namespace MyApp.WebAPI.Configuration
 {
     public static class AuthorizationPolicies

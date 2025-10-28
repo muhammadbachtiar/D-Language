@@ -11,7 +11,7 @@
     </TitleContent>
     <DialogContent>
          <MudForm @ref="_form" Model="@_category" Validation="@(new Func<object, string?>(Validate))">
-            <MudTextField @bind-Value="_category.Title" Label="Title" Variant="Variant.Outlined" Required="true" Validation="@(ValidateTitle)" />
+            <MudTextField @bind-Value="_category.Title" Label="Title" Variant="Variant.Outlined" Required="true" Validation="@(new Func<string, IEnumerable<string>>(ValidateTitle))" />
              <MudTextField @bind-Value="_category.Description" Label="Description" Variant="Variant.Outlined" Required="true" Lines="3" />
         
             
@@ -113,7 +113,7 @@
 
     private async Task Save()
     {
-        await _form.Validate();
+        await _form!.Validate();
         if (!_form.IsValid) return;
 
         var imagesFolder = Path.Combine(WebHostEnvironment.WebRootPath ?? "", "images", "flags");

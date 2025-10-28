@@ -1,10 +1,12 @@
-using MyApp.WebAPI.DTOs;
-using MyApp.WebAPI.Models;
+
+using MyApp.Shared.DTOs;
 using System.Net.Http.Json;
 using Microsoft.Extensions.Logging;
 using MyApp.Client.ApiClients.Interfaces;
+using MyApp.Base;
 
 namespace MyApp.Client.ApiClients
+
 {
 
     public class CheckoutClient : ICheckoutClient

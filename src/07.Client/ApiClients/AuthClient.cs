@@ -2,12 +2,14 @@
 using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using Microsoft.AspNetCore.Components.Authorization;
-using MyApp.WebAPI.DTOs;
-using MyApp.WebAPI.Models;
+using MyApp.Shared.DTOs;
 using System.Net.Http.Json;
 using MyApp.Client.ApiClients.Interfaces;
+using MyApp.Base;
+using MyApp.Client.ApiClients.Auth;
 
 namespace MyApp.Client.ApiClients;
+
 
 public class AuthApiClient : IAuthApiClient
 {

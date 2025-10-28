@@ -3,7 +3,7 @@
 @using MudBlazor
 @using System.Diagnostics
 @using MyApp.Client.ApiClients.Interfaces
-@using MyApp.WebAPI.DTOs
+@using MyApp.Shared.DTOs
 @using MyApp.BlazorUI.Services
 @rendermode InteractiveServer
 @inject IDialogService DialogService
@@ -212,7 +212,7 @@ else
         var dlg = await DialogService.ShowAsync<PaymentDialog>("Select Payment", options);
         var result = await dlg.Result;
 
-        if (result != null && !result.Canceled && result.Data != null)
+     if (result != null && !result.Canceled && result.Data != null)
         {
             if (result.Data is PaymentDialogResult paymentData)
             {

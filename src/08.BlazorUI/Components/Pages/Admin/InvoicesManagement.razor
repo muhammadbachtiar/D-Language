@@ -9,7 +9,7 @@
 @using MyApp.BlazorUI.Components.Shared
 @using Microsoft.AspNetCore.Authorization
 @using MyApp.Client.ApiClients.Interfaces
-@using MyApp.WebAPI.DTOs
+@using MyApp.Shared.DTOs
 @using MyApp.WebAPI.Models
 @attribute [Authorize(Roles = "Admin")]
 
@@ -136,7 +136,7 @@
 
     private async Task OnSearchChanged()
     {
-        if (_table is not null)
+   if (_table is not null)
         {
             await _table.ReloadServerData();
         }

@@ -10,9 +10,11 @@
     </TitleContent>
     <DialogContent>
         <MudForm @ref="_form" Model="@_category" Validation="@(new Func<object, string?>(Validate))">
-            <MudTextField @bind-Value="_category.Title" Label="Title" Variant="Variant.Outlined" Required="true" Validation="@(new Func<string, IEnumerable<string>>(ValidateTitle))" />
-            <MudTextField @bind-Value="_category.Description" Label="Description" Variant="Variant.Outlined" Required="true" Lines="3" />
-            
+            <MudTextField @bind-Value="_category.Title" Label="Title" Variant="Variant.Outlined" Required="true"
+                Validation="@(new Func<string, IEnumerable<string>>(ValidateTitle))" />
+            <MudTextField @bind-Value="_category.Description" Label="Description" Variant="Variant.Outlined"
+                Required="true" Lines="3" />
+
             @* Image for logo *@
             <MudText Typo="Typo.body2">Gambar Logo Kategori:</MudText>
             <ImageUpload FileChanged="OnLogoSelected" />
@@ -32,8 +34,7 @@
     </DialogContent>
     <DialogActions>
         <MudButton OnClick="Cancel">Cancel</MudButton>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary"
-            Disabled="@(!IsFormReady)" OnClick="@Save">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(!IsFormReady)" OnClick="@Save">
             Create
         </MudButton>
     </DialogActions>
@@ -51,7 +52,7 @@
     private bool IsFormReady => (_form?.IsValid ?? false) && _selectedLogo != null && _selectedHero != null;
 
 
-    private async void OnLogoSelected(IBrowserFile? file)
+    private void OnLogoSelected(IBrowserFile? file)
     {
         if (file != null)
         {
@@ -60,7 +61,7 @@
         }
     }
 
-    private async void OnHeroSelected(IBrowserFile? file)
+    private void OnHeroSelected(IBrowserFile? file)
     {
         if (file != null)
         {
@@ -98,7 +99,7 @@
         await _form.Validate();
         if (!_form.IsValid) return;
 
-        if (_selectedLogo  is null)
+        if (_selectedLogo is null)
         {
             Snackbar.Add("Harap pilih file logo.", Severity.Warning, opt => { opt.SnackbarVariant = Variant.Filled; });
             return;

@@ -1,11 +1,12 @@
 using Microsoft.Extensions.Logging;
+using MyApp.Base;
 using MyApp.Client.ApiClients.Interfaces;
-using MyApp.WebAPI.DTOs;
-using MyApp.WebAPI.Models;
+using MyApp.Shared.DTOs;
 using System.Net.Http.Json;
 using System.Web;
 
 namespace MyApp.Client.ApiClients
+
 {
 
     public class InvoiceClient : IInvoiceClient

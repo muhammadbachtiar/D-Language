@@ -1,7 +1,7 @@
 @using System.ComponentModel.DataAnnotations
 @using MudBlazor
 @using MyApp.Client.ApiClients.Interfaces
-@using MyApp.WebAPI.DTOs
+@using MyApp.Shared.DTOs
 @inject IDialogService DialogService
 
 @inject ISnackbar Snackbar
@@ -12,9 +12,11 @@
         Manage Schedules for Course: @(Course?.Title ?? "Course")
     </TitleContent>
     <DialogContent>
-            <MudForm @ref="_form" Model="@_schedule" Validation="@(new Func<object, string?>(Validate))">
-            <MudDatePicker @bind-Date="_schedule.ScheduleAt" Label="Schedule Date" Variant="Variant.Outlined" Required="true" DateFormat="dd/MM/yyyy" />
-            <MudTimePicker @bind-Time="_schedule.ScheduleTime" Label="Schedule Time" Variant="Variant.Outlined" Required="true" />
+        <MudForm @ref="_form" Model="@_schedule" Validation="@(new Func<object, string?>(Validate))">
+            <MudDatePicker @bind-Date="_schedule.ScheduleAt" Label="Schedule Date" Variant="Variant.Outlined"
+                Required="true" DateFormat="dd/MM/yyyy" />
+            <MudTimePicker @bind-Time="_schedule.ScheduleTime" Label="Schedule Time" Variant="Variant.Outlined"
+                Required="true" />
             <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="AddOrUpdateSchedule" Class="mt-4">
                 @(_editingScheduleId.HasValue ? "Update Schedule" : "Add Schedule")
             </MudButton>
@@ -26,11 +28,11 @@
                 <MudTh>Actions</MudTh>
             </HeaderContent>
             <RowTemplate>
-               @{
-                var utcPlus7 = TimeZoneInfo.FindSystemTimeZoneById("SE Asia Standard Time");
-                var localTime = TimeZoneInfo.ConvertTimeFromUtc(context.ScheduleAt.UtcDateTime, utcPlus7);
-            }
-            <MudTd>@localTime.ToString("dd/MM/yyyy HH:mm")</MudTd>
+                @{
+                    var utcPlus7 = TimeZoneInfo.FindSystemTimeZoneById("SE Asia Standard Time");
+                    var localTime = TimeZoneInfo.ConvertTimeFromUtc(context.ScheduleAt.UtcDateTime, utcPlus7);
+                }
+                <MudTd>@localTime.ToString("dd/MM/yyyy HH:mm")</MudTd>
                 <MudTd>
                     <MudButton Color="Color.Primary" OnClick="@(() => EditSchedule(context))">Edit</MudButton>
                     <MudButton Color="Color.Error" OnClick="@(() => DeleteSchedule(context.Id))">Delete</MudButton>
@@ -76,7 +78,10 @@
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Error loading schedules: {ex.Message}", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+            Snackbar.Add($"Error loading schedules: {ex.Message}", Severity.Error, opt =>
+            {
+                opt.SnackbarVariant = Variant.Filled;
+            });
         }
     }
 
@@ -104,7 +109,7 @@
         {
             // Combine Date and Time
             var combinedDateTime = _schedule.ScheduleAt!.Value.Date.Add(_schedule.ScheduleTime ?? TimeSpan.Zero);
-            var scheduleAt = new DateTimeOffset(combinedDateTime, TimeSpan.FromHours(7)); 
+            var scheduleAt = new DateTimeOffset(combinedDateTime, TimeSpan.FromHours(7));
 
             if (_editingScheduleId.HasValue)
             {
@@ -172,10 +177,10 @@
 
     private async Task DeleteSchedule(int scheduleId)
     {
-         var confirmDialog = await DialogService.ShowMessageBox(
-            "Confirm",
-            "Are you sure you want to delete this schedule?",
-            yesText: "Yes", cancelText: "Cancel");
+        var confirmDialog = await DialogService.ShowMessageBox(
+        "Confirm",
+        "Are you sure you want to delete this schedule?",
+        yesText: "Yes", cancelText: "Cancel");
 
         if (confirmDialog == true)
         {
@@ -196,15 +201,15 @@
             {
                 Snackbar.Add($"Error: {ex.Message}", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
             }
-        } 
+        }
     }
 
     private void Cancel() => MudDialog?.Cancel();
 
-     public class ScheduleModel
+    public class ScheduleModel
     {
         [Required(ErrorMessage = "Schedule date is required")]
-        public DateTime? ScheduleAt { get; set; } 
+        public DateTime? ScheduleAt { get; set; }
 
         [Required(ErrorMessage = "Schedule time is required")]
         public TimeSpan? ScheduleTime { get; set; }

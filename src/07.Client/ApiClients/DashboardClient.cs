@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
+using MyApp.Base;
 using MyApp.Client.ApiClients.Interfaces;
-using MyApp.WebAPI.DTOs;
-using MyApp.WebAPI.Models;
+using MyApp.Shared.DTOs;
 using System.Text.Json;
 
 

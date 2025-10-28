@@ -1,0 +1,7 @@
+using MediatR;
+using MyApp.Shared.DTOs;
+
+namespace MyApp.Application.Features.MyCourses.Queries
+{
+    public record GetMyCourseByIdQuery(int Id) : IRequest<MyCourseDto?>;
+}

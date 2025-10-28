@@ -1,5 +1,5 @@
-using MyApp.WebAPI.DTOs;
-using MyApp.WebAPI.Models;
+using MyApp.Base;
+using MyApp.Shared.DTOs;
 
 public interface IUserApiClient
     {

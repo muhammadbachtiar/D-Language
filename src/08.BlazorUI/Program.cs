@@ -3,12 +3,15 @@ using MudBlazor.Services;
 using MudBlazor;
 using Blazored.LocalStorage;
 using Microsoft.AspNetCore.Components.Authorization;
-using MyApp.BlazorUI.Services;
+using MyApp.BlazorUI.Services.Auth;
+using MyApp.BlazorUI.Services.Api;
+using MyApp.BlazorUI.Services.State;
 using FluentValidation;
 using MyApp.BlazorUI.Validators;
 using Microsoft.AspNetCore.Authorization;
 using MyApp.Client.ApiClients;
 using MyApp.Client.ApiClients.Interfaces;
+using MyApp.Client.ApiClients.Auth;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -64,6 +67,8 @@ builder.Services.AddScoped(sp => new HttpClient
 // Add Authentication Services
 builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
 builder.Services.AddScoped<CustomAuthStateProvider>();
+
+
 builder.Services.AddScoped<IAuthApiClient, AuthApiClient>();
 builder.Services.AddScoped<IUserApiClient, UserApiClient>();
 builder.Services.AddScoped<IPaymentMethodApiClient, PaymentMethodApiClient>();
@@ -73,6 +78,7 @@ builder.Services.AddScoped<IScheduleApiClient, ScheduleApiClient>();
 builder.Services.AddScoped<ICategoryApiClient, CategoryApiClient>();
 builder.Services.AddScoped<ICheckoutClient, CheckoutClient>();
 builder.Services.AddScoped<IInvoiceClient, InvoiceClient>();
+builder.Services.AddScoped<IMyCourseClient, MyCourseClient>();
 
 // builder.Services.AddScoped<IAuthService, AuthService>();
 // builder.Services.AddScoped<IUserApiService, UserApiService>();
@@ -84,6 +90,9 @@ builder.Services.AddScoped<IInvoiceClient, InvoiceClient>();
 // builder.Services.AddScoped<IMyCourseService, MyCourseService>();
 // builder.Services.AddScoped<ICheckoutService, CheckoutService>();
 // builder.Services.AddScoped<IInvoiceService, InvoiceService>();
+builder.Services.AddScoped<IClassDetailService, ClassDetailService>();
+builder.Services.AddScoped<IUserProfileService, UserProfileService>();
+
 // Customize MudBlazor
 builder.Services.AddSingleton(new MudTheme
 {

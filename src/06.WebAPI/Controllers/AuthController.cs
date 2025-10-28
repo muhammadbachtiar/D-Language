@@ -1,12 +1,13 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MyApp.WebAPI.DTOs;
-using MyApp.WebAPI.Models;
+using MyApp.Shared.DTOs;
+using MyApp.Domain.Entities;
 using System.Security.Claims;
-using Microsoft.AspNetCore.Identity;
-using MyApp.WebAPI.Configuration;
-using MyApp.WebAPI.Features.Auth.Commands;
+using MyApp.Application.Features.Auth.Commands;
+using MyApp.Application.Features.Auth.Queries;
+using MyApp.Base;
+using MyApp.Infrastructure.Configuration;
 
 namespace MyApp.WebAPI.Controllers
 {
@@ -15,13 +16,11 @@ namespace MyApp.WebAPI.Controllers
     public class AuthController : ControllerBase
     {
         private readonly IMediator _mediator;
-        private readonly UserManager<User> _userManager;
         private readonly AppSettings _appSettings;
 
-        public AuthController(IMediator mediator, UserManager<User> userManager, AppSettings appSettings)
+        public AuthController(IMediator mediator, AppSettings appSettings)
         {
             _mediator = mediator;
-            _userManager = userManager;
             _appSettings = appSettings;
         }
 
@@ -99,23 +98,19 @@ namespace MyApp.WebAPI.Controllers
         [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> CheckEmailConfirmed([FromQuery] string email)
         {
-            var user = await _userManager.FindByEmailAsync(email);
-            if (user == null)
+            var query = new CheckEmailConfirmedQuery(email);
+            var result = await _mediator.Send(query);
+
+            if (!result.Success && result.Message == "User not found")
             {
-                return NotFound(new ApiResponse<bool>
-                {
-                    Success = false,
-                    Message = "User not found",
-                    Data = false
-                });
+                return NotFound(result);
+            }
+            if (!result.Success)
+            {
+                 return BadRequest(result);
             }
             
-            return Ok(new ApiResponse<bool>
-            {
-                Success = true,
-                Message = "Email confirmation status retrieved",
-                Data = user.EmailConfirmed
-            });
+            return Ok(result);
         }
 
 

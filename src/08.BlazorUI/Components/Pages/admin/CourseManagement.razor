@@ -7,7 +7,7 @@
 @inject IDialogService DialogService
 @using Microsoft.AspNetCore.Authorization
 @using MyApp.Client.ApiClients.Interfaces
-@using MyApp.WebAPI.DTOs
+@using MyApp.Shared.DTOs
 @using MyApp.WebAPI.Models
 @attribute [Authorize(Roles = "Admin")]
 
@@ -26,7 +26,7 @@
             <MudTextField T="string" Label="Search by Title" Value="@_searchTerm" ValueChanged="@(value => OnSearchTermChanged(value))" DebounceInterval="500" />
         </MudStack>
     </MudStack>
-    <MudTable Items="@_courses" Class="themed-table" Hover="true" Bordered="true" Loading="@(_courses == null)"
+    <MudTable Items="@_courses" Class="themed-table" Hover="true" Bordered="true" Loading="@_loading"
         LoadingProgressColor="Color.Info">
         <HeaderContent>
             <MudTh>ID</MudTh>

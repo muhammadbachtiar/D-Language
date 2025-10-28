@@ -1,7 +1,7 @@
 @using MudBlazor
 @using MyApp.BlazorUI.Services
 @using MyApp.Client.ApiClients.Interfaces
-@using MyApp.WebAPI.DTOs
+@using MyApp.Shared.DTOs
 @inject ICheckoutClient CheckoutClient
 @inject ISnackbar Snackbar
 @inherits ComponentBase
@@ -49,9 +49,16 @@
 
             <MudButton Variant="Variant.Filled" Color="Color.Success" Class="btn-pay"
                        Disabled="@(_selectedMethodId == 0 || _isProcessing)"
-                       Loading="@_isProcessing"
                        OnClick="ProcessPayment">
-                Pay Now
+                @if (_isProcessing)
+                {
+                    <MudProgressCircular Indeterminate="true" Size="Size.Small" Color="Color.Inherit" />
+                    <span class="ml-2">Processing...</span>
+                }
+                else
+                {
+                    <span>Pay Now</span>
+                }
             </MudButton>
         </MudStack>
     </DialogActions>

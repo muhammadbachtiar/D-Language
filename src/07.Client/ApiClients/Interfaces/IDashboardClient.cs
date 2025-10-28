@@ -1,4 +1,4 @@
-using MyApp.WebAPI.DTOs;
+using MyApp.Shared.DTOs;
 
 namespace MyApp.Client.ApiClients.Interfaces;
 public interface IDashboardApiClient

@@ -1,9 +1,8 @@
-@using MyApp.BlazorUI.Components.Shared
 @using System.ComponentModel.DataAnnotations
 @inject ISnackbar Snackbar
 @using System.Text.RegularExpressions
 @using MyApp.Client.ApiClients.Interfaces
-@using MyApp.WebAPI.DTOs
+@using MyApp.Shared.DTOs
 @inject IWebHostEnvironment WebHostEnvironment
 @inject ICategoryApiClient CategoryApiClient
 
@@ -52,7 +51,8 @@
     {
         try
         {
-            var response = await CategoryApiClient.GetAllCategorysAsync(new WebAPI.Models.CategoryFilterParameters { IsActive = true });
+            var response = await CategoryApiClient.GetAllCategorysAsync(new MyApp.Base.CategoryFilterParameters { IsActive = true });
+
             if (response?.Success == true && response.Data != null)
             {
                 _categories = response.Data.ToList();
@@ -69,7 +69,7 @@
         }
     }
 
-    private async void OnFileSelectedInDialog(IBrowserFile? file)
+    private void OnFileSelectedInDialog(IBrowserFile? file)
     {
         if (file != null)
         {
@@ -111,7 +111,7 @@
 
     private async Task Save()
     {
-        if (_form is null)
+ if (_form is null)
         {
             Snackbar.Add("Form is not ready.", Severity.Warning, opt => { opt.SnackbarVariant = Variant.Filled; });
             return;
