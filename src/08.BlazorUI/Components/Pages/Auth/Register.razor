@@ -125,7 +125,7 @@
             {
                 //Snackbar.Add(result.Message ?? "Registration successful! Please check your email.", MudSeverity.Success);
                 await Task.Delay(1000);
-                NavigationManager.NavigateTo(AppRoutes.EmailConfirmation+$"/{Uri.EscapeDataString(_registerModel.Email)}");
+                NavigationManager.NavigateTo(AppRoutes.EmailConfirmation+$"/{Uri.EscapeDataString(_registerModel.Email)}?from=register");
             }
             else
             {
