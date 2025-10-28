@@ -29,6 +29,9 @@
 @code{
     [Parameter]
     public string? Email { get; set; }
+    [Parameter]
+    [SupplyParameterFromQuery]
+    public string? From { get; set; }
 
     private string DisplayEmail => string.IsNullOrEmpty(Email) ? "your email" : Email;
     private bool _isApiBusy = false;
@@ -46,7 +49,7 @@
             return "Resend confirmation email";
         }
     }
-    protected override void OnInitialized()
+    protected override async void OnInitialized()
     {
         if (string.IsNullOrEmpty(Email))
         {
@@ -57,7 +60,14 @@
         Snackbar.Add($"Please check your email ({Email}) to confirm your account", Severity.Info);
 
         StartPolling();
-        StartCooldownTimer();
+        if (From == "login")
+        {
+            await ResendConfirmationEmail();
+        }
+        else
+        {
+            StartCooldownTimer();
+        }
     }
 
     private void StartPolling()

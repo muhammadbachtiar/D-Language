@@ -137,7 +137,7 @@
                 if (errorMessage.Contains("confirm your email", StringComparison.OrdinalIgnoreCase))
                 {
                     Snackbar.Add("Please confirm your email first", MudSeverity.Warning);
-                    NavigationManager.NavigateTo($"{AppRoutes.EmailConfirmation}/{Uri.EscapeDataString(_loginModel.Email)}");
+                    NavigationManager.NavigateTo($"{AppRoutes.EmailConfirmation}/{Uri.EscapeDataString(_loginModel.Email)}?from=login");
                     return;
                 }
                 Snackbar.Add(errorMessage, MudSeverity.Error);
