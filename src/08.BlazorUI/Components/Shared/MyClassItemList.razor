@@ -1,5 +1,5 @@
 
-<MudButton OnClick="HandleItemClick">
+<MudButton OnClick="HandleItemClick" Class="@ContainerClass">
 <MudStack Row="true" Style="width:100%;" AlignItems="AlignItems.Center" Spacing="1">
     <MudImage Src="@Item.Thumbnail" Class="course-image" Alt="course-image"/>
     <MudStack Class="ml-6 info" Spacing="1" AlignItems="AlignItems.Start">
@@ -14,12 +14,12 @@
 
 @code{
     [Parameter, EditorRequired] public CourseModel Item { get; set; } = default!;
+    [Parameter] public bool IsExpired { get; set; } = false;
+    private string ContainerClass => IsExpired ? "expired-item" : "";
 
     private void HandleItemClick()
     {
         Console.WriteLine($"Item diklik! Judul: {Item.Title}, ID: {Item.Id}");
-        
-        // NavigationManager.NavigateTo($"/course/{Item.Id}");
     }
     private string GetScheduleText()
     {
@@ -63,6 +63,11 @@
         font-weight: 400;
         color: #4F4F4F;
         
+    }
+    .expired-item {
+        filter: grayscale(90%);
+        opacity: 0.7;
+        transition: filter 0.3s, opacity 0.3s;
     }
 
     @@media (max-width: 600px) {

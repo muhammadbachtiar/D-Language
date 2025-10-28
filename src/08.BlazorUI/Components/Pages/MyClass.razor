@@ -7,35 +7,86 @@
 @inject IMyCourseClient MyCourseClient
 @inject ISnackbar Snackbar
 
+<PageTitle>My Class</PageTitle>
+
 @if (_isLoading)
 {
     <MudContainer MaxWidth="MaxWidth.Large" Class="d-flex justify-center align-center" Style="min-height: calc(100vh - 240px);">
         <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Large" />
     </MudContainer>
 }
-else if (MyClasses.Any())
+else if (ActiveClasses.Any() || ExpiredClasses.Any())
 {
     <MudContainer MaxWidth="MaxWidth.Large" Class="mt-6 container" Style="min-height: calc(100vh - 240px);">
-        <MudStack Class="pa-0 mb-4" Spacing="1">
-            @foreach(var course in MyClasses)
-            {
-                <MyClassItemList Item="course" />
-                <MudDivider Class="line"/>
-            }
-        </MudStack>
+        
+        <MudText Typo="Typo.h5" GutterBottom="true">Active Classes</MudText>
+        @if (ActiveClasses.Any())
+        {
+            <MudStack Class="pa-0 mb-4" Spacing="1">
+                @foreach(var course in ActiveClasses)
+                {
+                    <MyClassItemList Item="course" IsExpired="false" />
+                    <MudDivider Class="line"/>
+                }
+            </MudStack>
+        }
+        else
+        {
+            <MudPaper Class="empty-state-card pa-6 mb-4" Elevation="0">
+                <MudStack AlignItems="AlignItems.Center" Spacing="2">
+                    <MudIcon Icon="@Icons.Material.Filled.EventBusy" Size="Size.Large" Class="empty-state-icon" />
+                    <MudText Typo="Typo.body1" Class="empty-state-text">No active classes found</MudText>
+                    <MudText Typo="Typo.body2" Class="empty-state-subtext">Classes you enroll in will appear here</MudText>
+                </MudStack>
+            </MudPaper>
+        }
+
+        <MudText Typo="Typo.h5" GutterBottom="true" Class="mt-8">Past Classes</MudText>
+        @if (ExpiredClasses.Any())
+        {
+            <MudStack Class="pa-0 mb-4" Spacing="1">
+                @foreach(var course in ExpiredClasses)
+                {
+                    <MyClassItemList Item="course" IsExpired="true" />
+                    <MudDivider Class="line"/>
+                }
+            </MudStack>
+        }
+        else
+        {
+            <MudPaper Class="empty-state-card pa-6 mb-4" Elevation="0">
+                <MudStack AlignItems="AlignItems.Center" Spacing="2">
+                    <MudIcon Icon="@Icons.Material.Filled.HistoryEdu" Size="Size.Large" Class="empty-state-icon" />
+                    <MudText Typo="Typo.body1" Class="empty-state-text">No past classes yet</MudText>
+                    <MudText Typo="Typo.body2" Class="empty-state-subtext">History of completed classes will appear here</MudText>
+                </MudStack>
+            </MudPaper>
+        }
     </MudContainer>
 }
 else
 {
     <MudContainer MaxWidth="MaxWidth.Large" Class="d-flex justify-center align-center" Style="min-height: calc(100vh - 240px);">
-        <MudText Typo="Typo.h6">Tidak ada kelas yang terdaftar</MudText>
+        <MudPaper Class="empty-state-card-main pa-8" Elevation="0">
+            <MudStack AlignItems="AlignItems.Center" Spacing="3">
+                <MudIcon Icon="@Icons.Material.Filled.School" Size="Size.Large" Class="empty-state-icon-main" />
+                <MudText Typo="Typo.h6" Class="empty-state-title">No Classes Enrolled</MudText>
+                <MudText Typo="Typo.body1" Align="Align.Center" Class="empty-state-text">
+                    Start your learning journey by enrolling in your first class
+                </MudText>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mt-2" Href="@AppRoutes.Home">
+                    Explore Classes
+                </MudButton>
+            </MudStack>
+        </MudPaper>
     </MudContainer>
 }
 <Footer/>
 
 @code{
     private bool _isLoading = true;
-    private List<CourseModel> MyClasses = new();
+    private List<CourseModel> ActiveClasses = new();
+    private List<CourseModel> ExpiredClasses = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -45,32 +96,45 @@ else
     private async Task LoadMyClasses()
     {
         _isLoading = true;
-        
         try
         {
             var response = await MyCourseClient.GetMyCoursesAsync();
-            
             if (response?.Data != null)
             {
-                // Set culture to Indonesian for day/month names
+                ActiveClasses.Clear();
+                ExpiredClasses.Clear();
+
                 var culture = new CultureInfo("id-ID");
-                
-                MyClasses = response.Data.Select(mc => new CourseModel
+                var today = DateTime.Now.Date;
+
+                foreach (var mc in response.Data)
                 {
-                    Id = mc.CourseId,
-                    Category = new CategoryModel 
-                    { 
-                        Id = mc.CategoryId, 
-                        Title = mc.CategoryTitle ?? "" 
-                    },
-                    Title = mc.CourseTitle ?? "",
-                    Schedule = new List<string> 
-                    { 
-                        mc.ScheduleAt.ToString("dddd, dd MMMM yyyy", culture) 
-                    },
-                    Price = mc.CoursePrice,
-                    Thumbnail = mc.CourseImageUrl ?? "images/Class/default.svg"
-                }).ToList();
+                    var courseModel = new CourseModel
+                    {
+                        Id = mc.CourseId,
+                        Category = new CategoryModel 
+                        { 
+                            Id = mc.CategoryId, 
+                            Title = mc.CategoryTitle ?? "" 
+                        },
+                        Title = mc.CourseTitle ?? "",
+                        Schedule = new List<string> 
+                        { 
+                            mc.ScheduleAt.ToString("dddd, dd MMMM yyyy", culture) 
+                        },
+                        Price = mc.CoursePrice,
+                        Thumbnail = mc.CourseImageUrl ?? "images/Class/default.svg"
+                    };
+
+                    if (mc.ScheduleAt.Date < today)
+                    {
+                        ExpiredClasses.Add(courseModel);
+                    }
+                    else
+                    {
+                        ActiveClasses.Add(courseModel);
+                    }
+                }
             }
         }
         catch (Exception ex)
@@ -85,18 +149,88 @@ else
 }
 
 <style>
-    .line{
-        border-width:1px;  
-        border-color:#BDBDBD; 
-        opacity:1;
+    .line {
+        border-width: 1px;  
+        border-color: #BDBDBD; 
+        opacity: 1;
     }
+    
+    .empty-state-card {
+        background-color: #F5F5F5;
+        border: 1px dashed #E0E0E0;
+        border-radius: 12px;
+        transition: all 0.2s ease;
+    }
+    
+    .empty-state-card:hover {
+        background-color: #FAFAFA;
+        border-color: #BDBDBD;
+    }
+    
+    .empty-state-card-main {
+        background-color: #FAFAFA;
+        border: 2px dashed #E0E0E0;
+        border-radius: 16px;
+        max-width: 480px;
+        transition: all 0.3s ease;
+    }
+    
+    .empty-state-card-main:hover {
+        background-color: #F5F5F5;
+        border-color: #BDBDBD;
+        transform: translateY(-2px);
+    }
+    
+    .empty-state-icon {
+        color: #BDBDBD;
+        font-size: 48px !important;
+    }
+    
+    .empty-state-icon-main {
+        color: #9E9E9E;
+        font-size: 72px !important;
+    }
+    
+    .empty-state-text {
+        color: #616161;
+        font-weight: 500;
+    }
+    
+    .empty-state-subtext {
+        color: #9E9E9E;
+        text-align: center;
+        max-width: 300px;
+    }
+    
+    .empty-state-title {
+        color: #424242;
+        font-weight: 600;
+    }
+    
     @@media (max-width: 600px) {
-        .line{
+        .line {
             margin-top: 4px;
             margin-bottom: 4px;
         }
-        .container{
+        
+        .container {
             margin-top: 8px !important;
+        }
+        
+        .empty-state-card {
+            padding: 1.5rem !important;
+        }
+        
+        .empty-state-card-main {
+            padding: 2rem !important;
+        }
+        
+        .empty-state-icon {
+            font-size: 40px !important;
+        }
+        
+        .empty-state-icon-main {
+            font-size: 56px !important;
         }
     }
 </style>
