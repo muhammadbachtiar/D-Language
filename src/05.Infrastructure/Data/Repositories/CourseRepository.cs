@@ -21,20 +21,20 @@ namespace MyApp.Infrastructure.Repositories
                 .Include(course => course.Category)
                 .OrderBy(course => course.Id);
 
-            // filtering layer
             if (filter != null)
             {
-                // if (!string.IsNullOrEmpty(filter.Title))
-                //     query = query.Where(c => c.Title.Contains(filter.Title));
+                // filtering layer
+                if (!string.IsNullOrEmpty(filter.Title))
+                    query = query.Where(c => c.Title.Contains(filter.Title));
 
-                // if (!string.IsNullOrEmpty(filter.Category))
-                //     query = query.Where(c => c.Category != null && c.Category.Title == filter.Category);
+                if (!string.IsNullOrEmpty(filter.Category))
+                    query = query.Where(c => c.Category != null && c.Category.Title == filter.Category);
 
-                // if (filter.MinPrice.HasValue)
-                //     query = query.Where(c => c.Price >= filter.MinPrice.Value);
+                if (filter.MinPrice.HasValue)
+                    query = query.Where(c => c.Price >= filter.MinPrice.Value);
 
-                // if (filter.MaxPrice.HasValue)
-                //     query = query.Where(c => c.Price <= filter.MaxPrice.Value);
+                if (filter.MaxPrice.HasValue)
+                    query = query.Where(c => c.Price <= filter.MaxPrice.Value);
 
                 if (filter.IsActive.HasValue)
                     query = query.Where(c => c.IsActive == filter.IsActive.Value);
@@ -46,6 +46,22 @@ namespace MyApp.Infrastructure.Repositories
                         EF.Functions.Like(c.Title!, searchTerm) ||
                         EF.Functions.Like(c.Description!, searchTerm)
                     );
+                }
+
+                // Sorting
+                if (!string.IsNullOrEmpty(filter.SortBy))
+                {
+                    query = filter.SortBy.ToLower() switch
+                    {
+                        "title" => filter.SortDescending ? query.OrderByDescending(c => c.Title) : query.OrderBy(c => c.Title),
+                        "price" => filter.SortDescending ? query.OrderByDescending(c => c.Price) : query.OrderBy(c => c.Price),
+                        "createdat" => filter.SortDescending ? query.OrderByDescending(c => c.CreatedAt) : query.OrderBy(c => c.CreatedAt),
+                        _ => query.OrderBy(c => c.Id) // default
+                    };
+                }
+                else
+                {
+                    query = query.OrderBy(c => c.Id); // default sorting
                 }
 
             }
