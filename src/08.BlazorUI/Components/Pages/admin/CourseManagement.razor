@@ -24,8 +24,7 @@
             <MudTextField T="string" Label="Search by Title" Value="@_searchTerm" ValueChanged="@(value => OnSearchTermChanged(value))" DebounceInterval="500" />
         </MudStack>
     </MudStack>
-    <MudTable Items="@_courses" Class="themed-table" Hover="true" Bordered="true" Loading="@_loading"
-        LoadingProgressColor="Color.Info">
+    <MudTable Items="@_courses" Class="themed-table" Hover="true" Bordered="true" Loading="@_loading" LoadingProgressColor="Color.Info" Striped="true" Dense="true">
         <HeaderContent>
             <MudTh>ID</MudTh>
             <MudTh>Title</MudTh>
