@@ -184,6 +184,11 @@
     {
         if (string.IsNullOrWhiteSpace(title)) yield break;
 
+        if (ExistingTitles.Any(x => x.Equals(title, StringComparison.OrdinalIgnoreCase)))
+        {
+            yield return "Judul course ini sudah digunakan oleh course lain.";
+        }
+
     }
 
     private static string GenerateUniqueFileName(string title, string originalFileName, string folder, string suffix)
