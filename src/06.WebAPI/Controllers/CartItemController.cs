@@ -8,6 +8,8 @@ using MyApp.Application.Features.CartItems.Queries;
 using MyApp.Application.Features.CartItems.Commands;
 using MyApp.Base;
 
+namespace MyApp.WebAPI.Controllers;
+
 [ApiController]
 [Route("api/[controller]")]
 [Produces("application/json")]

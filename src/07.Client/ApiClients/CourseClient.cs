@@ -37,7 +37,7 @@ public class CourseApiClient : ICourseApiClient
             }
 
             // Construct the request URI
-            var queryString = queryParameters.Any() ? $"?{string.Join("&", queryParameters)}" : string.Empty;
+            var queryString = queryParameters.Count > 0 ? $"?{string.Join("&", queryParameters)}" : string.Empty;
             var requestUri = $"api/courses{queryString}";
 
             // Send HTTP request

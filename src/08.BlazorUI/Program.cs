@@ -94,28 +94,7 @@ builder.Services.AddScoped<IClassDetailService, ClassDetailService>();
 builder.Services.AddScoped<IUserProfileService, UserProfileService>();
 
 // Customize MudBlazor
-builder.Services.AddSingleton(new MudTheme
-{
-    PaletteLight = new PaletteLight
-    {
-        Primary = "#226957",
-        Secondary = "#EA9E1F",
-    },
-    PaletteDark = new PaletteDark
-    {
-        Primary = "#226957",
-        Secondary = "#EA9E1F",
-    },
-    Typography = new Typography
-    {
-        Default = new DefaultTypography
-        {
-            FontFamily = new[] { "Montserrat", "system-ui", "sans-serif" }
-        },
-
-
-    }
-});
+builder.Services.AddSingleton(AppTheme);
 
 builder.Services.AddSingleton<CartState>();
 
@@ -141,3 +120,27 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 app.Run();
+
+public partial class Program
+{
+    private static readonly MudTheme AppTheme = new()
+    {
+        PaletteLight = new PaletteLight
+        {
+            Primary = "#226957",
+            Secondary = "#EA9E1F",
+        },
+        PaletteDark = new PaletteDark
+        {
+            Primary = "#226957",
+            Secondary = "#EA9E1F",
+        },
+        Typography = new Typography
+        {
+            Default = new DefaultTypography
+            {
+                FontFamily = new[] { "Montserrat", "system-ui", "sans-serif" }
+            }
+        }
+    };
+}

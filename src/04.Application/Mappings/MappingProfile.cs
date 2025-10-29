@@ -16,7 +16,8 @@ namespace MyApp.Application.Mappings
             ConfigureCartMappings();
             ConfigurePaymentMappings();
             ConfigureMyCourseMappings();
-            ConfigureInvoiceMappings();
+            ConfigureInvoiceEntityMappings();
+            ConfigureInvoiceItemEntityMappings();
         }
 
         private void ConfigureAuthMappings()
@@ -25,7 +26,7 @@ namespace MyApp.Application.Mappings
             CreateMap<User, RequestPasswordResetDto>();
 
             CreateMap<RegisterRequestDto, User>()
-                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.Email))
+                 .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.Email))
                  .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.Email))
                  .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Name))
                  .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => true))
@@ -66,7 +67,7 @@ namespace MyApp.Application.Mappings
 
 
             CreateMap<CreateUserAdminDto, User>()
-                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.Email))
+                 .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.Email))
                  .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.Email))
                  .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Name))
                  .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => src.IsActive))
@@ -96,7 +97,7 @@ namespace MyApp.Application.Mappings
                 .ForMember(dest => dest.Cart, opt => opt.Ignore())
                 .ForMember(dest => dest.Invoices, opt => opt.Ignore())
                 .ForMember(dest => dest.MyCourses, opt => opt.Ignore());
-    }
+        }
 
         private void ConfigureCategoryMappings()
         {
@@ -193,7 +194,7 @@ namespace MyApp.Application.Mappings
                 .ForMember(dest => dest.Schedule, opt => opt.Ignore());
         }
 
-        private void ConfigureInvoiceMappings()
+        private void ConfigureInvoiceEntityMappings()
         {
             CreateMap<Invoice, InvoiceDto>()
                 .ForMember(dest => dest.UserEmail, opt => opt.MapFrom(src => src.User != null ? src.User.Email : null))
@@ -202,6 +203,7 @@ namespace MyApp.Application.Mappings
                 .ForMember(dest => dest.PaymentMethodImageUrl, opt => opt.MapFrom(src => src.PaymentMethod != null ? src.PaymentMethod.ImageUrl : null))
                 .ForMember(dest => dest.TotalCourse, opt => opt.MapFrom(src => src.Items.Count))
                 .ForMember(dest => dest.InvoiceItem, opt => opt.MapFrom(src => src.Items));
+                
             CreateMap<CreateInvoiceDto, Invoice>()
                 .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))
                 .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))
@@ -211,12 +213,16 @@ namespace MyApp.Application.Mappings
                 .ForMember(dest => dest.User, opt => opt.Ignore())
                 .ForMember(dest => dest.PaymentMethod, opt => opt.Ignore())
                 .ForMember(dest => dest.Items, opt => opt.Ignore());
+        }
 
+        private void ConfigureInvoiceItemEntityMappings()
+        {
             CreateMap<InvoiceItem, InvoiceItemDto>()
                 .ForMember(dest => dest.CourseTitle, opt => opt.MapFrom(src => src.Course != null ? src.Course.Title : null))
-                .ForMember(dest => dest.CategoryTitle, opt => opt.MapFrom(src => src.Course != null && src.Course.Category != null ? src.Course.Category.Title : null))
+                .ForMember(dest => dest.CategoryTitle, opt => opt.MapFrom(src => src.Course != null && src.Course.Category != null ? src.Course.Category.Title : null)) // Ini tetap sama
                 .ForMember(dest => dest.ScheduleAt, opt => opt.MapFrom(src => src.Schedule != null ? src.Schedule.ScheduleAt : DateTimeOffset.MinValue))
                 .ForMember(dest => dest.Price, opt => opt.MapFrom(src => src.Price));
+                
             CreateMap<CreateInvoiceItemDto, InvoiceItem>()
                 .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))
                 .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))

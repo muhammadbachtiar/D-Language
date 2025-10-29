@@ -29,7 +29,11 @@ namespace MyApp.WebAPI.Middleware
         private readonly RequestDelegate _next;
         private readonly ILogger<GlobalExceptionHandlingMiddleware> _logger;
         private readonly IHostEnvironment _environment;
-
+        private static readonly JsonSerializerOptions _jsonSerializerOptions = new()
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            WriteIndented = true
+        };
         public GlobalExceptionHandlingMiddleware(
             RequestDelegate next,
             ILogger<GlobalExceptionHandlingMiddleware> logger,
@@ -192,11 +196,7 @@ namespace MyApp.WebAPI.Middleware
             }
 
             // Convert error response to JSON
-            var jsonResponse = JsonSerializer.Serialize(errorResponse, new JsonSerializerOptions
-            {
-                PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-                WriteIndented = true
-            });
+            var jsonResponse = JsonSerializer.Serialize(errorResponse, _jsonSerializerOptions);
 
             // Send error response
             await context.Response.WriteAsync(jsonResponse);

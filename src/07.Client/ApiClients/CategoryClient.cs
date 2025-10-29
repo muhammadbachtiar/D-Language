@@ -38,7 +38,7 @@ namespace MyApp.Client.ApiClients
                     queryParameters.Add($"searchTerm={Uri.EscapeDataString(filter.SearchTerm)}");
                 }
 
-                var queryString = queryParameters.Any() ? $"?{string.Join("&", queryParameters)}" : string.Empty;
+                var queryString = queryParameters.Count > 0 ? $"?{string.Join("&", queryParameters)}" : string.Empty;
                 var requestUri = $"api/categories{queryString}";
 
                 var response = await _httpClient.GetAsync(requestUri);

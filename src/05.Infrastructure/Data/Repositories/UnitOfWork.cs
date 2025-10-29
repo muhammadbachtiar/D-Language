@@ -4,7 +4,7 @@ using MyApp.Application.Interfaces.Repositories;
 
 namespace MyApp.Infrastructure.Repositories;
 
-public class UnitOfWork : IUnitOfWork
+public sealed class UnitOfWork : IUnitOfWork, IDisposable
 {
     private readonly DlanguageDbContext _context;
     private IDbContextTransaction? _transaction;
@@ -93,11 +93,18 @@ public class UnitOfWork : IUnitOfWork
     {
         _transaction?.Dispose();
         _context.Dispose();
+        
+        GC.SuppressFinalize(this);
     }
 
-    public ValueTask DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
-        Dispose();
-        return ValueTask.CompletedTask;
+        if (_transaction != null)
+        {
+            await _transaction.DisposeAsync();
+        }
+        await _context.DisposeAsync();
+        
+        GC.SuppressFinalize(this);
     }
 }
