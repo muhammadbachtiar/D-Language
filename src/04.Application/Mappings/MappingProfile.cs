@@ -8,9 +8,6 @@ namespace MyApp.Application.Mappings
     {
         public MappingProfile()
         {
-            // Setup base mappings untuk audit properties
-            CreateBaseAuditMappings();
-            
             ConfigureAuthMappings();
             ConfigureUserMappings();
             ConfigureCategoryMappings();
@@ -23,28 +20,17 @@ namespace MyApp.Application.Mappings
             ConfigureInvoiceItemEntityMappings();
         }
 
-        private void CreateBaseAuditMappings()
-        {
-            // Base mapping untuk semua entity yang memiliki audit properties
-            // Akan otomatis digunakan oleh derived mappings
-            CreateMap<object, object>()
-                .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
-        }
-
         private void ConfigureAuthMappings()
         {
             CreateMap<User, ResetPasswordDto>();
             CreateMap<User, RequestPasswordResetDto>();
 
             CreateMap<RegisterRequestDto, User>()
-                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.Email))
-                .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.Email))
-                .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Name))
-                .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => true))
-                .ForMember(dest => dest.Role, opt => opt.MapFrom(src => UserRole.User))
-                .ForMember(dest => dest.EmailConfirmed, opt => opt.MapFrom(src => false))
-                .ApplyAuditSettings()
-                .ApplyUserIgnoreSettings();
+                .ApplyDefaultUserMapping(map => {
+                    map.ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => true));
+                    map.ForMember(dest => dest.Role, opt => opt.MapFrom(src => UserRole.User));
+                    map.ForMember(dest => dest.EmailConfirmed, opt => opt.MapFrom(src => false));
+                });
         }
 
         private void ConfigureUserMappings()
@@ -54,35 +40,27 @@ namespace MyApp.Application.Mappings
                 .ForMember(dest => dest.Claims, opt => opt.MapFrom(src => new List<ClaimDto>()));
 
             CreateMap<CreateUserDto, User>()
-                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.Email))
-                .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.Email))
-                .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Name))
-                .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => true))
-                .ForMember(dest => dest.Role, opt => opt.MapFrom(src => UserRole.User))
-                .ForMember(dest => dest.EmailConfirmed, opt => opt.MapFrom(src => false))
-                .ApplyAuditSettings()
-                .ApplyUserIgnoreSettings();
+                .ApplyDefaultUserMapping(map => {
+                    map.ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => true));
+                    map.ForMember(dest => dest.Role, opt => opt.MapFrom(src => UserRole.User));
+                    map.ForMember(dest => dest.EmailConfirmed, opt => opt.MapFrom(src => false));
+                });
 
             CreateMap<CreateUserAdminDto, User>()
-                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.Email))
-                .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.Email))
-                .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Name))
-                .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => src.IsActive))
-                .ForMember(dest => dest.Role, opt => opt.MapFrom(src => UserRole.Admin))
-                .ForMember(dest => dest.EmailConfirmed, opt => opt.MapFrom(src => true))
-                .ApplyAuditSettings()
-                .ApplyUserIgnoreSettings();
+                .ApplyDefaultUserMapping(map => {
+                    map.ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => src.IsActive));
+                    map.ForMember(dest => dest.Role, opt => opt.MapFrom(src => UserRole.Admin));
+                    map.ForMember(dest => dest.EmailConfirmed, opt => opt.MapFrom(src => true));
+                });
 
             CreateMap<UpdateUserDto, User>()
-                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.Email))
-                .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.Email))
-                .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Name))
-                .ForMember(dest => dest.Role, opt => opt.Condition(src => src.Role != null))
-                .ForMember(dest => dest.IsActive, opt => opt.Condition(src => src.IsActive.HasValue))
-                .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))
-                .ForMember(dest => dest.Id, opt => opt.Ignore())
-                .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
-                .ApplyUserIgnoreSettings();
+                .ApplyDefaultUserMapping(map => {
+                    // For update we want to ignore CreatedAt and keep conditional mapping for Role/IsActive
+                    map.ForMember(dest => dest.Role, opt => opt.Condition(src => src.Role != null));
+                    map.ForMember(dest => dest.IsActive, opt => opt.Condition(src => src.IsActive.HasValue));
+                    map.ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow));
+                    map.ForMember(dest => dest.CreatedAt, opt => opt.Ignore());
+                });
         }
 
         private void ConfigureCategoryMappings()
@@ -115,26 +93,26 @@ namespace MyApp.Application.Mappings
                 .ForMember(dest => dest.ScheduleAt, opt => opt.MapFrom(src => src.Schedule != null ? src.Schedule.ScheduleAt : DateTime.MinValue))
                 .ForMember(dest => dest.Course, opt => opt.MapFrom(src => src.Course))
                 .ForMember(dest => dest.Schedule, opt => opt.MapFrom(src => src.Schedule));
-            
             CreateMap<CreateCartItemDto, CartItem>()
-                .ApplyAuditSettings();
-            
+                .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))
+                .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow));
             CreateMap<UpdateCartItemDto, CartItem>()
                 .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow));
 
             CreateMap<Cart, CartDto>()
                 .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User != null ? src.User.Name : null))
                 .ForMember(dest => dest.CartItems, opt => opt.MapFrom(src => src.CartItems));
-            
             CreateMap<CreateCartDto, Cart>()
-                .ApplyAuditSettings();
-            
+                .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))
+                .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow));
             CreateMap<UpdateCartDto, Cart>()
                 .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow));
 
             CreateMap<int, Cart>()
                 .ForMember(dest => dest.UserId, opt => opt.MapFrom(src => src))
-                .ApplyAuditSettings()
+                .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))
+                .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
                 .ForMember(dest => dest.User, opt => opt.Ignore())
                 .ForMember(dest => dest.CartItems, opt => opt.Ignore());
         }
@@ -142,10 +120,10 @@ namespace MyApp.Application.Mappings
         private void ConfigurePaymentMappings()
         {
             CreateMap<PaymentMethod, PaymentMethodDto>();
-            
             CreateMap<CreatePaymentMethodDto, PaymentMethod>()
-                .ApplyAuditSettings();
-            
+                .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))
+                .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))
+                .ForMember(dest => dest.Id, opt => opt.Ignore());
             CreateMap<UpdatePaymentMethodDto, PaymentMethod>()
                 .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))
                 .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
@@ -164,16 +142,20 @@ namespace MyApp.Application.Mappings
                 .ForMember(dest => dest.CoursePrice, opt => opt.MapFrom(src => src.Course!.Price))
                 .ForMember(dest => dest.ScheduleId, opt => opt.MapFrom(src => src.ScheduleId))
                 .ForMember(dest => dest.ScheduleAt, opt => opt.MapFrom(src => src.Schedule!.ScheduleAt));
-            
             CreateMap<CreateMyCourseDto, MyCourse>()
-                .ApplyAuditSettings()
-                .ApplyMyCourseIgnoreSettings();
-            
+                .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))
+                .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.User, opt => opt.Ignore())
+                .ForMember(dest => dest.Course, opt => opt.Ignore())
+                .ForMember(dest => dest.Schedule, opt => opt.Ignore());
             CreateMap<UpdateMyCourseDto, MyCourse>()
                 .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
                 .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
-                .ApplyMyCourseIgnoreSettings();
+                .ForMember(dest => dest.User, opt => opt.Ignore())
+                .ForMember(dest => dest.Course, opt => opt.Ignore())
+                .ForMember(dest => dest.Schedule, opt => opt.Ignore());
         }
 
         private void ConfigureInvoiceEntityMappings()
@@ -185,92 +167,76 @@ namespace MyApp.Application.Mappings
                 .ForMember(dest => dest.PaymentMethodImageUrl, opt => opt.MapFrom(src => src.PaymentMethod != null ? src.PaymentMethod.ImageUrl : null))
                 .ForMember(dest => dest.TotalCourse, opt => opt.MapFrom(src => src.Items.Count))
                 .ForMember(dest => dest.InvoiceItem, opt => opt.MapFrom(src => src.Items));
-                
+
             CreateMap<CreateInvoiceDto, Invoice>()
-                .ApplyAuditSettings()
+                .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))
+                .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
                 .ForMember(dest => dest.NumberInvoice, opt => opt.Ignore())
                 .ForMember(dest => dest.PaidAt, opt => opt.Ignore())
-                .ApplyInvoiceIgnoreSettings();
+                .ForMember(dest => dest.User, opt => opt.Ignore())
+                .ForMember(dest => dest.PaymentMethod, opt => opt.Ignore())
+                .ForMember(dest => dest.Items, opt => opt.Ignore());
         }
 
         private void ConfigureInvoiceItemEntityMappings()
         {
             CreateMap<InvoiceItem, InvoiceItemDto>()
                 .ForMember(dest => dest.CourseTitle, opt => opt.MapFrom(src => src.Course != null ? src.Course.Title : null))
-                .ForMember(dest => dest.CategoryTitle, opt => opt.MapFrom(src => src.Course != null && src.Course.Category != null ? src.Course.Category.Title : null))
+                .ForMember(dest => dest.CategoryTitle, opt => opt.MapFrom(src => src.Course != null && src.Course.Category != null ? src.Course.Category.Title : null)) // Ini tetap sama
                 .ForMember(dest => dest.ScheduleAt, opt => opt.MapFrom(src => src.Schedule != null ? src.Schedule.ScheduleAt : DateTimeOffset.MinValue))
                 .ForMember(dest => dest.Price, opt => opt.MapFrom(src => src.Price));
-                
+
             CreateMap<CreateInvoiceItemDto, InvoiceItem>()
-                .ApplyAuditSettings()
+                .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))
+                .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
                 .ForMember(dest => dest.Price, opt => opt.Ignore())
-                .ApplyInvoiceItemIgnoreSettings();
-        }
-    }
-
-    // Extension methods dengan type-safe approach
-    public static class MappingExtensions
-    {
-        public static IMappingExpression<TSource, TDestination> ApplyAuditSettings<TSource, TDestination>(
-            this IMappingExpression<TSource, TDestination> mapping)
-        {
-            var type = typeof(TDestination);
-            var properties = type.GetProperties();
-
-            if (properties.Any(p => p.Name == "CreatedAt"))
-            {
-                mapping.ForMember("CreatedAt", opt => opt.MapFrom(_ => DateTimeOffset.UtcNow));
-            }
-
-            if (properties.Any(p => p.Name == "UpdatedAt"))
-            {
-                mapping.ForMember("UpdatedAt", opt => opt.MapFrom(_ => DateTimeOffset.UtcNow));
-            }
-
-            if (properties.Any(p => p.Name == "Id"))
-            {
-                mapping.ForMember("Id", opt => opt.Ignore());
-            }
-
-            return mapping;
-        }
-
-        public static IMappingExpression<TSource, User> ApplyUserIgnoreSettings<TSource>(
-            this IMappingExpression<TSource, User> mapping)
-        {
-            return mapping
-                .ForMember(dest => dest.RefreshToken, opt => opt.Ignore())
-                .ForMember(dest => dest.RefreshTokenExpiryTime, opt => opt.Ignore())
-                .ForMember(dest => dest.Cart, opt => opt.Ignore())
-                .ForMember(dest => dest.Invoices, opt => opt.Ignore())
-                .ForMember(dest => dest.MyCourses, opt => opt.Ignore());
-        }
-
-        public static IMappingExpression<TSource, MyCourse> ApplyMyCourseIgnoreSettings<TSource>(
-            this IMappingExpression<TSource, MyCourse> mapping)
-        {
-            return mapping
-                .ForMember(dest => dest.User, opt => opt.Ignore())
-                .ForMember(dest => dest.Course, opt => opt.Ignore())
-                .ForMember(dest => dest.Schedule, opt => opt.Ignore());
-        }
-
-        public static IMappingExpression<TSource, Invoice> ApplyInvoiceIgnoreSettings<TSource>(
-            this IMappingExpression<TSource, Invoice> mapping)
-        {
-            return mapping
-                .ForMember(dest => dest.User, opt => opt.Ignore())
-                .ForMember(dest => dest.PaymentMethod, opt => opt.Ignore())
-                .ForMember(dest => dest.Items, opt => opt.Ignore());
-        }
-
-        public static IMappingExpression<TSource, InvoiceItem> ApplyInvoiceItemIgnoreSettings<TSource>(
-            this IMappingExpression<TSource, InvoiceItem> mapping)
-        {
-            return mapping
                 .ForMember(dest => dest.Invoice, opt => opt.Ignore())
                 .ForMember(dest => dest.Course, opt => opt.Ignore())
                 .ForMember(dest => dest.Schedule, opt => opt.Ignore());
         }
     }
+
+    public static class AutoMapperUserExtensions
+    {
+        public static IMappingExpression<TSource, User> ApplyDefaultUserMapping<TSource>(
+            this IMappingExpression<TSource, User> map,
+            Action<IMappingExpression<TSource, User>>? customize = null)
+        {
+            // Common mappings
+            map.ForMember(dest => dest.UserName, opt => opt.MapFrom(src => GetEmail(src)))
+            .ForMember(dest => dest.Email, opt => opt.MapFrom(src => GetEmail(src)))
+            .ForMember(dest => dest.Name, opt => opt.MapFrom(src => GetName(src)))
+            .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))
+            .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateTimeOffset.UtcNow))
+            .ForMember(dest => dest.Id, opt => opt.Ignore())
+            .ForMember(dest => dest.RefreshToken, opt => opt.Ignore())
+            .ForMember(dest => dest.RefreshTokenExpiryTime, opt => opt.Ignore())
+            .ForMember(dest => dest.Cart, opt => opt.Ignore())
+            .ForMember(dest => dest.Invoices, opt => opt.Ignore())
+            .ForMember(dest => dest.MyCourses, opt => opt.Ignore());
+
+            // Allow caller to add/override mappings
+            customize?.Invoke(map);
+
+            return map;
+        }
+
+        // Helpers to extract common properties via dynamic-like access
+        // These rely on source DTOs having Email and Name (or property names that match).
+        // Using reflection keeps the extension generic for multiple DTO types.
+        private static string? GetEmail<TSource>(TSource src)
+        {
+            var prop = typeof(TSource).GetProperty("Email");
+            return prop?.GetValue(src)?.ToString();
+        }
+
+        private static string? GetName<TSource>(TSource src)
+        {
+            var prop = typeof(TSource).GetProperty("Name");
+            return prop?.GetValue(src)?.ToString();
+        }
+    }
+
 }
