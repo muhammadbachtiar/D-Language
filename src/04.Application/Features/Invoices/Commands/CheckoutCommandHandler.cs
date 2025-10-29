@@ -35,6 +35,25 @@ namespace MyApp.Application.Features.Invoices.Handlers
                 _logger.LogInformation("Starting checkout for UserId: {UserId}, CartItemIds: {CartItemIds}",
                     request.UserId, string.Join(", ", request.CartItemIds));
 
+                // Validasi payment method
+                var paymentMethod = await _unitOfWork.PaymentMethods.GetByIdAsync(request.PaymentMethodId);
+
+                if (paymentMethod == null)
+                {
+                    _logger.LogWarning("Checkout failed. PaymentMethod with ID {PaymentMethodId} not found. UserId: {UserId}",
+                        request.PaymentMethodId, request.UserId);
+                    throw new BusinessLogicException("Selected payment method is not found.");
+                }
+
+                if (!paymentMethod.IsActive)
+                {
+                    _logger.LogWarning("Checkout failed. PaymentMethod {PaymentMethodName} (ID: {PaymentMethodId}) is no longer active. UserId: {UserId}",
+                        paymentMethod.Title, request.PaymentMethodId, request.UserId);
+                    throw new BusinessLogicException($"Payment method '{paymentMethod.Title}' is no longer available.");
+                }
+
+                _logger.LogInformation("Payment method {PaymentMethodName} validated and active.", paymentMethod.Title);
+
                 // 1. Ambil selected cart items
                 var selectedCartItems = await _unitOfWork.CartItems.GetByCartItemIdsAsync(request.CartItemIds, request.UserId);
                 var cartItemsList = selectedCartItems.ToList();
@@ -149,6 +168,12 @@ namespace MyApp.Application.Features.Invoices.Handlers
             }
             catch (Exception ex)
             {
+                if (ex is BusinessLogicException)
+                {
+                    _logger.LogWarning("Checkout business logic failed - UserId: {UserId}, Message: {Message}", request.UserId, ex.Message);
+                    throw;
+                }
+                
                 await _unitOfWork.RollbackTransactionAsync();
                 _logger.LogError(ex, "CHECKOUT ERROR - UserId: {UserId}, Message: {Message}", request.UserId, ex.Message);
                 throw new ExternalServiceException(
@@ -163,8 +188,7 @@ namespace MyApp.Application.Features.Invoices.Handlers
         {
             var timestamp = DateTimeOffset.UtcNow.ToString("yyyyMMddHHmmss");
 
-            // PERBAIKAN 2: Gunakan RandomNumberGenerator yang aman
-            var randomBytes = new byte[4]; // 4 bytes untuk integer
+            var randomBytes = new byte[4]; 
             using (var rng = RandomNumberGenerator.Create())
             {
                 rng.GetBytes(randomBytes);
