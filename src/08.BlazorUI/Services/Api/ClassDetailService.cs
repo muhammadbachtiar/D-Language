@@ -157,25 +157,50 @@ namespace MyApp.BlazorUI.Services.Api
             }
             else
             {
-                await HandleErrorResponse(response);
+                var errorMessage = await GetErrorMessageAsync(response);
+
+                if (errorMessage.Contains("already in your cart", StringComparison.OrdinalIgnoreCase))
+                {
+                    return -1;
+                }
+
+                _snackbar.Add($"Gagal: {errorMessage}", Severity.Error);
                 return 0;
             }
         }
         
         public async Task BuyNowAsync(int courseId, int scheduleId, int cartId)
         {
-            if (_myPurchasedCourses.Any(c => c.CourseId == courseId))
+            if (_myPurchasedCourses.Any(c => c.CourseId == courseId && c.ScheduleId == scheduleId))
             {
-                _snackbar.Add("Anda sudah memiliki kelas ini.", Severity.Error);
+                _snackbar.Add("Anda sudah memiliki kelas dengan jadwal ini.", Severity.Error);
                 return;
             }
 
             try
             {
                 var createdId = await AddToCartAsync(courseId, scheduleId, cartId);
+
                 if (createdId > 0)
                 {
                     _navigationManager.NavigateTo($"/checkout?selectCartItemId={createdId}");
+                }
+                else if (createdId == -1)
+                {
+                    _snackbar.Add("Item sudah ada di keranjang. Mengarahkan ke checkout...", Severity.Info);
+
+                    await InitializeCartStateAsync();
+                    var existingItem = CurrentCart?.CartItems
+                        .FirstOrDefault(ci => ci.CourseId == courseId && ci.ScheduleId == scheduleId);
+                    
+                    if (existingItem != null)
+                    {
+                        _navigationManager.NavigateTo($"/checkout?selectCartItemId={existingItem.Id}");
+                    }
+                    else
+                    {
+                        _navigationManager.NavigateTo(AppRoutes.Checkout);
+                    }
                 }
             }
             catch (Exception ex)
@@ -208,12 +233,11 @@ namespace MyApp.BlazorUI.Services.Api
             }
         }
 
-        private async Task HandleErrorResponse(HttpResponseMessage response)
+        private async Task<string> GetErrorMessageAsync(HttpResponseMessage response)
         {
             if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
             {
-                _snackbar.Add("Akses ditolak. Silakan login ulang.", Severity.Error);
-                return;
+                return "Akses ditolak. Silakan login ulang.";
             }
 
             try
@@ -223,11 +247,11 @@ namespace MyApp.BlazorUI.Services.Api
                 var msg = !string.IsNullOrWhiteSpace(errorResp?.Message) 
                     ? errorResp.Message 
                     : $"Server returned {response.StatusCode}";
-                _snackbar.Add($"Gagal: {msg}", Severity.Error);
+                return msg;
             }
             catch
             {
-                _snackbar.Add($"Gagal: Server returned {response.StatusCode}", Severity.Error);
+                return $"Gagal: Server returned {response.StatusCode}";
             }
         }
 

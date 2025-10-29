@@ -218,10 +218,15 @@ else{
         isAddingToCart = true;
         try
         {
-            await ClassDetailService.AddToCartAsync(
+            var resultId = await ClassDetailService.AddToCartAsync(
                 course!.Id, 
                 selectedScheduleId, 
                 ClassDetailService.CurrentCart?.Id ?? 0);
+
+            if (resultId == -1)
+            {
+                Snackbar.Add("Item ini sudah ada di keranjang Anda.", Severity.Info);
+            }
         }
         catch (Exception ex)
         {
