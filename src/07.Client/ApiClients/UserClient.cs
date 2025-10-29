@@ -86,7 +86,7 @@ namespace MyApp.Client.ApiClients
                 {
                     var errorContent = await response.Content.ReadAsStringAsync();
                     _logger.LogError("Failed to create admin: {StatusCode} - {Content}", response.StatusCode, errorContent);
-                    return null;
+                    return await response.Content.ReadFromJsonAsync<ApiResponse<UserDto>>();
                 }
                 
                 return await response.Content.ReadFromJsonAsync<ApiResponse<UserDto>>();

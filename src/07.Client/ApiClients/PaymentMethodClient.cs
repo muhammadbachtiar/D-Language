@@ -72,7 +72,7 @@ namespace MyApp.Client.ApiClients
                     var errorContent = await response.Content.ReadAsStringAsync();
                     _logger.LogError("Failed to create payment method: {StatusCode} - {Content}", 
                         response.StatusCode, errorContent);
-                    return null;
+                    return await response.Content.ReadFromJsonAsync<ApiResponse<PaymentMethodDto>>();
                 }
                 
                 return await response.Content.ReadFromJsonAsync<ApiResponse<PaymentMethodDto>>();
@@ -95,7 +95,7 @@ namespace MyApp.Client.ApiClients
                     var errorContent = await response.Content.ReadAsStringAsync();
                     _logger.LogError("Failed to update payment method {Id}: {StatusCode} - {Content}", 
                         id, response.StatusCode, errorContent);
-                    return null;
+                    return await response.Content.ReadFromJsonAsync<ApiResponse<PaymentMethodDto>>();
                 }
                 
                 return await response.Content.ReadFromJsonAsync<ApiResponse<PaymentMethodDto>>();

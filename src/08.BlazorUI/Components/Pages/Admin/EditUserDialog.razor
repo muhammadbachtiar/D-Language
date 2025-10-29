@@ -2,8 +2,9 @@
 @using MyApp.BlazorUI.Validators
 @using FluentValidation
 @inherits ComponentBase
+
+@inject IUserApiClient UserApiClient
 @inject IValidator<EditUserModel> EditUserValidator
-@implements IDisposable
 
 <MudDialog ActionsClass="justify-end">
     <DialogContent>
@@ -11,22 +12,19 @@
 
             @if (Model.Role == "Admin")
             {
-                <MudTextField Value="@Model.Name"
-                              ValueChanged="@((string value) => OnNameChanged(value))"
+                <MudTextField @bind-Value="Model.Name" @bind-Value:after="UpdateCanSaveState"
                               For="@(() => Model.Name)"
                               Label="Name"
                               Variant="Variant.Outlined"
                               Immediate="true" />
 
-                <MudTextField Value="@Model.Email"
-                              ValueChanged="@((string value) => OnEmailChanged(value))"
+                <MudTextField @bind-Value="Model.Email" @bind-Value:after="UpdateCanSaveState"
                               For="@(() => Model.Email)"
                               Label="Email"
                               Variant="Variant.Outlined"
                               Immediate="true" />
                 
-                <MudTextField Value="@Model.Password"
-                              ValueChanged="@((string value) => OnPasswordChanged(value))"
+                <MudTextField @bind-Value="Model.Password" @bind-Value:after="UpdateCanSaveState"
                               For="@(() => Model.Password)"
                               Label="New Password"
                               Variant="Variant.Outlined"
@@ -36,20 +34,20 @@
             }
             else
             {
-                <MudTextField Value="@Model.Name"
-                              ValueChanged="@((string value) => OnNameChanged(value))"
+                <MudTextField @bind-Value="Model.Name" @bind-Value:after="UpdateCanSaveState"
                               For="@(() => Model.Name)"
                               Label="Name"
                               Variant="Variant.Outlined"
                               Immediate="true" />
 
-                <MudTextField Value="Model.Email"
+                <MudTextField @bind-Value="Model.Email"
+                              For="@(() => Model.Email)"
                               Label="Email"
                               Variant="Variant.Outlined"
                               Disabled="true"
                               ReadOnly="true" />
 
-                <MudTextField Value="Model.Role"
+                <MudTextField @bind-Value="Model.Role"
                               Label="Role"
                               Disabled="true"
                               Variant="Variant.Outlined"
@@ -57,21 +55,27 @@
             }
 
             <MudSwitch T="bool"
-                       Value="Model.IsActive"
-                       ValueChanged="@OnIsActiveChanged"
+                       @bind-Value="Model.IsActive"  @bind-Value:after="UpdateCanSaveState"
                        Color="Color.Success"
                        Label="@(Model.IsActive ? "Active" : "Inactive")" />
 
         </MudForm>
+        @if (!string.IsNullOrEmpty(_errorMessage))
+    {
+        <MudAlert Severity="MudBlazor.Severity.Error" Class="mb-4 mt-3">
+            @_errorMessage
+        </MudAlert>
+    }
+
     </DialogContent>
 
     <DialogActions>
         <MudButton Variant="Variant.Text" OnClick="@Cancel">Cancel</MudButton>
-        <MudButton Variant="Variant.Filled"
-                   Color="Color.Primary"
-                   Disabled="@(!_canSave)"
-                   OnClick="@Save">
-            Save
+            <MudButton Variant="Variant.Filled"
+                Color="Color.Primary"
+                Disabled="@(!_canSave || _isSubmitting)"
+                OnClick="@SubmitAsync">
+            @(_isSubmitting ? "Saving..." : "Save")
         </MudButton>
     </DialogActions>
 </MudDialog>
@@ -83,40 +87,9 @@
     private MudForm? _form;
     private EditUserModel _initialModel = new();
     private bool _canSave = false;
-    private bool _disposed = false;
     private CancellationTokenSource? _cts;
-
-    protected override void OnInitialized()
-    {
-        _cts = new CancellationTokenSource();
-        _initialModel = new EditUserModel
-        {
-            Id = Model.Id,
-            Name = Model.Name,
-            Email = Model.Email,
-            IsActive = Model.IsActive,
-            Role = Model.Role
-        };
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender && !_disposed)
-        {
-            try
-            {
-                await Task.Delay(50, _cts?.Token ?? CancellationToken.None);
-                if (!_disposed)
-                {
-                    await UpdateCanSaveState();
-                }
-            }
-            catch (TaskCanceledException)
-            {
-                
-            }
-        }
-    }
+    private bool _isSubmitting = false;
+    private string? _errorMessage;
 
     private bool HasChanges =>
         _initialModel.Name != Model.Name ||
@@ -126,7 +99,6 @@
 
     private async Task<IEnumerable<string>> ValidateValue(object model, string propertyName)
     {
-        if (_disposed) return Array.Empty<string>();
 
         try
         {
@@ -150,55 +122,22 @@
         }
     }
 
-    private async Task OnNameChanged(string value)
-    {
-        if (_disposed) return;
-        Model.Name = value;
-        await UpdateCanSaveState();
-    }
-
-    private async Task OnEmailChanged(string value)
-    {
-        if (_disposed) return;
-        Model.Email = value;
-        await UpdateCanSaveState();
-    }
-
-    private async Task OnPasswordChanged(string value)
-    {
-        if (_disposed) return;
-        Model.Password = value;
-        await UpdateCanSaveState();
-    }
-
-    private async Task OnIsActiveChanged(bool value)
-    {
-        if (_disposed) return;
-        Model.IsActive = value;
-        await UpdateCanSaveState();
-    }
-
     private async Task UpdateCanSaveState()
     {
-        if (_disposed || _form == null) return;
+        if (_form == null) return;
 
         try
         {
             await InvokeAsync(async () =>
             {
-                if (_disposed || _form == null) return;
+                if ( _form == null) return;
 
                 await _form.Validate();
                 
-                if (_disposed) return; 
                 
                 var isFormValid = _form.IsValid;
                 _canSave = HasChanges && isFormValid;
                 
-                if (!_disposed)
-                {
-                    StateHasChanged();
-                }
             });
         }
         catch (ObjectDisposedException)
@@ -211,41 +150,76 @@
         }
     }
 
-    private async Task Save()
+   private async Task SubmitAsync()
+{
+    if (_form == null) return;
+
+    await _form.Validate();
+    if (!_form.IsValid) return;
+
+    _isSubmitting = true;
+    _errorMessage = null;
+    StateHasChanged();
+
+    try
     {
-        if (_form == null || _disposed) return;
-
-        try
+        if (Model.Role == "Admin" && _initialModel.IsActive && !Model.IsActive)
         {
-            await _form.Validate();
-
-            if (_form.IsValid && !_disposed)
+            var allAdminsResponse = await UserApiClient.GetAllUsersAsync(1, 1000, "Admin");
+            if (allAdminsResponse?.Success == true && allAdminsResponse.Data != null)
             {
-                _disposed = true;
-                _cts?.Cancel(); 
-                MudDialog.Close(DialogResult.Ok(Model));
+                var activeAdminCount = allAdminsResponse.Data.Count(a => a.IsActive && a.Id != Model.Id);
+                if (activeAdminCount == 0)
+                {
+                    _errorMessage = "Tidak dapat menonaktifkan admin terakhir yang aktif. Sistem harus memiliki minimal 1 admin aktif.";
+                    _isSubmitting = false;
+                    StateHasChanged();
+                    return;
+                }
             }
         }
-        catch (Exception)
+
+        var updateDto = new UpdateUserDto
         {
-            
+            Name = Model.Name,
+            Email = Model.Email,
+            IsActive = Model.IsActive,
+            Password = string.IsNullOrWhiteSpace(Model.Password) ? null : Model.Password
+        };
+
+        var response = await UserApiClient.UpdateUserAsync(Model.Id, updateDto);
+
+        if (response == null)
+        {
+            _errorMessage = "Tidak ada respons dari server.";
+        }
+        else if (response.Success)
+        {
+            MudDialog.Close(DialogResult.Ok(Model));
+            return;
+        }
+        else
+        {
+            _errorMessage = response.Message ?? "Gagal memperbarui data.";
         }
     }
-
-    private void Cancel()
+    catch (Exception ex)
     {
-        if (_disposed) return;
-        _disposed = true;
-        _cts?.Cancel(); 
-        MudDialog.Cancel();
+        _errorMessage = $"Terjadi kesalahan: {ex.Message}";
+        Console.WriteLine(ex);
     }
-
-    public void Dispose()
+    finally
     {
-        _disposed = true;
-        _cts?.Cancel();
-        _cts?.Dispose();
+        _isSubmitting = false;
+        StateHasChanged();
     }
+}
+
+   private void Cancel()
+{
+    _cts?.Cancel();
+    MudDialog.Cancel();
+}
 
     public class EditUserModel
     {

@@ -1,188 +1,234 @@
 @using System.ComponentModel.DataAnnotations
 @inject IWebHostEnvironment WebHostEnvironment
+@inject ICourseApiClient CourseApiClient
+
+@inject ICategoryApiClient CategoryApiClient
 @inject ISnackbar Snackbar
 @using System.Text.RegularExpressions
-@inject ICategoryApiClient CategoryApiClient
 
 <MudDialog>
     <TitleContent>
-        Edit Course
+        <MudText Typo="Typo.h6">Edit Course</MudText>
     </TitleContent>
     <DialogContent>
-        <MudForm @ref="_form" Model="@_course" Validation="@(new Func<object, string?>(Validate))">
-            <MudTextField @bind-Value="_course.Title" Label="Title" Variant="Variant.Outlined" Required="true"  Validation="@(new Func<string, IEnumerable<string>>(ValidateTitle))"/>
-            <MudTextField @bind-Value="_course.Description" Label="Description" Variant="Variant.Outlined" Required="true" Lines="3" />
-            <MudNumericField @bind-Value="_course.Price" Label="Price" Variant="Variant.Outlined" Required="true" Min="0" Format="C" Culture="@(new System.Globalization.CultureInfo("id-ID"))" />
-            <MudSelect @bind-Value="_course.CategoryId" Label="Category" Variant="Variant.Outlined" Required="true">
+        <MudForm @ref="_form" Model="@Model" Class="gap-4 d-flex flex-column">
+            <MudTextField @bind-Value="Model.Title" @bind-Value:after="UpdateCanSaveState"
+                          For="@(() => Model.Title)" Label="Title" Variant="Variant.Outlined"
+                          Immediate="true" Validation="@(new Func<string, IEnumerable<string>>(ValidateTitle))" />
+
+            <MudTextField @bind-Value="Model.Description" @bind-Value:after="UpdateCanSaveState"
+                          For="@(() => Model.Description)" Label="Description" Variant="Variant.Outlined"
+                          Immediate="true" Lines="3" />
+
+            <MudNumericField @bind-Value="Model.Price" @bind-Value:after="UpdateCanSaveState"
+                             For="@(() => Model.Price)" Label="Price" Variant="Variant.Outlined"
+                             Immediate="true" Min="0" Format="C"
+                             Culture="@(new System.Globalization.CultureInfo("id-ID"))" />
+
+            <MudSelect @bind-Value="Model.CategoryId" @bind-Value:after="UpdateCanSaveState"
+                       For="@(() => Model.CategoryId)" Label="Category" Variant="Variant.Outlined"
+                       Immediate="true">
                 @foreach (var category in _categories)
                 {
                     <MudSelectItem Value="@category.Id">@category.Title</MudSelectItem>
                 }
             </MudSelect>
-            <ImageUpload FileChanged="OnFileSelectedInDialog" />
+
+            <ImageUpload ExistingImageUrl="@Model.ImageUrl" FileChanged="OnFileSelectedInDialog" />
+
             @if (_selectedFile is not null)
             {
-                <MudText Typo="Typo.body2">File dipilih: <strong>@_selectedFile.Name</strong></MudText>
+                <MudText Typo="Typo.body2" Class="mt-2">File baru dipilih: <strong>@_selectedFile.Name</strong></MudText>
+            }
+
+            @if (!string.IsNullOrEmpty(_errorMessage))
+            {
+                <MudAlert Severity="Severity.Error" Class="mb-4 mt-3">
+                    @_errorMessage
+                </MudAlert>
             }
         </MudForm>
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="Cancel">Cancel</MudButton>
-        <MudButton Color="Color.Primary" OnClick="Save">Save</MudButton>
+        <MudButton Variant="Variant.Text" OnClick="@Cancel">Cancel</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                   Disabled="@(!CanSave || _isSubmitting)" OnClick="@SubmitAsync">
+            @(_isSubmitting ? "Saving..." : "Save")
+        </MudButton>
     </DialogActions>
 </MudDialog>
 
 @code {
-    [CascadingParameter]
-    private IMudDialogInstance? MudDialog { get; set; }
-
-    [Parameter] public EditCourseModel Course { get; set; } = new();
+    [CascadingParameter] public IMudDialogInstance MudDialog { get; set; } = default!;
+    [Parameter] public EditCourseModel Model { get; set; } = new();
     [Parameter] public List<string> ExistingTitles { get; set; } = new();
 
     private MudForm? _form;
-    private EditCourseModel _course = new();
+    private EditCourseModel _initialModel = new();
     private IBrowserFile? _selectedFile;
     private List<CategoryDto> _categories = new();
 
-    protected override async Task OnInitializedAsync()
+    private bool _isSubmitting = false;
+    private string? _errorMessage;
+    private bool _canSave = false;
+
+    private bool CanSave => HasChanges && _canSave;
+
+    private bool HasChanges =>
+        _initialModel.Title != Model.Title ||
+        _initialModel.Description != Model.Description ||
+        _initialModel.Price != Model.Price ||
+        _initialModel.CategoryId != Model.CategoryId ||
+        _selectedFile != null;
+
+    private async Task OnFileSelectedInDialog(IBrowserFile? file)
     {
+        _selectedFile = file;
+        await UpdateCanSaveState();
+        StateHasChanged();
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (_form == null) return;
+
+        await _form.Validate();
+        if (!_form.IsValid) return;
+
+        _isSubmitting = true;
+        _errorMessage = null;
+        StateHasChanged();
+
+        string? newImageUrl = null;
+        string? tempImagePath = null;
+
         try
         {
-             var response = await CategoryApiClient.GetAllCategorysAsync(new MyApp.Base.CategoryFilterParameters { IsActive = true });
+            var coursesFolder = Path.Combine(WebHostEnvironment.WebRootPath, "images", "Class");
+            if (!Directory.Exists(coursesFolder))
+                Directory.CreateDirectory(coursesFolder);
 
-            if (response?.Success == true && response.Data != null)
+            // Upload file baru jika ada
+            if (_selectedFile != null)
             {
-                _categories = response.Data.ToList();
+                var imageFileName = GenerateUniqueFileName(Model.Title, _selectedFile.Name, coursesFolder, "thumbnail");
+                tempImagePath = Path.Combine(coursesFolder, imageFileName);
+                await SaveFileAsync(_selectedFile, tempImagePath);
+                newImageUrl = $"images/Class/{imageFileName}";
+            }
 
+            // Panggil API
+            var updateDto = new UpdateCourseDto
+            {
+                Title = Model.Title,
+                Description = Model.Description,
+                Price = Model.Price,
+                CategoryId = Model.CategoryId,
+                ImageUrl = newImageUrl ?? Model.ImageUrl
+            };
 
+            var response = await CourseApiClient.UpdateCourseAsync(Model.Id, updateDto);
+
+            if (response?.Success == true)
+            {
+
+                MudDialog.Close(DialogResult.Ok(_initialModel));
+            }
+            else
+            {
+                TryDeleteFile(tempImagePath);
+                _errorMessage = response?.Message ?? "Gagal memperbarui course.";
             }
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Error loading categories: {ex.Message}", Severity.Error, opt => 
-            {
-                opt.SnackbarVariant = Variant.Filled;
-            });
+            TryDeleteFile(tempImagePath);
+            _errorMessage = $"Error: {ex.Message}";
+            Console.WriteLine(ex);
         }
-    }
-
-    protected override void OnParametersSet()
-    {
-        _course = Course != null ? new EditCourseModel 
-        { 
-            Title = Course.Title, 
-            Description = Course.Description, 
-            ImageUrl = Course.ImageUrl,
-            Price = Course.Price,
-            CategoryId = Course.CategoryId 
-        } : new EditCourseModel();
-    }
-
-    private void OnFileSelectedInDialog(IBrowserFile? file)
-    {
-        if (file != null)
+        finally
         {
-            _selectedFile = file;
+            _isSubmitting = false;
             StateHasChanged();
         }
     }
 
-    private string? Validate(object value)
+    private async Task UpdateCanSaveState()
     {
-        if (value == null || string.IsNullOrWhiteSpace(value.ToString()))
+        try
         {
-            return "Field is required";
+            await InvokeAsync(async () =>
+            {
+                if (_form == null) return;
+
+                await _form.Validate();
+                _canSave = _form.IsValid;
+                StateHasChanged();
+            });
         }
-        if (value is decimal price && price < 0)
-        {
-            return "Price cannot be negative";
-        }
-        return null;
+        catch { /* ignore */ }
     }
+
+    private void Cancel() => MudDialog.Cancel();
 
     private IEnumerable<string> ValidateTitle(string currentTitle)
     {
         if (string.IsNullOrWhiteSpace(currentTitle)) yield break;
 
-        if (currentTitle.Equals(_course.Title, StringComparison.OrdinalIgnoreCase))
-        {
+              if (currentTitle.Equals(_initialModel.Title, StringComparison.OrdinalIgnoreCase))
             yield break;
-        }
 
         if (ExistingTitles.Any(x => x.Equals(currentTitle, StringComparison.OrdinalIgnoreCase)))
         {
-            yield return "Course title already exists.";
+            yield return "Judul course ini sudah digunakan oleh course lain.";
         }
     }
 
-    private string SanitizeFileName(string fileName)
+    private static string GenerateUniqueFileName(string title, string originalFileName, string folder, string suffix)
     {
+        var extension = Path.GetExtension(originalFileName);
+        var sanitizedTitle = SanitizeFileName(title);
+        var baseName = $"{sanitizedTitle}_{suffix}{extension}";
+        var fullPath = Path.Combine(folder, baseName);
+
+        if (!File.Exists(fullPath)) return baseName;
+
+        var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        return $"{sanitizedTitle}_{suffix}_{ts}{extension}";
+    }
+
+    private static async Task SaveFileAsync(IBrowserFile file, string savePath)
+    {
+        const long maxBytes = 5_242_880;
+        await using var readStream = file.OpenReadStream(maxAllowedSize: maxBytes);
+        await using var fs = new FileStream(savePath, FileMode.Create);
+        await readStream.CopyToAsync(fs);
+    }
+
+    private static string SanitizeFileName(string fileName)
+    {
+        if (string.IsNullOrWhiteSpace(fileName)) return "file";
         var invalidChars = Path.GetInvalidFileNameChars();
-        var sanitized = string.Join("_", fileName.Split(invalidChars, StringSplitOptions.RemoveEmptyEntries));
-        sanitized = Regex.Replace(sanitized, @"\s+", "_");
-        return sanitized;
+        var cleaned = string.Join("_", fileName.Split(invalidChars, StringSplitOptions.RemoveEmptyEntries));
+        cleaned = Regex.Replace(cleaned, @"\s+", "_");
+        return cleaned.Length > 100 ? cleaned[..100] : cleaned;
     }
 
-    private async Task Save()
+    private static void TryDeleteFile(string? filePath)
     {
-   if (_form is null)
+        if (string.IsNullOrEmpty(filePath)) return;
+        try
         {
-            Snackbar.Add("Form is not initialized.", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
-            return;
+            if (File.Exists(filePath))
+                File.Delete(filePath);
         }
-
-        await _form.Validate();
-        if (!_form.IsValid) return;
-
-        if (_selectedFile != null)
-        {
-            try
-            {
-                var extension = Path.GetExtension(_selectedFile.Name);
-                var sanitizedTitle = SanitizeFileName(_course.Title);
-                var fileName = $"{sanitizedTitle}{extension}";
-                
-                var coursesFolder = Path.Combine(WebHostEnvironment.WebRootPath, "images", "Class");
-                if (!Directory.Exists(coursesFolder))
-                {
-                    Directory.CreateDirectory(coursesFolder);
-                }
-                
-                var savePath = Path.Combine(coursesFolder, fileName);
-                
-                // Hapus file lama jika ada dan berbeda
-                if (!string.IsNullOrEmpty(_course.ImageUrl))
-                {
-                    var oldFilePath = Path.Combine(WebHostEnvironment.WebRootPath, _course.ImageUrl.TrimStart('/'));
-                    if (File.Exists(oldFilePath) && oldFilePath != savePath)
-                    {
-                        File.Delete(oldFilePath);
-                    }
-                }
-                
-                await using var stream = _selectedFile.OpenReadStream(maxAllowedSize: 5_242_880);
-                await using var fs = new FileStream(savePath, FileMode.Create);
-                await stream.CopyToAsync(fs);
-                
-                _course.ImageUrl = $"images/Class/{fileName}";
-            }
-            catch (Exception ex)
-            {
-                Snackbar.Add($"Error saat mengunggah file baru: {ex.Message}", Severity.Error, opt => 
-                { 
-                    opt.SnackbarVariant = Variant.Filled; 
-                });
-                return;
-            }
-        }
-        
-        MudDialog?.Close(DialogResult.Ok(_course));
+        catch { /* ignore */ }
     }
-
-    private void Cancel() => MudDialog?.Cancel();
 
     public class EditCourseModel
     {
+        public int Id { get; set; }
+
         [Required(ErrorMessage = "Judul kursus wajib diisi")]
         [StringLength(100, MinimumLength = 2, ErrorMessage = "Judul harus antara 2 dan 100 karakter")]
         public string Title { get; set; } = "";
@@ -194,5 +240,4 @@
         [Required(ErrorMessage = "Kategori wajib dipilih")]
         public int CategoryId { get; set; }
     }
-
 }

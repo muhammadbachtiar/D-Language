@@ -259,171 +259,58 @@
     }
 
     private async Task OpenEditDialog(UserDto userToEdit)
+{
+    var model = new EditUserDialog.EditUserModel
     {
-        var model = new EditUserDialog.EditUserModel
-        {
-            Id = userToEdit.Id,
-            Email = userToEdit.Email,
-            Name = userToEdit.Name,
-            Role = userToEdit.Role,
-            IsActive = userToEdit.IsActive,
-        };
+        Id = userToEdit.Id,
+        Email = userToEdit.Email,
+        Name = userToEdit.Name,
+        Role = userToEdit.Role,
+        IsActive = userToEdit.IsActive,
+    };
 
-        var parameters = new DialogParameters { ["Model"] = model };
-        var options = new DialogOptions 
-        { 
-            CloseButton = true, 
-            CloseOnEscapeKey = true, 
-            FullWidth = true, 
-            MaxWidth = MaxWidth.Small,
-            BackdropClick = false 
-        };
-        var dialogTitle = userToEdit.Role == "Admin" ? "Edit Admin" : "Edit User";
+    var parameters = new DialogParameters { ["Model"] = model };
+    var options = new DialogOptions 
+    { 
+        CloseButton = true, 
+        CloseOnEscapeKey = true, 
+        FullWidth = true, 
+        MaxWidth = MaxWidth.Small,
+        BackdropClick = false 
+    };
+    var dialogTitle = userToEdit.Role == "Admin" ? "Edit Admin" : "Edit User";
 
-        var dialog = await DialogService.ShowAsync<EditUserDialog>(dialogTitle, parameters, options);
-        var result = await dialog.Result;
+    var dialog = await DialogService.ShowAsync<EditUserDialog>(dialogTitle, parameters, options);
+    var result = await dialog.Result;
 
-        await Task.Delay(150);
-
-        if (!result!.Canceled && result.Data is EditUserDialog.EditUserModel updatedModel)
-        {
-            // Validasi client-side
-            if (userToEdit.Role == "Admin" && userToEdit.IsActive && !updatedModel.IsActive)
+      if (result != null && !result.Canceled && result.Data is EditUserDialog.EditUserModel newAdminModel) {
+          if (!result.Canceled && result.Data is EditUserDialog.EditUserModel updatedModel)
             {
-                var allAdminsResponse = await UserApiClient.GetAllUsersAsync(1, 1000, "Admin");
-                if (allAdminsResponse?.Success == true && allAdminsResponse.Data != null)
-                {
-                    var activeAdminCount = allAdminsResponse.Data.Count(a => a.IsActive && a.Id != userToEdit.Id);
-                    
-                    if (activeAdminCount == 0)
-                    {
-                        Snackbar.Add("Tidak dapat menonaktifkan admin terakhir yang aktif. Sistem harus memiliki minimal 1 admin aktif.", 
-                            Severity.Warning, options =>
-                        {
-                            options.SnackbarVariant = Variant.Filled;
-                        });
-                        return;
-                    }
-                }
+                await Task.WhenAll(
+                    _userTable?.ReloadServerData() ?? Task.CompletedTask,
+                    _adminTable?.ReloadServerData() ?? Task.CompletedTask
+                );
+                Snackbar.Add($"Data '{updatedModel.Name}' berhasil diperbarui.", Severity.Success, o => o.SnackbarVariant = Variant.Filled);
             }
-
-            var updateDto = new UpdateUserDto
-            {
-                Name = updatedModel.Name,
-                Email = updatedModel.Email,
-                IsActive = updatedModel.IsActive,
-                Password = string.IsNullOrWhiteSpace(updatedModel.Password) ? null : updatedModel.Password
-            };
-
-            try
-            {
-                var response = await UserApiClient.UpdateUserAsync(userToEdit.Id, updateDto);
-
-                if (response == null)
-                {
-                    Snackbar.Add("Tidak ada respons dari server.", Severity.Error, o => o.SnackbarVariant = Variant.Filled);
-                    return;
-                }
-
-                if (response.Success)
-                {
-                    await InvokeAsync(async () =>
-                    {
-                        if (_userTable != null)
-                            await _userTable.ReloadServerData();
-                        if (_adminTable != null)
-                            await _adminTable.ReloadServerData();
-                        StateHasChanged();
-                    });
-
-                    var message = string.IsNullOrWhiteSpace(response.Message)
-                        ? $"Data '{updatedModel.Name}' berhasil diperbarui."
-                        : response.Message;
-
-                    Snackbar.Add(message, Severity.Success, o => o.SnackbarVariant = Variant.Filled);
-                }
-                else
-                {
-                    var message = string.IsNullOrWhiteSpace(response.Message)
-                        ? "Gagal memperbarui data."
-                        : response.Message;
-
-                    Snackbar.Add(message, Severity.Error, o => o.SnackbarVariant = Variant.Filled);
-                }
-            }
-            catch (Exception ex)
-            {
-                Snackbar.Add($"Terjadi kesalahan: {ex.Message}", Severity.Error, o => o.SnackbarVariant = Variant.Filled);
-            }
-        }
-    }
+      }
+}
 
     private async Task OpenAddAdminDialog()
+{
+    var parameters = new DialogParameters();
+    var options = new DialogOptions { CloseButton = true, CloseOnEscapeKey = true, FullWidth = true, MaxWidth = MaxWidth.Small };
+
+    var dialog = await DialogService.ShowAsync<AddUserDialog>("Add New Admin", parameters, options);
+    var result = await dialog.Result;
+
+    if (result != null && !result.Canceled && result.Data is AddUserDialog.AddUserModel newAdminModel)
     {
-        var parameters = new DialogParameters();
-        var options = new DialogOptions { CloseButton = true, CloseOnEscapeKey = true, FullWidth = true, MaxWidth = MaxWidth.Small };
-
-        var dialog = await DialogService.ShowAsync<AddUserDialog>("Add New Admin", parameters, options);
-        var result = await dialog.Result;
-
-        if (!result!.Canceled && result.Data is AddUserDialog.AddUserModel newAdminModel)
-        {
-            var createDto = new CreateUserAdminDto
-            {
-                Name = newAdminModel.Name,
-                Email = newAdminModel.Email,
-                Password = newAdminModel.Password,
-                IsActive = newAdminModel.IsActive
-            };
-
-            var response = await UserApiClient.CreateUserAdminAsync(createDto);
-            
-            if (response?.Success == true)
-            {
-                await _adminTable!.ReloadServerData();
-                Snackbar.Add($"Admin '{newAdminModel.Name}' berhasil ditambahkan.", Severity.Success, options =>
-                {
-                    options.SnackbarVariant = Variant.Filled;
-                });
-            }
-            else
-            {
-                Snackbar.Add($"Gagal menambahkan admin: {response?.Message}", Severity.Error, options =>
-                {
-                    options.SnackbarVariant = Variant.Filled;
-                });
-            }
-        }
+        if (_adminTable != null)
+            await _adminTable.ReloadServerData();
+        Snackbar.Add($"Admin '{newAdminModel.Name}' berhasil ditambahkan.", Severity.Success, o => o.SnackbarVariant = Variant.Filled);
     }
+}
 
-    @* private async Task DeleteAdmin(UserDto admin)
-    {
-        var confirmDialog = await DialogService.ShowMessageBox(
-            "Konfirmasi",
-            $"Apakah Anda yakin ingin menghapus admin '{admin.Name}'?",
-            yesText: "Ya", cancelText: "Batal");
-
-        if (confirmDialog == true)
-        {
-            var success = await UserApiClient.DeleteUserAsync(admin.Id);
-            
-            if (success)
-            {
-                await _adminTable.ReloadServerData();
-                Snackbar.Add($"Admin '{admin.Name}' berhasil dihapus.", Severity.Success, options =>
-                {
-                    options.SnackbarVariant = Variant.Filled;
-                });
-            }
-            else
-            {
-                Snackbar.Add("Gagal menghapus admin. Mungkin masih memiliki data terkait.", Severity.Error, options =>
-                {
-                    options.SnackbarVariant = Variant.Filled;
-                });
-            }
-        }
-    } *@
 }
 
 <style>

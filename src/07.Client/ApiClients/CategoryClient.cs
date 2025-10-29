@@ -105,7 +105,7 @@ namespace MyApp.Client.ApiClients
                     var errorContent = await response.Content.ReadAsStringAsync();
                     _logger.LogError("Failed to create category: {StatusCode} - {Content}",
                         response.StatusCode, errorContent);
-                    return null;
+                    return await response.Content.ReadFromJsonAsync<ApiResponse<CategoryDto>>();
                 }
 
                 return await response.Content.ReadFromJsonAsync<ApiResponse<CategoryDto>>();
@@ -128,7 +128,7 @@ namespace MyApp.Client.ApiClients
                     var errorContent = await response.Content.ReadAsStringAsync();
                     _logger.LogError("Failed to update category {Id}: {StatusCode} - {Content}",
                         id, response.StatusCode, errorContent);
-                    return null;
+                    return await response.Content.ReadFromJsonAsync<ApiResponse<CategoryDto>>();
                 }
 
                 return await response.Content.ReadFromJsonAsync<ApiResponse<CategoryDto>>();

@@ -14,14 +14,17 @@
 <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="my-8">
     <MudText Style="font-size: 2rem; font-weight: 400;">Course Management</MudText>
     <MudStack AlignItems="AlignItems.Stretch" Justify="Justify.SpaceBetween" Row=true Class="my-4">
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="OpenAddCourseDialogAsync" Class="px-6 py-2">Add Course</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
+            OnClick="OpenAddCourseDialogAsync" Class="px-6 py-2">Add Course</MudButton>
         <MudStack Row="true" Spacing="4" AlignItems="AlignItems.Center">
-            <MudSelect T="bool?" Label="Status" Value="@_isActiveFilter" ValueChanged="@(value => OnIsActiveFilterChanged(value))" Style="width: 150px;">
+            <MudSelect T="bool?" Label="Status" Value="@_isActiveFilter"
+                ValueChanged="@(value => OnIsActiveFilterChanged(value))" Style="width: 150px;">
                 <MudSelectItem T="bool?" Value="@((bool?)null)">All</MudSelectItem>
                 <MudSelectItem T="bool?" Value="@true">Active</MudSelectItem>
                 <MudSelectItem T="bool?" Value="@false">Inactive</MudSelectItem>
             </MudSelect>
-            <MudTextField T="string" Label="Search by Title" Value="@_searchTerm" ValueChanged="@(value => OnSearchTermChanged(value))" DebounceInterval="500" />
+            <MudTextField T="string" Label="Search by Title" Value="@_searchTerm"
+                ValueChanged="@(value => OnSearchTermChanged(value))" DebounceInterval="500" />
         </MudStack>
     </MudStack>
     <MudTable Items="@_courses" Class="themed-table" Hover="true" Bordered="true" Loading="@_loading"
@@ -52,14 +55,15 @@
                 @if (isLong)
                 {
                     <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small"
-                            Style="display:inline; margin-left:8px; padding:0; text-transform:none;"
-                            OnClick="@(async () => await ShowFullDescriptionDialogAsync(context.Title, context.Description))">
+                        Style="display:inline; margin-left:8px; padding:0; text-transform:none;"
+                        OnClick="@(async () => await ShowFullDescriptionDialogAsync(context.Title, context.Description))">
                         see more...
                     </MudButton>
                 }
             </MudTd>
             <MudTd DataLabel="Thumbnail">
-                <MudImage Src="@context.ImageUrl" Alt="@context.Title" Height="50" ObjectFit="ObjectFit.Cover" Class="rounded" />
+                <MudImage Src="@context.ImageUrl" Alt="@context.Title" Height="50" ObjectFit="ObjectFit.Cover"
+                    Class="rounded" />
             </MudTd>
             <MudTd DataLabel="Price">IDR @context.Price.ToString("N0")</MudTd>
             <MudTd DataLabel="Status">
@@ -94,14 +98,14 @@
             </MudTd>
         </RowTemplate>
         <PagerContent>
-            <MudTablePager PageSizeOptions="new int[]{10, 25, 50}" />
+            <MudTablePager PageSizeOptions="new int[] { 10, 25, 50 }" />
         </PagerContent>
     </MudTable>
 </MudContainer>
 
 @code {
     private bool _loading = false;
-     private bool? _isActiveFilter = null; 
+    private bool? _isActiveFilter = null;
     private string? _searchTerm = null;
     private List<CourseDto> _courses { get; set; } = new();
 
@@ -134,10 +138,10 @@
     private async Task ShowFullDescriptionDialogAsync(string? title, string? description)
     {
         var parameters = new DialogParameters
-        {
-            { "Title", title ?? "Description" },
-            { "Description", description ?? string.Empty }
-        };
+{
+{ "Title", title ?? "Description" },
+{ "Description", description ?? string.Empty }
+};
 
         var options = new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true };
 
@@ -232,101 +236,70 @@
     {
         var existingTitles = _courses.Select(p => p.Title).ToList();
         var parameters = new DialogParameters { ["ExistingTitles"] = existingTitles };
-        var options = new DialogOptions { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
+        var options = new DialogOptions
+        {
+            CloseButton = true,
+            CloseOnEscapeKey = true,
+            FullWidth = true,
+            MaxWidth = MaxWidth.Medium
+        };
 
         var dialog = await DialogService.ShowAsync<AddCourseDialog>("Add New Course", parameters, options);
         var result = await dialog.Result;
 
-        if (result != null && !result.Canceled && result.Data is AddCourseDialog.AddCourseModel newCourse)
+        if (result != null && !result.Canceled && result.Data is AddCourseDialog.AddCourseModel newModel)
         {
-            var createDto = new CreateCourseDto
+            await LoadCourses();
+            Snackbar.Add($"Course '{newModel.Title}' berhasil ditambahkan.", Severity.Success, opt =>
             {
-                Title = newCourse.Title,
-                Description = newCourse.Description,
-                ImageUrl = newCourse.ImageUrl,
-                Price = newCourse.Price,
-                CategoryId = newCourse.CategoryId
-            };
-
-            try
-            {
-                var response = await CourseApiClient.CreateCourseAsync(createDto);
-
-                if (response?.Success == true)
-                {
-                    await LoadCourses();
-                    Snackbar.Add($"Course '{newCourse.Title}' berhasil ditambahkan.", Severity.Success, opt =>
-                    {
-                        opt.SnackbarVariant = Variant.Filled;
-                    });
-                }
-                else
-                {
-                    var errorMessage = response?.Message ?? "Gagal menambahkan course";
-                    Snackbar.Add(errorMessage, Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
-                }
-            }
-            catch (Exception ex)
-            {
-                Snackbar.Add($"Error: {ex.Message}", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
-            }
+                opt.SnackbarVariant = Variant.Filled;
+            });
         }
     }
 
     private async Task OpenEditCourseDialogAsync(CourseDto course)
-    {
-        var model = new EditCourseDialog.EditCourseModel
         {
-            Title = course.Title,
-            ImageUrl = course.ImageUrl,
-            Description = course.Description,
-            Price = course.Price,
-            CategoryId = course.CategoryId
-        };
-        var existingTitles = _courses
-        .Where(p => p.Id != course.Id)
-        .Select(p => p.Title)
-        .ToList();
-
-        var options = new DialogOptions { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
-        var parameters = new DialogParameters { ["Course"] = model, ["ExistingTitles"] = existingTitles };
-        var dialog = await DialogService.ShowAsync<EditCourseDialog>("Edit Course", parameters, options);
-        var result = await dialog.Result;
-        if (result != null && !result.Canceled && result.Data is EditCourseDialog.EditCourseModel updatedCourse)
-        {
-            var updateDto = new UpdateCourseDto
+            var model = new EditCourseDialog.EditCourseModel
             {
-                Title = updatedCourse.Title,
-                ImageUrl = updatedCourse.ImageUrl,
-                Description = updatedCourse.Description,
-                Price = updatedCourse.Price,
-                CategoryId = updatedCourse.CategoryId
+                Id = course.Id,
+                Title = course.Title,
+                Description = course.Description,
+                Price = course.Price,
+                CategoryId = course.CategoryId,
+                ImageUrl = course.ImageUrl
             };
 
-            try
-            {
-                var response = await CourseApiClient.UpdateCourseAsync(course.Id, updateDto);
+            var existingTitles = _courses
+                .Where(p => p.Id != course.Id)
+                .Select(p => p.Title)
+                .ToList();
 
-                if (response?.Success == true)
-                {
-                    await LoadCourses();
-                    Snackbar.Add($"Course '{updateDto.Title}' berhasil diperbarui.", Severity.Success, opt =>
-                    {
-                        opt.SnackbarVariant = Variant.Filled;
-                    });
-                }
-                else
-                {
-                    var errorMessage = response?.Message ?? "Gagal memperbarui course";
-                    Snackbar.Add(errorMessage, Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
-                }
-            }
-            catch (Exception ex)
+            var parameters = new DialogParameters
             {
-                Snackbar.Add($"Error: {ex.Message}", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+                ["Model"] = model,
+                ["ExistingTitles"] = existingTitles
+            };
+
+            var options = new DialogOptions
+            {
+                CloseButton = true,
+                CloseOnEscapeKey = true,
+                FullWidth = true,
+                MaxWidth = MaxWidth.Medium
+            };
+
+            var dialog = await DialogService.ShowAsync<EditCourseDialog>("Edit Course", parameters, options);
+            var result = await dialog.Result;
+
+            if (result != null && !result.Canceled && result.Data is EditCourseDialog.EditCourseModel updatedModel)
+            {
+                await LoadCourses();
+                Snackbar.Add($"Course '{updatedModel.Title}' berhasil diperbarui.", Severity.Success, opt =>
+                {
+                    opt.SnackbarVariant = Variant.Filled;
+                });
             }
         }
-    }
 
 
     private async Task LoadCourses()
@@ -334,7 +307,7 @@
         _loading = true;
         try
         {
-                 var filter = new CourseFilterParameters
+            var filter = new CourseFilterParameters
             {
                 IsActive = _isActiveFilter,
                 SearchTerm = _searchTerm
@@ -346,8 +319,6 @@
             if (response?.Success == true && response.Data != null)
             {
                 _courses = response.Data.ToList();
-
-                Console.WriteLine(_courses);
 
                 if (!_courses.Any())
                 {

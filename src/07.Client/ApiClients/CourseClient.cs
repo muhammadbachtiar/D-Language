@@ -110,7 +110,7 @@ public class CourseApiClient : ICourseApiClient
                 var errorContent = await response.Content.ReadAsStringAsync();
                 _logger.LogError("Failed to create course: {StatusCode} - {Content}",
                     response.StatusCode, errorContent);
-                return null;
+                return await response.Content.ReadFromJsonAsync<ApiResponse<CourseDto>>();
             }
 
             return await response.Content.ReadFromJsonAsync<ApiResponse<CourseDto>>();
@@ -133,7 +133,7 @@ public class CourseApiClient : ICourseApiClient
                 var errorContent = await response.Content.ReadAsStringAsync();
                 _logger.LogError("Failed to update course {Id}: {StatusCode} - {Content}",
                     id, response.StatusCode, errorContent);
-                return null;
+                return await response.Content.ReadFromJsonAsync<ApiResponse<CourseDto>>();
             }
 
             return await response.Content.ReadFromJsonAsync<ApiResponse<CourseDto>>();
