@@ -2,6 +2,7 @@ using MediatR;
 using MyApp.Application.Features.MyCourses.Commands;
 using MyApp.Application.Interfaces.Repositories;
 using Microsoft.Extensions.Logging;
+using MyApp.Base.Exceptions;
 
 namespace MyApp.Application.Features.MyCourses.Handlers
 {
@@ -24,7 +25,7 @@ namespace MyApp.Application.Features.MyCourses.Handlers
             if (myCourse == null)
             {
                 _logger.LogWarning("MyCourse not found for deletion: ID {MyCourseId}", request.Id);
-                return false;
+                throw new NotFoundException("MyCourse does not exist.");
             }
 
             await _unitOfWork.BeginTransactionAsync();
@@ -43,7 +44,11 @@ namespace MyApp.Application.Features.MyCourses.Handlers
             {
                 await _unitOfWork.RollbackTransactionAsync();
                 _logger.LogError(ex, "Error deleting MyCourse with ID: {MyCourseId}", request.Id);
-                throw;
+                throw new ExternalServiceException(
+                    "An error occurred while deleting the MyCourse.",
+                    ex,
+                    new { request.Id }
+                );
             }
         }
     }

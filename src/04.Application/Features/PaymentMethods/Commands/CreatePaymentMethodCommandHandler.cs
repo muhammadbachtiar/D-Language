@@ -5,6 +5,7 @@ using MyApp.Application.Features.PaymentMethods.Commands;
 using MyApp.Domain.Entities;
 using MyApp.Application.Interfaces.Repositories;
 using Microsoft.Extensions.Logging;
+using MyApp.Base.Exceptions;
 
 namespace MyApp.Application.Features.PaymentMethods.Handlers
 {
@@ -30,7 +31,7 @@ namespace MyApp.Application.Features.PaymentMethods.Handlers
             if (await _unitOfWork.PaymentMethods.ExistsWithTitleAsync(request.PaymentMethodDto.Title))
             {
                 _logger.LogWarning("Attempt to create payment method with existing name: {Title}", request.PaymentMethodDto.Title);
-                throw new InvalidOperationException($"Metode pembayaran dengan nama '{request.PaymentMethodDto.Title}' sudah ada.");
+                throw new BusinessLogicException($"Metode pembayaran dengan nama '{request.PaymentMethodDto.Title}' sudah ada.");
             }
 
             await _unitOfWork.BeginTransactionAsync();
@@ -54,7 +55,11 @@ namespace MyApp.Application.Features.PaymentMethods.Handlers
             {
                 await _unitOfWork.RollbackTransactionAsync();
                 _logger.LogError(ex, "Error creating payment method: {PaymentMethodName}", request.PaymentMethodDto.Title);
-                throw;
+                throw new ExternalServiceException(
+                    "An error occurred while creating the payment method.",
+                    ex,
+                    new { request.PaymentMethodDto.Title }
+                );
             }
         }
     }

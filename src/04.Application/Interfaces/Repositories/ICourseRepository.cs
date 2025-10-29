@@ -16,9 +16,6 @@ namespace MyApp.Application.Interfaces.Repositories
         // Mengambil satu course (data mentah) berdasarkan ID
         Task<Course?> GetCourseByIdAsync(int id);
 
-        // Mengambil satu course berdasarkan ID, termasuk data Kategori-nya
-        // Task<Course?> GetByIdWithDetailsAsync(int id);
-
         // Memeriksa apakah course dengan ID tertentu ada
         Task<bool> ExistsAsync(int id);
         

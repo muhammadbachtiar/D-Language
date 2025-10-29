@@ -2,6 +2,7 @@ using MediatR;
 using MyApp.Application.Features.Courses.Commands;
 using MyApp.Application.Interfaces.Repositories;
 using Microsoft.Extensions.Logging;
+using MyApp.Base.Exceptions;
 
 namespace MyApp.Application.Features.Courses.Handlers
 {
@@ -25,12 +26,13 @@ namespace MyApp.Application.Features.Courses.Handlers
                 var course = await _unitOfWork.Courses.GetCourseByIdAsync(request.Id);
                 if (course == null)
                 {
-                    return false;
+                    _logger.LogWarning("Course not found for deletion: ID {CourseId}", request.Id);
+                    throw new NotFoundException("Course not found.", new { request.Id });
                 }
 
                 if (!course.IsActive)
                 {
-                    throw new InvalidOperationException("Cannot delete an already inactive course");
+                    throw new BusinessLogicException("Cannot delete an already inactive course");
                 }
 
                 // Soft delete
@@ -50,7 +52,11 @@ namespace MyApp.Application.Features.Courses.Handlers
             {
                 await _unitOfWork.RollbackTransactionAsync();
                 _logger.LogError(ex, "Error deleting course with ID: {CourseId}", request.Id);
-                throw;
+                throw new ExternalServiceException(
+                    "An error occurred while deleting the course.",
+                    ex,
+                    new { request.Id }
+                );
             }
         }
     }

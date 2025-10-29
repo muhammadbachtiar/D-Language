@@ -5,6 +5,7 @@ using MyApp.Application.Features.Schedules.Commands;
 using MyApp.Domain.Entities;
 using MyApp.Application.Interfaces.Repositories;
 using Microsoft.Extensions.Logging;
+using MyApp.Base.Exceptions;
 
 namespace MyApp.Application.Features.Schedules.Handlers
 {
@@ -27,14 +28,14 @@ namespace MyApp.Application.Features.Schedules.Handlers
             if (course == null)
             {
                 _logger.LogWarning("Attempt to create schedule with non-existent CourseId: {CourseId}", request.CreateScheduleDto.CourseId);
-                throw new InvalidOperationException("Course does not exist.");
+                throw new NotFoundException("Course does not exist.");
             }
 
 
             if (await _unitOfWork.Schedules.ExistsWithCourseAndScheduleAtAsync(request.CreateScheduleDto.CourseId, request.CreateScheduleDto.ScheduleAt))
             {
                 _logger.LogWarning("Duplicate schedule detected for CourseId: {CourseId} at {ScheduleAt}", request.CreateScheduleDto.CourseId, request.CreateScheduleDto.ScheduleAt);
-                throw new InvalidOperationException("Schedule with the same CourseId and ScheduleAt already exists.");
+                throw new BusinessLogicException("Schedule with the same CourseId and ScheduleAt already exists.");
             }
 
             await _unitOfWork.BeginTransactionAsync();
@@ -60,7 +61,11 @@ namespace MyApp.Application.Features.Schedules.Handlers
             {
                 await _unitOfWork.RollbackTransactionAsync();
                 _logger.LogError(ex, "Error creating schedule for CourseId: {CourseId}", request.CreateScheduleDto.CourseId);
-                throw;
+                throw new ExternalServiceException(
+                    "An error occurred while creating the schedule.",
+                    ex,
+                    new { request.CreateScheduleDto.CourseId, request.CreateScheduleDto.ScheduleAt }
+                );
             }
         }
     }

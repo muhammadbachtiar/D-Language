@@ -2,6 +2,7 @@ using MediatR;
 using MyApp.Application.Features.Invoices.Commands;
 using MyApp.Application.Interfaces.Repositories;
 using Microsoft.Extensions.Logging;
+using MyApp.Base.Exceptions;
 
 namespace MyApp.Application.Features.Invoices.Handlers
 {
@@ -24,7 +25,7 @@ namespace MyApp.Application.Features.Invoices.Handlers
             if (invoice == null)
             {
                 _logger.LogWarning("Invoice not found for deletion: ID {InvoiceId}", request.Id);
-                return false;
+                throw new NotFoundException("Invoice not found.", new { request.Id });
             }
 
             await _unitOfWork.BeginTransactionAsync();
@@ -50,7 +51,11 @@ namespace MyApp.Application.Features.Invoices.Handlers
             {
                 await _unitOfWork.RollbackTransactionAsync();
                 _logger.LogError(ex, "Error deleting invoice with ID: {InvoiceId}", request.Id);
-                throw;
+                throw new ExternalServiceException(
+                    "An error occurred while deleting the invoice.",
+                    ex,
+                    new { request.Id }
+                );
             }
         }
     }
