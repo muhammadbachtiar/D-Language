@@ -4,6 +4,7 @@ using MyApp.Shared.DTOs;
 using MyApp.Application.Features.Carts.Queries;
 using MyApp.Application.Interfaces.Repositories;
 using Microsoft.Extensions.Logging;
+using MyApp.Base.Exceptions;
 
 namespace MyApp.Application.Features.Carts.Handlers
 {
@@ -47,9 +48,7 @@ namespace MyApp.Application.Features.Carts.Handlers
                 try
                 {
                     foreach (var item in expiredItems)
-                    {
-                        cart.CartItems.Remove(item); 
-                        
+                    {                        
                         await _unitOfWork.CartItems.DeleteAsync(item);
                     }
                     
@@ -67,7 +66,11 @@ namespace MyApp.Application.Features.Carts.Handlers
                         ex, "Error removing expired cart items for User ID: {UserId}", 
                         request.UserId);
                     
-                    throw new Exception("An error occurred while cleaning expired cart items.", ex);
+                    throw new ExternalServiceException(
+                        "An error occurred while cleaning expired cart items.", 
+                        ex,
+                        new { request.UserId }
+                    );
                 }
             }
 

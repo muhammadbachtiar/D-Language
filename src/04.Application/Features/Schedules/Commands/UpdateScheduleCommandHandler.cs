@@ -4,6 +4,7 @@ using MyApp.Shared.DTOs;
 using MyApp.Application.Features.Schedules.Commands;
 using MyApp.Application.Interfaces.Repositories;
 using Microsoft.Extensions.Logging;
+using MyApp.Base.Exceptions;
 
 namespace MyApp.Application.Features.Schedules.Handlers
 {
@@ -26,7 +27,7 @@ namespace MyApp.Application.Features.Schedules.Handlers
             if (schedule == null)
             {
                 _logger.LogWarning("Schedule with ID {ScheduleId} not found for update", request.Id);
-                return null;
+                throw new NotFoundException("Schedule does not exist.");
             }
 
             if (request.UpdateScheduleDto.ScheduleAt != schedule.ScheduleAt || request.UpdateScheduleDto.CourseId != schedule.CourseId)
@@ -35,7 +36,7 @@ namespace MyApp.Application.Features.Schedules.Handlers
                 if (await _unitOfWork.Schedules.ExistsWithCourseAndScheduleAtAsync(courseId, request.UpdateScheduleDto.ScheduleAt))
                 {
                     _logger.LogWarning("Duplicate schedule detected for CourseId: {CourseId} at {ScheduleAt} during update", courseId, request.UpdateScheduleDto.ScheduleAt);
-                    throw new InvalidOperationException("Schedule with the same CourseId and ScheduleAt already exists.");
+                    throw new BusinessLogicException("Schedule with the same CourseId and ScheduleAt already exists.");
                 }
             }
 
@@ -43,7 +44,7 @@ namespace MyApp.Application.Features.Schedules.Handlers
             if (course == null)
             {
                 _logger.LogWarning("Attempt to create schedule with non-existent CourseId: {CourseId}", request.UpdateScheduleDto.CourseId);
-                throw new InvalidOperationException("Course does not exist.");
+                throw new BusinessLogicException("Course does not exist.");
             }
 
             await _unitOfWork.BeginTransactionAsync();
@@ -67,7 +68,11 @@ namespace MyApp.Application.Features.Schedules.Handlers
             {
                 await _unitOfWork.RollbackTransactionAsync();
                 _logger.LogError(ex, "Error updating schedule with ID: {ScheduleId}", request.Id);
-                throw;
+                throw new ExternalServiceException(
+                    "An error occurred while updating the schedule.",
+                    ex,
+                    new { request.Id }
+                );
             }
         }
     }

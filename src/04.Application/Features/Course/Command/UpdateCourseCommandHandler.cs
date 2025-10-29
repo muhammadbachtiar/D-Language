@@ -4,6 +4,7 @@ using MyApp.Shared.DTOs;
 using MyApp.Application.Features.Courses.Commands;
 using MyApp.Application.Interfaces.Repositories;
 using Microsoft.Extensions.Logging;
+using MyApp.Base.Exceptions;
 
 namespace MyApp.Application.Features.Courses.Handlers
 {
@@ -29,7 +30,8 @@ namespace MyApp.Application.Features.Courses.Handlers
                 var course = await _unitOfWork.Courses.GetCourseByIdAsync(request.Id);
                 if (course == null)
                 {
-                    return null;
+                    _logger.LogWarning("Course not found for updating: ID {CourseId}", request.Id);
+                    throw new NotFoundException("Course not found.", new { request.Id });
                 }
 
                 _mapper.Map(request.CourseDto, course);
@@ -59,7 +61,11 @@ namespace MyApp.Application.Features.Courses.Handlers
             {
                 await _unitOfWork.RollbackTransactionAsync();
                 _logger.LogError(ex, "Error updating course with ID: {CourseId}", request.Id);
-                throw;
+                throw new ExternalServiceException(
+                    "An error occurred while updating the course.",
+                    ex,
+                    new { request.Id }
+                );
             }
         }
     }

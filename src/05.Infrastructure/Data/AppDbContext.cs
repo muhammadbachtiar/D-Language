@@ -52,10 +52,6 @@ namespace MyApp.Infrastructure.Data
             
             // ========== GLOBAL CONFIGURATIONS ==========
             ApplyGlobalConfigurations(builder);
-
-            // ========== DATA SEEDING ==========
-            // Seed initial data untuk development dan testing
-            // SeedData(builder);
         }
 
         private static void ConfigureUser(ModelBuilder modelBuilder)

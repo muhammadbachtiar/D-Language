@@ -24,15 +24,19 @@ namespace MyApp.Application.Features.Schedules.Handlers
         public async Task<IEnumerable<ScheduleDto>> Handle(GetAllSchedulesQuery request, CancellationToken cancellationToken)
         {
             var schedules = await _unitOfWork.Schedules.GetAllAsync(request.CourseId);
+            var scheduleList = schedules?.ToList();
 
-            if (schedules == null || !schedules.Any())
+            if (scheduleList == null || scheduleList.Count == 0)
             {
-                _logger.LogWarning("No schedules found{0}", request.CourseId.HasValue ? $" for CourseId = {request.CourseId}" : "");
+                var courseFilterInfo = request.CourseId.HasValue ? $" for CourseId = {request.CourseId}" : "";
+                _logger.LogWarning("No schedules found{CourseFilterInfo}", courseFilterInfo);
                 throw new NotFoundException("Belum ada jadwal yang ditambahkan");
             }
 
-            _logger.LogInformation("Retrieved {Count} schedules{0}", schedules.Count(), request.CourseId.HasValue ? $" for CourseId = {request.CourseId}" : "");
-            return _mapper.Map<IEnumerable<ScheduleDto>>(schedules);
+            var courseFilterInfoForLog = request.CourseId.HasValue ? $" for CourseId = {request.CourseId}" : "";
+            _logger.LogInformation("Retrieved {Count} schedules{CourseFilterInfo}", scheduleList.Count, courseFilterInfoForLog);
+
+            return _mapper.Map<IEnumerable<ScheduleDto>>(scheduleList);
         }
     }
 }
