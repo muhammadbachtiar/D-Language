@@ -65,11 +65,24 @@ namespace MyApp.WebAPI.Controllers
             var command = new ConfirmEmailCommand(userId, token);
             var result = await _mediator.Send(command);
 
-            if (!result.Success)
+            if (result.Success)
             {
-                return BadRequest(result);
+                return Redirect($"{_appSettings.ClientUrl}/email-confirmation-success");
             }
-            return Redirect($"{_appSettings.ClientUrl}/email-confirmation-success");
+            else
+            {
+                if (result.Message.Contains("expired", StringComparison.OrdinalIgnoreCase) || 
+                    result.Message.Contains("Invalid", StringComparison.OrdinalIgnoreCase)) 
+                {
+                    return Redirect($"{_appSettings.ClientUrl}/token-expired?type=email");
+                }
+                else if (result.Message.Contains("already confirmed", StringComparison.OrdinalIgnoreCase))
+                {
+                    return Redirect($"{_appSettings.ClientUrl}/login");
+                }
+
+                return Redirect($"{_appSettings.ClientUrl}/token-expired");
+            }
         }
 
         /// <summary>
