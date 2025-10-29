@@ -126,10 +126,16 @@ builder.Services.AddIdentity<User, IdentityRole<int>>(options =>
 
     // User settings
     options.User.RequireUniqueEmail = true;
-    options.SignIn.RequireConfirmedEmail = true; 
+    options.SignIn.RequireConfirmedEmail = true;
 })
 .AddEntityFrameworkStores<DlanguageDbContext>()
 .AddDefaultTokenProviders();
+
+// Mengatur waktu expired untuk SEMUA token (Confirm Email & Reset Password)
+builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
+{
+    options.TokenLifespan = TimeSpan.FromHours(1);
+});
 
 // ========== JWT AUTHENTICATION ==========
 builder.Services.AddAuthentication(options =>

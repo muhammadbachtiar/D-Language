@@ -1,0 +1,77 @@
+@page "/token-expired"
+@rendermode InteractiveServer
+@inject NavigationManager NavigationManager
+
+<PageTitle>Link Expired</PageTitle>
+
+<MudPaper Elevation="0" class="d-flex flex-column align-center ma-12 gap-10">
+    <MudItem>
+        @* Menggunakan Ikon Peringatan Bawaan MudBlazor *@
+        <MudIcon Icon="@Icons.Material.Filled.WarningAmber" Color="Color.Error" Style="font-size: 200px;" />
+    </MudItem>
+    <MudItem Class="d-flex flex-column align-center justify-space-between" Style="height: 10rem;">
+        <MudItem>
+            <MudText Class="textHeader" Align="Align.Center" Typo="Typo.h5" Color="Color.Error">@_pageTitle</MudText>
+            <MudText Class="text" Align="Align.Center" Typo="Typo.subtitle1">@_errorMessage</MudText>
+        </MudItem>
+        <MudItem>
+            <MudButton OnClick="HandleAction" Variant="Variant.Filled" Color="Color.Primary" Class="button" Style="min-width: 170px; min-height: 50px;">
+                @_buttonText
+            </MudButton>
+        </MudItem>
+    </MudItem>
+</MudPaper>
+
+<style>
+    @@media(max-width:600px) {
+        .textHeader {
+            font-size: 1.5em; [cite: 3]
+        }
+        .text {
+            font-size: 1em; [cite: 4]
+        }
+    }
+</style>
+
+@code {
+    [Parameter]
+    [SupplyParameterFromQuery]
+    public string? Type { get; set; }
+
+    private string _pageTitle = "Invalid Link";
+    private string _errorMessage = "This link has expired or is invalid.";
+    private string _buttonText = "Back to Home";
+    private string _navigationPath = "/";
+
+    protected override void OnInitialized()
+    {
+        switch (Type?.ToLower())
+        {
+            case "email":
+                _pageTitle = "Email Confirmation Failed";
+                _errorMessage = "Your email confirmation link has expired. Please try logging in to resend the email.";
+                _buttonText = "Go to Login Page";
+                _navigationPath = AppRoutes.Login;
+                break;
+
+            case "password":
+                _pageTitle = "Reset Failed";
+                _errorMessage = "Your password reset link has expired. Please request a new link.";
+                _buttonText = "Request Password Reset";
+                _navigationPath = AppRoutes.ResetPassword;
+                break;
+            
+            default:
+                _pageTitle = "Invalid Link";
+                _errorMessage = "This link has expired or is invalid. Please try again.";
+                _buttonText = "Back to Home";
+                _navigationPath = AppRoutes.Home;
+                break;
+        }
+    }
+
+    private void HandleAction()
+    {
+        NavigationManager.NavigateTo(_navigationPath);
+    }
+}
