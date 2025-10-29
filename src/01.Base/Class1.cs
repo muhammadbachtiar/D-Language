@@ -94,5 +94,15 @@ public class CategoryFilterParameters : BasicFilterParameters
 
 public class CourseFilterParameters : BasicFilterParameters
 {
-    public bool? IsActive { get; set; } 
+    // Filtering
+    public bool? IsActive { get; set; }
+    public string? Title { get; set; }
+    public string? Category { get; set; }
+    public decimal? MinPrice { get; set; }
+    public decimal? MaxPrice { get; set; }
+
+    // Sorting
+    public string? SortBy { get; set; } // contoh: "Title", "Price", "CreatedAt"
+    public bool SortDescending { get; set; } = false;
+
 }

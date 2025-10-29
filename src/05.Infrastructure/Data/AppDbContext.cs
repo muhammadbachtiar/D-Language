@@ -52,10 +52,6 @@ namespace MyApp.Infrastructure.Data
             
             // ========== GLOBAL CONFIGURATIONS ==========
             ApplyGlobalConfigurations(builder);
-
-            // ========== DATA SEEDING ==========
-            // Seed initial data untuk development dan testing
-            SeedData(builder);
         }
 
         private static void ConfigureUser(ModelBuilder modelBuilder)
@@ -366,93 +362,6 @@ namespace MyApp.Infrastructure.Data
                     }
                 }
             }
-        }
-
-        private static void SeedData(ModelBuilder mb)
-        {
-            mb.Entity<Category>().HasData(
-                new Category
-                {
-                    Id = 1,
-                    Title = "Arabic",
-                    Description = "Bahasa Arab adalah bahasa Semitik yang menjadi bahasa utama di Timur Tengah dan Afrika Utara, ditulis dengan huruf Arab yang khas dan memiliki sejarah sastra yang sangat kaya, mulai dari puisi pra-Islam hingga Al-Qur’an yang menjadi tonggak peradaban Islam. Mempelajari bahasa Arab memberi kelebihan besar, baik untuk memahami teks-teks klasik maupun untuk membuka peluang bisnis dan diplomasi di kawasan yang kaya sumber daya. Bahasa ini menjadi bahasa nasional di lebih dari 20 negara, termasuk Arab Saudi, Mesir, Uni Emirat Arab, dan Maroko. Di era globalisasi, mempelajari bahasa Arab penting karena kawasan Timur Tengah semakin berperan dalam ekonomi, energi, dan politik dunia. Fakta uniknya, bahasa Arab memiliki lebih dari 12 juta kata, menjadikannya salah satu bahasa dengan kosakata terkaya di dunia.",
-                    ImageUrl = "images/Flags/Arab.svg",
-                    ImageHeroUrl = "images/HeroClass/Arabic.png",
-                    IsActive = true
-                },
-                new Category
-                {
-                    Id = 2,
-                    Title = "Deutsch",
-                    Description = "Bahasa Jerman adalah bahasa Indo-Eropa yang digunakan luas di Eropa Tengah, dikenal dengan struktur tata bahasa yang logis dan presisi tinggi, sehingga sering dianggap sebagai bahasa ilmu pengetahuan, filsafat, dan teknik. Kelebihan mempelajari bahasa Jerman adalah akses langsung ke literatur klasik, karya ilmiah, serta peluang studi dan kerja di negara-negara maju. Bahasa ini menjadi bahasa nasional di Jerman, Austria, Swiss, dan Liechtenstein. Saat ini, bahasa Jerman penting dipelajari karena Jerman adalah salah satu motor ekonomi Uni Eropa dan pusat inovasi teknologi. Fakta uniknya, bahasa Jerman memiliki kata-kata majemuk yang sangat panjang, seperti Donaudampfschifffahrtsgesellschaftskapitän, yang menunjukkan kekayaan ekspresinya.",
-                    ImageUrl = "images/Flags/deutsch.svg",
-                    ImageHeroUrl = "images/HeroClass/Deutsch.png",
-                    IsActive = true
-                },
-                new Category
-                {
-                    Id = 3,
-                    Title = "English",
-                    Description = "Bahasa Inggris adalah bahasa Jermanik yang berkembang di Inggris dan kini menjadi lingua franca global, digunakan dalam bisnis, teknologi, pendidikan, hingga hiburan. Kelebihan mempelajari bahasa Inggris adalah kemampuannya membuka akses ke informasi internasional, peluang karier global, serta komunikasi lintas budaya. Bahasa ini menjadi bahasa nasional di Inggris, Amerika Serikat, Australia, Kanada, dan banyak negara lain. Di era digital, bahasa Inggris semakin penting karena mayoritas konten internet, penelitian, dan inovasi teknologi ditulis dalam bahasa ini. Fakta uniknya, meskipun kosakatanya sangat luas, tata bahasa Inggris relatif sederhana dibandingkan banyak bahasa lain, sehingga cepat dipelajari oleh pemula.",
-                    ImageUrl = "images/Flags/english.svg",
-                    ImageHeroUrl = "images/HeroClass/English.png",
-                    IsActive = true
-                },
-                new Category
-                {
-                    Id = 4,
-                    Title = "French",
-                    Description = "Bahasa Prancis adalah bahasa Romawi yang dikenal sebagai bahasa diplomasi, seni, dan budaya, dengan sejarah panjang dalam sastra, filsafat, dan politik dunia. Mempelajari bahasa Prancis memberi kelebihan berupa akses ke karya sastra klasik, peluang studi di universitas ternama, serta jaringan internasional di negara-negara berbahasa Prancis. Bahasa ini menjadi bahasa nasional di Prancis, Belgia, Swiss, Kanada (Quebec), dan lebih dari 20 negara Afrika. Saat ini, bahasa Prancis penting karena merupakan salah satu bahasa resmi PBB, Uni Eropa, dan organisasi internasional lainnya. Fakta uniknya, bahasa Prancis pernah menjadi bahasa resmi diplomasi dunia sebelum digantikan oleh bahasa Inggris.",
-                    ImageUrl = "images/Flags/french.svg",
-                    ImageHeroUrl = "images/HeroClass/French.png",
-                    IsActive = true
-                },
-                new Category
-                {
-                    Id = 5,
-                    Title = "Indonesian",
-                    Description = "Bahasa Indonesia adalah bahasa Austronesia yang menjadi bahasa persatuan di Indonesia, negara kepulauan terbesar di dunia dengan lebih dari 270 juta penduduk. Kelebihan mempelajari bahasa Indonesia adalah kemudahan tata bahasanya yang sederhana tanpa konjugasi kata kerja, serta peluang besar untuk memahami budaya Nusantara yang kaya. Bahasa ini menjadi bahasa nasional di Indonesia dan dipahami oleh hampir seluruh masyarakatnya meskipun terdapat ratusan bahasa daerah. Saat ini, bahasa Indonesia semakin penting karena Indonesia tumbuh sebagai kekuatan ekonomi Asia Tenggara. Fakta uniknya, bahasa Indonesia menggunakan banyak serapan dari bahasa Sanskerta, Arab, Belanda, hingga Inggris, menjadikannya bahasa yang dinamis dan modern.",
-                    ImageUrl = "images/Flags/Indonesia.svg",
-                    ImageHeroUrl = "images/HeroClass/Indonesian.png",
-                    IsActive = true
-                },
-                new Category
-                {
-                    Id = 6,
-                    Title = "Japanesee",
-                    Description = "Bahasa Jepang adalah bahasa unik yang digunakan di Jepang, dengan sistem penulisan yang kompleks menggabungkan kanji (aksara Tionghoa) dan kana (hiragana serta katakana). Kelebihan mempelajari bahasa Jepang adalah akses langsung ke budaya populer seperti anime, manga, dan musik, sekaligus peluang kerja di salah satu negara dengan teknologi paling maju di dunia. Bahasa ini menjadi bahasa nasional di Jepang dan digunakan oleh lebih dari 125 juta orang. Saat ini, bahasa Jepang penting karena Jepang tetap menjadi pusat inovasi, budaya, dan ekonomi global. Fakta uniknya, bahasa Jepang memiliki berbagai tingkat kesopanan (keigo) yang mencerminkan hierarki sosial dengan sangat detail.",
-                    ImageUrl = "images/Flags/Japan.svg",
-                    ImageHeroUrl = "images/HeroClass/Japan.png",
-                    IsActive = true
-                },
-                new Category
-                {
-                    Id = 7,
-                    Title = "Mandarin",
-                    Description = "Bahasa Mandarin adalah bahasa Sino-Tibet yang menjadi bahasa dengan penutur terbanyak di dunia, digunakan oleh lebih dari satu miliar orang. Kelebihan mempelajari bahasa Mandarin adalah peluang besar dalam bisnis, teknologi, dan hubungan internasional, mengingat Tiongkok adalah salah satu kekuatan ekonomi terbesar dunia. Bahasa ini menjadi bahasa nasional di Tiongkok, Taiwan, dan salah satu bahasa resmi di Singapura. Saat ini, bahasa Mandarin sangat penting karena peran Tiongkok yang semakin dominan dalam perdagangan global. Fakta uniknya, bahasa Mandarin menggunakan sistem nada (empat nada utama) yang membuat arti kata bisa berubah total hanya berdasarkan intonasi.",
-                    ImageUrl = "images/Flags/China.svg",
-                    ImageHeroUrl = "images/HeroClass/Mandarin.png",
-                    IsActive = true
-                },
-                new Category
-                {
-                    Id = 8,
-                    Title = "Melayu",
-                    Description = "Bahasa Melayu adalah bahasa Austronesia yang menjadi dasar bagi bahasa Indonesia dan digunakan luas di Asia Tenggara, dengan sejarah panjang sebagai bahasa perdagangan dan diplomasi di kawasan. Kelebihan mempelajari bahasa Melayu adalah kemudahan tata bahasanya yang sederhana serta peluang untuk berkomunikasi dengan masyarakat di Malaysia, Brunei, dan sebagian Singapura. Bahasa ini menjadi bahasa nasional di Malaysia dan Brunei Darussalam. Saat ini, bahasa Melayu penting karena Asia Tenggara semakin menjadi pusat pertumbuhan ekonomi dunia. Fakta uniknya, bahasa Melayu pernah menjadi lingua franca di jalur perdagangan maritim Asia Tenggara selama berabad-abad, bahkan sebelum era kolonial.",
-                    ImageUrl = "images/Flags/Malasyia.svg",
-                    ImageHeroUrl = "images/HeroClass/Malasyia.png",
-                    IsActive = true
-                }
-            );
-
-            mb.Entity<PaymentMethod>().HasData(
-                new PaymentMethod { Id = 1, Title = "Gopay", ImageUrl = "images/Payments/Gopay.svg", IsActive = true },
-                new PaymentMethod { Id = 2, Title = "OVO", ImageUrl = "images/Payments/OVO.svg", IsActive = true },
-                new PaymentMethod { Id = 3, Title = "DANA", ImageUrl = "images/Payments/DANA.svg", IsActive = true },
-                new PaymentMethod { Id = 4, Title = "Mandiri", ImageUrl = "images/Payments/Mandiri.svg", IsActive = true },
-                new PaymentMethod { Id = 5, Title = "BCA", ImageUrl = "images/Payments/BCA.svg", IsActive = true },
-                new PaymentMethod { Id = 6, Title = "BNI", ImageUrl = "images/Payments/BNI.svg", IsActive = true }
-            );
         }
     }
 

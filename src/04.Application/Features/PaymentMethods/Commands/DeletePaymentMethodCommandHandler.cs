@@ -2,6 +2,7 @@ using MediatR;
 using MyApp.Application.Features.PaymentMethods.Commands;
 using MyApp.Application.Interfaces.Repositories;
 using Microsoft.Extensions.Logging;
+using MyApp.Base.Exceptions;
 
 namespace MyApp.Application.Features.PaymentMethods.Handlers
 {
@@ -24,7 +25,7 @@ namespace MyApp.Application.Features.PaymentMethods.Handlers
             if (paymentMethod == null)
             {
                 _logger.LogWarning("Payment method not found for deletion: ID {PaymentMethodId}", request.Id);
-                return false;
+                throw new NotFoundException("Payment method does not exist.");
             }
 
             await _unitOfWork.BeginTransactionAsync();
@@ -44,7 +45,11 @@ namespace MyApp.Application.Features.PaymentMethods.Handlers
             {
                 await _unitOfWork.RollbackTransactionAsync();
                 _logger.LogError(ex, "Error deleting payment method with ID: {PaymentMethodId}", request.Id);
-                throw;
+                throw new ExternalServiceException(
+                    "An error occurred while deleting the payment method.",
+                    ex,
+                    new { request.Id }
+                );
             }
         }
     }

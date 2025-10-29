@@ -4,6 +4,7 @@ using MyApp.Application.Features.Users.Commands;
 using MyApp.Application.Interfaces.Repositories;
 using MyApp.Domain.Entities;
 using Microsoft.Extensions.Logging;
+using MyApp.Base.Exceptions;
 
 namespace MyApp.Application.Features.Users.Handlers
 {
@@ -29,7 +30,7 @@ namespace MyApp.Application.Features.Users.Handlers
             if (user == null)
             {
                 _logger.LogWarning("User not found for deletion: ID {UserId}", request.Id);
-                return false;
+                throw new NotFoundException("User not found.");
             }
 
             // Check for associated Invoices (on_delete: restrict)
@@ -62,7 +63,11 @@ namespace MyApp.Application.Features.Users.Handlers
             {
                 await _unitOfWork.RollbackTransactionAsync();
                 _logger.LogError(ex, "Error deleting user with ID: {UserId}", request.Id);
-                throw;
+                throw new ExternalServiceException(
+                    "An error occurred while deleting the user.",
+                    ex,
+                    new { UserId = request.Id }
+                );
             }
         }
     }

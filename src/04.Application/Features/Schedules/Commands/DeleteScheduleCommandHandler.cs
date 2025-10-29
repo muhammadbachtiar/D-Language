@@ -2,6 +2,7 @@ using MediatR;
 using MyApp.Application.Features.Schedules.Commands;
 using MyApp.Application.Interfaces.Repositories;
 using Microsoft.Extensions.Logging;
+using MyApp.Base.Exceptions;
 
 namespace MyApp.Application.Features.Schedules.Handlers
 {
@@ -22,13 +23,13 @@ namespace MyApp.Application.Features.Schedules.Handlers
             if (schedule == null)
             {
                 _logger.LogWarning("Schedule with ID {ScheduleId} not found for deletion", request.Id);
-                return false;
+                throw new NotFoundException("Schedule does not exist.");
             }
 
             if (await _unitOfWork.Schedules.HasDependenciesAsync(request.Id))
             {
                 _logger.LogWarning("Attempt to delete schedule with ID: {ScheduleId} which has associated InvoiceItems or MyCourses", request.Id);
-                return false;
+                throw new BusinessLogicException("Schedule has associated InvoiceItems or MyCourses.");
             }
 
             await _unitOfWork.BeginTransactionAsync();
@@ -46,7 +47,11 @@ namespace MyApp.Application.Features.Schedules.Handlers
             {
                 await _unitOfWork.RollbackTransactionAsync();
                 _logger.LogError(ex, "Error deleting schedule with ID: {ScheduleId}", request.Id);
-                throw;
+                throw new ExternalServiceException(
+                    "An error occurred while deleting the schedule.",
+                    ex,
+                    new { request.Id }
+                );
             }
         }
     }

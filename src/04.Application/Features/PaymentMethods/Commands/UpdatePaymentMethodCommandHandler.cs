@@ -4,6 +4,7 @@ using MyApp.Shared.DTOs;
 using MyApp.Application.Features.PaymentMethods.Commands;
 using MyApp.Application.Interfaces.Repositories;
 using Microsoft.Extensions.Logging;
+using MyApp.Base.Exceptions;
 
 namespace MyApp.Application.Features.PaymentMethods.Handlers
 {
@@ -29,14 +30,14 @@ namespace MyApp.Application.Features.PaymentMethods.Handlers
             if (paymentMethod == null)
             {
                 _logger.LogWarning("Payment method not found for update: ID {PaymentMethodId}", request.Id);
-                return null;
+                throw new NotFoundException("Payment method does not exist.");
             }
 
             // Validasi duplikasi nama (kecuali untuk record yang sama)
             if (await _unitOfWork.PaymentMethods.ExistsWithTitleAsync(request.PaymentMethodDto.Title, request.Id))
             {
                 _logger.LogWarning("Attempt to update payment method with existing name: {Title}", request.PaymentMethodDto.Title);
-                throw new InvalidOperationException($"Metode pembayaran dengan nama '{request.PaymentMethodDto.Title}' sudah ada.");
+                throw new BusinessLogicException($"Metode pembayaran dengan nama '{request.PaymentMethodDto.Title}' sudah ada.");
             }
 
             await _unitOfWork.BeginTransactionAsync();
@@ -59,7 +60,11 @@ namespace MyApp.Application.Features.PaymentMethods.Handlers
             {
                 await _unitOfWork.RollbackTransactionAsync();
                 _logger.LogError(ex, "Error updating payment method with ID: {PaymentMethodId}", request.Id);
-                throw;
+                throw new ExternalServiceException(
+                    "An error occurred while updating the payment method.",
+                    ex,
+                    new { request.Id }
+                );
             }
         }
     }

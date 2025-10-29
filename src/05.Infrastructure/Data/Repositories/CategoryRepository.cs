@@ -26,10 +26,12 @@ namespace MyApp.Infrastructure.Repositories
 
             if (!string.IsNullOrWhiteSpace(filter?.SearchTerm))
             {
+                #pragma warning disable CA1862
                 var searchTerm = filter.SearchTerm.ToLower();
                 query = query.Where(c =>
                     (!string.IsNullOrEmpty(c.Title) && c.Title.ToLower().Contains(searchTerm)) ||
                     (!string.IsNullOrEmpty(c.Description) && c.Description.ToLower().Contains(searchTerm)));
+                #pragma warning restore CA1862 
             }
 
             return await query
@@ -45,7 +47,7 @@ namespace MyApp.Infrastructure.Repositories
         public async Task<Category?> GetByTitleAsync(string title)
         {
             return await _context.Categories
-                .FirstOrDefaultAsync(c => c.Title.ToLower() == title.ToLower());
+                .FirstOrDefaultAsync(c => c.Title.Equals(title, StringComparison.OrdinalIgnoreCase));
         }
 
         public async Task<bool> ExistsAsync(int id)
@@ -56,7 +58,7 @@ namespace MyApp.Infrastructure.Repositories
         public async Task<bool> ExistsWithTitleAsync(string title, int? excludeId = null)
         {
             return await _context.Categories
-                .Where(c => c.Title.ToLower() == title.ToLower() 
+                .Where(c => c.Title.Equals(title, StringComparison.OrdinalIgnoreCase) 
                     && (excludeId == null || c.Id != excludeId))
                 .AnyAsync();
         }

@@ -2,6 +2,7 @@ using MyApp.Shared.DTOs;
 using System.Net.Http.Json;
 using Microsoft.Extensions.Logging;
 using MyApp.Base;
+using MyApp.Client.ApiClients.Interfaces;
 
 namespace MyApp.Client.ApiClients
 

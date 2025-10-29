@@ -76,7 +76,7 @@ namespace MyApp.Application.Features.Invoices.Handlers
             }
         }
 
-        private string GenerateInvoiceNumber()
+        private static string GenerateInvoiceNumber()
         {
             var timestamp = DateTimeOffset.UtcNow.ToString("yyyyMMddHHmmss");
 

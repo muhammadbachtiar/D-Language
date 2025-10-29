@@ -131,7 +131,7 @@ namespace MyApp.Infrastructure.Services
                     ClockSkew = TimeSpan.FromMinutes(_jwtSettings.ClockSkew)
                 };
 
-                tokenHandler.ValidateToken(token, tokenValidationParameters, out SecurityToken validatedToken);
+                tokenHandler.ValidateToken(token, tokenValidationParameters, out _);
                 return Task.FromResult(true);
             }
             catch (Exception ex)
@@ -144,7 +144,7 @@ namespace MyApp.Infrastructure.Services
         /// <summary>
         /// Build Claims untuk JWT Token
         /// </summary>
-        private List<Claim> BuildClaims(User user)
+        private static List<Claim> BuildClaims(User user)
         {
             var claims = new List<Claim>
             {

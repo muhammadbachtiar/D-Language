@@ -5,6 +5,7 @@ using MyApp.Application.Features.InvoiceItems.Commands;
 using MyApp.Domain.Entities;
 using MyApp.Application.Interfaces.Repositories;
 using Microsoft.Extensions.Logging;
+using MyApp.Base.Exceptions;
 
 namespace MyApp.Application.Features.InvoiceItems.Handlers
 {
@@ -30,21 +31,21 @@ namespace MyApp.Application.Features.InvoiceItems.Handlers
             if (!await _unitOfWork.InvoiceItems.InvoiceExistsAsync(request.InvoiceId))
             {
                 _logger.LogWarning("Invoice not found: {InvoiceId}", request.InvoiceId);
-                throw new InvalidOperationException("Invoice does not exist.");
+                throw new NotFoundException("Invoice does not exist.");
             }
 
             // Validate Course exists
             if (!await _unitOfWork.InvoiceItems.CourseExistsAsync(request.InvoiceItemDto.CourseId))
             {
                 _logger.LogWarning("Course not found: {CourseId}", request.InvoiceItemDto.CourseId);
-                throw new InvalidOperationException("Course does not exist.");
+                throw new NotFoundException("Course does not exist.");
             }
 
             // Validate Schedule exists
             if (!await _unitOfWork.InvoiceItems.ScheduleExistsAsync(request.InvoiceItemDto.ScheduleId))
             {
                 _logger.LogWarning("Schedule not found: {ScheduleId}", request.InvoiceItemDto.ScheduleId);
-                throw new InvalidOperationException("Schedule does not exist.");
+                throw new NotFoundException("Schedule does not exist.");
             }
 
             await _unitOfWork.BeginTransactionAsync();
@@ -73,7 +74,11 @@ namespace MyApp.Application.Features.InvoiceItems.Handlers
             {
                 await _unitOfWork.RollbackTransactionAsync();
                 _logger.LogError(ex, "Error creating invoice item");
-                throw;
+                throw new ExternalServiceException(
+                    "An error occurred while creating the invoice item.",
+                    ex,
+                    new { request.InvoiceId }
+                );
             }
         }
     }

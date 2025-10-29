@@ -23,12 +23,9 @@ namespace MyApp.Infrastructure.Repositories
             var query = _context.Users.AsQueryable();
             
             // Filter by role if provided
-            if (!string.IsNullOrEmpty(role))
+            if (!string.IsNullOrEmpty(role) && Enum.TryParse<UserRole>(role, true, out var userRole))
             {
-                if (Enum.TryParse<UserRole>(role, true, out var userRole))
-                {
-                    query = query.Where(u => u.Role == userRole);
-                }
+                query = query.Where(u => u.Role == userRole);
             }
             
             // Search by name or email

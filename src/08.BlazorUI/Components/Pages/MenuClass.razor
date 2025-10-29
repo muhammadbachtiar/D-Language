@@ -1,4 +1,3 @@
-@* @page "/menu-class" *@
 @page "/menu-class/{categoryId:int}"
 @using static MudBlazor.CategoryTypes
 @using System.Runtime.CompilerServices
@@ -33,6 +32,63 @@
         <MudItem xs="12" Class="mt-0 mb-6" Style="padding-left: 0px;">
             <MudText Align="Align.Center" Color="Color.Primary" Style="font-weight: 600; font-size: 24px;">Class for you</MudText>
         </MudItem>
+
+        @* Sorting and Filtering *@
+        <MudItem xs="12" Class="mb-6">
+            <MudPaper Class="pa-4" Elevation="1" Style="border-radius: 8px;">
+                <MudGrid Spacing="3" Justify="Justify.Center">
+                    
+                    <!-- Min Price -->
+                    <MudItem xs="12" sm="6" md="3">
+                        <MudTextField @bind-Value="minPrice"
+                                    Label="Min Price"
+                                    Variant="Variant.Outlined"
+                                    Adornment="Adornment.Start"
+                                    AdornmentText="IDR"
+                                    AdornmentColor="Color.Primary"
+                                    FullWidth="true" />
+                    </MudItem>
+
+                    <!-- Max Price -->
+                    <MudItem xs="12" sm="6" md="3">
+                        <MudTextField @bind-Value="maxPrice"
+                                    Label="Max Price"
+                                    Variant="Variant.Outlined"
+                                    Adornment="Adornment.Start"
+                                    AdornmentText="IDR"
+                                    AdornmentColor="Color.Primary"
+                                    FullWidth="true" />
+                    </MudItem>
+
+                    <!-- Sort Dropdown -->
+                    <MudItem xs="12" sm="6" md="3">
+                        <MudSelect T="int" @bind-Value="sortOption"
+                                Label="Sort by"
+                                Variant="Variant.Outlined"
+                                FullWidth="true">
+                            <MudSelectItem Value="0">Price</MudSelectItem>
+                            <MudSelectItem Value="1">Price: Low to High</MudSelectItem>
+                            <MudSelectItem Value="2">Price: High to Low</MudSelectItem>
+                        </MudSelect>
+                    </MudItem>
+
+                    <!-- Reset Button -->
+                    <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
+                        <MudButton Variant="Variant.Filled"
+                                Color="Color.Secondary"
+                                StartIcon="@Icons.Material.Filled.Refresh"
+                                OnClick="@ResetFilters"
+                                FullWidth="true"
+                                Style="border-radius: 8px; height: 55px; align-self: center;">
+                            Reset Filters
+                        </MudButton>
+                    </MudItem>
+                </MudGrid>
+            </MudPaper>
+        </MudItem>
+
+
+
         @if (isLoading)
         {
             <MudText Align="Align.Center">Loading courses...</MudText>
@@ -43,7 +99,7 @@
         }
         else
         {
-            @foreach (var course in courses) {
+            @foreach (var course in Courses) {
                 <MudItem xs="12" sm="6" md="4" Class="d-flex justify-center">
                     <CardClass
                         CourseId="@(course.Id)"
@@ -63,19 +119,12 @@
 
 @code {
     [Parameter] public int categoryId { get; set; }
+    private decimal? minPrice;
+    private decimal? maxPrice;
+    private int sortOption;
     private CategoryDto? category;
     private List<CourseDto>? courses;
     private bool isLoading = true;
-    private List<CourseDto> randomRecommendations = new();
-    
-    public class ApiResponse<T>
-    {
-        public bool Success { get; set; }
-        public string? Message { get; set; }
-        public T? Data { get; set; }
-        public object? Errors { get; set; }
-        public DateTimeOffset? Timestamp { get; set; }
-    }
 
     protected override async Task OnParametersSetAsync()
     {
@@ -87,34 +136,41 @@
         var coursesResponse = await Http.GetFromJsonAsync<ApiResponse<IEnumerable<CourseDto>>>($"api/courses/category/{categoryId}");
         if (coursesResponse?.Success == true && coursesResponse.Data != null) courses = coursesResponse.Data.ToList();
         
+        ResetFilters();
         isLoading = false;
     }
 
-    private static List<T> TakeRandom<T>(IList<T> source, int count)
+    private IEnumerable<CourseDto> Courses
     {
-        if (source == null || source.Count == 0) return new List<T>();
-        if (count >= source.Count) return source.ToList();
-
-        var rng = new Random();
-        // Fisher–Yates partial shuffle
-        var result = new List<T>(count);
-        var indices = Enumerable.Range(0, source.Count).ToArray();
-        for (int i = 0; i < count; i++)
+        get
         {
-            int j = rng.Next(i, source.Count);
-            int idx = indices[j];
-            indices[j] = indices[i];
-            result.Add(source[idx]);
+            if (courses == null) return Enumerable.Empty<CourseDto>();
+
+            var query = courses.AsEnumerable();
+
+            // Filter harga
+            if (minPrice.HasValue)
+                query = query.Where(c => c.Price >= minPrice.Value);
+            if (maxPrice.HasValue)
+                query = query.Where(c => c.Price <= maxPrice.Value);
+
+            // Sorting
+            query = sortOption switch
+            {
+                1 => query.OrderBy(c => c.Price),
+                2 => query.OrderByDescending(c => c.Price),
+                _ => query
+            };
+
+            return query;
         }
-        return result;
     }
 
-    @* private bool _open; *@
-    private Anchor _anchor;
-
-    private void OpenDrawer(Anchor anchor)
+    private void ResetFilters()
     {
-        @* _open = true; *@
-        _anchor = anchor;
+        minPrice = null;
+        maxPrice = null;
+        sortOption = 0;
     }
+
 }

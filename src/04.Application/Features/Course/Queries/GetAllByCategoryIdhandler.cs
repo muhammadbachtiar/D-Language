@@ -21,7 +21,6 @@ namespace MyApp.Application.Features.Courses.Handlers
 
         public async Task<List<CourseDto>> Handle(GetAllByCategoryIdQuery request, CancellationToken cancellationToken)
         {
-            // return await _courseRepository.GetAllByCategoryIdAsync(request.CategoryId);
             var courses = await _unitOfWork.Courses.GetAllByCategoryIdAsync(request.CategoryId);
 
             if (courses == null || !courses.Any())

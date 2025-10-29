@@ -1,3 +1,4 @@
+namespace MyApp.BlazorUI.Models;
 public class CartItemModel : CourseModel
 {
     public int CourseId { get; set; }

@@ -18,7 +18,7 @@
         <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Large" />
     </MudContainer>
 }
-else if (CartItems.Any())
+else if (CartItems.Count > 0)
 {
     <MudContainer MaxWidth="MaxWidth.Large" Class="mt-6 container">
         <MudStack Class="pa-0 mb-20" Spacing="1">
@@ -50,7 +50,18 @@ else if (CartItems.Any())
 else
 {
     <MudContainer MaxWidth="MaxWidth.Large" Class="d-flex justify-center align-center" Style="min-height: calc(100vh - 240px);">
-        <MudText Typo="Typo.h6" Align="Align.Center">Keranjang Kosong</MudText>
+        <MudPaper Class="empty-state-card-main pa-8" Elevation="0">
+            <MudStack AlignItems="AlignItems.Center" Spacing="3">
+                <MudIcon Icon="@Icons.Material.Filled.ShoppingCart" Size="Size.Large" Class="empty-state-icon-main" />
+                <MudText Typo="Typo.h6" Class="empty-state-title">Empty Cart</MudText>
+                <MudText Typo="Typo.body1" Align="Align.Center" Class="empty-state-text">
+                    There are no classes in your cart. Start exploring and add the classes you are interested in!
+                </MudText>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mt-2" Href="@AppRoutes.Home">
+                    Explore Classes
+                </MudButton>
+            </MudStack>
+        </MudPaper>
     </MudContainer>
 }
 
@@ -300,6 +311,35 @@ else
     .checkbox{
         width: fit-content;
     }
+
+    .empty-state-card-main {
+        background-color: #FAFAFA;
+        border: 2px dashed #E0E0E0;
+        border-radius: 16px;
+        max-width: 480px;
+        transition: all 0.3s ease;
+    }
+    
+    .empty-state-card-main:hover {
+        background-color: #F5F5F5;
+        border-color: #BDBDBD;
+        transform: translateY(-2px);
+    }
+
+    .empty-state-icon-main {
+        color: #9E9E9E;
+        font-size: 72px !important;
+    }
+
+    .empty-state-title {
+        color: #424242;
+        font-weight: 600;
+    }
+
+    .empty-state-text {
+        color: #616161;
+        font-weight: 500;
+    }
     @@media (max-width: 600px) {
         .line{
             margin-top: 4px;
@@ -314,6 +354,21 @@ else
         }
         .checkbox .mud-typography {
             font-size: 14px !important; 
+        }
+        .empty-state-card {
+            padding: 1.5rem !important;
+        }
+        
+        .empty-state-card-main {
+            padding: 2rem !important;
+        }
+        
+        .empty-state-icon {
+            font-size: 40px !important;
+        }
+        
+        .empty-state-icon-main {
+            font-size: 56px !important;
         }
     }
 </style>

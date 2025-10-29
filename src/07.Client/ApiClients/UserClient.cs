@@ -3,16 +3,18 @@ using MyApp.Base;
 using MyApp.Shared.DTOs;
 using System.Net.Http.Json;
 using System.Text.Json;
+using MyApp.Client.ApiClients.Interfaces;
 
 namespace MyApp.Client.ApiClients
-
 {
-
     public class UserApiClient : IUserApiClient
     {
         private readonly HttpClient _httpClient;
         private readonly ILogger<UserApiClient> _logger;
-
+        private static readonly JsonSerializerOptions _jsonSerializerOptions = new()
+        {
+            PropertyNameCaseInsensitive = true
+        };
         public UserApiClient(HttpClient httpClient, ILogger<UserApiClient> logger )
         {
             _httpClient = httpClient;
@@ -109,15 +111,15 @@ namespace MyApp.Client.ApiClients
 
                 var apiResponse = JsonSerializer.Deserialize<ApiResponse<UserDto>>(
                     responseContent,
-                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
+                    _jsonSerializerOptions
                 );
 
                 if (!response.IsSuccessStatusCode)
                 {
                     _logger.LogWarning("Update user failed: {Message}", apiResponse?.Message ?? "No message from server");
                 }
-                
-                return await response.Content.ReadFromJsonAsync<ApiResponse<UserDto>>();
+
+                return apiResponse;
             }
             catch (Exception ex)
             {

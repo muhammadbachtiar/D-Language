@@ -28,28 +28,43 @@ namespace MyApp.Application.Features.Invoices.Handlers
 
         public async Task<InvoiceDto> Handle(CheckoutCommand request, CancellationToken cancellationToken)
         {
+            _logger.LogInformation(
+                "Starting checkout process for UserId: {UserId} with {ItemCount} items.",
+                request.UserId, request.CartItemIds.Count);
+
             await _unitOfWork.BeginTransactionAsync();
 
             try
             {
-                _logger.LogInformation("Starting checkout for UserId: {UserId}, CartItemIds: {CartItemIds}",
-                    request.UserId, string.Join(", ", request.CartItemIds));
+                // Validasi payment method
+                var paymentMethod = await _unitOfWork.PaymentMethods.GetByIdAsync(request.PaymentMethodId);
+
+                if (paymentMethod == null)
+                {
+                    _logger.LogWarning("Checkout failed. PaymentMethod with ID {PaymentMethodId} not found. UserId: {UserId}",
+                        request.PaymentMethodId, request.UserId);
+                    throw new BusinessLogicException("Selected payment method is not found.");
+                }
+
+                if (!paymentMethod.IsActive)
+                {
+                    _logger.LogWarning("Checkout failed. PaymentMethod {PaymentMethodName} (ID: {PaymentMethodId}) is no longer active. UserId: {UserId}",
+                        paymentMethod.Title, request.PaymentMethodId, request.UserId);
+                    throw new BusinessLogicException($"Payment method '{paymentMethod.Title}' is no longer available.");
+                }
 
                 // 1. Ambil selected cart items
                 var selectedCartItems = await _unitOfWork.CartItems.GetByCartItemIdsAsync(request.CartItemIds, request.UserId);
                 var cartItemsList = selectedCartItems.ToList();
 
-                if (!cartItemsList.Any())
+                if (cartItemsList.Count == 0)
                 {
                     _logger.LogWarning("No valid cart items found for checkout. UserId: {UserId}", request.UserId);
                     throw new BusinessLogicException("No items selected for checkout");
                 }
 
-                _logger.LogInformation("Found {Count} cart items to checkout", cartItemsList.Count);
-
                 // 2. Hitung total amount
                 decimal totalAmount = cartItemsList.Sum(ci => ci.Course?.Price ?? 0);
-                _logger.LogInformation("Total amount: {TotalAmount}", totalAmount);
 
                 // 3. Buat invoice
                 var invoice = new Invoice
@@ -65,9 +80,6 @@ namespace MyApp.Application.Features.Invoices.Handlers
 
                 await _unitOfWork.Invoices.CreateAsync(invoice);
                 await _unitOfWork.SaveChangesAsync();
-
-                _logger.LogInformation("Invoice created: {InvoiceNumber} (ID: {InvoiceId})",
-                    invoice.NumberInvoice, invoice.Id);
 
                 // 4. Buat invoice items
                 foreach (var cartItem in cartItemsList)
@@ -88,7 +100,6 @@ namespace MyApp.Application.Features.Invoices.Handlers
                 }
 
                 await _unitOfWork.SaveChangesAsync();
-                _logger.LogInformation("Created {Count} invoice items", cartItemsList.Count);
 
                 // 5. Salin ke MyCourse
                 foreach (var cartItem in cartItemsList)
@@ -113,9 +124,6 @@ namespace MyApp.Application.Features.Invoices.Handlers
                         myCourse.UpdatedAt = DateTimeOffset.UtcNow;
 
                         await _unitOfWork.MyCourses.CreateAsync(myCourse);
-
-                        _logger.LogInformation("MyCourse added: User {UserId}, Course {CourseId}, Schedule {ScheduleId}",
-                            request.UserId, cartItem.CourseId, cartItem.ScheduleId);
                     }
                     else
                     {
@@ -125,7 +133,6 @@ namespace MyApp.Application.Features.Invoices.Handlers
                 }
 
                 await _unitOfWork.SaveChangesAsync();
-                _logger.LogInformation("All MyCourses saved successfully");
 
                 // 6. Hapus selected cart items
                 foreach (var cartItem in cartItemsList)
@@ -134,21 +141,26 @@ namespace MyApp.Application.Features.Invoices.Handlers
                 }
                 await _unitOfWork.SaveChangesAsync();
 
-                _logger.LogInformation("Removed {Count} cart items", cartItemsList.Count);
-
                 // Commit transaction
                 await _unitOfWork.CommitTransactionAsync();
-                _logger.LogInformation("Transaction committed successfully");
 
                 // Load dengan details untuk response
                 var createdInvoice = await _unitOfWork.Invoices.GetByIdWithDetailsAsync(invoice.Id);
 
-                _logger.LogInformation("Checkout completed successfully - Invoice: {InvoiceNumber}", invoice.NumberInvoice);
+                _logger.LogInformation(
+                    "Checkout completed successfully for UserId {UserId} - Invoice: {InvoiceNumber} (ID: {InvoiceId})",
+                     request.UserId, invoice.NumberInvoice, invoice.Id);
 
                 return _mapper.Map<InvoiceDto>(createdInvoice);
             }
             catch (Exception ex)
             {
+                if (ex is BusinessLogicException)
+                {
+                    _logger.LogWarning("Checkout business logic failed - UserId: {UserId}, Message: {Message}", request.UserId, ex.Message);
+                    throw;
+                }
+                
                 await _unitOfWork.RollbackTransactionAsync();
                 _logger.LogError(ex, "CHECKOUT ERROR - UserId: {UserId}, Message: {Message}", request.UserId, ex.Message);
                 throw new ExternalServiceException(
@@ -159,12 +171,11 @@ namespace MyApp.Application.Features.Invoices.Handlers
             }
         }
 
-        private string GenerateInvoiceNumber()
+        private static string GenerateInvoiceNumber()
         {
             var timestamp = DateTimeOffset.UtcNow.ToString("yyyyMMddHHmmss");
 
-            // PERBAIKAN 2: Gunakan RandomNumberGenerator yang aman
-            var randomBytes = new byte[4]; // 4 bytes untuk integer
+            var randomBytes = new byte[4]; 
             using (var rng = RandomNumberGenerator.Create())
             {
                 rng.GetBytes(randomBytes);

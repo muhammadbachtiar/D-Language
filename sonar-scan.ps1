@@ -8,7 +8,7 @@ Write-Host "==============================================" -ForegroundColor Cya
 $PROJECT_KEY = "DLanguage"
 $PROJECT_NAME = "DLanguage"
 $SONAR_HOST = "http://localhost:9000"
-$SONAR_TOKEN = "sqa_24d760eab4d83359b62317c0e2185a3fc79c9fd5"
+$SONAR_TOKEN = "token"
 
 # Check if SonarQube is running
 Write-Host ""

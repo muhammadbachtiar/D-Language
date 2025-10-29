@@ -87,12 +87,12 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
         NotifyAuthenticationStateChanged(Task.FromResult(new AuthenticationState(user)));
     }
     
-    private ClaimsPrincipal BuildClaimsPrincipal(string token)
+    private static ClaimsPrincipal BuildClaimsPrincipal(string token)
     {
         var handler = new JwtSecurityTokenHandler();
         var jwtToken = handler.ReadJwtToken(token);
         var claims = new List<Claim>();
-
+        
         foreach (var claim in jwtToken.Claims)
         {
             if (claim.Type == "http://schemas.microsoft.com/ws/2008/06/identity/claims/role" ||
@@ -107,7 +107,7 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
         return new ClaimsPrincipal(identity);
     }
 
-    private bool IsTokenValid(string token)
+    private static bool IsTokenValid(string token)
     {
         try
         {
