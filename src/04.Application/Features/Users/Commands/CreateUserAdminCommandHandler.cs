@@ -6,6 +6,7 @@ using MyApp.Domain.Entities;
 using MyApp.Application.Features.Users.Commands;
 using MyApp.Application.Interfaces.Repositories;
 using Microsoft.Extensions.Logging;
+using MyApp.Base.Exceptions;
 
 namespace MyApp.Application.Features.Users.Handlers
 {
@@ -36,7 +37,7 @@ namespace MyApp.Application.Features.Users.Handlers
             if (existingUser != null)
             {
                 _logger.LogWarning("Attempt to create user with existing email: {Email}", request.UserDto.Email);
-                throw new InvalidOperationException("Email is already in use.");
+                throw new BusinessLogicException("Email is already in use.");
             }
 
             await _unitOfWork.BeginTransactionAsync();
@@ -66,7 +67,11 @@ namespace MyApp.Application.Features.Users.Handlers
             {
                 await _unitOfWork.RollbackTransactionAsync();
                 _logger.LogError(ex, "Error creating user (admin-created) with email: {Email}", request.UserDto.Email);
-                throw;
+                throw new ExternalServiceException(
+                    "An error occurred while creating the user.",
+                    ex,
+                    new { request.UserDto.Email }
+                );
             }
         }
     }

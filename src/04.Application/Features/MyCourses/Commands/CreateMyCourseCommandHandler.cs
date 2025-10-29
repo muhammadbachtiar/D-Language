@@ -5,6 +5,7 @@ using MyApp.Application.Features.MyCourses.Commands;
 using MyApp.Domain.Entities;
 using MyApp.Application.Interfaces.Repositories;
 using Microsoft.Extensions.Logging;
+using MyApp.Base.Exceptions;
 
 namespace MyApp.Application.Features.MyCourses.Handlers
 {
@@ -30,21 +31,21 @@ namespace MyApp.Application.Features.MyCourses.Handlers
             if (!await _unitOfWork.MyCourses.UserExistsAsync(request.MyCourseDto.UserId))
             {
                 _logger.LogWarning("User not found: {UserId}", request.MyCourseDto.UserId);
-                throw new InvalidOperationException("User does not exist.");
+                throw new NotFoundException("User does not exist.");
             }
 
             // Validate Course exists
             if (!await _unitOfWork.MyCourses.CourseExistsAsync(request.MyCourseDto.CourseId))
             {
                 _logger.LogWarning("Course not found: {CourseId}", request.MyCourseDto.CourseId);
-                throw new InvalidOperationException("Course does not exist.");
+                throw new NotFoundException("Course does not exist.");
             }
 
             // Validate Schedule exists
             if (!await _unitOfWork.MyCourses.ScheduleExistsAsync(request.MyCourseDto.ScheduleId))
             {
                 _logger.LogWarning("Schedule not found: {ScheduleId}", request.MyCourseDto.ScheduleId);
-                throw new InvalidOperationException("Schedule does not exist.");
+                throw new NotFoundException("Schedule does not exist.");
             }
 
             // Check if already exists
@@ -55,7 +56,7 @@ namespace MyApp.Application.Features.MyCourses.Handlers
             {
                 _logger.LogWarning("MyCourse already exists for User: {UserId}, Course: {CourseId}, Schedule: {ScheduleId}",
                     request.MyCourseDto.UserId, request.MyCourseDto.CourseId, request.MyCourseDto.ScheduleId);
-                throw new InvalidOperationException("You already have this course with this schedule.");
+                throw new BusinessLogicException("You already have this course with this schedule.");
             }
 
             await _unitOfWork.BeginTransactionAsync();
@@ -83,7 +84,11 @@ namespace MyApp.Application.Features.MyCourses.Handlers
             {
                 await _unitOfWork.RollbackTransactionAsync();
                 _logger.LogError(ex, "Error creating MyCourse");
-                throw;
+                throw new ExternalServiceException(
+                    "An error occurred while enrolling the course.",
+                    ex,
+                    new { request.MyCourseDto.UserId, request.MyCourseDto.CourseId }
+                );
             }
         }
     }

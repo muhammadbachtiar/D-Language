@@ -6,6 +6,7 @@ using MyApp.Application.Features.Users.Commands;
 using MyApp.Domain.Entities;
 using MyApp.Application.Interfaces.Repositories;
 using Microsoft.Extensions.Logging;
+using MyApp.Base.Exceptions;
 
 namespace MyApp.Application.Features.Users.Handlers
 {
@@ -33,7 +34,7 @@ namespace MyApp.Application.Features.Users.Handlers
             if (await _unitOfWork.Users.ExistsWithEmailAsync(request.UserDto.Email))
             {
                 _logger.LogWarning("Attempt to create user with existing email: {Email}", request.UserDto.Email);
-                throw new InvalidOperationException("Email is already in use.");
+                throw new NotFoundException("Email is already in use.");
             }
 
             await _unitOfWork.BeginTransactionAsync();
@@ -46,7 +47,7 @@ namespace MyApp.Application.Features.Users.Handlers
                 if (!result.Succeeded)
                 {
                     var errors = string.Join(", ", result.Errors.Select(e => e.Description));
-                    throw new InvalidOperationException($"Failed to create user: {errors}");
+                    throw new BusinessLogicException($"Failed to create user: {errors}");
                 }
 
                 // Create cart for user
@@ -64,7 +65,11 @@ namespace MyApp.Application.Features.Users.Handlers
             {
                 await _unitOfWork.RollbackTransactionAsync();
                 _logger.LogError(ex, "Error creating user and cart for email: {Email}", request.UserDto.Email);
-                throw;
+                throw new ExternalServiceException(
+                    "An error occurred while creating the user.",
+                    ex,
+                    new { request.UserDto.Email }
+                );
             }
         }
     }
