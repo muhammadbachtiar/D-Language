@@ -115,18 +115,33 @@ else
     private Anchor _anchor;
     private bool _drawerOpen = true;
     private int cartCount = 0;
+    private bool _isPrerendering = true;
     
     protected override async Task OnInitializedAsync()
     {
-        @* await LoadCartCount(); *@
-        // 1. Load initial dari API
-        await LoadCartCountFromApi();
+        // Detect prerendering
+        _isPrerendering = !OperatingSystem.IsBrowser();
+        
+        if (_isPrerendering)
+        {
+            Console.WriteLine("🔄 NavBar PRERENDERING: Skipping cart load");
+            return;
+        }
 
-        // 2. Set local value dari CartState (jika CartState sudah punya nilai)
+        // Set local value dari CartState
         cartCount = CartState.Count;
 
-        // 3. Subscribe callback async agar navbar menerima update
+        // Subscribe callback async
         CartState.Subscribe(OnCartChangedAsync);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && IsLogin && !_isPrerendering)
+        {
+            // Load cart count after first render (when JS is available)
+            await LoadCartCountFromApi();
+        }
     }
 
     private async Task LoadCartCountFromApi()
@@ -134,13 +149,39 @@ else
         try
         {
             var json = await Http.GetFromJsonAsync<System.Text.Json.JsonElement>("api/cart/my-cart");
-            if (json.ValueKind != System.Text.Json.JsonValueKind.Object) { cartCount = 0; CartState.SetCount(0); return; }
-            if (!json.TryGetProperty("data", out var data)) { cartCount = 0; CartState.SetCount(0); return; }
-            if (!data.TryGetProperty("cartItems", out var cartItems)) { cartCount = 0; CartState.SetCount(0); return; }
+            if (json.ValueKind != System.Text.Json.JsonValueKind.Object) 
+            { 
+                cartCount = 0; 
+                CartState.SetCount(0); 
+                return; 
+            }
+            if (!json.TryGetProperty("data", out var data)) 
+            { 
+                cartCount = 0; 
+                CartState.SetCount(0); 
+                return; 
+            }
+            if (!data.TryGetProperty("cartItems", out var cartItems)) 
+            { 
+                cartCount = 0; 
+                CartState.SetCount(0); 
+                return; 
+            }
 
-            cartCount = cartItems.ValueKind == System.Text.Json.JsonValueKind.Array ? cartItems.GetArrayLength() : 0;
-            // sinkronkan ke CartState sehingga subscribers lain juga tersinkron
+            cartCount = cartItems.ValueKind == System.Text.Json.JsonValueKind.Array 
+                ? cartItems.GetArrayLength() 
+                : 0;
+            
+            // Sinkronkan ke CartState
             CartState.SetCount(cartCount);
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+        {
+            // Silent fail untuk 401 - user belum login atau token expired
+            Console.WriteLine("Cart load: Unauthorized (expected during prerender or logout)");
+            cartCount = 0;
+            CartState.SetCount(0);
         }
         catch (Exception ex)
         {
@@ -152,7 +193,6 @@ else
 
     private async Task OnCartChangedAsync()
     {
-        // Ambil nilai terbaru dari CartState dan render ulang
         cartCount = CartState.Count;
         await InvokeAsync(StateHasChanged);
     }
@@ -162,31 +202,12 @@ else
         CartState.Unsubscribe(OnCartChangedAsync);
     }
 
-
-
-    
-    @* private async Task LoadCartCount()
-    {
-        try
-        {
-            var json = await Http.GetFromJsonAsync<JsonElement>("api/cart/my-cart");
-            var data = json.GetProperty("data");
-            var cartItems = data.GetProperty("cartItems");
-            cartCount = cartItems.GetArrayLength();
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error loading cart: {ex.Message}");
-            cartCount = 0;
-        }
-    } *@
-
-
     private void OpenDrawer(Anchor anchor)
     {
         _open = true;
         _anchor = anchor;
     }
+    
     private async Task HandleLogout()
     {
         try

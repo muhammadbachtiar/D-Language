@@ -1,5 +1,5 @@
 ﻿@inject MudTheme AppTheme
-@rendermode interactiveServerWithoutPrerendering
+@rendermode InteractiveServer
 @using Microsoft.AspNetCore.Components.Authorization
 
 @* MudBlazor Providers - Must be at this level to work with InteractiveServer pages *@
@@ -30,7 +30,4 @@
 
 @code {
     private bool _isDark = false; 
-
-    private static IComponentRenderMode interactiveServerWithoutPrerendering = 
-        new InteractiveServerRenderMode(prerender: false);
 }

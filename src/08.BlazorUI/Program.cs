@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Authorization;
 using MyApp.Client.ApiClients;
 using MyApp.Client.ApiClients.Interfaces;
 using MyApp.Client.ApiClients.Auth;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.

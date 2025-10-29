@@ -8,7 +8,6 @@ using MyApp.Base;
 
 namespace MyApp.Client.ApiClients.Auth;
 
-
 public class CustomAuthStateProvider : AuthenticationStateProvider
 {
     private readonly ProtectedLocalStorage _protectedLocalStorage;
@@ -26,18 +25,21 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
     {
         try
         {
-            var tokenResult = await _protectedLocalStorage.GetAsync<string>("authToken");
-
-            if (!tokenResult.Success || string.IsNullOrEmpty(tokenResult.Value))
+            // SAFE GUARD: Skip during prerendering
+            var tokenResult = await SafeGetFromStorage("authToken");
+            
+            if (string.IsNullOrEmpty(tokenResult))
             {
+                Console.WriteLine("No token found - returning anonymous");
                 return new AuthenticationState(new ClaimsPrincipal(new ClaimsIdentity()));
             }
 
-            var token = tokenResult.Value;
+            var token = tokenResult;
 
             if (!IsTokenValid(token))
             {
-                await NotifyUserLogoutAsync();
+                Console.WriteLine("Token invalid - returning anonymous (not forcing logout during prerender)");
+                // DON'T force logout during prerendering - just return anonymous
                 return new AuthenticationState(new ClaimsPrincipal(new ClaimsIdentity()));
             }
 
@@ -46,9 +48,9 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
             _httpClient.DefaultRequestHeaders.Authorization = 
                 new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
 
-            // Start silent refresh background task
             StartSilentRefresh(token);
 
+            Console.WriteLine($"User authenticated: {user.Identity?.Name ?? "Unknown"}");
             return new AuthenticationState(user);
         }
         catch (Exception ex)
@@ -58,11 +60,56 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
         }
     }
 
+    // Helper method to safely get from storage during prerendering
+    private async Task<string?> SafeGetFromStorage(string key)
+    {
+        try
+        {
+            var result = await _protectedLocalStorage.GetAsync<string>(key);
+            return result.Success ? result.Value : null;
+        }
+        catch (InvalidOperationException ex) when (ex.Message.Contains("JavaScript interop"))
+        {
+            // During prerendering, JS interop not available
+            Console.WriteLine($"PRERENDERING: JS Interop not available for {key}");
+            return null;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Storage error for {key}: {ex.Message}");
+            return null;
+        }
+    }
+
+    private async Task SafeSetInStorage(string key, string value)
+    {
+        try
+        {
+            await _protectedLocalStorage.SetAsync(key, value);
+        }
+        catch (InvalidOperationException ex) when (ex.Message.Contains("JavaScript interop"))
+        {
+            Console.WriteLine($"PRERENDERING: Cannot set {key} during prerender");
+        }
+    }
+
+    private async Task SafeDeleteFromStorage(string key)
+    {
+        try
+        {
+            await _protectedLocalStorage.DeleteAsync(key);
+        }
+        catch (InvalidOperationException ex) when (ex.Message.Contains("JavaScript interop"))
+        {
+            Console.WriteLine($"PRERENDERING: Cannot delete {key} during prerender");
+        }
+    }
+
     public async Task NotifyUserAuthenticationAsync(string token)
     {
         try
         {
-            await _protectedLocalStorage.SetAsync("authToken", token);
+            await SafeSetInStorage("authToken", token);
             _lastKnownToken = token;
             var user = BuildClaimsPrincipal(token);
             NotifyAuthenticationStateChanged(Task.FromResult(new AuthenticationState(user)));
@@ -78,8 +125,8 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
     {
         StopSilentRefresh();
         _lastKnownToken = null;
-        await _protectedLocalStorage.DeleteAsync("authToken");
-        await _protectedLocalStorage.DeleteAsync("refreshToken");
+        await SafeDeleteFromStorage("authToken");
+        await SafeDeleteFromStorage("refreshToken");
 
         var identity = new ClaimsIdentity();
         var user = new ClaimsPrincipal(identity);
@@ -131,7 +178,6 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
         var handler = new JwtSecurityTokenHandler();
         var jwtToken = handler.ReadJwtToken(token);
         
-        // Refresh 1 menit sebelum expired
         var expiresIn = jwtToken.ValidTo - DateTime.UtcNow;
         var refreshIn = expiresIn.TotalSeconds - 60;
 
@@ -155,16 +201,16 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
         {
             await Task.Delay(TimeSpan.FromSeconds(delaySeconds), cancellationToken);
 
-            var refreshTokenResult = await _protectedLocalStorage.GetAsync<string>("refreshToken");
+            var refreshToken = await SafeGetFromStorage("refreshToken");
             
-            if (!refreshTokenResult.Success || string.IsNullOrEmpty(refreshTokenResult.Value))
+            if (string.IsNullOrEmpty(refreshToken))
             {
                 await NotifyUserLogoutAsync();
                 return;
             }
 
             var refreshResponse = await _httpClient.PostAsJsonAsync("api/auth/refresh-token", 
-                new { AccessToken = _lastKnownToken, RefreshToken = refreshTokenResult.Value }, cancellationToken);
+                new { AccessToken = _lastKnownToken, RefreshToken = refreshToken }, cancellationToken);
 
             if (refreshResponse.IsSuccessStatusCode)
             {
@@ -172,29 +218,22 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
                 
                 if (result?.Data?.AccessToken != null)
                 {
-                    // Simpan Access Token BARU
-                    await _protectedLocalStorage.SetAsync("authToken", result.Data.AccessToken);
+                    await SafeSetInStorage("authToken", result.Data.AccessToken);
 
-                    // Cek dan simpan Refresh Token BARU jika ada
                     if (!string.IsNullOrEmpty(result.Data.RefreshToken))
                     {
-                        await _protectedLocalStorage.SetAsync("refreshToken", result.Data.RefreshToken);
-                        Console.WriteLine("🔄 New refresh token stored.");
-                    }
-                    else
-                    {
-                        Console.WriteLine("ℹ️ Server did not return a new refresh token.");
+                        await SafeSetInStorage("refreshToken", result.Data.RefreshToken);
+                        Console.WriteLine("New refresh token stored.");
                     }
 
                     await NotifyUserAuthenticationAsync(result.Data.AccessToken);
                     
-                    Console.WriteLine("✅ Token refreshed silently");
+                    Console.WriteLine("Token refreshed silently");
                     return;
                 }
             }
 
-            // Refresh failed = logout
-            Console.WriteLine("⚠️ Silent refresh failed - logging out");
+            Console.WriteLine("Silent refresh failed - logging out");
             await NotifyUserLogoutAsync();
         }
         catch (OperationCanceledException)
@@ -212,11 +251,11 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
     {
         try
         {
-            var tokenResult = await _protectedLocalStorage.GetAsync<string>("authToken");
-            if (!tokenResult.Success || string.IsNullOrEmpty(tokenResult.Value))
+            var token = await SafeGetFromStorage("authToken");
+            if (string.IsNullOrEmpty(token))
                 return false;
 
-            return IsTokenValid(tokenResult.Value);
+            return IsTokenValid(token);
         }
         catch
         {

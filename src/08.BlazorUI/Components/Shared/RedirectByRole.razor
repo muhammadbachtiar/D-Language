@@ -1,42 +1,86 @@
 @inject NavigationManager Navigation
 @using Microsoft.AspNetCore.Components.Authorization
-
+@using Microsoft.AspNetCore.Components.Web
 @inject CustomAuthStateProvider AuthStateProvider
+@inject IJSRuntime JSRuntime
+
 @code {
     [CascadingParameter]
     private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
 
+    private bool _isPrerendering = true;
+
     protected override async Task OnInitializedAsync()
     {
-
-        var isTokenValid = await AuthStateProvider.ValidateCurrentTokenAsync();
+        // Detect if we're prerendering
+        _isPrerendering = !OperatingSystem.IsBrowser();
         
-        if (!isTokenValid)
+        // Skip redirect logic during prerendering
+        if (_isPrerendering)
         {
-            Console.WriteLine("⚠️ Token not valid - forcing logout");
-            await AuthStateProvider.NotifyUserLogoutAsync();
-            Navigation.NavigateTo(AppRoutes.Login, true);
+            Console.WriteLine("🔄 PRERENDERING: Skipping redirect logic");
             return;
         }
 
-        if (AuthenticationStateTask == null) return;
-        
-        var authState = await AuthenticationStateTask;
-        var user = authState.User;
+        await PerformRedirect();
+    }
 
-        if (user.Identity?.IsAuthenticated == true)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Only perform redirect after first render (when JS is available)
+        if (firstRender && _isPrerendering)
         {
-            if (user.IsInRole("Admin"))
+            _isPrerendering = false;
+            await PerformRedirect();
+        }
+    }
+
+    private async Task PerformRedirect()
+    {
+        try
+        {
+            var isTokenValid = await AuthStateProvider.ValidateCurrentTokenAsync();
+            
+            if (!isTokenValid)
             {
-                Navigation.NavigateTo(AppRoutes.AdminDashboard, true);
+                Console.WriteLine("⚠️ Token not valid - redirecting to login");
+                Navigation.NavigateTo(AppRoutes.Login, true);
+                return;
+            }
+
+            if (AuthenticationStateTask == null)
+            {
+                Navigation.NavigateTo(AppRoutes.Login, true);
+                return;
+            }
+            
+            var authState = await AuthenticationStateTask;
+            var user = authState.User;
+
+            Console.WriteLine($"User authenticated: {user.Identity?.IsAuthenticated}");
+            
+            if (user.Identity?.IsAuthenticated == true)
+            {
+                if (user.IsInRole("Admin"))
+                {
+                    Console.WriteLine("User role: Admin - Redirecting to Dashboard");
+                    Navigation.NavigateTo(AppRoutes.AdminDashboard, true);
+                }
+                else
+                {
+                    Console.WriteLine("User role: User - Redirecting to Home");
+                    Navigation.NavigateTo(AppRoutes.Home, true);
+                }
             }
             else
             {
-                Navigation.NavigateTo(AppRoutes.Home, true);
+                Console.WriteLine("User not authenticated - Redirecting to Login");
+                Navigation.NavigateTo(AppRoutes.Login, true);
             }
         }
-        else
+        catch (Exception ex)
         {
+            Console.WriteLine($"Error in redirect: {ex.Message}");
             Navigation.NavigateTo(AppRoutes.Login, true);
         }
     }
