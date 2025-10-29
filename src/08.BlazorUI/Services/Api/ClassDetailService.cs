@@ -2,13 +2,13 @@ using MyApp.Shared.DTOs;
 using MyApp.BlazorUI.Services.State;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using MyApp.Base;
 using MyApp.WebAPI.Models;
+using MyApp.BlazorUI.Constants;
 
 namespace MyApp.BlazorUI.Services.Api
 {
@@ -255,13 +255,13 @@ namespace MyApp.BlazorUI.Services.Api
             }
         }
 
-        private static List<T> TakeRandom<T>(IList<T> source, int count)
+        private static List<CourseDto> TakeRandom(List<CourseDto> source, int count)
         {
-            if (source == null || source.Count == 0) return new List<T>();
+            if (source == null || source.Count == 0) return new List<CourseDto>();
             if (count >= source.Count) return source.ToList();
 
             var rng = new Random();
-            var result = new List<T>(count);
+            var result = new List<CourseDto>(count);
             var indices = Enumerable.Range(0, source.Count).ToArray();
             for (int i = 0; i < count; i++)
             {

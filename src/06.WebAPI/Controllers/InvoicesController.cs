@@ -145,7 +145,7 @@ namespace MyApp.WebAPI.Controllers
                     return Unauthorized(ApiResponse<object>.ErrorResult("Invalid user authentication"));
                 }
 
-                if (checkoutDto.CartItemIds == null || !checkoutDto.CartItemIds.Any())
+                if (checkoutDto.CartItemIds == null || checkoutDto.CartItemIds.Count==0)
                 {
                     _logger.LogWarning("No cart items selected for checkout");
                     return BadRequest(ApiResponse<object>.ErrorResult("Please select at least one item to checkout"));

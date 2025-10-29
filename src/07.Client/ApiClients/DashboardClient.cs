@@ -4,15 +4,16 @@ using MyApp.Client.ApiClients.Interfaces;
 using MyApp.Shared.DTOs;
 using System.Text.Json;
 
-
 namespace MyApp.Client.ApiClients
 {
-  
-
     public class DashboardApiClient : IDashboardApiClient
     {
         private readonly HttpClient _httpClient;
         private readonly ILogger<DashboardApiClient> _logger;
+        private static readonly JsonSerializerOptions _jsonSerializerOptions = new()
+        {
+            PropertyNameCaseInsensitive = true
+        };
         public DashboardApiClient(
             HttpClient httpClient,
             ILogger<DashboardApiClient> logger)
@@ -31,10 +32,7 @@ namespace MyApp.Client.ApiClients
                 {
                     var json = await response.Content.ReadAsStringAsync();
 
-                    var result = JsonSerializer.Deserialize<ApiResponse<DashboardDto>>(json, new JsonSerializerOptions
-                    {
-                        PropertyNameCaseInsensitive = true
-                    });
+                    var result = JsonSerializer.Deserialize<ApiResponse<DashboardDto>>(json, _jsonSerializerOptions);
 
                     return result?.Data;
                 }
@@ -59,10 +57,7 @@ namespace MyApp.Client.ApiClients
                 {
                     var json = await response.Content.ReadAsStringAsync();
 
-                    var result = JsonSerializer.Deserialize<ApiResponse<List<CategorySalesDataDto>>>(json, new JsonSerializerOptions
-                    {
-                        PropertyNameCaseInsensitive = true
-                    });
+                    var result = JsonSerializer.Deserialize<ApiResponse<List<CategorySalesDataDto>>>(json, _jsonSerializerOptions);
 
                     return result?.Data;
                 }

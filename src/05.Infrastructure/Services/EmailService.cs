@@ -48,7 +48,7 @@ namespace MyApp.Infrastructure.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to send email to {Email}", toEmail);
-                throw;
+                throw new InvalidOperationException($"Failed to send email to {toEmail}. See inner exception for details.", ex);
             }
         }
 

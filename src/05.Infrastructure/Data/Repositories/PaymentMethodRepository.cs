@@ -29,7 +29,7 @@ namespace MyApp.Infrastructure.Repositories
         public async Task<PaymentMethod?> GetByTitleAsync(string title)
         {
             return await _context.PaymentMethods
-                .FirstOrDefaultAsync(pm => pm.Title.ToLower() == title.ToLower());
+                .FirstOrDefaultAsync(pm => pm.Title.Equals(title, StringComparison.OrdinalIgnoreCase));
         }
 
         public async Task<bool> ExistsAsync(int id)
@@ -40,7 +40,7 @@ namespace MyApp.Infrastructure.Repositories
         public async Task<bool> ExistsWithTitleAsync(string title, int? excludeId = null)
         {
             return await _context.PaymentMethods
-                .Where(pm => pm.Title.ToLower() == title.ToLower() 
+                .Where(pm => pm.Title.Equals(title, StringComparison.OrdinalIgnoreCase) 
                     && (excludeId == null || pm.Id != excludeId))
                 .AnyAsync();
         }

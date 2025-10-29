@@ -33,7 +33,6 @@ namespace MyApp.Application.Features.MyCourses.Handlers
                 throw new NotFoundException("MyCourse does not exist.");
             }
 
-            // Validate User exists
             if (!await _unitOfWork.MyCourses.UserExistsAsync(request.MyCourseDto.UserId))
             {
                 _logger.LogWarning("User not found: {UserId}", request.MyCourseDto.UserId);

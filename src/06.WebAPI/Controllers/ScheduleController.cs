@@ -27,7 +27,14 @@ namespace MyApp.WebAPI.Controllers
         {
             try
             {
-                _logger.LogInformation("Fetching schedules{0}", courseId.HasValue ? $" for CourseId = {courseId}" : "");
+                if (courseId.HasValue)
+                {
+                    _logger.LogInformation("Fetching schedules for CourseId = {CourseId}", courseId.Value);
+                }
+                else
+                {
+                    _logger.LogInformation("Fetching all schedules");
+                }
 
                 var query = new GetAllSchedulesQuery(courseId);
                 var schedules = await _mediator.Send(query);
