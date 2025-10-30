@@ -1,5 +1,7 @@
 @using System.ComponentModel.DataAnnotations
 @inject IWebHostEnvironment WebHostEnvironment
+
+@inject IPaymentMethodApiClient PaymentMethodApiClient
 @inject ISnackbar Snackbar
 @using System.Text.RegularExpressions
 
@@ -9,12 +11,9 @@
     </TitleContent>
     <DialogContent>
         <MudForm @ref="_form" Model="@Model" Class="gap-4 d-flex flex-column">
-            <MudTextField @bind-Value="Model.Title"
-                          For="@(() => Model.Title)"
-                          Label="Payment Name"
-                          Variant="Variant.Outlined"
-                          Immediate="true"
-                          Validation="@(new Func<string, IEnumerable<string>>(ValidateTitle))" />
+            <MudTextField @bind-Value="Model.Title" @bind-Value:after="UpdateCanSaveState" For="@(() => Model.Title)"
+                Label="Payment Name" Variant="Variant.Outlined" Immediate="true"
+                Validation="@(new Func<string, IEnumerable<string>>(ValidateTitle))" />
 
             <ImageUpload FileChanged="OnFileSelectedInDialog" />
 
@@ -22,20 +21,23 @@
             {
                 <MudText Typo="Typo.body2">File dipilih: <strong>@_selectedFile.Name</strong></MudText>
             }
-            
-            <MudSwitch T="bool"
-                       @bind-Value="Model.IsActive"
-                       Color="Color.Success"
-                       Label="@(Model.IsActive ? "Active" : "Inactive")" />
+
+            @if (!string.IsNullOrEmpty(_errorMessage))
+            {
+                <MudAlert Severity="Severity.Error" Class="mb-4 mt-3">
+                    @_errorMessage
+                </MudAlert>
+            }
+
+            <MudSwitch T="bool" @bind-Value="Model.IsActive" Color="Color.Success"
+                Label="@(Model.IsActive ? "Active" : "Inactive")" />
         </MudForm>
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Text" OnClick="@Cancel">Cancel</MudButton>
-        <MudButton Variant="Variant.Filled"
-                   Color="Color.Primary"
-                   Disabled="@(!(_form?.IsValid ?? false) || _selectedFile == null)"
-                   OnClick="@Save">
-            Create
+        <MudButton Variant="Variant.Filled" Color="Color.Primary"
+            Disabled="@(!_canSave || _selectedFile == null || _isSubmitting)" OnClick="@SubmitAsync">
+            @(_isSubmitting ? "Creating..." : "Create")
         </MudButton>
     </DialogActions>
 </MudDialog>
@@ -47,56 +49,101 @@
     private MudForm? _form;
     private AddPaymentModel Model { get; set; } = new();
     private IBrowserFile? _selectedFile;
-    
+
+    private bool _canSave = false;
+
+    private bool _isSubmitting = false;
+    private string? _errorMessage;
+
     private void OnFileSelectedInDialog(IBrowserFile? file)
     {
         _selectedFile = file;
         StateHasChanged();
     }
-    
-    private async Task Save()
+
+    private async Task SubmitAsync()
     {
-        await _form!.Validate();
+        if (_form == null) return;
+
+        await _form.Validate();
         if (!_form.IsValid) return;
 
         if (_selectedFile is null)
         {
-            Snackbar.Add("Harap pilih file logo.", Severity.Warning, opt => { opt.SnackbarVariant = Variant.Filled; });
+            _errorMessage = "Harap pilih file logo.";
+            StateHasChanged();
             return;
         }
 
+        _isSubmitting = true;
+        _errorMessage = null;
+        StateHasChanged();
+
+        string? imageUrl = null;
+
         try
         {
-            var extension = Path.GetExtension(_selectedFile.Name);
-
-            var sanitizedTitle = SanitizeFileName(Model.Title);
-            var fileName = $"{sanitizedTitle}{extension}";
             
             var paymentsFolder = Path.Combine(WebHostEnvironment.WebRootPath, "images", "Payments");
-            if (!Directory.Exists(paymentsFolder))
-            {
-                Directory.CreateDirectory(paymentsFolder);
-            }
-            
-            var savePath = Path.Combine(paymentsFolder, fileName);
-            
-            // Jika file sudah ada, tambahkan timestamp
-            if (File.Exists(savePath))
-            {
-                fileName = $"{sanitizedTitle}_{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}{extension}";
-                savePath = Path.Combine(paymentsFolder, fileName);
-            }
 
-            await using var stream = _selectedFile.OpenReadStream(maxAllowedSize: 5_242_880);
-            await using var fs = new FileStream(savePath, FileMode.Create);
-            await stream.CopyToAsync(fs);
-            
-            Model.ImageUrl = $"images/Payments/{fileName}";
-            MudDialog.Close(DialogResult.Ok(Model));
+            if (!Directory.Exists(paymentsFolder))
+                Directory.CreateDirectory(paymentsFolder);
+            var imageFileName = GenerateUniqueFileName(Model.Title, _selectedFile.Name, paymentsFolder, "logo");
+            var imagePath = Path.Combine(paymentsFolder, imageFileName);
+            await SaveFileAsync(_selectedFile, imagePath);
+
+            imageUrl = $"images/Payments/{imageFileName}";
+
+            var createDto = new CreatePaymentMethodDto
+            {
+                Title = Model.Title,
+                ImageUrl = imageUrl,
+                IsActive = Model.IsActive
+            };
+
+            var response = await PaymentMethodApiClient.CreatePaymentMethodAsync(createDto);
+
+            if (response?.Success == true)
+            {
+                MudDialog.Close(DialogResult.Ok(Model));
+            }
+            else
+            {
+                TryDeleteFile(imagePath);
+                _errorMessage = response?.Message ?? "Gagal menambahkan payment method.";
+            }
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Error saat mengunggah file: {ex.Message}", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+            if (imageUrl != null) TryDeleteFile(Path.Combine(WebHostEnvironment.WebRootPath ?? "", imageUrl.TrimStart('/')));
+            _errorMessage = $"Error: {ex.Message}";
+            Console.WriteLine(ex);
+        }
+        finally
+        {
+            _isSubmitting = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task UpdateCanSaveState()
+    {
+
+        try
+        {
+            await InvokeAsync(async () =>
+            {
+                if (_form == null) return;
+
+                await _form.Validate();
+
+                _canSave = _form?.IsValid ?? false;
+                StateHasChanged();
+            });
+        }
+        catch (Exception)
+        {
+
         }
     }
 
@@ -105,21 +152,52 @@
     private IEnumerable<string> ValidateTitle(string title)
     {
         if (string.IsNullOrWhiteSpace(title)) yield break;
-        
         if (ExistingTitles.Any(x => x.Equals(title, StringComparison.OrdinalIgnoreCase)))
         {
             yield return "Nama metode pembayaran ini sudah ada.";
         }
+
     }
-    
-    private string SanitizeFileName(string fileName)
+
+        private static string GenerateUniqueFileName(string title, string originalFileName, string folder, string suffix)
     {
-        // Hapus karakter yang tidak valid untuk nama file
+        var extension = Path.GetExtension(originalFileName);
+        var sanitizedTitle = SanitizeFileName(title);
+        var baseName = $"{sanitizedTitle}_{suffix}{extension}";
+        var fullPath = Path.Combine(folder, baseName);
+
+        if (!File.Exists(fullPath)) return baseName;
+
+        var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        return $"{sanitizedTitle}_{suffix}_{ts}{extension}";
+    }
+
+
+     private static async Task SaveFileAsync(IBrowserFile file, string savePath)
+    {
+        const long maxBytes = 5_242_880;
+        await using var readStream = file.OpenReadStream(maxAllowedSize: maxBytes);
+        await using var fs = new FileStream(savePath, FileMode.Create);
+        await readStream.CopyToAsync(fs);
+    }
+
+    private static string SanitizeFileName(string fileName)
+    {
+        if (string.IsNullOrWhiteSpace(fileName)) return "file";
         var invalidChars = Path.GetInvalidFileNameChars();
-        var sanitized = string.Join("_", fileName.Split(invalidChars, StringSplitOptions.RemoveEmptyEntries));
-        // Hapus spasi dan replace dengan underscore
-        sanitized = Regex.Replace(sanitized, @"\s+", "_");
-        return sanitized;
+        var cleaned = string.Join("_", fileName.Split(invalidChars, StringSplitOptions.RemoveEmptyEntries));
+        cleaned = Regex.Replace(cleaned, @"\s+", "_");
+        return cleaned.Length > 100 ? cleaned[..100] : cleaned;
+    }
+
+      private static void TryDeleteFile(string filePath)
+    {
+        try
+        {
+            if (File.Exists(filePath))
+                File.Delete(filePath);
+        }
+        catch { /* ignore */ }
     }
 
     public class AddPaymentModel

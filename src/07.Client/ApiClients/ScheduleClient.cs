@@ -58,7 +58,7 @@ namespace MyApp.Client.ApiClients
                 if (!response.IsSuccessStatusCode)
                 {
                     _logger.LogError("Failed to get schedule {Id}: {StatusCode}", id, response.StatusCode);
-                    return null;
+                    return await response.Content.ReadFromJsonAsync<ApiResponse<ScheduleDto>>();
                 }
                 
                 return await response.Content.ReadFromJsonAsync<ApiResponse<ScheduleDto>>();
@@ -81,7 +81,7 @@ namespace MyApp.Client.ApiClients
                     var errorContent = await response.Content.ReadAsStringAsync();
                     _logger.LogError("Failed to create schedule: {StatusCode} - {Content}", 
                         response.StatusCode, errorContent);
-                    return null;
+                    return await response.Content.ReadFromJsonAsync<ApiResponse<ScheduleDto>>();
                 }
                 
                 return await response.Content.ReadFromJsonAsync<ApiResponse<ScheduleDto>>();

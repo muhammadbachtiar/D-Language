@@ -54,8 +54,8 @@
                 @if (isLong)
                 {
                     <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small"
-                            Style="display:inline; margin-left:8px; padding:0; text-transform:none;"
-                            OnClick="@(async () => await ShowFullDescriptionDialogAsync(context.Title, context.Description))">
+                        Style="display:inline; margin-left:8px; padding:0; text-transform:none;"
+                        OnClick="@(async () => await ShowFullDescriptionDialogAsync(context.Title, context.Description))">
                         see more...
                     </MudButton>
                 }
@@ -94,14 +94,14 @@
             </MudTd>
         </RowTemplate>
         <PagerContent>
-            <MudTablePager PageSizeOptions="new int[]{10, 25, 50}" />
+            <MudTablePager PageSizeOptions="new int[] { 10, 25, 50 }" />
         </PagerContent>
     </MudTable>
 </MudContainer>
 
 @code {
     private bool _loading = false;
-    private bool? _isActiveFilter = null; 
+    private bool? _isActiveFilter = null;
     private string? _searchTerm = null;
 
     private List<CategoryDto> _categories { get; set; } = new();
@@ -134,21 +134,17 @@
     private async Task ShowFullDescriptionDialogAsync(string? title, string? description)
     {
         var parameters = new DialogParameters
-        {
-            { "Title", title ?? "Description" },
-            { "Description", description ?? string.Empty }
-        };
+{
+{ "Title", title ?? "Description" },
+{ "Description", description ?? string.Empty }
+};
 
         var options = new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true };
 
-        // Panggil ShowAsync dan tunggu referensinya
         var dialogRef = await DialogService.ShowAsync<FullDescriptionDialog>("Full description", parameters, options);
 
-        // Jika perlu, tunggu Result (opsional)
         await dialogRef.Result;
     }
-
-
 
     private async Task OpenAddCategoryDialogAsync()
     {
@@ -156,41 +152,14 @@
         var parameters = new DialogParameters { ["ExistingTitles"] = existingTitles };
         var options = new DialogOptions { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
 
-        var dialog = await DialogService.ShowAsync<AddCategoryDialog>("Add New Category", options);
+        var dialog = await DialogService.ShowAsync<AddCategoryDialog>("Add New Category", parameters, options);
         var result = await dialog.Result;
+
         if (result != null && !result.Canceled && result.Data is AddCategoryDialog.AddCategoryModel newCategory)
         {
-            var createDto = new CreateCategoryDto
-            {
-                Title = newCategory.Title,
-                Description = newCategory.Description,
-                ImageUrl = newCategory.ImageUrl,
-                ImageHeroUrl = newCategory.ImageHeroUrl
-            };
-
-            try
-            {
-                var response = await CategoryApiClient.CreateCategoryAsync(createDto);
-
-                if (response?.Success == true)
-                {
-                    await LoadCategories();
-                    Snackbar.Add($"Category '{newCategory.Title}' berhasil ditambahkan.", Severity.Success, opt =>
-                    {
-                        opt.SnackbarVariant =
-    Variant.Filled;
-                    });
-                }
-                else
-                {
-                    var errorMessage = response?.Message ?? "Gagal menambahkan category";
-                    Snackbar.Add(errorMessage, Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
-                }
-            }
-            catch (Exception ex)
-            {
-                Snackbar.Add($"Error: {ex.Message}", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
-            }
+            await LoadCategories();
+            Snackbar.Add($"Category '{newCategory.Title}' berhasil ditambahkan.", Severity.Success, opt => opt.SnackbarVariant =
+            Variant.Filled);
         }
     }
 
@@ -266,58 +235,37 @@
 
     private async Task OpenEditCategoryDialogAsync(CategoryDto category)
     {
-        var model = new EditCategoryDialog.EditCategoryModel
+        var model = new CategoryDto
         {
+            Id = category.Id,
             Title = category.Title,
             ImageUrl = category.ImageUrl,
             ImageHeroUrl = category.ImageHeroUrl,
             Description = category.Description
         };
+
         var existingTitles = _categories
         .Where(p => p.Id != category.Id)
         .Select(p => p.Title)
         .ToList();
 
+        var parameters = new DialogParameters
+        {
+            ["Model"] = model,
+            ["ExistingTitles"] = existingTitles
+        };
+
         var options = new DialogOptions { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
-        var parameters = new DialogParameters { ["Category"] = model, ["ExistingTitles"] = existingTitles };
         var dialog = await DialogService.ShowAsync<EditCategoryDialog>("Edit Category", parameters, options);
         var result = await dialog.Result;
+
         if (result != null && !result.Canceled && result.Data is EditCategoryDialog.EditCategoryModel updatedCategory)
         {
-            var updateDto = new UpdateCategoryDto
-            {
-                Title = updatedCategory.Title,
-                ImageUrl = updatedCategory.ImageUrl,
-                ImageHeroUrl = updatedCategory.ImageHeroUrl,
-                Description = updatedCategory.Description
-            };
-
-            try
-            {
-                var response = await CategoryApiClient.UpdateCategoryAsync(category.Id, updateDto);
-
-
-                if (response?.Success == true)
-                {
-                    await LoadCategories();
-                    Snackbar.Add($"Category '{updateDto.Title}' berhasil diperbarui.", Severity.Success, opt =>
-                    {
-                        opt.SnackbarVariant = Variant.Filled;
-                    });
-                }
-                else
-                {
-                    var errorMessage = response?.Message ?? "Gagal memperbarui category";
-                    Snackbar.Add(errorMessage, Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
-                }
-            }
-            catch (Exception ex)
-            {
-                Snackbar.Add($"Error: {ex.Message}", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
-            }
+            await LoadCategories();
+            Snackbar.Add($"Category '{updatedCategory.Title}' berhasil diperbarui.", Severity.Success, opt => opt.SnackbarVariant =
+            Variant.Filled);
         }
     }
-
 
     private async Task LoadCategories()
     {

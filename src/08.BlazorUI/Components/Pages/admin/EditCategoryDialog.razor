@@ -1,185 +1,246 @@
 @using System.ComponentModel.DataAnnotations
 @inject IWebHostEnvironment WebHostEnvironment
+@inject ICategoryApiClient CategoryApiClient
 @inject ISnackbar Snackbar
 @using System.Text.RegularExpressions
 
 <MudDialog>
     <TitleContent>
-        Edit Category
+        <MudText Typo="Typo.h6">Edit Category</MudText>
     </TitleContent>
     <DialogContent>
-         <MudForm @ref="_form" Model="@_category" Validation="@(new Func<object, string?>(Validate))">
-            <MudTextField @bind-Value="_category.Title" Label="Title" Variant="Variant.Outlined" Required="true" Validation="@(new Func<string, IEnumerable<string>>(ValidateTitle))" />
-             <MudTextField @bind-Value="_category.Description" Label="Description" Variant="Variant.Outlined" Required="true" Lines="3" />
-        
-            
-            <MudText Typo="Typo.body2" Class="mt-2">Gambar Logo Kategori:</MudText>
-            <ImageUpload FileChanged="OnLogoSelected" />
+        <MudForm @ref="_form" Model="@Model" Validation="@(new Func<object, string?>(Validate))">
+            <MudTextField @bind-Value="Model.Title" @bind-Value:after="UpdateCanSaveState" Label="Title"
+                Variant="Variant.Outlined" Required="true" Immediate="true"
+                Validation="@(new Func<string, IEnumerable<string>>(ValidateTitle))" />
+
+            <MudTextField @bind-Value="Model.Description" @bind-Value:after="UpdateCanSaveState" Label="Description"
+                Variant="Variant.Outlined" Required="true" Lines="3" Immediate="true" />
+
+            @* Logo Upload *@
+            <MudText Typo="Typo.body2" Class="mt-3">Gambar Logo Kategori:</MudText>
+            <ImageUpload ExistingImageUrl="@Model.ImageUrl" FileChanged="OnLogoSelected" />
             @if (_selectedLogo is not null)
             {
-                <MudText Typo="Typo.body2">File dipilih: <strong>@_selectedLogo.Name</strong></MudText>
+                <MudText Typo="Typo.body2" Class="mt-1">File baru: <strong>@_selectedLogo.Name</strong></MudText>
             }
 
-            <MudText Typo="Typo.body2" Class="mt-2">Gambar Hero Kategori:</MudText>
-            <ImageUpload FileChanged="OnHeroSelected" />
+            @* Hero Upload *@
+            <MudText Typo="Typo.body2" Class="mt-3">Gambar Hero Kategori:</MudText>
+            <ImageUpload ExistingImageUrl="@Model.ImageHeroUrl" FileChanged="OnHeroSelected" />
             @if (_selectedHero is not null)
             {
-                <MudText Typo="Typo.body2">File dipilih: <strong>@_selectedHero.Name</strong></MudText>
+                <MudText Typo="Typo.body2" Class="mt-1">File baru: <strong>@_selectedHero.Name</strong></MudText>
             }
-
         </MudForm>
+
+        @if (!string.IsNullOrEmpty(_errorMessage))
+        {
+            <MudAlert Severity="Severity.Error" Class="mt-4">
+                @_errorMessage
+            </MudAlert>
+        }
+
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="Cancel">Cancel</MudButton>
-        <MudButton Color="Color.Primary" OnClick="Save">Save</MudButton>
+        <MudButton Variant="Variant.Text" OnClick="@Cancel">Cancel</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(!CanSave || _isSubmitting)"
+            OnClick="@SubmitAsync">
+            @(_isSubmitting ? "Saving..." : "Save")
+        </MudButton>
     </DialogActions>
 </MudDialog>
 
 @code {
-    [CascadingParameter]
-    private IMudDialogInstance? MudDialog { get; set; }
-
-    [Parameter] public EditCategoryModel Category { get; set; } = new();
-
+    [CascadingParameter] private IMudDialogInstance? MudDialog { get; set; }
+    [Parameter] public CategoryDto Model { get; set; } = new();
     [Parameter] public List<string> ExistingTitles { get; set; } = new();
 
     private MudForm? _form;
-    private EditCategoryModel _category = new();
+    private EditCategoryModel _initialModel = new();
+
     private IBrowserFile? _selectedLogo;
     private IBrowserFile? _selectedHero;
+    private bool _isSubmitting = false;
+    private string? _errorMessage;
 
+    private bool _canSave = false;
 
-    protected override void OnParametersSet()
+    private bool CanSave => _canSave && HasChanges;
+
+    private bool HasChanges =>
+    Model.Title != _initialModel.Title ||
+    Model.Description != _initialModel.Description ||
+    Model.ImageHeroUrl != _initialModel.ImageHeroUrl ||
+    Model.ImageUrl != _initialModel.ImageUrl ||
+    _selectedHero != null ||
+    _selectedLogo != null;
+
+    private async Task OnLogoSelected(IBrowserFile? file)
     {
-        _category = Category != null ? new EditCategoryModel { Title = Category.Title, Description = Category.Description, ImageUrl = Category.ImageUrl, ImageHeroUrl = Category.ImageHeroUrl } : new EditCategoryModel();
+        await UpdateCanSaveState();
+        _selectedLogo = file;
+        StateHasChanged();
     }
 
-   private void OnLogoSelected(IBrowserFile? file)
+    private async Task OnHeroSelected(IBrowserFile? file)
     {
-        if (file is not null)
-        {
-            _selectedLogo = file;
-            _ = _form?.Validate();
-            StateHasChanged();
-        }
-    }
-
-    private void OnHeroSelected(IBrowserFile? file)
-    {
-        if (file is not null)
-        {
-            _selectedHero = file;
-            _ = _form?.Validate();
-            StateHasChanged();
-        }
+        await UpdateCanSaveState();
+        _selectedHero = file;
+        StateHasChanged();
     }
 
     private string? Validate(object value)
     {
-        if (value == null || string.IsNullOrWhiteSpace(value.ToString()))
-        {
-            return "Field is required";
-        }
-        return null;
+        return value == null || string.IsNullOrWhiteSpace(value.ToString()) ? "Field is required" : null;
     }
 
     private IEnumerable<string> ValidateTitle(string currentTitle)
     {
         if (string.IsNullOrWhiteSpace(currentTitle)) yield break;
-
-        if (currentTitle.Equals(_category.Title, StringComparison.OrdinalIgnoreCase))
-        {
-            yield break;
-        }
-
         if (ExistingTitles.Any(x => x.Equals(currentTitle, StringComparison.OrdinalIgnoreCase)))
+            yield return "Nama kategori ini sudah digunakan.";
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (_form == null) return;
+        await _form.Validate();
+        if (!_form.IsValid || !HasChanges) return;
+
+        _isSubmitting = true;
+        _errorMessage = null;
+        StateHasChanged();
+
+        string? newLogoUrl = null;
+        string? newHeroUrl = null;
+        string? tempLogoPath = null;
+        string? tempHeroPath = null;
+
+        try
         {
-            yield return "Nama metode pembayaran ini sudah digunakan.";
+            var imagesFolder = Path.Combine(WebHostEnvironment.WebRootPath ?? "", "images", "flags");
+            if (!Directory.Exists(imagesFolder))
+                Directory.CreateDirectory(imagesFolder);
+
+            // === Upload Logo Baru ===
+            if (_selectedLogo != null)
+            {
+                var logoFileName = GenerateUniqueFileName(Model.Title, _selectedLogo.Name, imagesFolder, "logo");
+                tempLogoPath = Path.Combine(imagesFolder, logoFileName);
+                await SaveFileAsync(_selectedLogo, tempLogoPath);
+                newLogoUrl = $"images/flags/{logoFileName}";
+            }
+
+            // === Upload Hero Baru ===
+            if (_selectedHero != null)
+            {
+                var heroFileName = GenerateUniqueFileName(Model.Title, _selectedHero.Name, imagesFolder, "hero");
+                tempHeroPath = Path.Combine(imagesFolder, heroFileName);
+                await SaveFileAsync(_selectedHero, tempHeroPath);
+                newHeroUrl = $"images/flags/{heroFileName}";
+            }
+
+            // === Panggil API ===
+            var updateDto = new UpdateCategoryDto
+            {
+                Title = Model.Title,
+                Description = Model.Description,
+                ImageUrl = newLogoUrl ?? Model.ImageUrl,
+                ImageHeroUrl = newHeroUrl ?? Model.ImageHeroUrl
+            };
+
+            var response = await CategoryApiClient.UpdateCategoryAsync(Model.Id, updateDto);
+     
+
+            if (response?.Success == true)
+            {
+
+                MudDialog?.Close(DialogResult.Ok(_initialModel));
+            }
+            else
+            {
+                TryDeleteFile(tempLogoPath);
+                TryDeleteFile(tempHeroPath);
+
+                _errorMessage = response?.Message ?? "Gagal memperbarui kategori.";
+            }
+        }
+        catch (Exception ex)
+        {
+            TryDeleteFile(tempLogoPath);
+            TryDeleteFile(tempHeroPath);
+
+            _errorMessage = $"Error: {ex.Message}";
+            Console.WriteLine(ex);
+        }
+        finally
+        {
+            _isSubmitting = false;
+            StateHasChanged();
         }
     }
-    
+
+    private static string GenerateUniqueFileName(string title, string originalFileName, string folder, string suffix)
+    {
+        var extension = Path.GetExtension(originalFileName);
+        var sanitizedTitle = SanitizeFileName(title);
+        var baseName = $"{sanitizedTitle}_{suffix}{extension}";
+        var fullPath = Path.Combine(folder, baseName);
+
+        if (!File.Exists(fullPath)) return baseName;
+
+        var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        return $"{sanitizedTitle}_{suffix}_{ts}{extension}";
+    }
 
     private static string SanitizeFileName(string fileName)
     {
         if (string.IsNullOrWhiteSpace(fileName)) return "file";
         var invalidChars = Path.GetInvalidFileNameChars();
         var cleaned = string.Join("_", fileName.Split(invalidChars, StringSplitOptions.RemoveEmptyEntries));
-        cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, @"\s+", "_");
-        // limit length a bit
+        cleaned = Regex.Replace(cleaned, @"\s+", "_");
         return cleaned.Length > 100 ? cleaned[..100] : cleaned;
     }
 
-    private async Task Save()
+    private static async Task SaveFileAsync(IBrowserFile file, string savePath)
     {
-        await _form!.Validate();
-        if (!_form.IsValid) return;
+        const long maxBytes = 5_242_880;
+        await using var readStream = file.OpenReadStream(maxAllowedSize: maxBytes);
+        await using var fs = new FileStream(savePath, FileMode.Create);
+        await readStream.CopyToAsync(fs);
+    }
 
-        var imagesFolder = Path.Combine(WebHostEnvironment.WebRootPath ?? "", "images", "flags");
-        if (!Directory.Exists(imagesFolder)) Directory.CreateDirectory(imagesFolder);
+    private static void TryDeleteFile(string? filePath)
+    {
+        if (string.IsNullOrEmpty(filePath)) return;
+        try
+        {
+            if (File.Exists(filePath))
+                File.Delete(filePath);
+        }
+        catch { /* ignore */ }
+    }
+
+    private async Task UpdateCanSaveState()
+    {
 
         try
         {
-            // Simpan logo jika ada
-            if (_selectedLogo != null)
+            await InvokeAsync(async () =>
             {
-                var logoExt = Path.GetExtension(_selectedLogo.Name);
-                var logoFileName = $"{SanitizeFileName(Category.Title)}_logo{logoExt}";
-                var logoSavePath = Path.Combine(imagesFolder, logoFileName);
+                if (_form == null) return;
 
-                // Hapus file lama jika ada dan berbeda
-                if (!string.IsNullOrEmpty(_category.ImageUrl))
-                {
-                    var oldLogoPath = Path.Combine(WebHostEnvironment.WebRootPath ?? "", _category.ImageUrl.TrimStart('/').Replace("/", Path.DirectorySeparatorChar.ToString()));
-                    if (File.Exists(oldLogoPath) && !string.Equals(oldLogoPath, logoSavePath, StringComparison.OrdinalIgnoreCase))
-                    {
-                        File.Delete(oldLogoPath);
-                    }
-                }
+                await _form.Validate();
 
-                await using (var read = _selectedLogo.OpenReadStream(maxAllowedSize: 5_242_880))
-                await using (var fs = new FileStream(logoSavePath, FileMode.Create))
-                {
-                    await read.CopyToAsync(fs);
-                }
-
-                _category.ImageUrl = Path.Combine("images", "flags", logoFileName).Replace("\\", "/");
-            }
-
-            // Simpan hero jika ada
-            if (_selectedHero != null)
-            {
-                var heroExt = Path.GetExtension(_selectedHero.Name);
-                var heroFileName = $"{SanitizeFileName(Category.Title)}_hero{heroExt}";
-                var heroSavePath = Path.Combine(imagesFolder, heroFileName);
-
-                if (!string.IsNullOrEmpty(_category.ImageHeroUrl))
-                {
-                    var oldHeroPath = Path.Combine(WebHostEnvironment.WebRootPath ?? "", _category.ImageHeroUrl.TrimStart('/').Replace("/", Path.DirectorySeparatorChar.ToString()));
-                    if (File.Exists(oldHeroPath) && !string.Equals(oldHeroPath, heroSavePath, StringComparison.OrdinalIgnoreCase))
-                    {
-                        File.Delete(oldHeroPath);
-                    }
-                }
-
-                await using (var read = _selectedHero.OpenReadStream(maxAllowedSize: 5_242_880))
-                await using (var fs = new FileStream(heroSavePath, FileMode.Create))
-                {
-                    await read.CopyToAsync(fs);
-                }
-
-                _category.ImageHeroUrl = Path.Combine("images", "flags", heroFileName).Replace("\\", "/");
-            }
-
-            MudDialog?.Close(DialogResult.Ok(_category));
+                _canSave = _form?.IsValid ?? false;
+                StateHasChanged();
+            });
         }
-
-        catch (Exception ex)
+        catch (Exception)
         {
-            Snackbar.Add($"Error saat mengunggah file baru: {ex.Message}", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
-            return;
+
         }
-        
-        MudDialog?.Close(DialogResult.Ok(_category));
     }
 
 
@@ -187,13 +248,14 @@
 
     public class EditCategoryModel
     {
-        [Required(ErrorMessage = "Nama metode pembayaran wajib diisi")]
-        [StringLength(100, MinimumLength = 2, ErrorMessage = "Nama harus antara 2 dan 100 karakter")]
+        [Required(ErrorMessage = "Title wajib diisi")]
+        [StringLength(100, MinimumLength = 2, ErrorMessage = "Title harus antara 2 dan 100 karakter")]
         public string Title { get; set; } = "";
-        public string ImageUrl { get; set; } = default!;
-        public string ImageHeroUrl { get; set; } = default!;
-        public string Description { get; set; } = default!;
+
+        [Required(ErrorMessage = "Description wajib diisi")]
+        public string Description { get; set; } = "";
+
+        public string ImageUrl { get; set; } = "";
+        public string ImageHeroUrl { get; set; } = "";
     }
-
-
 }
