@@ -47,7 +47,7 @@ namespace MyApp.Infrastructure.Repositories
         public async Task<Category?> GetByTitleAsync(string title)
         {
             return await _context.Categories
-                .FirstOrDefaultAsync(c => c.Title.Equals(title, StringComparison.OrdinalIgnoreCase));
+                .FirstOrDefaultAsync(c => c.Title == title);
         }
 
         public async Task<bool> ExistsAsync(int id)
@@ -58,9 +58,8 @@ namespace MyApp.Infrastructure.Repositories
         public async Task<bool> ExistsWithTitleAsync(string title, int? excludeId = null)
         {
             return await _context.Categories
-                .Where(c => c.Title.Equals(title, StringComparison.OrdinalIgnoreCase) 
-                    && (excludeId == null || c.Id != excludeId))
-                .AnyAsync();
+                .AnyAsync(c => c.Title == title 
+                    && (!excludeId.HasValue || c.Id != excludeId.Value));
         }
 
         public Task<Category> CreateAsync(Category category)
