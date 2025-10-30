@@ -33,15 +33,6 @@ namespace MyApp.Application.Features.Categories.Handlers
                 throw new BusinessLogicException("Cannot delete an already inactive category");
             }
 
-            var hasActiveCourses = await _unitOfWork.Courses
-                .HasCoursesAsync(category.Id);
-
-            if (hasActiveCourses)
-            {
-                _logger.LogWarning("Attempt to delete category with active courses: {CategoryId}", request.Id);
-                throw new BusinessLogicException("Cannot delete category with active courses");
-            }
-
             await _unitOfWork.BeginTransactionAsync();
 
             try
