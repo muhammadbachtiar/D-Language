@@ -87,9 +87,11 @@
     private MudForm? _form;
     private EditUserModel _initialModel = new();
     private bool _canSave = false;
-    private CancellationTokenSource? _cts;
     private bool _isSubmitting = false;
     private string? _errorMessage;
+
+
+
 
     private bool HasChanges =>
         _initialModel.Name != Model.Name ||
@@ -217,7 +219,6 @@
 
    private void Cancel()
 {
-    _cts?.Cancel();
     MudDialog.Cancel();
 }
 
