@@ -6,6 +6,7 @@ using MediatR;
 using MyApp.Application.Features.Categories.Commands;
 using MyApp.Application.Features.Categories.Queries;
 using MyApp.Base;
+using MyApp.Base.Exceptions;
 
 namespace MyApp.WebAPI.Controllers
 {
@@ -190,10 +191,21 @@ namespace MyApp.WebAPI.Controllers
 
                 return NoContent();
             }
+            catch (BusinessLogicException ex)
+            {
+                _logger.LogWarning("Business logic error deleting category: {Error}", ex.Message);
+                return BadRequest(ApiResponse<object>.ErrorResult(ex.Message));
+            }
             catch (InvalidOperationException ex)
             {
                 _logger.LogWarning("Failed to delete category: {Error}", ex.Message);
                 return BadRequest(ApiResponse<object>.ErrorResult(ex.Message));
+            }
+            catch (ExternalServiceException ex)
+            {
+                _logger.LogError(ex, "External service error deleting category");
+                return StatusCode(StatusCodes.Status500InternalServerError, 
+                    ApiResponse<object>.ErrorResult("An error occurred while deleting the category"));
             }
         }
 

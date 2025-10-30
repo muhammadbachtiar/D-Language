@@ -9,6 +9,7 @@ namespace MyApp.Infrastructure.Data
     public class DlanguageDbContext : IdentityDbContext<User, IdentityRole<int>, int>
     {
         private const string DEFAULT_DECIMAL_PRECISION = "decimal(18,2)";
+        private const string DEFAULT_STRING_COLLATION = "SQL_Latin1_General_CP1_CI_AS";
         public DlanguageDbContext(DbContextOptions<DlanguageDbContext> options) : base(options)
         {
 
@@ -90,6 +91,7 @@ namespace MyApp.Infrastructure.Data
                 entity.Property(e => e.Title)
                       .IsRequired()
                       .HasMaxLength(120)
+                      .UseCollation(DEFAULT_STRING_COLLATION)
                       .HasComment("Category title");
                 entity.Property(e => e.ImageUrl)
                       .IsRequired()
@@ -102,6 +104,7 @@ namespace MyApp.Infrastructure.Data
                 entity.Property(e => e.Description)
                       .IsRequired()
                       .HasMaxLength(1000)
+                      .UseCollation(DEFAULT_STRING_COLLATION)
                       .HasComment("Category description");
                 entity.Property(e => e.IsActive)
                       .IsRequired()
@@ -270,6 +273,7 @@ namespace MyApp.Infrastructure.Data
                 entity.Property(e => e.Title)
                       .IsRequired()
                       .HasMaxLength(100)
+                      .UseCollation(DEFAULT_STRING_COLLATION)
                       .HasComment("Payment method title");
                 entity.Property(e => e.ImageUrl)
                       .IsRequired()
