@@ -4,11 +4,17 @@
 Write-Host "Starting SonarQube Analysis for MyApp..." -ForegroundColor Cyan
 Write-Host "==============================================" -ForegroundColor Cyan
 
+Get-Content .env | ForEach-Object {
+    if ($_ -match "^(.*?)=(.*)$") {
+        [System.Environment]::SetEnvironmentVariable($matches[1], $matches[2])
+    }
+}
+
 # Configuration
 $PROJECT_KEY = "DLanguage"
 $PROJECT_NAME = "DLanguage"
 $SONAR_HOST = "http://localhost:9000"
-$SONAR_TOKEN = "token"
+$SONAR_TOKEN = $env:SONAR_TOKEN
 
 # Check if SonarQube is running
 Write-Host ""
