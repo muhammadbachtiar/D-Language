@@ -33,62 +33,6 @@
             <MudText Align="Align.Center" Color="Color.Primary" Style="font-weight: 600; font-size: 24px;">Class for you</MudText>
         </MudItem>
 
-        @* Sorting and Filtering *@
-        <MudItem xs="12" Class="mb-6">
-            <MudPaper Class="pa-4" Elevation="1" Style="border-radius: 8px;">
-                <MudGrid Spacing="3" Justify="Justify.Center">
-                    
-                    <!-- Min Price -->
-                    <MudItem xs="12" sm="6" md="3">
-                        <MudTextField @bind-Value="minPrice"
-                                    Label="Min Price"
-                                    Variant="Variant.Outlined"
-                                    Adornment="Adornment.Start"
-                                    AdornmentText="IDR"
-                                    AdornmentColor="Color.Primary"
-                                    FullWidth="true" />
-                    </MudItem>
-
-                    <!-- Max Price -->
-                    <MudItem xs="12" sm="6" md="3">
-                        <MudTextField @bind-Value="maxPrice"
-                                    Label="Max Price"
-                                    Variant="Variant.Outlined"
-                                    Adornment="Adornment.Start"
-                                    AdornmentText="IDR"
-                                    AdornmentColor="Color.Primary"
-                                    FullWidth="true" />
-                    </MudItem>
-
-                    <!-- Sort Dropdown -->
-                    <MudItem xs="12" sm="6" md="3">
-                        <MudSelect T="int" @bind-Value="sortOption"
-                                Label="Sort by"
-                                Variant="Variant.Outlined"
-                                FullWidth="true">
-                            <MudSelectItem Value="0">Price</MudSelectItem>
-                            <MudSelectItem Value="1">Price: Low to High</MudSelectItem>
-                            <MudSelectItem Value="2">Price: High to Low</MudSelectItem>
-                        </MudSelect>
-                    </MudItem>
-
-                    <!-- Reset Button -->
-                    <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
-                        <MudButton Variant="Variant.Filled"
-                                Color="Color.Secondary"
-                                StartIcon="@Icons.Material.Filled.Refresh"
-                                OnClick="@ResetFilters"
-                                FullWidth="true"
-                                Style="border-radius: 8px; height: 55px; align-self: center;">
-                            Reset Filters
-                        </MudButton>
-                    </MudItem>
-                </MudGrid>
-            </MudPaper>
-        </MudItem>
-
-
-
         @if (isLoading)
         {
             <MudText Align="Align.Center">Loading courses...</MudText>
@@ -99,6 +43,59 @@
         }
         else
         {
+            @* Sorting and Filtering *@
+            <MudItem xs="12" Class="mb-6">
+                <MudPaper Class="pa-4" Elevation="1" Style="border-radius: 8px;">
+                    <MudGrid Spacing="3" Justify="Justify.Center">
+                        
+                        <!-- Min Price -->
+                        <MudItem xs="12" sm="6" md="3">
+                            <MudTextField @bind-Value="minPrice"
+                                        Label="Min Price"
+                                        Variant="Variant.Outlined"
+                                        Adornment="Adornment.Start"
+                                        AdornmentText="IDR"
+                                        AdornmentColor="Color.Primary"
+                                        FullWidth="true" />
+                        </MudItem>
+
+                        <!-- Max Price -->
+                        <MudItem xs="12" sm="6" md="3">
+                            <MudTextField @bind-Value="maxPrice"
+                                        Label="Max Price"
+                                        Variant="Variant.Outlined"
+                                        Adornment="Adornment.Start"
+                                        AdornmentText="IDR"
+                                        AdornmentColor="Color.Primary"
+                                        FullWidth="true" />
+                        </MudItem>
+
+                        <!-- Sort Dropdown -->
+                        <MudItem xs="12" sm="6" md="3">
+                            <MudSelect T="int" @bind-Value="sortOption"
+                                    Label="Sort by"
+                                    Variant="Variant.Outlined"
+                                    FullWidth="true">
+                                <MudSelectItem Value="0">Price</MudSelectItem>
+                                <MudSelectItem Value="1">Price: Low to High</MudSelectItem>
+                                <MudSelectItem Value="2">Price: High to Low</MudSelectItem>
+                            </MudSelect>
+                        </MudItem>
+
+                        <!-- Reset Button -->
+                        <MudItem xs="12" sm="6" md="3" Class="d-flex justify-center">
+                            <MudButton Variant="Variant.Filled"
+                                    Color="Color.Secondary"
+                                    StartIcon="@Icons.Material.Filled.Refresh"
+                                    OnClick="@ResetFilters"
+                                    FullWidth="true"
+                                    Style="border-radius: 8px; height: 55px; align-self: center;">
+                                Reset Filters
+                            </MudButton>
+                        </MudItem>
+                    </MudGrid>
+                </MudPaper>
+            </MudItem>
             @foreach (var course in Courses) {
                 <MudItem xs="12" sm="6" md="4" Class="d-flex justify-center">
                     <CardClass
@@ -123,19 +120,35 @@
     private decimal? maxPrice;
     private int sortOption;
     private CategoryDto? category;
-    private List<CourseDto>? courses;
+    private List<CourseDto> courses = new List<CourseDto>();
     private bool isLoading = true;
 
     protected override async Task OnParametersSetAsync()
     {
-        var url = $"api/categories/{categoryId}";
+        isLoading = true;
         var options = new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-        var apiResponse = await Http.GetFromJsonAsync<ApiResponse<CategoryDto>>(url, options);
-        category = apiResponse?.Data;
 
-        var coursesResponse = await Http.GetFromJsonAsync<ApiResponse<IEnumerable<CourseDto>>>($"api/courses/category/{categoryId}");
-        if (coursesResponse?.Success == true && coursesResponse.Data != null) courses = coursesResponse.Data.ToList();
+        // Category
+        try
+        {
+            var url = $"api/categories/{categoryId}";
+            var apiResponse = await Http.GetFromJsonAsync<ApiResponse<CategoryDto>>(url, options);
+            category = apiResponse?.Data;
+        }
+        catch { category = null; }
         
+        // Courses
+        try
+        {
+            var coursesResponse = await Http.GetFromJsonAsync<ApiResponse<IEnumerable<CourseDto>>>($"api/courses/category/{categoryId}", options);
+            if (coursesResponse?.Success == true && coursesResponse.Data != null)
+                courses = coursesResponse.Data.ToList();
+            else
+                courses = new List<CourseDto>();
+        }
+        catch
+        { courses = new List<CourseDto>(); }
+
         ResetFilters();
         isLoading = false;
     }
