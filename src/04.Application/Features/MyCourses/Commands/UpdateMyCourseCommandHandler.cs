@@ -27,31 +27,16 @@ namespace MyApp.Application.Features.MyCourses.Handlers
         public async Task<MyCourseDto?> Handle(UpdateMyCourseCommand request, CancellationToken cancellationToken)
         {
             var myCourse = await _unitOfWork.MyCourses.GetByIdWithDetailsAsync(request.Id);
-            if (myCourse == null)
-            {
-                _logger.LogWarning("MyCourse not found for update: ID {MyCourseId}", request.Id);
-                throw new NotFoundException("MyCourse does not exist.");
-            }
+            ArgumentNullException.ThrowIfNull(myCourse);
 
-            if (!await _unitOfWork.MyCourses.UserExistsAsync(request.MyCourseDto.UserId))
-            {
-                _logger.LogWarning("User not found: {UserId}", request.MyCourseDto.UserId);
-                throw new NotFoundException("User does not exist.");
-            }
+            await EnsureExistsAsync(() => _unitOfWork.MyCourses.UserExistsAsync(request.MyCourseDto.UserId),
+                "User", request.MyCourseDto.UserId);
 
-            // Validate Course exists
-            if (!await _unitOfWork.MyCourses.CourseExistsAsync(request.MyCourseDto.CourseId))
-            {
-                _logger.LogWarning("Course not found: {CourseId}", request.MyCourseDto.CourseId);
-                throw new NotFoundException("Course does not exist.");
-            }
+            await EnsureExistsAsync(() => _unitOfWork.MyCourses.CourseExistsAsync(request.MyCourseDto.CourseId),
+                "Course", request.MyCourseDto.CourseId);
 
-            // Validate Schedule exists
-            if (!await _unitOfWork.MyCourses.ScheduleExistsAsync(request.MyCourseDto.ScheduleId))
-            {
-                _logger.LogWarning("Schedule not found: {ScheduleId}", request.MyCourseDto.ScheduleId);
-                throw new NotFoundException("Schedule does not exist.");
-            }
+            await EnsureExistsAsync(() => _unitOfWork.MyCourses.ScheduleExistsAsync(request.MyCourseDto.ScheduleId),
+                "Schedule", request.MyCourseDto.ScheduleId);
 
             await _unitOfWork.BeginTransactionAsync();
 
@@ -77,6 +62,20 @@ namespace MyApp.Application.Features.MyCourses.Handlers
                     ex,
                     new { request.Id }
                 );
+            }
+        }
+        
+        private void LogAndThrowNotFound(string entityName, object id)
+        {
+            _logger.LogWarning("{Entity} not found: {Id}", entityName, id);
+            throw new NotFoundException($"{entityName} does not exist.");
+        }
+
+        private async Task EnsureExistsAsync(Func<Task<bool>> existsFunc, string entityName, object id)
+        {
+            if (!await existsFunc())
+            {
+                LogAndThrowNotFound(entityName, id);
             }
         }
     }
