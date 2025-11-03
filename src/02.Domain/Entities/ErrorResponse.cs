@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace MyApp.WebAPI.Models
+namespace MyApp.Domain.Entities
 {
     /// <summary>
     /// Standard Error Response

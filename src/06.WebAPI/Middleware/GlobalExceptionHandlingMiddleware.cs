@@ -2,7 +2,7 @@ using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using MyApp.Base.Exceptions;
-using MyApp.WebAPI.Models;
+using MyApp.Domain.Entities;
 
 namespace MyApp.WebAPI.Middleware
 {
