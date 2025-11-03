@@ -6,7 +6,7 @@
 @inject IWebHostEnvironment WebHostEnvironment
 @inject IInvoiceClient InvoiceClient
 @using Microsoft.AspNetCore.Authorization
-@using MyApp.WebAPI.Models
+@using MyApp.Domain.Entities
 @attribute [Authorize(Roles = "Admin")]
 
 <PageTitle>Invoices Management</PageTitle>
