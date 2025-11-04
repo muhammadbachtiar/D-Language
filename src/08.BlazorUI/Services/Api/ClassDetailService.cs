@@ -7,8 +7,8 @@ using System.Text;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using MyApp.Base;
-using MyApp.WebAPI.Models;
 using MyApp.BlazorUI.Constants;
+using MyApp.Domain.Entities;
 
 namespace MyApp.BlazorUI.Services.Api
 {

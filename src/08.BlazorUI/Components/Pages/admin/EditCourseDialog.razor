@@ -25,8 +25,8 @@
                              Immediate="true" Min="0" Format="C"
                              Culture="@(new System.Globalization.CultureInfo("id-ID"))" />
 
-            <MudSelect @bind-Value="Model.CategoryId" @bind-Value:after="UpdateCanSaveState"
-                       For="@(() => Model.CategoryId)" Label="Category" Variant="Variant.Outlined"
+            <MudSelect @bind-Value="Model.CategoryId" @bind-Value:after="UpdateCanSaveState" 
+                       For="@(() => Model.CategoryId)" Label="Category" Variant="Variant.Outlined" 
                        Immediate="true">
                 @foreach (var category in _categories)
                 {
@@ -71,6 +71,23 @@
     private bool _isSubmitting = false;
     private string? _errorMessage;
     private bool _canSave = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var response = await CategoryApiClient.GetAllCategorysAsync(new MyApp.Base.CategoryFilterParameters { IsActive = true });
+            if (response?.Success == true && response.Data != null)
+            {
+                _categories = response.Data.ToList();
+            }
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Gagal memuat kategori: {ex.Message}";
+            StateHasChanged();
+        }
+    }
 
     private bool CanSave => HasChanges && _canSave;
 
