@@ -12,11 +12,13 @@ namespace MyApp.Shared.DTOs
         [EmailAddress(ErrorMessage = "Invalid email format")]
         public string Email { get; set; } = default!;
         [Required(ErrorMessage = "Password is required")]
-        [StringLength(500, ErrorMessage = "Password can't be longer than 255 characters")]
-        // [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$",
-        //     ErrorMessage = "Password must contain at least one uppercase letter, one lowercase letter, one number and one special character")]
+        [StringLength(255, MinimumLength = 8, ErrorMessage = "Password must be between 8 and 255 characters long")]
+        [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$",
+            ErrorMessage = "Password must include uppercase, lowercase, number, and special character.")]
         public string Password { get; set; } = default!;
+
         [Required(ErrorMessage = "Confirm password is required")]
+        [StringLength(255)]
         [Compare("Password", ErrorMessage = "Passwords do not match")]
         public string ConfirmPassword { get; set; } = default!;
     }
@@ -26,7 +28,9 @@ namespace MyApp.Shared.DTOs
         [EmailAddress(ErrorMessage = "Invalid email format")]
         public string Email { get; set; } = default!;
         [Required(ErrorMessage = "Password is required")]
+        [StringLength(255, MinimumLength = 8, ErrorMessage = "Password must be at least 8 characters")]
         public string Password { get; set; } = default!;
+
         public bool RememberMe { get; set; } = false;
     }
     public class AuthResponseDto
@@ -56,14 +60,27 @@ namespace MyApp.Shared.DTOs
     
     public class RequestPasswordResetDto
     {
+        [Required(ErrorMessage = "Email is required")]
+        [EmailAddress(ErrorMessage = "Invalid email format")]
         public string Email { get; set; } = default!;
+
     }
 
     public class ResetPasswordDto
     {
+        [Required(ErrorMessage = "Email is required")]
+        [EmailAddress(ErrorMessage = "Invalid email format")]
         public string Email { get; set; } = default!;
+
         public string Token { get; set; } = default!;
+        [Required]
+        [StringLength(255, MinimumLength = 8, ErrorMessage = "Password must be between 8 and 255 characters")]
+        [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$",
+            ErrorMessage = "Password must include uppercase, lowercase, number, and special character.")]
         public string Password { get; set; } = default!;
+
+        [Required]
+        [Compare("Password", ErrorMessage = "Passwords do not match")]
         public string ConfirmPassword { get; set; } = default!;
     }
 }
