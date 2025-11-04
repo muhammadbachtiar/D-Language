@@ -1,7 +1,11 @@
 @using System.ComponentModel.DataAnnotations
+
+@using MyApp.BlazorUI.Validators
+@using FluentValidation
 @inject ISnackbar Snackbar
 @using System.Text.RegularExpressions
 @inject IWebHostEnvironment WebHostEnvironment
+@inject IValidator<AddCategoryModel> AddCategoryValidator
 
 @inject ICategoryApiClient CategoryApiClient
 
@@ -10,12 +14,12 @@
         <MudText Typo="Typo.h6">Add New Category</MudText>
     </TitleContent>
     <DialogContent>
-        <MudForm @ref="_form" Model="@_category" Validation="@(new Func<object, string?>(Validate))">
-            <MudTextField @bind-Value="_category.Title" @bind-Value:after="UpdateCanSaveState" Label="Title" Variant="Variant.Outlined" Required="true"
-                Validation="@(new Func<string, IEnumerable<string>>(ValidateTitle))" />
+        <MudForm @ref="_form" Model="@_category" Validation="@(new Func<object, string, Task<IEnumerable<string>>>(ValidateValue))" >
+            <MudTextField @bind-Value="_category.Title" @bind-Value:after="UpdateCanSaveState" Label="Title" Variant="Variant.Outlined"
+                 For="@(() => _category.Title)" />
 
             <MudTextField @bind-Value="_category.Description" @bind-Value:after="UpdateCanSaveState" Label="Description" Variant="Variant.Outlined"
-                Required="true" Lines="3" />
+                Lines="3" For="@(() => _category.Description)" />
 
             @* Logo Upload *@
             <MudText Typo="Typo.body2" Class="mt-3">Gambar Logo Kategori:</MudText>
@@ -37,7 +41,7 @@
         @* Error Alert *@
         @if (!string.IsNullOrEmpty(_errorMessage))
         {
-            <MudAlert Severity="Severity.Error" Class="mt-4">
+            <MudAlert Severity="MudBlazor.Severity.Error" Class="mt-4">
                 @_errorMessage
             </MudAlert>
         }
@@ -75,17 +79,6 @@
     {
         _selectedHero = file;
         StateHasChanged();
-    }
-
-    private string? Validate(object value)
-    {
-        return value == null || string.IsNullOrWhiteSpace(value.ToString()) ? "Field is required" : null;
-    }
-
-    private IEnumerable<string> ValidateTitle(string title)
-    {
-        if (string.IsNullOrWhiteSpace(title)) yield break;
-     
     }
 
     private async Task SubmitAsync()
@@ -167,7 +160,7 @@
     private static string GenerateUniqueFileName(string title, string originalFileName, string folder, string suffix)
     {
         var extension = Path.GetExtension(originalFileName);
-        var sanitizedTitle = SanitizeFileName(title);
+        var sanitizedTitle = FileNameHelper.SanitizeFileName(title);
         var baseName = $"{sanitizedTitle}_{suffix}{extension}";
         var fullPath = Path.Combine(folder, baseName);
 
@@ -175,15 +168,6 @@
 
         var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         return $"{sanitizedTitle}_{suffix}_{ts}{extension}";
-    }
-
-    private static string SanitizeFileName(string fileName)
-    {
-        if (string.IsNullOrWhiteSpace(fileName)) return "file";
-        var invalidChars = Path.GetInvalidFileNameChars();
-        var cleaned = string.Join("_", fileName.Split(invalidChars, StringSplitOptions.RemoveEmptyEntries));
-        cleaned = Regex.Replace(cleaned, @"\s+", "_");
-        return cleaned.Length > 100 ? cleaned[..100] : cleaned;
     }
 
     private static async Task SaveFileAsync(IBrowserFile file, string savePath)
@@ -227,13 +211,28 @@
 
     private void Cancel() => MudDialog?.Cancel();
 
+       private async Task<IEnumerable<string>> ValidateValue(object model, string propertyName)
+    {
+
+        var validationResult = await AddCategoryValidator.ValidateAsync(_category);
+
+        if (validationResult.IsValid)
+            return Array.Empty<string>();
+
+        if (!string.IsNullOrEmpty(propertyName))
+        {
+            return validationResult.Errors
+            .Where(e => e.PropertyName.Equals(propertyName, StringComparison.OrdinalIgnoreCase))
+            .Select(e => e.ErrorMessage);
+        }
+
+        return validationResult.Errors.Select(e => e.ErrorMessage);
+    }
+
     public class AddCategoryModel
     {
-        [Required(ErrorMessage = "Title wajib diisi")]
-        [StringLength(100, MinimumLength = 2, ErrorMessage = "Title harus antara 2 dan 100 karakter")]
         public string Title { get; set; } = "";
 
-        [Required(ErrorMessage = "Description wajib diisi")]
         public string Description { get; set; } = "";
 
         public string ImageUrl { get; set; } = "";
