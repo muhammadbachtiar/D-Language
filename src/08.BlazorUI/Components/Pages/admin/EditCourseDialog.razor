@@ -89,6 +89,7 @@
             if (response?.Success == true && response.Data != null)
             {
                 _categories = response.Data.ToList();
+                StateHasChanged();
             }
         }
         catch (Exception ex)

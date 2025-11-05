@@ -260,7 +260,6 @@
 
     private async Task OpenEditCourseDialogAsync(CourseDto course)
         {
-            await LoadCourses();
             var model = new EditCourseDialog.EditCourseModel
             {
                 Id = course.Id,
