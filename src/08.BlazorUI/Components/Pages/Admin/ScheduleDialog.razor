@@ -14,11 +14,11 @@
     <DialogContent>
         <MudForm @ref="_form" Model="@_schedule"
             Validation="@(new Func<object, string, Task<IEnumerable<string>>>(ValidateValue))">
-            <MudDatePicker @bind-Date="_schedule.ScheduleAt" @bind-Date:after="UpdateCanSaveState" Immediate="true"
+            <MudDatePicker @bind-Date="_schedule.ScheduleAt" @bind-Date:after="UpdateCanSaveState"
                 For="@(() => _schedule.ScheduleAt)" Label="Schedule Date" Variant="Variant.Outlined"
                 DateFormat="dd/MM/yyyy" />
 
-            <MudTimePicker @bind-Time="_schedule.ScheduleTime" @bind-Time:after="UpdateCanSaveState" Immediate="true"
+            <MudTimePicker @bind-Time="_schedule.ScheduleTime" @bind-Time:after="UpdateCanSaveState"
                 For="@(() => _schedule.ScheduleTime)" Label="Schedule Time" Variant="Variant.Outlined" />
 
             <MudButton Disabled="@(!_canSave)" Variant="Variant.Filled" Color="Color.Primary"
