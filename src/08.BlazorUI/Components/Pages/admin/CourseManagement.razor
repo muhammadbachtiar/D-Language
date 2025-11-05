@@ -61,7 +61,7 @@
                 }
             </MudTd>
             <MudTd DataLabel="Thumbnail">
-                <MudImage Src="@context.ImageUrl" Alt="@context.Title" Height="50" ObjectFit="ObjectFit.Cover"
+                <MudImage Src="@context.ImageUrl" Alt="@context.Title" Height="50" Width="100" ObjectFit="ObjectFit.Cover"
                     Class="rounded" />
             </MudTd>
             <MudTd DataLabel="Price">
@@ -260,6 +260,7 @@
 
     private async Task OpenEditCourseDialogAsync(CourseDto course)
         {
+            await LoadCourses();
             var model = new EditCourseDialog.EditCourseModel
             {
                 Id = course.Id,

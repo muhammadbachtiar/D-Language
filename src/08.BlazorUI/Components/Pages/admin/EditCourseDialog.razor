@@ -30,9 +30,13 @@
                              Immediate="true" Min="0" Format="C"
                              Culture="@(new System.Globalization.CultureInfo("id-ID"))" />
 
-            <MudSelect T="int" @bind-Value="Model.CategoryId" @bind-Value:after="UpdateCanSaveState" 
-                       For="@(() => Model.CategoryId)" Label="Category" Variant="Variant.Outlined" 
-                       Immediate="true">
+            <MudSelect T="int" 
+                    @bind-Value="Model.CategoryId" 
+                    @bind-Value:after="UpdateCanSaveState" 
+                    For="@(() => Model.CategoryId)" 
+                    Label="Category" 
+                    Variant="Variant.Outlined" 
+                    Immediate="true">
                 @foreach (var category in _categories)
                 {
                     <MudSelectItem T="int" Value="@category.Id">@category.Title</MudSelectItem>
