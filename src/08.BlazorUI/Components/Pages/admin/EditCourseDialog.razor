@@ -1,9 +1,14 @@
 @using System.ComponentModel.DataAnnotations
+
+@using MyApp.BlazorUI.Validators
+@using FluentValidation
 @inject IWebHostEnvironment WebHostEnvironment
 @inject ICourseApiClient CourseApiClient
 
 @inject ICategoryApiClient CategoryApiClient
 @inject ISnackbar Snackbar
+
+@inject IValidator<EditCourseModel> EditCourseValidator
 @using System.Text.RegularExpressions
 
 <MudDialog>
@@ -11,10 +16,10 @@
         <MudText Typo="Typo.h6">Edit Course</MudText>
     </TitleContent>
     <DialogContent>
-        <MudForm @ref="_form" Model="@Model" Class="gap-4 d-flex flex-column">
+        <MudForm @ref="_form" Model="@Model" Class="gap-4 d-flex flex-column" Validation="@(new Func<object, string, Task<IEnumerable<string>>>(ValidateValue))">
             <MudTextField @bind-Value="Model.Title" @bind-Value:after="UpdateCanSaveState"
                           For="@(() => Model.Title)" Label="Title" Variant="Variant.Outlined"
-                          Immediate="true" Validation="@(new Func<string, IEnumerable<string>>(ValidateTitle))" />
+                          Immediate="true"  Validation="@(new Func<string, Task<IEnumerable<string>>>(ValidateTitle))" />
 
             <MudTextField @bind-Value="Model.Description" @bind-Value:after="UpdateCanSaveState"
                           For="@(() => Model.Description)" Label="Description" Variant="Variant.Outlined"
@@ -43,7 +48,7 @@
 
             @if (!string.IsNullOrEmpty(_errorMessage))
             {
-                <MudAlert Severity="Severity.Error" Class="mb-4 mt-3">
+                <MudAlert Severity="MudBlazor.Severity.Error" Class="mb-4 mt-3">
                     @_errorMessage
                 </MudAlert>
             }
@@ -188,23 +193,41 @@
 
     private void Cancel() => MudDialog.Cancel();
 
-    private IEnumerable<string> ValidateTitle(string currentTitle)
+       private async Task<IEnumerable<string>> ValidateValue(object model, string propertyName)
     {
-        if (string.IsNullOrWhiteSpace(currentTitle)) yield break;
 
-              if (currentTitle.Equals(_initialModel.Title, StringComparison.OrdinalIgnoreCase))
-            yield break;
+        var validationResult = await EditCourseValidator.ValidateAsync(Model);
 
-        if (ExistingTitles.Any(x => x.Equals(currentTitle, StringComparison.OrdinalIgnoreCase)))
+        if (validationResult.IsValid)
+            return Array.Empty<string>();
+
+        if (!string.IsNullOrEmpty(propertyName))
         {
-            yield return "Judul course ini sudah digunakan oleh course lain.";
+            return validationResult.Errors
+            .Where(e => e.PropertyName.Equals(propertyName, StringComparison.OrdinalIgnoreCase))
+            .Select(e => e.ErrorMessage);
         }
+
+        return validationResult.Errors.Select(e => e.ErrorMessage);
+    }
+
+     private async Task<IEnumerable<string>> ValidateTitle(string currentTitle)
+    {
+        var fluentErrors = await ValidateValue(Model, nameof(Model.Title));
+        var errorList = fluentErrors.ToList();
+
+        if (!string.IsNullOrEmpty(currentTitle) && ExistingTitles.Any(x => x.Equals(currentTitle, StringComparison.OrdinalIgnoreCase)))
+        {
+            errorList.Add("This course name is already in use.");
+        }
+
+        return errorList;
     }
 
     private static string GenerateUniqueFileName(string title, string originalFileName, string folder, string suffix)
     {
         var extension = Path.GetExtension(originalFileName);
-        var sanitizedTitle = SanitizeFileName(title);
+        var sanitizedTitle = FileNameHelper.SanitizeFileName(title);
         var baseName = $"{sanitizedTitle}_{suffix}{extension}";
         var fullPath = Path.Combine(folder, baseName);
 
@@ -222,15 +245,6 @@
         await readStream.CopyToAsync(fs);
     }
 
-    private static string SanitizeFileName(string fileName)
-    {
-        if (string.IsNullOrWhiteSpace(fileName)) return "file";
-        var invalidChars = Path.GetInvalidFileNameChars();
-        var cleaned = string.Join("_", fileName.Split(invalidChars, StringSplitOptions.RemoveEmptyEntries));
-        cleaned = Regex.Replace(cleaned, @"\s+", "_");
-        return cleaned.Length > 100 ? cleaned[..100] : cleaned;
-    }
-
     private static void TryDeleteFile(string? filePath)
     {
         if (string.IsNullOrEmpty(filePath)) return;
@@ -245,16 +259,10 @@
     public class EditCourseModel
     {
         public int Id { get; set; }
-
-        [Required(ErrorMessage = "Judul kursus wajib diisi")]
-        [StringLength(100, MinimumLength = 2, ErrorMessage = "Judul harus antara 2 dan 100 karakter")]
         public string Title { get; set; } = "";
         public string ImageUrl { get; set; } = default!;
         public string Description { get; set; } = default!;
-        [Required(ErrorMessage = "Harga wajib diisi")]
-        [Range(0, double.MaxValue, ErrorMessage = "Harga tidak boleh negatif")]
         public decimal Price { get; set; }
-        [Required(ErrorMessage = "Kategori wajib dipilih")]
         public int CategoryId { get; set; }
     }
 }
