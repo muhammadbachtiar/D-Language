@@ -1,7 +1,11 @@
 @using System.ComponentModel.DataAnnotations
+@using MyApp.BlazorUI.Validators
+@using FluentValidation
 @inject IWebHostEnvironment WebHostEnvironment
 @inject ICategoryApiClient CategoryApiClient
 @inject ISnackbar Snackbar
+
+@inject IValidator<CategoryDto> EditCategoryValidator
 @using System.Text.RegularExpressions
 
 <MudDialog>
@@ -9,13 +13,13 @@
         <MudText Typo="Typo.h6">Edit Category</MudText>
     </TitleContent>
     <DialogContent>
-        <MudForm @ref="_form" Model="@Model" Validation="@(new Func<object, string?>(Validate))">
+        <MudForm @ref="_form" Model="@_initialModel" Validation="@(new Func<object, string, Task<IEnumerable<string>>>(ValidateValue))" >
             <MudTextField @bind-Value="Model.Title" @bind-Value:after="UpdateCanSaveState" Label="Title"
-                Variant="Variant.Outlined" Required="true" Immediate="true"
-                Validation="@(new Func<string, IEnumerable<string>>(ValidateTitle))" />
+                Variant="Variant.Outlined" Immediate="true"
+                Validation="@(new Func<string, Task<IEnumerable<string>>>(ValidateTitle))" For="(()=>Model.Title)"/>
 
             <MudTextField @bind-Value="Model.Description" @bind-Value:after="UpdateCanSaveState" Label="Description"
-                Variant="Variant.Outlined" Required="true" Lines="3" Immediate="true" />
+                Variant="Variant.Outlined" For="(()=>Model.Description)" Lines="3" Immediate="true" />
 
             @* Logo Upload *@
             <MudText Typo="Typo.body2" Class="mt-3">Gambar Logo Kategori:</MudText>
@@ -36,7 +40,7 @@
 
         @if (!string.IsNullOrEmpty(_errorMessage))
         {
-            <MudAlert Severity="Severity.Error" Class="mt-4">
+            <MudAlert Severity="MudBlazor.Severity.Error" Class="mt-4">
                 @_errorMessage
             </MudAlert>
         }
@@ -90,16 +94,35 @@
         StateHasChanged();
     }
 
-    private string? Validate(object value)
+       private async Task<IEnumerable<string>> ValidateValue(object model, string propertyName)
     {
-        return value == null || string.IsNullOrWhiteSpace(value.ToString()) ? "Field is required" : null;
+
+        var validationResult = await EditCategoryValidator.ValidateAsync(Model);
+
+        if (validationResult.IsValid)
+            return Array.Empty<string>();
+
+        if (!string.IsNullOrEmpty(propertyName))
+        {
+            return validationResult.Errors
+            .Where(e => e.PropertyName.Equals(propertyName, StringComparison.OrdinalIgnoreCase))
+            .Select(e => e.ErrorMessage);
+        }
+
+        return validationResult.Errors.Select(e => e.ErrorMessage);
     }
 
-    private IEnumerable<string> ValidateTitle(string currentTitle)
+    private async Task<IEnumerable<string>> ValidateTitle(string currentTitle)
     {
-        if (string.IsNullOrWhiteSpace(currentTitle)) yield break;
-        if (ExistingTitles.Any(x => x.Equals(currentTitle, StringComparison.OrdinalIgnoreCase)))
-            yield return "Nama kategori ini sudah digunakan.";
+        var fluentErrors = await ValidateValue(Model, nameof(Model.Title));
+        var errorList = fluentErrors.ToList();
+
+        if (!string.IsNullOrEmpty(currentTitle) && ExistingTitles.Any(x => x.Equals(currentTitle, StringComparison.OrdinalIgnoreCase)))
+        {
+            errorList.Add("This category name is already in use.");
+        }
+
+        return errorList;
     }
 
     private async Task SubmitAsync()
@@ -163,7 +186,7 @@
                 TryDeleteFile(tempLogoPath);
                 TryDeleteFile(tempHeroPath);
 
-                _errorMessage = response?.Message ?? "Gagal memperbarui kategori.";
+                _errorMessage = response?.Message ?? "Failed to update category.";
             }
         }
         catch (Exception ex)
@@ -184,7 +207,7 @@
     private static string GenerateUniqueFileName(string title, string originalFileName, string folder, string suffix)
     {
         var extension = Path.GetExtension(originalFileName);
-        var sanitizedTitle = SanitizeFileName(title);
+        var sanitizedTitle = FileNameHelper.SanitizeFileName(title);
         var baseName = $"{sanitizedTitle}_{suffix}{extension}";
         var fullPath = Path.Combine(folder, baseName);
 
@@ -192,15 +215,6 @@
 
         var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         return $"{sanitizedTitle}_{suffix}_{ts}{extension}";
-    }
-
-    private static string SanitizeFileName(string fileName)
-    {
-        if (string.IsNullOrWhiteSpace(fileName)) return "file";
-        var invalidChars = Path.GetInvalidFileNameChars();
-        var cleaned = string.Join("_", fileName.Split(invalidChars, StringSplitOptions.RemoveEmptyEntries));
-        cleaned = Regex.Replace(cleaned, @"\s+", "_");
-        return cleaned.Length > 100 ? cleaned[..100] : cleaned;
     }
 
     private static async Task SaveFileAsync(IBrowserFile file, string savePath)
@@ -248,11 +262,7 @@
 
     public class EditCategoryModel
     {
-        [Required(ErrorMessage = "Title wajib diisi")]
-        [StringLength(100, MinimumLength = 2, ErrorMessage = "Title harus antara 2 dan 100 karakter")]
         public string Title { get; set; } = "";
-
-        [Required(ErrorMessage = "Description wajib diisi")]
         public string Description { get; set; } = "";
 
         public string ImageUrl { get; set; } = "";

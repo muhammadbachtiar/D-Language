@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Authorization;
 using MyApp.Client.ApiClients;
 using MyApp.Client.ApiClients.Interfaces;
 using MyApp.Client.ApiClients.Auth;
+using MyApp.Dtos.Validators;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -25,6 +26,8 @@ builder.Services.AddValidatorsFromAssemblyContaining<EditUserDialogValidator>();
 builder.Services.AddValidatorsFromAssemblyContaining<AddUserDialogValidator>();
 builder.Services.AddValidatorsFromAssemblyContaining<ResetPasswordModelValidator>();
 builder.Services.AddValidatorsFromAssemblyContaining<NewPasswordModelValidator>();
+builder.Services.AddValidatorsFromAssemblyContaining<AddCategoryDialogValidator>();
+builder.Services.AddValidatorsFromAssemblyContaining<EditCategoryDialogValidator>();
 
 
 // MudBlazor Service

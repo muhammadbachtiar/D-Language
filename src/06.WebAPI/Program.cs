@@ -15,6 +15,10 @@ using MyApp.Infrastructure.Repositories;
 using Serilog;
 using MyApp.Application.Interfaces;
 using MyApp.WebAPI.Configuration;
+using MyApp.Application.Behaviors;
+using FluentValidation.AspNetCore;
+using FluentValidation;
+using MediatR;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -39,6 +43,11 @@ builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(IEmai
 // ========== CONTROLLERS ==========
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
 builder.Services.AddControllers();
+
+// --- REGISTRASI VALIDATOR ---
+builder.Services.AddValidatorsFromAssembly(typeof(MyApp.Application.AssemblyMarker).Assembly);
+builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
+builder.Services.AddFluentValidationAutoValidation();
 
 // ========== API DOCUMENTATION ==========
 builder.Services.AddOpenApi();
