@@ -1,7 +1,10 @@
 @using System.ComponentModel.DataAnnotations
+@using FluentValidation
+@using MyApp.Dtos.Validators
 @inject IDialogService DialogService
-
+@inject IWebHostEnvironment WebHostEnvironment
 @inject ISnackbar Snackbar
+@inject IValidator<ScheduleModel> ScheduleValidator
 @inject IScheduleApiClient ScheduleApiClient
 
 <MudDialog>
@@ -9,13 +12,18 @@
         Manage Schedules for Course: @(Course?.Title ?? "Course")
     </TitleContent>
     <DialogContent>
-        <MudForm @ref="_form" Model="@_schedule" Validation="@(new Func<object, string?>(Validate))">
-            <MudDatePicker @bind-Date="_schedule.ScheduleAt" Label="Schedule Date" Variant="Variant.Outlined"
-                Required="true" DateFormat="dd/MM/yyyy" />
-            <MudTimePicker @bind-Time="_schedule.ScheduleTime" Label="Schedule Time" Variant="Variant.Outlined"
-                Required="true" />
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="AddOrUpdateSchedule" Class="mt-4">
-                @(_editingScheduleId.HasValue ? "Update Schedule" : "Add Schedule")
+        <MudForm @ref="_form" Model="@_schedule"
+            Validation="@(new Func<object, string, Task<IEnumerable<string>>>(ValidateValue))">
+            <MudDatePicker @bind-Date="_schedule.ScheduleAt" @bind-Date:after="UpdateCanSaveState" Immediate="true"
+                For="@(() => _schedule.ScheduleAt)" Label="Schedule Date" Variant="Variant.Outlined"
+                DateFormat="dd/MM/yyyy" />
+
+            <MudTimePicker @bind-Time="_schedule.ScheduleTime" @bind-Time:after="UpdateCanSaveState" Immediate="true"
+                For="@(() => _schedule.ScheduleTime)" Label="Schedule Time" Variant="Variant.Outlined" />
+
+            <MudButton Disabled="@(!_canSave)" Variant="Variant.Filled" Color="Color.Primary"
+                OnClick="AddOrUpdateSchedule">
+                @(_editingScheduleId.HasValue ? "Update" : "Add")
             </MudButton>
         </MudForm>
 
@@ -53,6 +61,8 @@
     private List<ScheduleDto> _schedules = new();
     private int? _editingScheduleId = null;
 
+    private bool _canSave = false;
+
     protected override async Task OnInitializedAsync()
     {
         await LoadSchedules();
@@ -70,32 +80,23 @@
             }
             else
             {
-                Snackbar.Add("Failed to load schedules.", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+                Snackbar.Add("Failed to load schedules.", MudBlazor.Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
             }
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Error loading schedules: {ex.Message}", Severity.Error, opt =>
+            Snackbar.Add($"Error loading schedules: {ex.Message}", MudBlazor.Severity.Error, opt =>
             {
                 opt.SnackbarVariant = Variant.Filled;
             });
         }
     }
 
-    private string? Validate(object value)
-    {
-        if (value == null)
-        {
-            return "Field is required";
-        }
-        return null;
-    }
-
     private async Task AddOrUpdateSchedule()
     {
         if (_form is null)
         {
-            Snackbar.Add("Form is not initialized.", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+            Snackbar.Add("Form is not initialized.", MudBlazor.Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
             return;
         }
 
@@ -119,14 +120,24 @@
                 var response = await ScheduleApiClient.UpdateScheduleAsync(_editingScheduleId.Value, updateDto);
                 if (response?.Success == true)
                 {
-                    Snackbar.Add("Schedule updated successfully.", Severity.Success, opt => { opt.SnackbarVariant = Variant.Filled; });
+                    Snackbar.Add("Schedule updated successfully.", MudBlazor.Severity.Success, opt =>
+                    {
+                        opt.SnackbarVariant =
+    Variant.Filled;
+                    });
+                    if (_form != null)
+                    {
+                        await _form.ResetAsync();
+                        _form.ResetValidation();
+                    }
+                    _canSave = false;
                     _editingScheduleId = null;
                     _schedule = new ScheduleModel();
                     await LoadSchedules();
                 }
                 else
                 {
-                    Snackbar.Add("Failed to update schedule.", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+                    Snackbar.Add("Failed to update schedule.", MudBlazor.Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
                 }
             }
             else
@@ -140,19 +151,32 @@
                 var response = await ScheduleApiClient.CreateScheduleAsync(createDto);
                 if (response?.Success == true)
                 {
-                    Snackbar.Add("Schedule added successfully.", Severity.Success, opt => { opt.SnackbarVariant = Variant.Filled; });
+                    Snackbar.Add("Schedule added successfully.", MudBlazor.Severity.Success, opt =>
+                    {
+                        opt.SnackbarVariant = Variant.Filled;
+                    });
+                    if (_form != null)
+                    {
+                        await _form.ResetAsync();
+                        _form.ResetValidation();
+                    }
+                    _canSave = false;
                     _schedule = new ScheduleModel();
                     await LoadSchedules();
                 }
                 else
                 {
-                    Snackbar.Add("Failed to add schedule.", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+                    Snackbar.Add("Failed to add schedule.", MudBlazor.Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
                 }
             }
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Error: {ex.Message}", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+            Snackbar.Add($"Error: {ex.Message}", MudBlazor.Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+        }
+        finally
+        {
+            StateHasChanged();
         }
     }
     private void EditSchedule(ScheduleDto schedule)
@@ -186,29 +210,58 @@
                 var success = await ScheduleApiClient.DeleteScheduleAsync(scheduleId);
                 if (success)
                 {
-                    Snackbar.Add("Schedule deleted successfully.", Severity.Success, opt => { opt.SnackbarVariant = Variant.Filled; });
+                    Snackbar.Add("Schedule deleted successfully.", MudBlazor.Severity.Success, opt =>
+                    {
+                        opt.SnackbarVariant =
+    Variant.Filled;
+                    });
                     await LoadSchedules();
                 }
                 else
                 {
-                    Snackbar.Add("Failed to delete schedule.", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+                    Snackbar.Add("Failed to delete schedule.", MudBlazor.Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
                 }
             }
             catch (Exception ex)
             {
-                Snackbar.Add($"Error: {ex.Message}", Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
+                Snackbar.Add($"Error: {ex.Message}", MudBlazor.Severity.Error, opt => { opt.SnackbarVariant = Variant.Filled; });
             }
         }
+    }
+
+    private async Task UpdateCanSaveState()
+    {
+        if (_form == null) return;
+
+        await _form.Validate();
+        _canSave = _form.IsValid;
+        StateHasChanged();
+    }
+
+    private async Task<IEnumerable<string>> ValidateValue(object model, string propertyName)
+    {
+
+        var validationResult = await ScheduleValidator.ValidateAsync(_schedule);
+
+        if (validationResult.IsValid)
+            return Array.Empty<string>();
+
+        if (!string.IsNullOrEmpty(propertyName))
+        {
+            return validationResult.Errors
+            .Where(e => e.PropertyName.Equals(propertyName, StringComparison.OrdinalIgnoreCase))
+            .Select(e => e.ErrorMessage);
+        }
+
+        return validationResult.Errors.Select(e => e.ErrorMessage);
     }
 
     private void Cancel() => MudDialog?.Cancel();
 
     public class ScheduleModel
     {
-        [Required(ErrorMessage = "Schedule date is required")]
         public DateTime? ScheduleAt { get; set; }
 
-        [Required(ErrorMessage = "Schedule time is required")]
         public TimeSpan? ScheduleTime { get; set; }
     }
 
