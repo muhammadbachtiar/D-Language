@@ -167,6 +167,8 @@
     private bool _loading = false;
     private string _searchStringUser = "";
     private string _searchStringAdmin = "";
+    private string _lastSearchTermUser = "";
+    private string _lastSearchTermAdmin = "";
 
     private async Task<TableData<UserDto>> LoadUsers(TableState state, CancellationToken cancellationToken)
     {
@@ -174,8 +176,13 @@
         
         try
         {
+            bool searchChanged = _searchStringUser != _lastSearchTermUser;
+            int pageNumber = searchChanged ? 1 : state.Page + 1;
+            
+            _lastSearchTermUser = _searchStringUser;
+
             var response = await UserApiClient.GetAllUsersAsync(
-                state.Page + 1, 
+                pageNumber,
                 state.PageSize, 
                 "User",
                 _searchStringUser
@@ -214,8 +221,13 @@
         
         try
         {
+            bool searchChanged = _searchStringAdmin != _lastSearchTermAdmin;
+            int pageNumber = searchChanged ? 1 : state.Page + 1;
+            
+            _lastSearchTermAdmin = _searchStringAdmin;
+
             var response = await UserApiClient.GetAllUsersAsync(
-                state.Page + 1, 
+                pageNumber,
                 state.PageSize, 
                 "Admin",
                 _searchStringAdmin
@@ -248,69 +260,68 @@
         }
     }
 
-    private async Task OnUserSearchChanged()
+    private void OnUserSearchChanged()
     {
-        await _userTable!.ReloadServerData();
+        _userTable?.ReloadServerData();
     }
 
-    private async Task OnAdminSearchChanged()
+    private void OnAdminSearchChanged()
     {
-        await _adminTable!.ReloadServerData();
+        _adminTable?.ReloadServerData();
     }
 
     private async Task OpenEditDialog(UserDto userToEdit)
-{
-    var model = new EditUserDialog.EditUserModel
     {
-        Id = userToEdit.Id,
-        Email = userToEdit.Email,
-        Name = userToEdit.Name,
-        Role = userToEdit.Role,
-        IsActive = userToEdit.IsActive,
-    };
+        var model = new EditUserDialog.EditUserModel
+        {
+            Id = userToEdit.Id,
+            Email = userToEdit.Email,
+            Name = userToEdit.Name,
+            Role = userToEdit.Role,
+            IsActive = userToEdit.IsActive,
+        };
 
-    var parameters = new DialogParameters { ["Model"] = model };
-    var options = new DialogOptions 
-    { 
-        CloseButton = true, 
-        CloseOnEscapeKey = true, 
-        FullWidth = true, 
-        MaxWidth = MaxWidth.Small,
-        BackdropClick = false 
-    };
-    var dialogTitle = userToEdit.Role == "Admin" ? "Edit Admin" : "Edit User";
+        var parameters = new DialogParameters { ["Model"] = model };
+        var options = new DialogOptions 
+        { 
+            CloseButton = true, 
+            CloseOnEscapeKey = true, 
+            FullWidth = true, 
+            MaxWidth = MaxWidth.Small,
+            BackdropClick = false 
+        };
+        var dialogTitle = userToEdit.Role == "Admin" ? "Edit Admin" : "Edit User";
 
-    var dialog = await DialogService.ShowAsync<EditUserDialog>(dialogTitle, parameters, options);
-    var result = await dialog.Result;
+        var dialog = await DialogService.ShowAsync<EditUserDialog>(dialogTitle, parameters, options);
+        var result = await dialog.Result;
 
-      if (result != null && !result.Canceled && result.Data is EditUserDialog.EditUserModel newAdminModel) {
-          if (!result.Canceled && result.Data is EditUserDialog.EditUserModel updatedModel)
-            {
-                await Task.WhenAll(
-                    _userTable?.ReloadServerData() ?? Task.CompletedTask,
-                    _adminTable?.ReloadServerData() ?? Task.CompletedTask
-                );
-                Snackbar.Add($"Data '{updatedModel.Name}' berhasil diperbarui.", Severity.Success, o => o.SnackbarVariant = Variant.Filled);
-            }
-      }
-}
+        if (result != null && !result.Canceled && result.Data is EditUserDialog.EditUserModel newAdminModel) {
+            if (!result.Canceled && result.Data is EditUserDialog.EditUserModel updatedModel)
+                {
+                    await Task.WhenAll(
+                        _userTable?.ReloadServerData() ?? Task.CompletedTask,
+                        _adminTable?.ReloadServerData() ?? Task.CompletedTask
+                    );
+                    Snackbar.Add($"Data '{updatedModel.Name}' berhasil diperbarui.", Severity.Success, o => o.SnackbarVariant = Variant.Filled);
+                }
+        }
+    }
 
     private async Task OpenAddAdminDialog()
-{
-    var parameters = new DialogParameters();
-    var options = new DialogOptions { CloseButton = true, CloseOnEscapeKey = true, FullWidth = true, MaxWidth = MaxWidth.Small };
-
-    var dialog = await DialogService.ShowAsync<AddUserDialog>("Add New Admin", parameters, options);
-    var result = await dialog.Result;
-
-    if (result != null && !result.Canceled && result.Data is AddUserDialog.AddUserModel newAdminModel)
     {
-        if (_adminTable != null)
-            await _adminTable.ReloadServerData();
-        Snackbar.Add($"Admin '{newAdminModel.Name}' berhasil ditambahkan.", Severity.Success, o => o.SnackbarVariant = Variant.Filled);
-    }
-}
+        var parameters = new DialogParameters();
+        var options = new DialogOptions { CloseButton = true, CloseOnEscapeKey = true, FullWidth = true, MaxWidth = MaxWidth.Small };
 
+        var dialog = await DialogService.ShowAsync<AddUserDialog>("Add New Admin", parameters, options);
+        var result = await dialog.Result;
+
+        if (result != null && !result.Canceled && result.Data is AddUserDialog.AddUserModel newAdminModel)
+        {
+            if (_adminTable != null)
+                await _adminTable.ReloadServerData();
+            Snackbar.Add($"Admin '{newAdminModel.Name}' berhasil ditambahkan.", Severity.Success, o => o.SnackbarVariant = Variant.Filled);
+        }
+    }
 }
 
 <style>
