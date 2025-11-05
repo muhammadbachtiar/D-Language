@@ -1,28 +1,40 @@
 using System.Text.RegularExpressions;
 using System.IO;
+using System.Linq; 
 
-public static class FileNameHelper
+namespace MyApp.BlazorUI.Services.Helper;
+public static partial class FileNameHelper
 {
     private static readonly char[] InvalidFileNameChars = Path.GetInvalidFileNameChars();
-    private static readonly Regex MultipleUnderscoresRegex = new(@"_+", RegexOptions.Compiled);
-    private static readonly Regex LeadingTrailingUnderscoreRegex = new(@"^_+|_+$", RegexOptions.Compiled);
+
+    [GeneratedRegex(@"_+")]
+    private static partial Regex MultipleUnderscoresRegex();
+
+    [GeneratedRegex(@"^_+|_+$")]
+    private static partial Regex LeadingTrailingUnderscoreRegex();
+    
+    [GeneratedRegex(@"\s+|[^a-zA-Z0-9._-]", RegexOptions.Compiled)]
+    private static partial Regex WhitespaceAndInvalidCharReplacer();
+
 
     public static string SanitizeFileName(string fileName, int maxLength = 100)
     {
         if (string.IsNullOrWhiteSpace(fileName))
             return "file";
 
-        var nameWithoutExt = Path.GetFileNameWithoutExtension(fileName);
+        var nameWithoutExt = Path.GetFileNameWithoutExtension(fileName); 
+        
         var cleaned = new string(
             nameWithoutExt
                 .Where(ch => !InvalidFileNameChars.Contains(ch))
                 .ToArray()
         );
+        
+        cleaned = WhitespaceAndInvalidCharReplacer().Replace(cleaned, "_");
 
-        cleaned = Regex.Replace(cleaned, @"\s+|[^a-zA-Z0-9._-]", "_");
+        cleaned = MultipleUnderscoresRegex().Replace(cleaned, "_");
 
-        cleaned = MultipleUnderscoresRegex.Replace(cleaned, "_");
-        cleaned = LeadingTrailingUnderscoreRegex.Replace(cleaned, "");
+        cleaned = LeadingTrailingUnderscoreRegex().Replace(cleaned, "");
 
         if (string.IsNullOrEmpty(cleaned))
             cleaned = "file";
@@ -31,8 +43,7 @@ public static class FileNameHelper
 
         if (result.Length > maxLength)
         {
-            var namePart = cleaned[..maxLength];
-            result = namePart;
+            result = cleaned[..maxLength];
         }
 
         return result;
