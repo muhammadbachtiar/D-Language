@@ -130,12 +130,12 @@
                             <MudText Typo="Typo.h6" Style="font-weight: 600;">Monthly Course Sales</MudText>
                         </CardHeaderContent>
                         <CardHeaderActions>
-                            <MudSelect T="int" 
-                                       Value="_selectedYear" 
-                                       ValueChanged="OnYearChanged" 
-                                       Variant="Variant.Outlined" 
-                                       Margin="Margin.Dense"
-                                       Style="min-width: 120px;">
+                            <MudSelect T="int"  
+                                    Value="_selectedYear"  
+                                    ValueChanged="OnYearChanged"  
+                                    Variant="Variant.Outlined"  
+                                    Margin="Margin.Dense"
+                                    Style="min-width: 120px;">
                                 @foreach (var year in _availableYears)
                                 {
                                     <MudSelectItem Value="@year">@year</MudSelectItem>
@@ -143,6 +143,7 @@
                             </MudSelect>
                         </CardHeaderActions>
                     </MudCardHeader>
+
                     <MudCardContent Style="min-height: 400px;">
                         @if (_loadingChart)
                         {
@@ -152,17 +153,19 @@
                         }
                         else if (_categorySalesData != null && _categorySalesData.Any())
                         {
-                            <MudChart ChartType="ChartType.Bar"
-                                      ChartSeries="@barSeries"
-                                      XAxisLabels="@barXLabels"
-                                      Width="100%"
-                                      Height="350px"
-                                      ChartOptions="@barOptions" />
+                            <MudChart ChartType="ChartType.Line"
+                                    ChartSeries="@lineSeries"
+                                    XAxisLabels="@lineXLabels"
+                                    Width="100%"
+                                    Height="350px"
+                                    ChartOptions="@lineOptions" />
                         }
                         else
                         {
                             <div class="d-flex justify-center align-center" style="height: 350px;">
-                                <MudText Typo="Typo.body1" Color="Color.Secondary">No sales data available for @_selectedYear</MudText>
+                                <MudText Typo="Typo.body1" Color="Color.Secondary">
+                                    No sales data available for @_selectedYear
+                                </MudText>
                             </div>
                         }
                     </MudCardContent>
@@ -198,6 +201,38 @@
         XAxisLines = false,
         ChartPalette = new[] { "#FF6384", "#36A2EB", "#FFCE56", "#4BC0C0", "#9966FF", "#FF9F40", "#FF6384", "#C9CBCF", "#4BC0C0", "#FF6384" }
     };
+
+    private List<ChartSeries> lineSeries = new();
+    private string[] lineXLabels = Array.Empty<string>();
+    private ChartOptions lineOptions = new()
+    {
+        YAxisLines = true,
+        XAxisLines = true,
+        LineStrokeWidth = 3,
+        ShowLegend = true,
+        YAxisTicks = 5
+    };
+
+    // Array statis nama bulan
+    private static readonly string[] MonthNames =
+        { "Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec" };
+
+    private void LoadLineChartData()
+    {
+        // Gunakan array statis sebagai label
+        lineXLabels = MonthNames;
+
+        // Setiap kategori jadi 1 garis
+        lineSeries = _categorySalesData.Select(cat => new ChartSeries
+        {
+            Name = cat.CategoryTitle,
+            Data = Enumerable.Range(1, 12)
+                .Select(m => (double)(cat.MonthlySales
+                    .FirstOrDefault(x => x.Month == m)?.Count ?? 0))
+                .ToArray()
+        }).ToList();
+    }
+
 
     protected override async Task OnInitializedAsync()
     {
@@ -239,6 +274,7 @@
         {
             _categorySalesData = data;
             UpdateBarChart();
+            LoadLineChartData(); 
         }
         
         _loadingChart = false;
