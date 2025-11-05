@@ -64,7 +64,9 @@
                 <MudImage Src="@context.ImageUrl" Alt="@context.Title" Height="50" ObjectFit="ObjectFit.Cover"
                     Class="rounded" />
             </MudTd>
-            <MudTd DataLabel="Price">IDR @context.Price.ToString("N0")</MudTd>
+            <MudTd DataLabel="Price">
+                @context.Price.ToString("C", new System.Globalization.CultureInfo("id-ID"))
+            </MudTd>
             <MudTd DataLabel="Status">
                 @if (context.IsActive)
                 {
