@@ -61,7 +61,7 @@
                                 </MudStack>
                             </MudTd>
                             <MudTd Style="text-align: right;">
-                                <MudText Typo="Typo.body1" Class="font-weight-medium">@context.Price.ToString("C")</MudText>
+                                <MudText Typo="Typo.body1" Class="font-weight-medium">@context.Price.ToString("C", new System.Globalization.CultureInfo("id-ID"))</MudText>
                             </MudTd>
                         </RowTemplate>
                     </MudTable>
@@ -78,7 +78,7 @@
                                     
                                     <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
                                         <MudChip T="String" Size="Size.Small" Variant="Variant.Outlined">@item.CategoryTitle</MudChip>
-                                        <MudText Typo="Typo.h6" Color="Color.Primary">@item.Price.ToString("C")</MudText>
+                                        <MudText Typo="Typo.h6" Color="Color.Primary">@item.Price.ToString("C", new System.Globalization.CultureInfo("id-ID"))</MudText>
                                     </MudStack>
                                     
                                     <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
@@ -109,7 +109,7 @@
                     <MudStack Row="true" Justify="Justify.SpaceBetween">
                         <MudText Typo="Typo.h6">Total Bayar</MudText>
                         <MudText Typo="Typo.h5" Color="Color.Primary" Class="font-weight-bold">
-                            @Invoice.TotalAmount.ToString("C")
+                            @Invoice.TotalAmount.ToString("C", new System.Globalization.CultureInfo("id-ID"))
                         </MudText>
                     </MudStack>
                 </MudStack>
