@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using MyApp.Base;
 
 namespace MyApp.Domain.Entities
@@ -6,7 +5,6 @@ namespace MyApp.Domain.Entities
     public class Schedule: BaseEntity
     {
         public int CourseId { get; set; }
-        [Required]
         public DateTimeOffset ScheduleAt { get; set; }
         public virtual Course? Course { get; set; }
         public virtual ICollection<CartItem> CartItems { get; set; } = new List<CartItem>();

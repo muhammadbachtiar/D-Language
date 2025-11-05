@@ -30,7 +30,7 @@ namespace MyApp.Application.Features.Categories.Handlers
                 return null;
             }
 
-            if (await _unitOfWork.Categories.ExistsWithTitleAsync(request.CategoryDto.Title, request.Id))
+            if (await _unitOfWork.Categories.ExistsWithTitleAsync(request.CategoryDto.Title!, request.Id))
             {
                 _logger.LogWarning("Attempt to update category with existing name: {Title}", request.CategoryDto.Title);
                 throw new BusinessLogicException($"Kategori dengan nama '{request.CategoryDto.Title}' sudah ada.");

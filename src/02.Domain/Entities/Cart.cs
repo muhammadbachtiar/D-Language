@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using MyApp.Base;
 
 namespace MyApp.Domain.Entities

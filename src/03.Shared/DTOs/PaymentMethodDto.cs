@@ -28,7 +28,6 @@ namespace MyApp.Shared.DTOs
         
         [Required(ErrorMessage = "URL gambar wajib diisi")]
         public string ImageUrl { get; set; } = default!;
-        
         public bool IsActive { get; set; }
     }
 }
