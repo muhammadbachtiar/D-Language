@@ -16,7 +16,7 @@
     <DialogContent>
         <MudForm @ref="_form" Model="@_category" Validation="@(new Func<object, string, Task<IEnumerable<string>>>(ValidateValue))" >
             <MudTextField @bind-Value="_category.Title" @bind-Value:after="UpdateCanSaveState" Label="Title" Variant="Variant.Outlined"
-                 For="@(() => _category.Title)" />
+                      Validation="@(new Func<string, Task<IEnumerable<string>>>(ValidateTitle))" For="@(() => _category.Title)" />
 
             <MudTextField @bind-Value="_category.Description" @bind-Value:after="UpdateCanSaveState" Label="Description" Variant="Variant.Outlined"
                 Lines="3" For="@(() => _category.Description)" />
@@ -211,7 +211,7 @@
 
     private void Cancel() => MudDialog?.Cancel();
 
-       private async Task<IEnumerable<string>> ValidateValue(object model, string propertyName)
+    private async Task<IEnumerable<string>> ValidateValue(object model, string propertyName)
     {
 
         var validationResult = await AddCategoryValidator.ValidateAsync(_category);
@@ -227,6 +227,19 @@
         }
 
         return validationResult.Errors.Select(e => e.ErrorMessage);
+    }
+
+     private async Task<IEnumerable<string>> ValidateTitle(string currentTitle)
+    {
+        var fluentErrors = await ValidateValue(_category, nameof(_category.Title));
+        var errorList = fluentErrors.ToList();
+
+        if (!string.IsNullOrEmpty(currentTitle) && ExistingTitles.Any(x => x.Equals(currentTitle, StringComparison.OrdinalIgnoreCase)))
+        {
+            errorList.Add("This category name is already in use.");
+        }
+
+        return errorList;
     }
 
     public class AddCategoryModel

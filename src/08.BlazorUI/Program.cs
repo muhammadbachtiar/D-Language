@@ -28,6 +28,8 @@ builder.Services.AddValidatorsFromAssemblyContaining<ResetPasswordModelValidator
 builder.Services.AddValidatorsFromAssemblyContaining<NewPasswordModelValidator>();
 builder.Services.AddValidatorsFromAssemblyContaining<AddCategoryDialogValidator>();
 builder.Services.AddValidatorsFromAssemblyContaining<EditCategoryDialogValidator>();
+builder.Services.AddValidatorsFromAssemblyContaining<AddCourseDialogValidator>();
+builder.Services.AddValidatorsFromAssemblyContaining<EditCourseDialogValidator>();
 
 
 // MudBlazor Service
