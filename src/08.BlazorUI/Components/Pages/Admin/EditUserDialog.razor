@@ -152,83 +152,74 @@
         }
     }
 
-   private async Task SubmitAsync()
-{
-    if (_form == null) return;
-
-    await _form.Validate();
-    if (!_form.IsValid) return;
-
-    _isSubmitting = true;
-    _errorMessage = null;
-    StateHasChanged();
-
-    try
+    private async Task SubmitAsync()
     {
-        if (Model.Role == "Admin" && _initialModel.IsActive && !Model.IsActive)
+        if (_form == null) return;
+
+        await _form.Validate();
+        if (!_form.IsValid) return;
+
+        _isSubmitting = true;
+        _errorMessage = null;
+        StateHasChanged();
+
+        try
         {
-            var allAdminsResponse = await UserApiClient.GetAllUsersAsync(1, 1000, "Admin");
-            if (allAdminsResponse?.Success == true && allAdminsResponse.Data != null)
+            if (Model.Role == "Admin" && _initialModel.IsActive && !Model.IsActive)
             {
-                var activeAdminCount = allAdminsResponse.Data.Count(a => a.IsActive && a.Id != Model.Id);
-                if (activeAdminCount == 0)
+                var allAdminsResponse = await UserApiClient.GetAllUsersAsync(1, 1000, "Admin");
+                if (allAdminsResponse?.Success == true && allAdminsResponse.Data != null)
                 {
-                    _errorMessage = "Tidak dapat menonaktifkan admin terakhir yang aktif. Sistem harus memiliki minimal 1 admin aktif.";
-                    _isSubmitting = false;
-                    StateHasChanged();
-                    return;
+                    var activeAdminCount = allAdminsResponse.Data.Count(a => a.IsActive && a.Id != Model.Id);
+                    if (activeAdminCount == 0)
+                    {
+                        _errorMessage = "Tidak dapat menonaktifkan admin terakhir yang aktif. Sistem harus memiliki minimal 1 admin aktif.";
+                        _isSubmitting = false;
+                        StateHasChanged();
+                        return;
+                    }
                 }
             }
-        }
 
-        var updateDto = new UpdateUserDto
-        {
-            Name = Model.Name,
-            Email = Model.Email,
-            IsActive = Model.IsActive,
-            Password = string.IsNullOrWhiteSpace(Model.Password) ? null : Model.Password
-        };
+            var updateDto = new UpdateUserDto
+            {
+                Name = Model.Name,
+                Email = Model.Email,
+                IsActive = Model.IsActive,
+                Password = string.IsNullOrWhiteSpace(Model.Password) ? null : Model.Password
+            };
 
-        var response = await UserApiClient.UpdateUserAsync(Model.Id, updateDto);
+            var response = await UserApiClient.UpdateUserAsync(Model.Id, updateDto);
 
-        if (response == null)
-        {
-            _errorMessage = "Tidak ada respons dari server.";
+            if (response == null)
+            {
+                _errorMessage = "Tidak ada respons dari server.";
+            }
+            else if (response.Success)
+            {
+                MudDialog.Close(DialogResult.Ok(Model));
+                return;
+            }
+            else
+            {
+                _errorMessage = response.Message ?? "Gagal memperbarui data.";
+            }
         }
-        else if (response.Success)
+        catch (Exception ex)
         {
-            MudDialog.Close(DialogResult.Ok(Model));
-            return;
+            _errorMessage = $"Terjadi kesalahan: {ex.Message}";
+            Console.WriteLine(ex);
         }
-        else
+        finally
         {
-            _errorMessage = response.Message ?? "Gagal memperbarui data.";
+            _isSubmitting = false;
+            StateHasChanged();
         }
     }
-    catch (Exception ex)
-    {
-        _errorMessage = $"Terjadi kesalahan: {ex.Message}";
-        Console.WriteLine(ex);
-    }
-    finally
-    {
-        _isSubmitting = false;
-        StateHasChanged();
-    }
-}
 
    private void Cancel()
-{
-    MudDialog.Cancel();
-}
-
-    public class EditUserModel
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = "";
-        public string Email { get; set; } = "";
-        public string Role { get; set; } = "";
-        public bool IsActive { get; set; }
-        public string? Password { get; set; }
+        MudDialog.Cancel();
     }
+
 }

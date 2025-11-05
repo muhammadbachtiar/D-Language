@@ -272,7 +272,7 @@
 
     private async Task OpenEditDialog(UserDto userToEdit)
     {
-        var model = new EditUserDialog.EditUserModel
+        var model = new EditUserModel
         {
             Id = userToEdit.Id,
             Email = userToEdit.Email,
@@ -295,8 +295,8 @@
         var dialog = await DialogService.ShowAsync<EditUserDialog>(dialogTitle, parameters, options);
         var result = await dialog.Result;
 
-        if (result != null && !result.Canceled && result.Data is EditUserDialog.EditUserModel newAdminModel) {
-            if (!result.Canceled && result.Data is EditUserDialog.EditUserModel updatedModel)
+        if (result != null && !result.Canceled && result.Data is EditUserModel newAdminModel) {
+            if (!result.Canceled && result.Data is EditUserModel updatedModel)
                 {
                     await Task.WhenAll(
                         _userTable?.ReloadServerData() ?? Task.CompletedTask,
@@ -315,7 +315,7 @@
         var dialog = await DialogService.ShowAsync<AddUserDialog>("Add New Admin", parameters, options);
         var result = await dialog.Result;
 
-        if (result != null && !result.Canceled && result.Data is AddUserDialog.AddUserModel newAdminModel)
+        if (result != null && !result.Canceled && result.Data is AddUserModel newAdminModel)
         {
             if (_adminTable != null)
                 await _adminTable.ReloadServerData();
