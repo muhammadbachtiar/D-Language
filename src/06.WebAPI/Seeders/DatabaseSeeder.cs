@@ -148,7 +148,7 @@ namespace MyApp.WebAPI.Seeders
             var schedules = context.Schedules.OrderBy(s => s.Id).ToList();
             var paymentMethods = context.PaymentMethods.OrderBy(p => p.Id).ToList();
 
-            if (!userIds.Any() || !courses.Any() || !schedules.Any() || !paymentMethods.Any())
+            if (userIds.Count == 0 || courses.Count == 0 || schedules.Count == 0 || paymentMethods.Count == 0)
             {
                 logger.LogError("Missing prerequisite data. Aborting invoice seed.");
                 return;
@@ -224,7 +224,7 @@ namespace MyApp.WebAPI.Seeders
                     }
 
                     // Hanya simpan invoice kalau ada item
-                    if (invoice.Items.Any())
+                    if (invoice.Items.Count != 0)
                     {
                         invoice.TotalAmount = totalAmount;
                         invoicesToAdd.Add(invoice);
