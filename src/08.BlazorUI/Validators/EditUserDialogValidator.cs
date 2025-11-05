@@ -1,9 +1,9 @@
 using FluentValidation;
-using MyApp.BlazorUI.Components.Pages.Admin;
+using MyApp.BlazorUI.Models;
 
 namespace MyApp.BlazorUI.Validators;
 
-public class EditUserDialogValidator : AbstractValidator<EditUserDialog.EditUserModel>
+public class EditUserDialogValidator : AbstractValidator<EditUserModel>
 {
     public EditUserDialogValidator()
     {

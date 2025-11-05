@@ -1,9 +1,9 @@
 using FluentValidation;
-using MyApp.BlazorUI.Components.Pages.Admin;
+using MyApp.BlazorUI.Models;
 
 namespace MyApp.BlazorUI.Validators;
 
-public class AddUserDialogValidator : AbstractValidator<AddUserDialog.AddUserModel>
+public class AddUserDialogValidator : AbstractValidator<AddUserModel>
 {
     public AddUserDialogValidator()
     {
