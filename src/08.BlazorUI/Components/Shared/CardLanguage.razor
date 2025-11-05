@@ -10,12 +10,12 @@
 
 <MudLink Href="@href" Underline="Underline.None">
     <MudCard Class="rounded-lg card-language" Elevation="0" Outlined="true">
-        <MudCardContent Class="pa-3 d-flex flex-column justify-space-around align-center" Style="height: 220px;">
-            <MudStack Style="width: 97.1%; height: 66.5%;">
-                <MudCardMedia Image="@imgUrl" alt="@name" Class="rounded-lg" Style="border: 1px solid #a1a1a1;" />
+        <MudCardContent Class="pa-3 d-flex flex-column justify-space-around align-center">
+            <MudStack Class="w-100">
+                <MudCardMedia Image="@imgUrl" alt="@name" Class="rounded-lg" Style="width:100%; height:140px; object-fit:cover; border:1px solid #a1a1a1;" />
             </MudStack>
             <MudStack>
-                <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">@name</MudText>
+                <MudText Class="card-title" Style="font-weight: 400; font-size: 16px; color: #828282;">@name</MudText>
             </MudStack>
         </MudCardContent>
     </MudCard>
@@ -31,16 +31,40 @@
 
 <style>
     .card-language {
+        width: 100%;
+        max-width: 100%;
+        min-width: 232px;
+        min-height: 220px;
+        border-radius: 20px;
         transition: transform 0.2s ease, box-shadow 0.2s ease;
         cursor: pointer;
-        max-width: 232px;
-        min-width: 232px;
-        @* margin: 16px; *@
-        border-radius: 20px;
     }
 
     .card-language:hover {
         transform: translateY(-4px);
-        box-shadow: 0 4px 20px rgba(rgb(34, 105, 87), 0.5);
+        box-shadow: 0 4px 20px rgba(34, 105, 87, 0.5);
+    }
+
+    .card-title {
+        font-weight: 400;
+        font-size: 16px;
+        color: #828282;
+        text-align: center;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    @@media (min-width: 768px) {
+        .card-language {
+            min-width: 232px;
+        }
+    }
+
+    @@media (min-width: 601px) {
+        .card-language {
+            min-width: clamp(180px, 30vw, 232px);
+        }
     }
 </style>
