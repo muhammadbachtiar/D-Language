@@ -32,6 +32,7 @@ builder.Services.AddValidatorsFromAssemblyContaining<AddCourseDialogValidator>()
 builder.Services.AddValidatorsFromAssemblyContaining<EditCourseDialogValidator>();
 builder.Services.AddValidatorsFromAssemblyContaining<AddPaymentDialogValidator>();
 builder.Services.AddValidatorsFromAssemblyContaining<EditPaymentDialogValidator>();
+builder.Services.AddValidatorsFromAssemblyContaining<ScheduleDialogValidator>();
 
 
 // MudBlazor Service
