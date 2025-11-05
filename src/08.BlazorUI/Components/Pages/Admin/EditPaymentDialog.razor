@@ -5,16 +5,21 @@
 @inject IPaymentMethodApiClient PaymentMethodApiClient
 @inject ISnackbar Snackbar
 @using System.Text.RegularExpressions
+@using FluentValidation 
+@using MyApp.BlazorUI.Models
+@inject IValidator<EditPaymentModel> EditPaymentValidator
 
 <MudDialog>
     <TitleContent>
         <MudText Typo="Typo.h6">Edit Payment Method</MudText>
     </TitleContent>
     <DialogContent>
-        <MudForm @ref="_form" Model="@Model" Class="gap-4 d-flex flex-column">
+        <MudForm @ref="_form" Model="@Model" 
+                Validation="@(new Func<object, string, Task<IEnumerable<string>>>(ValidateValue))"
+                Class="gap-4 d-flex flex-column" ValidationDelay="0">
             <MudTextField @bind-Value="Model.Title" @bind-Value:after="UpdateCanSaveState" For="@(() => Model.Title)" Label="Payment Name"
                 Variant="Variant.Outlined" Immediate="true"
-                Validation="@(new Func<string, IEnumerable<string>>(ValidateTitle))" />
+                Validation="@(new Func<string, Task<IEnumerable<string>>>(ValidateTitleDuplicate))" />
 
             <ImageUpload ExistingImageUrl="@Model.ImageUrl" FileChanged="OnFileSelectedInDialog" />
 
@@ -30,7 +35,7 @@
         @* Error Alert *@
         @if (!string.IsNullOrEmpty(_errorMessage))
         {
-            <MudAlert Severity="Severity.Error" Class="mb-4 mt-3">
+            <MudAlert Severity="MudBlazor.Severity.Error" Class="mb-4 mt-3">
                 @_errorMessage
             </MudAlert>
         }
@@ -60,6 +65,33 @@
     private bool _canSave = false;
     private bool CanSave => HasChanges && _canSave;
 
+    protected override void OnInitialized()
+    {
+        _initialModel = new EditPaymentModel
+        {
+            Id = Model.Id,
+            Title = Model.Title,
+            ImageUrl = Model.ImageUrl,
+            IsActive = Model.IsActive
+        };
+        base.OnInitialized();
+    }
+    private async Task<IEnumerable<string>> ValidateValue(object model, string propertyName)
+    {
+        var validationResult = await EditPaymentValidator.ValidateAsync(Model);
+
+        if (validationResult.IsValid)
+            return Array.Empty<string>();
+
+        if (!string.IsNullOrEmpty(propertyName))
+        {
+            return validationResult.Errors
+                .Where(e => e.PropertyName.Equals(propertyName, StringComparison.OrdinalIgnoreCase))
+                .Select(e => e.ErrorMessage);
+        }
+
+        return validationResult.Errors.Select(e => e.ErrorMessage);
+    }
     private async Task OnFileSelectedInDialog(IBrowserFile? file)
     {
         await UpdateCanSaveState();
@@ -140,26 +172,26 @@
     }
     private void Cancel() => MudDialog.Cancel();
 
-    private IEnumerable<string> ValidateTitle(string currentTitle)
+    private async Task<IEnumerable<string>> ValidateTitleDuplicate(string currentTitle)
     {
-        if (string.IsNullOrWhiteSpace(currentTitle)) yield break;
-
-       
-    }
-
-    private static string SanitizeFileName(string fileName)
+        var fluentErrors = await ValidateValue(Model, nameof(Model.Title));
+        var errorList = fluentErrors.ToList();
+        
+        if (!string.IsNullOrWhiteSpace(currentTitle))
         {
-            if (string.IsNullOrWhiteSpace(fileName)) return "file";
-            var invalidChars = Path.GetInvalidFileNameChars();
-            var cleaned = string.Join("_", fileName.Split(invalidChars, StringSplitOptions.RemoveEmptyEntries));
-            cleaned = Regex.Replace(cleaned, @"\s+", "_");
-            return cleaned.Length > 100 ? cleaned[..100] : cleaned;
+            if (ExistingTitles.Any(title => title.Equals(currentTitle, StringComparison.OrdinalIgnoreCase)))
+            {
+                errorList.Add("Nama metode pembayaran ini sudah digunakan.");
+            }
         }
 
-       private static string GenerateUniqueFileName(string title, string originalFileName, string folder, string suffix)
+        return errorList;
+    }
+
+    private static string GenerateUniqueFileName(string title, string originalFileName, string folder, string suffix)
     {
         var extension = Path.GetExtension(originalFileName);
-        var sanitizedTitle = SanitizeFileName(title);
+        var sanitizedTitle = FileNameHelper.SanitizeFileName(title);
         var baseName = $"{sanitizedTitle}_{suffix}{extension}";
         var fullPath = Path.Combine(folder, baseName);
 
@@ -169,7 +201,7 @@
         return $"{sanitizedTitle}_{suffix}_{ts}{extension}";
     }
 
-       private static async Task SaveFileAsync(IBrowserFile file, string savePath)
+    private static async Task SaveFileAsync(IBrowserFile file, string savePath)
     {
         const long maxBytes = 5_242_880;
         await using var readStream = file.OpenReadStream(maxAllowedSize: maxBytes);
@@ -207,18 +239,5 @@
         {
 
         }
-    }
-
-    public class EditPaymentModel
-    {
-        public int Id { get; set; }
-
-        [Required(ErrorMessage = "Nama metode pembayaran wajib diisi")]
-        [StringLength(100, MinimumLength = 2, ErrorMessage = "Nama harus antara 2 dan 100 karakter")]
-        public string Title { get; set; } = "";
-
-        public string ImageUrl { get; set; } = "";
-
-        public bool IsActive { get; set; }
     }
 }

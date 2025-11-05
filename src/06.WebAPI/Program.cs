@@ -45,9 +45,10 @@ builder.Services.AddRouting(options => options.LowercaseUrls = true);
 builder.Services.AddControllers();
 
 // --- REGISTRASI VALIDATOR ---
-builder.Services.AddValidatorsFromAssembly(typeof(MyApp.Application.AssemblyMarker).Assembly);
-builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
-builder.Services.AddFluentValidationAutoValidation();
+builder.Services.AddValidatorsFromAssembly(typeof(MyApp.Application.IAssemblyMarker).Assembly);
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(MyApp.Application.IAssemblyMarker).Assembly));
+builder.Services.AddAutoMapper(typeof(MyApp.Application.IAssemblyMarker).Assembly);
+
 
 // ========== API DOCUMENTATION ==========
 builder.Services.AddOpenApi();

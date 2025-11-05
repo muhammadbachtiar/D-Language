@@ -136,7 +136,7 @@
         var dialog = await DialogService.ShowAsync<AddPaymentDialog>("Add New Payment Method", parameters, options);
         var result = await dialog.Result;
 
-        if (result != null && !result.Canceled && result.Data is AddPaymentDialog.AddPaymentModel newModel)
+        if (result != null && !result.Canceled && result.Data is AddPaymentModel newModel)
         {
             await LoadPaymentMethods();
             Snackbar.Add($"Payment Method '{newModel.Title}' berhasil ditambahkan.", Severity.Success, opt =>
@@ -149,7 +149,7 @@
 
     private async Task OpenEditDialog(PaymentMethodDto methodToEdit)
     {
-        var model = new EditPaymentDialog.EditPaymentModel
+        var model = new EditPaymentModel
         {
             Id = methodToEdit.Id,
             Title = methodToEdit.Title,
@@ -179,7 +179,7 @@
         var dialog = await DialogService.ShowAsync<EditPaymentDialog>("Edit Payment Method", parameters, options);
         var result = await dialog.Result;
 
-        if (result != null && !result.Canceled && result.Data is EditPaymentDialog.EditPaymentModel updatedModel)
+        if (result != null && !result.Canceled && result.Data is EditPaymentModel updatedModel)
         {
             await LoadPaymentMethods();
             Snackbar.Add($"Payment Method '{updatedModel.Title}' berhasil diperbarui.", Severity.Success, opt => opt.SnackbarVariant
@@ -222,8 +222,7 @@
                     await LoadPaymentMethods();
                     Snackbar.Add($"Payment Method '{method.Title}' berhasil dihapus.", Severity.Success, opt =>
                     {
-                        opt.SnackbarVariant =
-    Variant.Filled;
+                        opt.SnackbarVariant = Variant.Filled;
                     });
                 }
                 else
