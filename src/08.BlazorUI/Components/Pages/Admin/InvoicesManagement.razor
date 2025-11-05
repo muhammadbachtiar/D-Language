@@ -83,6 +83,7 @@
 @code {
     private MudTable<InvoiceDto>? _table;
     private string _searchString = string.Empty;
+    private string _lastSearchTerm = string.Empty;
     private bool _loading = false;
 
     private async Task<TableData<InvoiceDto>> LoadInvoices(TableState state, CancellationToken cancellationToken)
@@ -92,15 +93,21 @@
 
         try
         {
+            // Jika search term berubah, reset ke page 1
+            bool searchChanged = _searchString != _lastSearchTerm;
+            int pageNumber = searchChanged ? 1 : state.Page + 1;
+            
+            _lastSearchTerm = _searchString;
+            
             var response = await InvoiceClient.GetAllInvoicesAsync(
-                state.Page + 1, 
+                pageNumber, 
                 state.PageSize, 
                 _searchString
             );
 
             if (response?.Success == true && response.Data != null)
             {
-                if (!response.Data.Any() && state.Page == 0)
+                if (!response.Data.Any() && pageNumber == 1)
                 {
                     Snackbar.Add("Belum ada invoice yang tercatat", Severity.Info, opt => { opt.SnackbarVariant = Variant.Filled; });
                 }
@@ -130,12 +137,9 @@
         }
     }
 
-    private async Task OnSearchChanged()
+    private void OnSearchChanged()
     {
-   if (_table is not null)
-        {
-            await _table.ReloadServerData();
-        }
+        _table?.ReloadServerData();
     }
 
     private async Task ShowDetails(InvoiceDto invoice)
