@@ -136,7 +136,7 @@ namespace MyApp.WebAPI.Seeders
                 return;
             }
 
-            logger.LogInformation("Seeding invoices...");
+            logger.LogInformation("Seeding invoices for 2025...");
 
             var userIds = context.Users
                                 .Where(u => u.Role == UserRole.User)
@@ -144,187 +144,93 @@ namespace MyApp.WebAPI.Seeders
                                 .Select(u => u.Id)
                                 .ToList();
 
-            if (userIds.Count < 11)
+            var courses = context.Courses.OrderBy(c => c.Id).ToList();
+            var schedules = context.Schedules.OrderBy(s => s.Id).ToList();
+            var paymentMethods = context.PaymentMethods.OrderBy(p => p.Id).ToList();
+
+            if (!userIds.Any() || !courses.Any() || !schedules.Any() || !paymentMethods.Any())
             {
-                logger.LogWarning("Not enough users found for invoice seeding. Expected 11, found {Count}", userIds.Count);
+                logger.LogError("Missing prerequisite data. Aborting invoice seed.");
                 return;
             }
-
-            var coursesToUse = new List<Course>();
-            var schedulesToUse = new Dictionary<int, Schedule>();
-
-            for (int categoryId = 1; categoryId <= 6; categoryId++)
-            {
-                // Ambil course pertama di kategori ini
-                var course = context.Courses
-                    .OrderBy(c => c.Id)
-                    .FirstOrDefault(c => c.CategoryId == categoryId);
-
-                if (course != null)
-                {
-                    coursesToUse.Add(course);
-
-                    // Ambil schedule pertama untuk course ini
-                    var schedule = context.Schedules
-                        .OrderBy(s => s.Id)
-                        .FirstOrDefault(s => s.CourseId == course.Id);
-
-                    if (schedule != null)
-                    {
-                        // Simpan schedule berdasarkan CourseId
-                        schedulesToUse[course.Id] = schedule;
-                    }
-                    else
-                    {
-                        logger.LogWarning("No schedule found for CourseId {CourseId} (Category {CategoryId})", course.Id, categoryId);
-                    }
-                }
-                else
-                {
-                    logger.LogWarning("No course found for CategoryId {CategoryId}", categoryId);
-                }
-            }
-
-            if (coursesToUse.Count < 6 || schedulesToUse.Count < 6)
-            {
-                logger.LogError("Not enough unique courses/schedules found from categories 1-6 to seed invoices. Aborting.");
-                return;
-            }
-
-            //    course1: Arabic (Id=1), course2: Deutsch (Id=11), course3: English (Id=21), etc.
-            var c1 = coursesToUse[0]; // Arabic
-            var c2 = coursesToUse[1]; // Deutsch
-            var c3 = coursesToUse[2]; // English
-            var c4 = coursesToUse[3]; // French
-            var c5 = coursesToUse[4]; // Indonesian
-            var c6 = coursesToUse[5]; // Japanese
-
-            // Ambil schedule yang sesuai
-            var s1 = schedulesToUse[c1.Id];
-            var s2 = schedulesToUse[c2.Id];
-            var s3 = schedulesToUse[c3.Id];
-            var s4 = schedulesToUse[c4.Id];
-            var s5 = schedulesToUse[c5.Id];
-            var s6 = schedulesToUse[c6.Id];
-
-            var invoiceData = new[]
-            {
-                // User (user@dlanguage.com) - userIds[0]
-                (UserId: userIds[0], Year: 2024, Month: 2, Day: 15, PaymentMethodId: 1,
-                    Courses: new[] { (CourseId: c1.Id, ScheduleId: s1.Id, Price: c1.Price) }), // Arabic
-                
-                (UserId: userIds[0], Year: 2024, Month: 5, Day: 20, PaymentMethodId: 2,
-                    Courses: new[] { (CourseId: c3.Id, ScheduleId: s3.Id, Price: c3.Price), (CourseId: c4.Id, ScheduleId: s4.Id, Price: c4.Price) }), // English + French
-                
-                (UserId: userIds[0], Year: 2024, Month: 9, Day: 10, PaymentMethodId: 3,
-                    Courses: new[] { (CourseId: c6.Id, ScheduleId: s6.Id, Price: c6.Price) }), // Japanese
-
-                // User Satu (user1@dlanguage.com) - userIds[1]
-                (UserId: userIds[1], Year: 2024, Month: 3, Day: 5, PaymentMethodId: 4,
-                    Courses: new[] { (CourseId: c2.Id, ScheduleId: s2.Id, Price: c2.Price) }), // Deutsch
-                
-                (UserId: userIds[1], Year: 2024, Month: 7, Day: 12, PaymentMethodId: 5,
-                    Courses: new[] { (CourseId: c5.Id, ScheduleId: s5.Id, Price: c5.Price) }), // Indonesian
-
-                // User Dua (user2@dlanguage.com) - userIds[2]
-                (UserId: userIds[2], Year: 2024, Month: 4, Day: 8, PaymentMethodId: 1,
-                    Courses: new[] { (CourseId: c1.Id, ScheduleId: s1.Id, Price: c1.Price), (CourseId: c3.Id, ScheduleId: s3.Id, Price: c3.Price) }), // Arabic + English
-                
-                (UserId: userIds[2], Year: 2024, Month: 8, Day: 25, PaymentMethodId: 6,
-                    Courses: new[] { (CourseId: c4.Id, ScheduleId: s4.Id, Price: c4.Price) }), // French
-
-                // User Tiga (user3@dlanguage.com) - userIds[3]
-                (UserId: userIds[3], Year: 2024, Month: 5, Day: 15, PaymentMethodId: 2,
-                    Courses: new[] { (CourseId: c2.Id, ScheduleId: s2.Id, Price: c2.Price) }), // Deutsch
-                
-                (UserId: userIds[3], Year: 2024, Month: 9, Day: 5, PaymentMethodId: 3,
-                    Courses: new[] { (CourseId: c6.Id, ScheduleId: s6.Id, Price: c6.Price), (CourseId: c1.Id, ScheduleId: s1.Id, Price: c1.Price) }), // Japanese + Arabic
-
-                // User Empat (user4@dlanguage.com) - userIds[4]
-                (UserId: userIds[4], Year: 2024, Month: 6, Day: 20, PaymentMethodId: 4,
-                    Courses: new[] { (CourseId: c3.Id, ScheduleId: s3.Id, Price: c3.Price) }), // English
-                
-                (UserId: userIds[4], Year: 2024, Month: 10, Day: 10, PaymentMethodId: 1,
-                    Courses: new[] { (CourseId: c5.Id, ScheduleId: s5.Id, Price: c5.Price), (CourseId: c4.Id, ScheduleId: s4.Id, Price: c4.Price) }), // Indonesian + French
-
-                // User Lima (user5@dlanguage.com) - userIds[5]
-                (UserId: userIds[5], Year: 2024, Month: 7, Day: 5, PaymentMethodId: 5,
-                    Courses: new[] { (CourseId: c1.Id, ScheduleId: s1.Id, Price: c1.Price) }), // Arabic
-                
-                (UserId: userIds[5], Year: 2024, Month: 10, Day: 15, PaymentMethodId: 2,
-                    Courses: new[] { (CourseId: c2.Id, ScheduleId: s2.Id, Price: c2.Price) }), // Deutsch
-
-                // User Enam (user6@dlanguage.com) - userIds[6]
-                (UserId: userIds[6], Year: 2024, Month: 8, Day: 10, PaymentMethodId: 6,
-                    Courses: new[] { (CourseId: c6.Id, ScheduleId: s6.Id, Price: c6.Price), (CourseId: c3.Id, ScheduleId: s3.Id, Price: c3.Price) }), // Japanese + English
-
-                // User Tujuh (user7@dlanguage.com) - userIds[7]
-                (UserId: userIds[7], Year: 2024, Month: 9, Day: 20, PaymentMethodId: 3,
-                    Courses: new[] { (CourseId: c4.Id, ScheduleId: s4.Id, Price: c4.Price) }), // French
-                
-                (UserId: userIds[7], Year: 2024, Month: 10, Day: 5, PaymentMethodId: 4,
-                    Courses: new[] { (CourseId: c5.Id, ScheduleId: s5.Id, Price: c5.Price) }), // Indonesian
-
-                // User Delapan (user8@dlanguage.com) - userIds[8]
-                (UserId: userIds[8], Year: 2024, Month: 10, Day: 1, PaymentMethodId: 1,
-                    Courses: new[] { (CourseId: c1.Id, ScheduleId: s1.Id, Price: c1.Price), (CourseId: c2.Id, ScheduleId: s2.Id, Price: c2.Price) }), // Arabic + Deutsch
-
-                // User Sembilan (user9@dlanguage.com) - userIds[9]
-                (UserId: userIds[9], Year: 2024, Month: 10, Day: 12, PaymentMethodId: 5,
-                    Courses: new[] { (CourseId: c3.Id, ScheduleId: s3.Id, Price: c3.Price), (CourseId: c6.Id, ScheduleId: s6.Id, Price: c6.Price) }), // English + Japanese
-
-                // User Sepuluh (user10@dlanguage.com) - userIds[10]
-                (UserId: userIds[10], Year: 2024, Month: 10, Day: 18, PaymentMethodId: 2,
-                    Courses: new[] { (CourseId: c4.Id, ScheduleId: s4.Id, Price: c4.Price), (CourseId: c5.Id, ScheduleId: s5.Id, Price: c5.Price) }) // French + Indonesian
-            };
 
             var invoicesToAdd = new List<Invoice>();
             var myCoursesToAdd = new List<MyCourse>();
             var random = new Random();
 
-            foreach (var data in invoiceData)
+            // HashSet untuk anti-duplikat MyCourse
+            var usedMyCourses = new HashSet<(int UserId, int CourseId, int ScheduleId)>();
+
+            for (int month = 1; month <= 10; month++) // Jan–Oct 2025
             {
-                var paidAt = new DateTimeOffset(data.Year, data.Month, data.Day, 10, 30, 0, TimeSpan.Zero);
-                decimal totalAmount = data.Courses.Sum(c => c.Price);
-                var timestamp = DateTimeOffset.UtcNow.ToString("yyyyMMddHHmmss");
-                var randomSuffix = random.Next(1000, 9999);
+                int transactionsThisMonth = 0;
 
-                var invoice = new Invoice
+                while (transactionsThisMonth < 10)
                 {
-                    NumberInvoice = $"DLA-{timestamp}-{randomSuffix}",
-                    UserId = data.UserId,
-                    PaymentMethodId = data.PaymentMethodId,
-                    TotalAmount = totalAmount,
-                    PaidAt = paidAt,
-                    CreatedAt = paidAt,
-                    UpdatedAt = paidAt
-                };
+                    var userId = userIds[random.Next(userIds.Count)];
+                    var paymentMethod = paymentMethods[random.Next(paymentMethods.Count)];
+                    var day = random.Next(1, DateTime.DaysInMonth(2025, month) + 1);
 
-                foreach (var course in data.Courses)
-                {
-                    var invoiceItem = new InvoiceItem
+                    var paidAt = new DateTimeOffset(2025, month, day, 10, 30, 0, TimeSpan.Zero);
+                    var timestamp = DateTimeOffset.UtcNow.ToString("yyyyMMddHHmmss");
+                    var randomSuffix = random.Next(1000, 9999);
+
+                    var invoice = new Invoice
                     {
-                        Invoice = invoice,
-                        CourseId = course.CourseId,
-                        ScheduleId = course.ScheduleId,
-                        Price = course.Price,
+                        NumberInvoice = $"DLA-{timestamp}-{randomSuffix}",
+                        UserId = userId,
+                        PaymentMethodId = paymentMethod.Id,
+                        PaidAt = paidAt,
                         CreatedAt = paidAt,
                         UpdatedAt = paidAt
                     };
 
-                    invoice.Items.Add(invoiceItem);
+                    // Pilih 1–3 course random untuk invoice ini
+                    int itemCount = random.Next(1, 4);
+                    decimal totalAmount = 0;
 
-                    myCoursesToAdd.Add(new MyCourse
+                    for (int i = 0; i < itemCount; i++)
                     {
-                        UserId = data.UserId,
-                        CourseId = course.CourseId,
-                        ScheduleId = course.ScheduleId,
-                        CreatedAt = paidAt,
-                        UpdatedAt = paidAt
-                    });
-                }
+                        var course = courses[random.Next(courses.Count)];
+                        var schedule = schedules.FirstOrDefault(s => s.CourseId == course.Id);
+                        if (schedule == null) continue;
 
-                invoicesToAdd.Add(invoice);
+                        var key = (userId, course.Id, schedule.Id);
+                        if (usedMyCourses.Contains(key)) continue; // skip duplikat
+
+                        var invoiceItem = new InvoiceItem
+                        {
+                            Invoice = invoice,
+                            CourseId = course.Id,
+                            ScheduleId = schedule.Id,
+                            Price = course.Price,
+                            CreatedAt = paidAt,
+                            UpdatedAt = paidAt
+                        };
+
+                        invoice.Items.Add(invoiceItem);
+                        totalAmount += course.Price;
+
+                        myCoursesToAdd.Add(new MyCourse
+                        {
+                            UserId = userId,
+                            CourseId = course.Id,
+                            ScheduleId = schedule.Id,
+                            CreatedAt = paidAt,
+                            UpdatedAt = paidAt
+                        });
+
+                        usedMyCourses.Add(key);
+                    }
+
+                    // Hanya simpan invoice kalau ada item
+                    if (invoice.Items.Any())
+                    {
+                        invoice.TotalAmount = totalAmount;
+                        invoicesToAdd.Add(invoice);
+                        transactionsThisMonth++;
+                    }
+                }
             }
 
             context.Invoices.AddRange(invoicesToAdd);
