@@ -139,10 +139,10 @@
     private async Task ShowFullDescriptionDialogAsync(string? title, string? description)
     {
         var parameters = new DialogParameters
-{
-{ "Title", title ?? "Description" },
-{ "Description", description ?? string.Empty }
-};
+        {
+        { "Title", title ?? "Description" },
+        { "Description", description ?? string.Empty }
+    };
 
         var options = new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true };
 
@@ -319,7 +319,9 @@
 
             if (response?.Success == true && response.Data != null)
             {
-                _courses = response.Data.ToList();
+                _courses = response.Data
+                    .OrderByDescending(course => course.Id)
+                    .ToList();
 
                 if (!_courses.Any())
                 {
@@ -343,7 +345,6 @@
             _loading = false;
             StateHasChanged();
         }
-
     }
 
     private async Task OnIsActiveFilterChanged(bool? value)

@@ -33,6 +33,7 @@
             <MudSelect @bind-Value="Model.CategoryId" @bind-Value:after="UpdateCanSaveState" 
                        For="@(() => Model.CategoryId)" Label="Category" Variant="Variant.Outlined" 
                        Immediate="true">
+                <MudSelectItem T="int" Value="0">---Pilih Kategori---</MudSelectItem>
                 @foreach (var category in _categories)
                 {
                     <MudSelectItem Value="@category.Id">@category.Title</MudSelectItem>
