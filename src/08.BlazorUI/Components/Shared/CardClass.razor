@@ -3,47 +3,55 @@
 @rendermode InteractiveServer
 @namespace MyApp.BlazorUI.Components.Shared
 
-@{
-    var href = $"{AppRoutes.ClassDetails}/{courseId}";
-}
-
-<MudLink Href="@href" Underline="Underline.None">
-    <MudCard Class="card-link" Elevation="@Elevation" Outlined="@Outlined">
-        <MudCardMedia Image="@imgUrl" alt="@title" Style="width: 350px; height: 230px;" />
-        <MudCardContent Class="d-flex flex-column justify-space-between" Style="height: 150px;">
+<MudLink Href="@href" Underline="Underline.None" Class="d-flex flex-grow-1">
+    <MudCard Class="card-link flex-grow-1 d-flex flex-column" Elevation="@Elevation" Outlined="@Outlined">
+        <MudCardMedia Image="@ImgUrl" alt="@Title" Style="width: 100%; height: 200px; object-fit: cover;" />
+        <MudCardContent Class="d-flex flex-column justify-space-between flex-grow-1">
             <MudStack Spacing="0">
-                <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">@subject</MudText>
-                <MudText Style="font-weight: 600; font-size: 18px; color: #333333;">@title</MudText>
+                <MudText Style="font-weight: 400; font-size: 16px; color: #828282;">@Subject</MudText>
+                <MudText Class="card-title">@Title</MudText>
             </MudStack>
             <MudStack>
-                <MudText Style="font-weight: 600; font-size: 20px; color: #226957;">IDR @price.ToString("N0")</MudText>
+                <MudText Style="font-weight: 600; font-size: 20px; color: #226957;">IDR @Price.ToString("N0")</MudText>
             </MudStack>
         </MudCardContent>
     </MudCard>
 </MudLink>
 
 @code {
-    [Parameter] public int Elevation {get; set;} = 0;
-    [Parameter] public bool Outlined {get; set;} = true;
-    [Parameter] public int courseId {get; set;}
-    [Parameter] public string imgUrl {get; set;} = "images/Class/English-Basic.svg";
-    [Parameter] public string subject {get; set;} = "Bahasa";
-    [Parameter] public string title {get; set;} = "Nama Kelas";
-    [Parameter] public decimal price {get; set;} = 0;
+    [Parameter] public int Elevation { get; set; } = 0;
+    [Parameter] public bool Outlined { get; set; } = true;
+    [Parameter] public int CourseId { get; set; }
+    [Parameter] public string ImgUrl { get; set; } = "images/Class/English-Basic.svg";
+    [Parameter] public string Subject { get; set; } = "Bahasa";
+    [Parameter] public string Title { get; set; } = "Nama Kelas";
+    [Parameter] public decimal Price { get; set; } = 0;
+
+    private string href => $"{AppRoutes.ClassDetails}/{CourseId}";
 }
 
 <style>
     .card-link {
         transition: transform 0.2s ease, box-shadow 0.2s ease;
         cursor: pointer;
-        max-width: 350px;
-        min-width: 350px;
-        @* margin: 16px; *@
         border-radius: 20px;
+        width: 100%;
+        height: 100%; /* isi penuh parent */
     }
 
     .card-link:hover {
         transform: translateY(-4px);
-        box-shadow: 0 4px 20px rgba(rgb(34, 105, 87), 0.5);
+        box-shadow: 0 4px 20px rgba(34, 105, 87, 0.5);
+    }
+
+    /* Batasi judul agar tidak bikin tinggi card melonjak */
+    .card-title {
+        font-weight: 600;
+        font-size: 18px;
+        color: #333333;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;   /* maksimal 2 baris */
+        -webkit-box-orient: vertical;
+        overflow: hidden;
     }
 </style>

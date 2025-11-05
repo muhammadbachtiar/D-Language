@@ -66,10 +66,14 @@
 
 @* Recommended Class *@
 <MudContainer Fixed="true" Style="max-width: 1150px;" Class="my-20">
-    <MudGrid Class="my-12">
+    <MudGrid Class="my-12" Spacing="3" AlignItems="Stretch">
         <MudItem xs="12" Class="mt-0 mb-6" Style="padding-left: 0px;">
-            <MudText Align="Align.Center" Color="Color.Primary" Style="font-weight: 600; font-size: 24px">Recommended Class</MudText>
+            <MudText Align="Align.Center" Color="Color.Primary" 
+                     Style="font-weight: 600; font-size: 24px">
+                Recommended Class
+            </MudText>
         </MudItem>
+
         @if (courses is null)
         {
             <MudText>Loading courses...</MudText>
@@ -82,12 +86,12 @@
         {
             @foreach (var course in randomRecommendations)
             {
-                <MudItem xs="12" sm="6" md="4" Class="d-flex justify-center" Style="padding-left: 0px;">
-                    <CardClass CourseId="@(course.Id)" Subject="@(course?.CategoryTitle ?? "Unknown")"
-                        Title="@(course?.Title ?? "Untitled")" 
-                        ImgUrl="@(course?.ImageUrl ?? "/images/Class/placeholder.png")"
-                        Price="@(course?.Price ?? 0m)">
-                    </CardClass>
+                <MudItem xs="12" sm="6" md="4" Class="d-flex">
+                    <CardClass CourseId="@(course.Id)" 
+                               Subject="@(course?.CategoryTitle ?? "Unknown")"
+                               Title="@(course?.Title ?? "Untitled")"
+                               ImgUrl="@(course?.ImageUrl ?? "/images/Class/placeholder.png")"
+                               Price="@(course?.Price ?? 0m)" />
                 </MudItem>
             }
         }
