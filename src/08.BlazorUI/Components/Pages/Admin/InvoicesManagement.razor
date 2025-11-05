@@ -56,7 +56,7 @@
             <MudTd DataLabel="Email">@context.UserEmail</MudTd>
             <MudTd DataLabel="User Name">@context.UserName</MudTd>
             <MudTd DataLabel="Total Courses">@context.TotalCourse</MudTd>
-            <MudTd DataLabel="Total Amount">@context.TotalAmount.ToString("C")</MudTd>
+            <MudTd DataLabel="Total Amount">@context.TotalAmount.ToString("C", new System.Globalization.CultureInfo("id-ID"))</MudTd>
             <MudTd DataLabel="Paid At">@context.PaidAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</MudTd>
             <MudTd DataLabel="Action">
                 <MudButton Variant="Variant.Filled"
