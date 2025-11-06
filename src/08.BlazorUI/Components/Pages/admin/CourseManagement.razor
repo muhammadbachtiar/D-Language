@@ -8,6 +8,7 @@
 @using Microsoft.AspNetCore.Authorization
 @using MyApp.Domain.Entities
 @attribute [Authorize(Roles = "Admin")]
+@inject HttpClient Http
 
 <PageTitle>Course Management</PageTitle>
 
@@ -23,6 +24,23 @@
                 <MudSelectItem T="bool?" Value="@true">Active</MudSelectItem>
                 <MudSelectItem T="bool?" Value="@false">Inactive</MudSelectItem>
             </MudSelect>
+            
+            <MudStack Row="true" Spacing="4" AlignItems="AlignItems.Center">
+                <MudSelect T="bool?" Label="Status" ... />
+                <MudTextField T="string" Label="Search by Title" ... />
+                <MudSelect T="int?" Label="Category" Value="@_categoryFilter"
+                    ValueChanged="@(async value => await OnCategoryFilterChanged(value))"
+                    Style="width:200px;">
+                <MudSelectItem T="int?" Value="@((int?)null)">All</MudSelectItem>
+                @foreach (var cat in _categories)
+                {
+                    <MudSelectItem T="int?" Value="@cat.Id">@cat.Title</MudSelectItem>
+                }
+            </MudSelect>
+
+            </MudStack>
+
+
             <MudTextField T="string" Label="Search by Title" Value="@_searchTerm"
                 ValueChanged="@(value => OnSearchTermChanged(value))" DebounceInterval="500" />
         </MudStack>
@@ -109,6 +127,7 @@
     private bool? _isActiveFilter = null;
     private string? _searchTerm = null;
     private List<CourseDto> _courses { get; set; } = new();
+    private CategoryDto? _categories;
 
     protected override async Task OnInitializedAsync()
     {
@@ -301,6 +320,40 @@
                 });
             }
         }
+    
+    private async Task LoadCategories(){
+        var options = new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+        try
+        {
+            var url = $"api/categories";
+            var apiResponse = await Http.GetFromJsonAsync<ApiResponse<CategoryDto>>(url, options);
+            _categories = apiResponse?.Data;
+        }
+        catch { _categories = null; }
+    }
+
+    private int? _categoryFilter;
+    private async Task OnCategoryFilterChanged(int? value)
+    {
+        _categoryFilter = value;
+
+        if (_categoryFilter.HasValue)
+        {
+            // Panggil endpoint filter by category
+            var response = await CourseApiClient.GetCoursesByCategoryAsync(_categoryFilter.Value);
+            if (response?.Success == true && response.Data != null)
+                _courses = response.Data.ToList();
+            else
+                _courses = new List<CourseDto>();
+        }
+        else
+        {
+            // Kalau pilih "All", load semua course
+            await LoadCourses();
+        }
+
+        StateHasChanged();
+    }
 
 
     private async Task LoadCourses()

@@ -99,6 +99,14 @@ public class CourseApiClient : ICourseApiClient
         }
     }
 
+    public async Task<ApiResponse<List<CourseDto>>> GetCoursesByCategoryAsync(int categoryId)
+    {
+        var response = await _httpClient.GetFromJsonAsync<ApiResponse<List<CourseDto>>>(
+            $"api/courses/category/{categoryId}");
+        return response ?? new ApiResponse<List<CourseDto>> { Success = false, Data = new List<CourseDto>() };
+    }
+
+
     public async Task<ApiResponse<CourseDto>?> CreateCourseAsync(CreateCourseDto createDto)
     {
         try
