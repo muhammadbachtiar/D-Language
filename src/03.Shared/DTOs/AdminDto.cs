@@ -29,4 +29,16 @@ namespace MyApp.Shared.DTOs
         public List<int> AvailableYears { get; set; } = new();
         public List<CategorySalesDataDto> CategorySalesData { get; set; } = new();
     }
+
+    public class TopTreeUserDto
+    {
+        public List<UserTopDto> Users { get; set; } = new();
+    }
+
+    public class UserTopDto     {
+        public int Rank { get; set; }
+        public string FullName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public decimal TotalRevenue { get; set; }
+    }
 }

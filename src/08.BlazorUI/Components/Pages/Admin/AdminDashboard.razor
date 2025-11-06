@@ -31,7 +31,8 @@
             <MudItem xs="12" sm="6" md="3">
                 <MudCard Elevation="2" Class="stat-card">
                     <MudCardContent Class="d-flex flex-column align-center justify-center pa-6">
-                        <MudIcon Icon="@Icons.Material.Filled.Person" Color="Color.Primary" Size="Size.Large" Class="mb-3" />
+                        <MudIcon Icon="@Icons.Material.Filled.Person" Color="Color.Primary" Size="Size.Large"
+                            Class="mb-3" />
                         <MudText Typo="Typo.h4" Style="font-weight: 600;">@_dashboard.TotalUsers</MudText>
                         <MudText Typo="Typo.body2" Color="Color.Secondary">Total Users</MudText>
                     </MudCardContent>
@@ -61,18 +62,55 @@
             <MudItem xs="12" sm="6" md="3">
                 <MudCard Elevation="2" Class="stat-card">
                     <MudCardContent Class="d-flex flex-column align-center justify-center pa-6">
-                        <MudIcon Icon="@Icons.Material.Filled.Category" Color="Color.Warning" Size="Size.Large" Class="mb-3" />
+                        <MudIcon Icon="@Icons.Material.Filled.Category" Color="Color.Warning" Size="Size.Large"
+                            Class="mb-3" />
                         <MudText Typo="Typo.h4" Style="font-weight: 600;">@_dashboard.TotalCategories</MudText>
                         <MudText Typo="Typo.body2" Color="Color.Secondary">Categories</MudText>
                     </MudCardContent>
                 </MudCard>
             </MudItem>
 
+            <MudItem xs="12">
+                <MudText Typo="Typo.h6" Class="mb-3">Top 3 Users by Revenue</MudText>
+                <MudGrid Spacing="2">
+                    @foreach (var user in _topUsers)
+                    {
+                        <MudItem xs="12" sm="4">
+                            <MudCard Elevation="3" Class="h-100">
+                                <MudCardContent Class="d-flex flex-column align-center text-center py-4">
+                                    <!-- Rank Badge -->
+                                    <MudChip T="int" Color="Color.Warning" Size="Size.Small" Class="mb-2"
+                                        Variant="Variant.Filled">
+                                        #@user.Rank
+                                    </MudChip>
+
+                                    <!-- Avatar -->
+                                    <MudAvatar Color="Color.Primary" Class="mb-2">
+                                        @(user.FullName.FirstOrDefault().ToString().ToUpper())
+                                    </MudAvatar>
+
+                                    <!-- Nama & Email -->
+                                    <MudText Typo="Typo.subtitle1" Class="font-weight-bold">@user.FullName</MudText>
+                                    <MudText Typo="Typo.body2" Color="Color.Secondary">@user.Email</MudText>
+
+                                    <!-- Revenue -->
+                                    <MudText Typo="Typo.h6" Class="mt-3" Style="color: #2e7d32;">
+                                        @user.TotalRevenue.ToString("C0", new System.Globalization.CultureInfo("id-ID"))
+                                    </MudText>
+                                    <MudText Typo="Typo.caption" Color="Color.Success">Total Revenue</MudText>
+                                </MudCardContent>
+                            </MudCard>
+                        </MudItem>
+                    }
+                </MudGrid>
+            </MudItem>
+
             @* Stat Cards Row 2 *@
             <MudItem xs="12" sm="6" md="3">
                 <MudCard Elevation="2" Class="stat-card">
                     <MudCardContent Class="d-flex flex-column align-center justify-center pa-6">
-                        <MudIcon Icon="@Icons.Material.Filled.Receipt" Color="Color.Secondary" Size="Size.Large" Class="mb-3" />
+                        <MudIcon Icon="@Icons.Material.Filled.Receipt" Color="Color.Secondary" Size="Size.Large"
+                            Class="mb-3" />
                         <MudText Typo="Typo.h4" Style="font-weight: 600;">@_dashboard.TotalInvoices</MudText>
                         <MudText Typo="Typo.body2" Color="Color.Secondary">Total Invoices</MudText>
                     </MudCardContent>
@@ -82,7 +120,8 @@
             <MudItem xs="12" sm="6" md="3">
                 <MudCard Elevation="2" Class="stat-card">
                     <MudCardContent Class="d-flex flex-column align-center justify-center pa-6">
-                        <MudIcon Icon="@Icons.Material.Filled.Payment" Color="Color.Tertiary" Size="Size.Large" Class="mb-3" />
+                        <MudIcon Icon="@Icons.Material.Filled.Payment" Color="Color.Tertiary" Size="Size.Large"
+                            Class="mb-3" />
                         <MudText Typo="Typo.h4" Style="font-weight: 600;">@_dashboard.TotalPaymentMethods</MudText>
                         <MudText Typo="Typo.body2" Color="Color.Secondary">Payment Methods</MudText>
                     </MudCardContent>
@@ -92,12 +131,14 @@
             <MudItem xs="12" sm="12" md="6">
                 <MudCard Elevation="2" Class="stat-card revenue-card">
                     <MudCardContent Class="d-flex flex-column align-center justify-center pa-6">
-                        <MudIcon Icon="@Icons.Material.Filled.MonetizationOn" Color="Color.Success" Style="font-size: 3.5rem;" Class="mb-3" />
-                        <MudText Typo="Typo.h3" Style="font-weight: 700;">@_dashboard.TotalRevenue.ToString("C", new System.Globalization.CultureInfo("id-ID"))</MudText>
-                        <MudText Typo="Typo.body1" Color="Color.Secondary">Total Revenue</MudText>
-                    </MudCardContent>
-                </MudCard>
-            </MudItem>
+                        <MudIcon Icon="@Icons.Material.Filled.MonetizationOn" Color="Color.Success"
+                            Style="font-size: 3.5rem;" Class="mb-3" />
+                        <MudText Typo="Typo.h3" Style="font-weight: 700;">@_dashboard.TotalRevenue.ToString("C", new
+                                                    System.Globalization.CultureInfo("id-ID"))</MudText>
+                    <MudText Typo="Typo.body1" Color="Color.Secondary">Total Revenue</MudText>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
 
             @* Charts Section *@
             <MudItem xs="12" md="5">
@@ -108,15 +149,15 @@
                         </CardHeaderContent>
                     </MudCardHeader>
                     <MudCardContent Class="d-flex align-center justify-center" Style="min-height: 400px;">
-                        <MudChart ChartType="ChartType.Donut" 
-                                  Width="100%" 
-                                  Height="350px" 
-                                  InputData="@donutData" 
-                                  InputLabels="@donutLabels"
-                                  ChartOptions="@donutOptions">
+                        <MudChart ChartType="ChartType.Donut" Width="100%" Height="350px" InputData="@donutData"
+                            InputLabels="@donutLabels" ChartOptions="@donutOptions">
                             <CustomGraphics>
-                                <text class="donut-inner-text" x="50%" y="45%" dominant-baseline="middle" text-anchor="middle" fill="currentColor" font-family="Roboto, Helvetica, Arial" font-size="16" font-weight="500">Total</text>
-                                <text class="donut-inner-text" x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="currentColor" font-family="Roboto, Helvetica, Arial" font-size="32" font-weight="700">@donutData.Sum().ToString()</text>
+                                <text class="donut-inner-text" x="50%" y="45%" dominant-baseline="middle"
+                                    text-anchor="middle" fill="currentColor" font-family="Roboto, Helvetica, Arial"
+                                    font-size="16" font-weight="500">Total</text>
+                                <text class="donut-inner-text" x="50%" y="55%" dominant-baseline="middle"
+                                    text-anchor="middle" fill="currentColor" font-family="Roboto, Helvetica, Arial"
+                                    font-size="32" font-weight="700">@donutData.Sum().ToString()</text>
                             </CustomGraphics>
                         </MudChart>
                     </MudCardContent>
@@ -130,13 +171,9 @@
                             <MudText Typo="Typo.h6" Style="font-weight: 600;">Monthly Course Sales</MudText>
                         </CardHeaderContent>
                         <CardHeaderActions>
-                            <MudSelect T="int"  
-                                    Value="_selectedYear"  
-                                    ValueChanged="OnYearChanged"  
-                                    Variant="Variant.Outlined"  
-                                    Margin="Margin.Dense"
-                                    Style="min-width: 120px;">
-                                @foreach (var year in _availableYears)
+                            <MudSelect T="int" Value="_selectedYear" ValueChanged="OnYearChanged" Variant="Variant.Outlined"
+                                Margin="Margin.Dense" Style="min-width: 120px;">
+                            @foreach (var year in _availableYears)
                                 {
                                     <MudSelectItem Value="@year">@year</MudSelectItem>
                                 }
@@ -153,12 +190,8 @@
                         }
                         else if (_categorySalesData != null && _categorySalesData.Any())
                         {
-                            <MudChart ChartType="ChartType.Line"
-                                    ChartSeries="@lineSeries"
-                                    XAxisLabels="@lineXLabels"
-                                    Width="100%"
-                                    Height="350px"
-                                    ChartOptions="@lineOptions" />
+                            <MudChart ChartType="ChartType.Line" ChartSeries="@lineSeries" XAxisLabels="@lineXLabels"
+                                Width="100%" Height="350px" ChartOptions="@lineOptions" />
                         }
                         else
                         {
@@ -178,6 +211,7 @@
 @code {
     private bool _loading = true;
     private bool _loadingChart = false;
+    private List<TopUserDto> _topUsers = new();
     private DashboardDto _dashboard = new();
     private List<CategorySalesDataDto> _categorySalesData = new();
     private List<int> _availableYears = new();
@@ -199,7 +233,8 @@
         YAxisTicks = 5,
         YAxisLines = true,
         XAxisLines = false,
-        ChartPalette = new[] { "#FF6384", "#36A2EB", "#FFCE56", "#4BC0C0", "#9966FF", "#FF9F40", "#FF6384", "#C9CBCF", "#4BC0C0", "#FF6384" }
+        ChartPalette = new[] { "#FF6384", "#36A2EB", "#FFCE56", "#4BC0C0", "#9966FF", "#FF9F40", "#FF6384", "#C9CBCF",
+"#4BC0C0", "#FF6384" }
     };
 
     private List<ChartSeries> lineSeries = new();
@@ -215,7 +250,7 @@
 
     // Array statis nama bulan
     private static readonly string[] MonthNames =
-        { "Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec" };
+    { "Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec" };
 
     private void LoadLineChartData()
     {
@@ -227,9 +262,9 @@
         {
             Name = cat.CategoryTitle,
             Data = Enumerable.Range(1, 12)
-                .Select(m => (double)(cat.MonthlySales
-                    .FirstOrDefault(x => x.Month == m)?.Count ?? 0))
-                .ToArray()
+        .Select(m => (double)(cat.MonthlySales
+        .FirstOrDefault(x => x.Month == m)?.Count ?? 0))
+        .ToArray()
         }).ToList();
     }
 
@@ -237,29 +272,36 @@
     protected override async Task OnInitializedAsync()
     {
         await LoadDashboard();
+
+        _topUsers = new List<TopUserDto>
+    {
+        new TopUserDto { Rank = 1, FullName = "Budi Santoso", Email = "budi@example.com", TotalRevenue = 2850000 },
+        new TopUserDto { Rank = 2, FullName = "Siti Aminah", Email = "siti@example.com", TotalRevenue = 2120000 },
+        new TopUserDto { Rank = 3, FullName = "Ahmad Rizki", Email = "ahmad@example.com", TotalRevenue = 1890000 }
+    };
     }
 
     private async Task LoadDashboard()
     {
         _loading = true;
-        
+
         var response = await DashboardApiClient.GetDashboardSummaryAsync();
 
         if (response != null)
         {
             _dashboard = response;
-            
+
             UpdateDonutChart();
 
             if (_dashboard.SalesChart?.AvailableYears != null && _dashboard.SalesChart.AvailableYears.Any())
             {
                 _availableYears = _dashboard.SalesChart.AvailableYears;
                 _selectedYear = _availableYears.First();
-                
+
                 await LoadCategorySalesData(_selectedYear);
             }
         }
-        
+
         _loading = false;
     }
 
@@ -269,26 +311,26 @@
         StateHasChanged();
 
         var data = await DashboardApiClient.GetCategorySalesDataAsync(year);
-        
+
         if (data != null)
         {
             _categorySalesData = data;
             UpdateBarChart();
-            LoadLineChartData(); 
+            LoadLineChartData();
         }
-        
+
         _loadingChart = false;
         StateHasChanged();
     }
 
     private void UpdateDonutChart()
     {
-        donutData = new double[] 
-        { 
-            _dashboard.TotalUsers,
-            _dashboard.TotalCourses, 
-            _dashboard.TotalCategories,
-            _dashboard.TotalPaymentMethods
+        donutData = new double[]
+        {
+_dashboard.TotalUsers,
+_dashboard.TotalCourses,
+_dashboard.TotalCategories,
+_dashboard.TotalPaymentMethods
         };
     }
 
@@ -312,6 +354,14 @@
         _selectedYear = newYear;
         await LoadCategorySalesData(newYear);
     }
+
+    public class TopUserDto
+{
+    public int Rank { get; set; }
+    public string FullName { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public decimal TotalRevenue { get; set; }
+}
 }
 
 <style>
@@ -323,7 +373,7 @@
 
     .stat-card:hover {
         transform: translateY(-4px);
-        box-shadow: 0 8px 16px rgba(0,0,0,0.15) !important;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15) !important;
     }
 
     .revenue-card {
@@ -344,7 +394,7 @@
         .stat-card .mud-typography-h4 {
             font-size: 1.75rem;
         }
-        
+
         .revenue-card .mud-typography-h3 {
             font-size: 2rem;
         }
