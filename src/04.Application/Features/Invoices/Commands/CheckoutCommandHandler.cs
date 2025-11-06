@@ -7,6 +7,7 @@ using MyApp.Application.Interfaces.Repositories;
 using Microsoft.Extensions.Logging;
 using MyApp.Base.Exceptions;
 using System.Security.Cryptography;
+using MyApp.Application.Interfaces;
 
 namespace MyApp.Application.Features.Invoices.Handlers
 {
@@ -15,15 +16,18 @@ namespace MyApp.Application.Features.Invoices.Handlers
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
         private readonly ILogger<CheckoutCommandHandler> _logger;
+        private readonly IEmailService _emailService; 
 
         public CheckoutCommandHandler(
             IUnitOfWork unitOfWork,
             IMapper mapper,
-            ILogger<CheckoutCommandHandler> logger)
+            ILogger<CheckoutCommandHandler> logger,
+            IEmailService emailService)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _logger = logger;
+            _emailService = emailService;
         }
 
         public async Task<InvoiceDto> Handle(CheckoutCommand request, CancellationToken cancellationToken)
@@ -150,6 +154,26 @@ namespace MyApp.Application.Features.Invoices.Handlers
                 _logger.LogInformation(
                     "Checkout completed successfully for UserId {UserId} - Invoice: {InvoiceNumber} (ID: {InvoiceId})",
                      request.UserId, invoice.NumberInvoice, invoice.Id);
+
+                var user = await _unitOfWork.Users.GetByIdAsync(request.UserId);
+                var userEmail = user?.Email ?? string.Empty;
+
+
+                try
+                {
+                    await _emailService.SendEmailAsync(userEmail, createdInvoice.ToString(), "Your Invoice from D-Language");
+                    _logger.LogInformation("Invoice email sent successfully to {UserEmail} for Invoice ID {InvoiceId}",
+                        userEmail, createdInvoice.Id);
+                }
+                catch (Exception emailEx)
+                {
+                    _logger.LogError(emailEx, "Failed to send invoice email to {UserEmail} for Invoice ID {InvoiceId}",
+                        userEmail, createdInvoice.Id);
+                }
+                
+
+
+
 
                 return _mapper.Map<InvoiceDto>(createdInvoice);
             }
